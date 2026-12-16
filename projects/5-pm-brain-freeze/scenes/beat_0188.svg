@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <rect x="0" y="0" width="1920" height="1080" fill="#FFFFFF"/>
+  <rect x="0" y="920" width="1920" height="160" fill="#4CA62B"/>
+  <line x1="0" y1="920" x2="1920" y2="920" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="108" y="64" width="146" height="46" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="4"/>
+  <text x="181" y="96" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="900" fill="#000000" text-anchor="middle">ACT 4</text>
+  
+  <g transform="translate(280, 260) scale(1.32)">
+    <circle cx="200" cy="120" r="58" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 174 114 Q 182 104 190 114" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 210 114 Q 218 104 226 114" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 178 134 Q 200 162 222 134 Z" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="178" x2="200" y2="345" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="345" x2="162" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="345" x2="238" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 200 215 L 142 155 L 116 92" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 200 215 L 258 155 L 284 92" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  
+  <g transform="translate(1130, 265)">
+  <rect x="0" y="0" width="340" height="360" rx="18" fill="#FFFFFF" stroke="#000000" stroke-width="5"/>
+  <path d="M 147 130 L 147 85 A 55 55 0 0 1 257 85 L 257 130" fill="none" stroke="#000000" stroke-width="14" stroke-linecap="round"/>
+  <rect x="85" y="128" width="170" height="135" rx="14" fill="#4CA62B" stroke="#000000" stroke-width="5"/>
+  <circle cx="170" cy="184" r="16" fill="#000000"/>
+  <rect x="162" y="194" width="16" height="34" fill="#000000"/>
+  <rect x="25" y="286" width="290" height="54" rx="10" fill="#000000"/>
+  <text x="170" y="324" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" text-anchor="middle">UNFROZEN</text>
+</g>
+</svg>

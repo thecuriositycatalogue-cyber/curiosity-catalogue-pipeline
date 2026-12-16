@@ -1,0 +1,540 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: 'Archivo Black', 'Nunito', 'Inter', sans-serif;
+    }
+    #cartoon-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #beat-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1080px;
+      height: 2px;
+      background: transparent;
+      transform-origin: left center;
+    }
+  </style>
+  <div id="root" data-composition-id="reels_cartoon" data-width="1080" data-height="1920">
+    <svg id="cartoon-svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="beat-bar" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const svg = document.getElementById("cartoon-svg");
+
+      const BLACK = "#000000";
+      const WHITE = "#FFFFFF";
+      const YELLOW = "#FACC15";
+      const MUSTARD = "#F6C85F";
+      const PURPLE = "#4A1936";
+      const PURPLE_MID = "#3B1E54";
+      const CHALK_WALL = "#2D6A4F";
+      const CHALK_BOARD = "#1B4332";
+      const WOOD = "#8B5E3C";
+      const SKIN = "#F4C29F";
+      const HAIR = "#1E293B";
+      const SHIRT = "#38BDF8";
+      const PINK = "#F472B6";
+      const PINK_DARK = "#DB2777";
+      const PINK_PALE = "#FCE7F3";
+      const CHEEK = "#FB7185";
+      const RED = "#D62828";
+      const GREEN = "#4ADE80";
+      const CYAN = "#22D3EE";
+      const LIME = "#A3E635";
+      const OFFWHITE = "#F8FAFC";
+      const SW = 4;
+
+      const SPEECH = [[0.23,0.49],[0.5,0.85],[0.93,1.28],[1.29,1.56],[1.57,1.81],[1.82,1.92],[1.93,2.19],[2.2,2.29],[2.3,2.72],[2.8,3.13],[3.14,3.6],[3.61,3.72],[3.73,3.98],[3.99,4.21],[4.22,4.51],[4.52,4.6],[4.61,4.78],[4.79,5.1],[5.18,5.58],[5.59,5.92],[5.92,6.15],[6.16,6.35],[6.36,6.6],[6.61,6.76],[6.77,6.93],[6.94,7.32],[7.33,7.53],[7.54,7.77],[7.85,8.1],[8.11,8.42],[8.43,8.59],[8.6,8.89],[8.9,9.41],[9.49,9.86],[9.87,10.17],[10.18,10.41],[10.42,10.53],[10.54,10.86],[10.94,11.35],[11.43,11.87],[11.88,12.02],[12.03,12.39],[12.4,12.61],[12.62,12.76],[12.77,13.06],[13.07,13.2],[13.21,13.63],[13.64,14.01],[14.02,14.25],[14.33,14.73],[14.73,14.98],[14.99,15.17],[15.18,15.39],[15.4,15.67],[15.68,16.01],[16.02,16.21],[16.22,16.71],[16.72,16.85],[16.86,17.19],[17.28,17.59],[17.6,17.88],[17.89,18.04],[18.05,18.31],[18.32,18.83],[18.91,19.06],[19.06,19.21],[19.22,19.61],[19.62,19.88],[19.89,20.14],[20.15,20.46],[20.47,20.68],[20.77,21.3],[21.31,21.49],[21.5,21.75],[21.76,22.05],[22.06,22.47],[22.47,22.65],[22.66,23.13],[23.14,23.41],[23.42,23.7],[23.71,23.93],[24.01,24.73],[24.81,25.17],[25.18,25.56],[25.57,25.68],[25.69,25.95],[25.96,26.13],[26.14,26.43],[26.43,26.65],[26.73,27.01],[27.02,27.27],[27.28,27.62],[27.63,27.76],[27.77,27.98],[27.99,28.11],[28.12,28.44],[28.45,28.62],[28.71,28.86],[28.87,29.07],[29.08,29.51],[29.52,29.73],[29.74,30.13],[30.14,30.27],[30.28,30.81],[30.82,30.93],[30.94,31.24],[31.25,31.62],[31.63,31.93],[31.95,32.17],[32.25,32.41],[32.42,32.56],[32.57,32.89],[32.9,33.07],[33.15,33.35],[33.36,33.6],[33.61,33.97],[33.98,34.18],[34.19,34.4],[34.41,34.76],[34.85,34.98],[34.99,35.25],[35.26,35.51],[35.52,35.71],[35.72,35.88],[35.89,36.15],[36.16,36.53],[36.54,36.65],[36.66,37.03],[37.04,37.6],[37.61,37.82],[37.83,38.05],[38.06,38.18],[38.19,38.59],[38.68,39.12],[39.13,39.44],[39.45,39.69],[39.7,39.94],[39.95,40.19],[40.2,40.58],[40.66,40.95],[40.96,41.35],[41.44,41.57],[41.58,41.84],[41.85,42.16],[42.17,42.59],[42.6,42.91],[42.99,43.33],[43.34,43.64],[43.65,43.77],[43.78,44.02],[44.03,44.26],[44.27,44.64],[44.65,44.88]];
+
+      function getMouthState(t) {
+        for (let i = 0; i < SPEECH.length; i++) {
+          if (t >= SPEECH[i][0] && t <= SPEECH[i][1]) {
+            const phase = Math.floor(t * 14) % 3;
+            return phase === 0 ? "half" : phase === 1 ? "wide" : "half";
+          }
+        }
+        return "smile";
+      }
+
+      function isBlinking(t) {
+        const mod = t % 3.1;
+        return mod > 2.94;
+      }
+
+      function el(tag, attrs, parent) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs || {})) {
+          node.setAttribute(k, String(v));
+        }
+        (parent || svg).appendChild(node);
+        return node;
+      }
+
+      function rect(x, y, w, h, fill, stroke, sw, rx, opacity) {
+        return el("rect", {
+          x, y, width: w, height: h,
+          fill: fill || "none",
+          stroke: stroke === undefined ? BLACK : stroke,
+          "stroke-width": sw === undefined ? SW : sw,
+          "stroke-linejoin": "round",
+          rx: rx || 0,
+          opacity: opacity === undefined ? 1 : opacity,
+        });
+      }
+
+      function circle(cx, cy, r, fill, stroke, sw, opacity) {
+        return el("circle", {
+          cx, cy, r,
+          fill: fill || "none",
+          stroke: stroke === undefined ? BLACK : stroke,
+          "stroke-width": sw === undefined ? SW : sw,
+          opacity: opacity === undefined ? 1 : opacity,
+        });
+      }
+
+      function ellipse(cx, cy, rx, ry, fill, stroke, sw, opacity) {
+        return el("ellipse", {
+          cx, cy, rx, ry,
+          fill: fill || "none",
+          stroke: stroke === undefined ? BLACK : stroke,
+          "stroke-width": sw === undefined ? SW : sw,
+          opacity: opacity === undefined ? 1 : opacity,
+        });
+      }
+
+      function line(x1, y1, x2, y2, stroke, sw) {
+        return el("line", {
+          x1, y1, x2, y2,
+          stroke: stroke || BLACK,
+          "stroke-width": sw === undefined ? SW : sw,
+          "stroke-linecap": "round",
+        });
+      }
+
+      function path(d, fill, stroke, sw, opacity) {
+        return el("path", {
+          d,
+          fill: fill || "none",
+          stroke: stroke === undefined ? BLACK : stroke,
+          "stroke-width": sw === undefined ? SW : sw,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          opacity: opacity === undefined ? 1 : opacity,
+        });
+      }
+
+      function outlinedText(x, y, content, opts) {
+        const o = opts || {};
+        const t = el("text", {
+          x, y,
+          fill: o.color || YELLOW,
+          stroke: o.stroke || BLACK,
+          "stroke-width": o.strokeWidth || 14,
+          "paint-order": "stroke fill",
+          "stroke-linejoin": "round",
+          "font-family": o.font || "'Archivo Black', 'Nunito', 'Inter', sans-serif",
+          "font-size": o.size || 74,
+          "font-weight": 900,
+          "text-anchor": o.anchor || "middle",
+          "dominant-baseline": "central",
+          "letter-spacing": "0.02em",
+        });
+        t.textContent = content;
+        return t;
+      }
+
+      // Top Header strictly in 12%-22% safe zone (y = 285..345)
+      function drawHeader(text, color) {
+        const size = text.length > 15 ? 60 : 68;
+        outlinedText(540, 315, text.toUpperCase(), {
+          color: color || YELLOW,
+          size,
+          strokeWidth: 15,
+        });
+      }
+
+      function drawArrow(x1, y1, x2, y2, color) {
+        const c = color || YELLOW;
+        line(x1, y1, x2, y2, BLACK, 12);
+        line(x1, y1, x2, y2, c, 6);
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const len = 26;
+        const p1 = [x2 - len * Math.cos(ang - 0.52), y2 - len * Math.sin(ang - 0.52)];
+        const p2 = [x2 - len * Math.cos(ang + 0.52), y2 - len * Math.sin(ang + 0.52)];
+        path(`M ${p1[0]} ${p1[1]} L ${x2} ${y2} L ${p2[0]} ${p2[1]}`, "none", BLACK, 12);
+        path(`M ${p1[0]} ${p1[1]} L ${x2} ${y2} L ${p2[0]} ${p2[1]}`, "none", c, 6);
+      }
+
+      function drawBackdrop(type, t) {
+        if (type === "mustard") {
+          rect(0, 0, 1080, 1920, MUSTARD, "none", 0);
+          for (let i = 0; i < 6; i++) {
+            const cy = ((1800 - (t * 45 + i * 320)) % 2000) - 80;
+            const cx = 140 + (i * 175) % 820;
+            circle(cx, cy, 44 + (i % 3) * 18, WHITE, "none", 0, 0.16);
+          }
+        } else if (type === "purple" || type === "disco") {
+          rect(0, 0, 1080, 1920, type === "disco" ? PURPLE : PURPLE, "none", 0);
+          if (type === "disco") {
+            const shift = Math.sin(t * 2) * 35;
+            path(`M ${220 + shift} 0 L 420 1920 H 260 L ${120 + shift} 0 Z`, WHITE, "none", 0, 0.08);
+            path(`M ${820 - shift} 0 L 960 1920 H 790 L ${690 - shift} 0 Z`, YELLOW, "none", 0, 0.08);
+          }
+          for (let i = 0; i < 7; i++) {
+            const cy = ((1950 - (t * 60 + i * 270)) % 2050) - 60;
+            const cx = 110 + (i * 163) % 860;
+            circle(cx, cy, 26 + (i % 3) * 14, "none", WHITE, 3, 0.22);
+          }
+        } else if (type === "chalkboard") {
+          rect(0, 0, 1080, 1920, CHALK_WALL, "none", 0);
+          rect(54, 410, 972, 910, WOOD, BLACK, SW, 16);
+          rect(82, 438, 916, 854, CHALK_BOARD, BLACK, SW, 8);
+        } else if (type === "plum") {
+          rect(0, 0, 1080, 1920, PURPLE_MID, "none", 0);
+          for (let i = 0; i < 6; i++) {
+            const cy = ((1900 - (t * 40 + i * 300)) % 1980) - 40;
+            const cx = 150 + (i * 190) % 800;
+            circle(cx, cy, 38 + (i % 2) * 20, WHITE, "none", 0, 0.1);
+          }
+        }
+      }
+
+      function drawEyesAndBrows(cx, eyeY, dx, blink, browMode, lookX) {
+        const lx = cx - dx;
+        const rx = cx + dx;
+        if (blink) {
+          path(`M ${lx - 22} ${eyeY} Q ${lx} ${eyeY + 14} ${lx + 22} ${eyeY}`, "none", BLACK, SW);
+          path(`M ${rx - 22} ${eyeY} Q ${rx} ${eyeY + 14} ${rx + 22} ${eyeY}`, "none", BLACK, SW);
+        } else {
+          circle(lx, eyeY, 26, WHITE, BLACK, SW);
+          circle(rx, eyeY, 26, WHITE, BLACK, SW);
+          circle(lx + (lookX || 0), eyeY, 10, BLACK, "none", 0);
+          circle(rx + (lookX || 0), eyeY, 10, BLACK, "none", 0);
+          circle(lx + (lookX || 0) - 3, eyeY - 4, 3.5, WHITE, "none", 0);
+          circle(rx + (lookX || 0) - 3, eyeY - 4, 3.5, WHITE, "none", 0);
+        }
+        if (browMode === "raised") {
+          path(`M ${lx - 22} ${eyeY - 38} Q ${lx} ${eyeY - 52} ${lx + 22} ${eyeY - 38}`, "none", BLACK, 5);
+          path(`M ${rx - 22} ${eyeY - 38} Q ${rx} ${eyeY - 52} ${rx + 22} ${eyeY - 38}`, "none", BLACK, 5);
+        } else if (browMode === "serious" || browMode === "worried") {
+          const d = browMode === "serious" ? 8 : -8;
+          line(lx - 22, eyeY - 36 - d, lx + 20, eyeY - 36 + d, BLACK, 5);
+          line(rx - 20, eyeY - 36 + d, rx + 22, eyeY - 36 - d, BLACK, 5);
+        } else {
+          path(`M ${lx - 20} ${eyeY - 36} Q ${lx} ${eyeY - 44} ${lx + 20} ${eyeY - 36}`, "none", BLACK, 5);
+          path(`M ${rx - 20} ${eyeY - 36} Q ${rx} ${eyeY - 44} ${rx + 20} ${eyeY - 36}`, "none", BLACK, 5);
+        }
+      }
+
+      function drawMouth(cx, my, state) {
+        if (state === "wide") {
+          ellipse(cx, my + 8, 28, 22, RED, BLACK, SW);
+          path(`M ${cx - 18} ${my + 16} Q ${cx} ${my + 2} ${cx + 18} ${my + 16}`, PINK, "none", 0);
+        } else if (state === "half") {
+          ellipse(cx, my + 4, 24, 12, RED, BLACK, SW);
+        } else if (state === "closed") {
+          line(cx - 22, my + 4, cx + 22, my + 4, BLACK, SW);
+        } else {
+          path(`M ${cx - 26} ${my} Q ${cx} ${my + 22} ${cx + 26} ${my}`, "none", BLACK, SW);
+        }
+      }
+
+      // Cute anthropomorphic Tongue Mascot
+      function drawTongueMascot(cx, cy, t, opts) {
+        const o = opts || {};
+        const bob = Math.sin(t * 4) * 8;
+        const y = cy + bob;
+
+        // Cute stubby arms & legs
+        const wag = o.wagFinger ? Math.sin(t * 11) * 28 : 0;
+        // Left arm
+        path(`M ${cx - 140} ${y + 20} Q ${cx - 210} ${y + 50} ${cx - 195} ${y + 115}`, "none", BLACK, 10);
+        path(`M ${cx - 140} ${y + 20} Q ${cx - 210} ${y + 50} ${cx - 195} ${y + 115}`, "none", PINK, 4);
+        circle(cx - 195, y + 120, 22, PINK, BLACK, SW);
+
+        // Right arm (with magnifying glass or wagging finger)
+        if (o.wagFinger) {
+          path(`M ${cx + 140} ${y + 10} Q ${cx + 215} ${y - 40} ${cx + 210 + wag} ${y - 110}`, "none", BLACK, 10);
+          circle(cx + 210 + wag, y - 118, 22, PINK, BLACK, SW);
+          line(cx + 210 + wag, y - 135, cx + 214 + wag, y - 178, BLACK, 12);
+          line(cx + 210 + wag, y - 135, cx + 214 + wag, y - 178, PINK, 6);
+        } else {
+          path(`M ${cx + 140} ${y + 20} Q ${cx + 215} ${y + 5} ${cx + 225} ${y - 60}`, "none", BLACK, 10);
+          circle(cx + 225, y - 66, 22, PINK, BLACK, SW);
+          if (o.magnifier) {
+            line(cx + 225, y - 80, cx + 265, y - 145, WOOD, 10);
+            circle(cx + 285, y - 180, 52, CYAN, BLACK, 6, 0.55);
+            circle(cx + 285, y - 180, 52, "none", BLACK, 6);
+          }
+        }
+
+        // Stubby legs
+        line(cx - 60, y + 185, cx - 70, y + 255, BLACK, 10);
+        ellipse(cx - 82, y + 262, 32, 16, WHITE, BLACK, SW);
+        line(cx + 60, y + 185, cx + 70, y + 255, BLACK, 10);
+        ellipse(cx + 82, y + 262, 32, 16, WHITE, BLACK, SW);
+
+        // Tongue Body
+        path(
+          `M ${cx - 145} ${y - 120} C ${cx - 145} ${y - 230}, ${cx + 145} ${y - 230}, ${cx + 145} ${y - 120} L ${cx + 140} ${y + 70} C ${cx + 135} ${y + 210}, ${cx - 135} ${y + 210}, ${cx - 140} ${y + 70} Z`,
+          PINK,
+          BLACK,
+          SW
+        );
+        // Tongue center crease
+        line(cx, y - 195, cx, y - 90, PINK_DARK, 6);
+
+        // Doctor badge on chest if requested
+        if (o.badge) {
+          rect(cx - 62, y + 75, 124, 62, WHITE, BLACK, SW, 10);
+          line(cx - 32, y + 106, cx - 12, y + 106, RED, 7);
+          line(cx - 22, y + 96, cx - 22, y + 116, RED, 7);
+          outlinedText(cx + 22, y + 106, "DOC", { color: BLACK, stroke: "none", size: 22, strokeWidth: 0 });
+        }
+
+        // Cheeks, eyes, brows, mouth
+        ellipse(cx - 72, y - 18, 22, 13, CHEEK, "none", 0);
+        ellipse(cx + 72, y - 18, 22, 13, CHEEK, "none", 0);
+        drawEyesAndBrows(cx, y - 55, 44, isBlinking(t), o.brow || "normal", o.lookX || 0);
+        drawMouth(cx, y + 18, o.mouth || getMouthState(t));
+      }
+
+      // Cute 2D Cartoon Human (Boy or Modern Doctor)
+      function drawHuman(cx, cy, t, opts) {
+        const o = opts || {};
+        const bob = Math.sin(t * 3.5) * 6;
+        const y = cy + bob;
+        const coat = o.doctor ? WHITE : SHIRT;
+
+        // Torso
+        path(`M ${cx - 110} ${y + 130} Q ${cx} ${y + 110} ${cx + 110} ${y + 130} L ${cx + 130} ${y + 390} H ${cx - 130} Z`, coat, BLACK, SW);
+        if (o.doctor) {
+          // Stethoscope
+          path(`M ${cx - 58} ${y + 122} C ${cx - 65} ${y + 250}, ${cx + 65} ${y + 250}, ${cx + 58} ${y + 122}`, "none", BLACK, 8);
+          circle(cx, y + 235, 22, CYAN, BLACK, SW);
+        }
+
+        // Left & Right arms (clean thick black outline tube + flat fill inside)
+        if (o.holdMirror) {
+          path(`M ${cx - 104} ${y + 165} L ${cx - 180} ${y + 260} L ${cx - 165} ${y + 340}`, "none", BLACK, 26);
+          path(`M ${cx - 104} ${y + 165} L ${cx - 180} ${y + 260} L ${cx - 165} ${y + 340}`, "none", SKIN, 18);
+          circle(cx - 165, y + 344, 20, SKIN, BLACK, SW);
+          // Hand holding mirror on right
+          path(`M ${cx + 104} ${y + 165} L ${cx + 210} ${y + 210} L ${cx + 240} ${y + 130}`, "none", BLACK, 26);
+          path(`M ${cx + 104} ${y + 165} L ${cx + 210} ${y + 210} L ${cx + 240} ${y + 130}`, "none", SKIN, 18);
+          line(cx + 240, y + 130, cx + 255, y + 40, BLACK, 16);
+          line(cx + 240, y + 130, cx + 255, y + 40, WOOD, 9);
+          circle(cx + 262, y - 45, 92, "#CBD5E1", BLACK, SW);
+          circle(cx + 262, y - 45, 76, "#E2E8F0", BLACK, 3);
+        } else if (o.torch) {
+          path(`M ${cx - 104} ${y + 165} L ${cx - 165} ${y + 280}`, "none", BLACK, 28);
+          path(`M ${cx - 104} ${y + 165} L ${cx - 165} ${y + 280}`, "none", WHITE, 20);
+          circle(cx - 165, y + 290, 22, SKIN, BLACK, SW);
+          path(`M ${cx + 104} ${y + 165} L ${cx + 210} ${y + 150}`, "none", BLACK, 28);
+          path(`M ${cx + 104} ${y + 165} L ${cx + 210} ${y + 150}`, "none", WHITE, 20);
+          rect(cx + 205, y + 125, 70, 42, RED, BLACK, SW, 6);
+          path(`M ${cx + 275} ${y + 128} L ${cx + 420} ${y + 55} V ${y + 235} L ${cx + 275} ${y + 164} Z`, YELLOW, "none", 0, 0.35);
+        } else {
+          path(`M ${cx - 104} ${y + 165} L ${cx - 175} ${y + 255}`, "none", BLACK, 28);
+          path(`M ${cx - 104} ${y + 165} L ${cx - 175} ${y + 255}`, "none", coat, 20);
+          circle(cx - 182, y + 265, 22, SKIN, BLACK, SW);
+          path(`M ${cx + 104} ${y + 165} L ${cx + 185} ${y + 220}`, "none", BLACK, 28);
+          path(`M ${cx + 104} ${y + 165} L ${cx + 185} ${y + 220}`, "none", coat, 20);
+          circle(cx + 195, y + 225, 22, SKIN, BLACK, SW);
+        }
+
+        // Head
+        circle(cx, y, 130, SKIN, BLACK, SW);
+        // Hair
+        path(`M ${cx - 125} ${y - 35} C ${cx - 115} ${y - 165}, ${cx + 115} ${y - 165}, ${cx + 125} ${y - 35} Q ${cx + 40} ${y - 95} ${cx - 15} ${y - 70} Q ${cx - 75} ${y - 95} ${cx - 125} ${y - 35} Z`, HAIR, BLACK, SW);
+
+        ellipse(cx - 72, y + 22, 20, 12, CHEEK, "none", 0);
+        ellipse(cx + 72, y + 22, 20, 12, CHEEK, "none", 0);
+        drawEyesAndBrows(cx, y - 16, 46, isBlinking(t), o.brow || "normal", o.lookX || 0);
+
+        if (o.tongueOut) {
+          path(`M ${cx - 32} ${y + 42} Q ${cx} ${y + 58} ${cx + 32} ${y + 42}`, "none", BLACK, SW);
+          path(`M ${cx - 24} ${y + 48} V ${y + 92} A 24 24 0 0 0 ${cx + 24} ${y + 92} V ${y + 48} Z`, PINK, BLACK, SW);
+          line(cx, y + 52, cx, y + 92, PINK_DARK, 3);
+        } else {
+          drawMouth(cx, y + 48, getMouthState(t));
+        }
+      }
+
+      // Reusable Flat-Vector Cutaway Tongue Diagram
+      function drawFlatTongue(cx, cy, w, h, fillColor, opts) {
+        const o = opts || {};
+        const hw = w / 2;
+        const hh = h / 2;
+        path(
+          `M ${cx - hw} ${cy - hh * 0.45} C ${cx - hw} ${cy - hh * 1.1}, ${cx + hw} ${cy - hh * 1.1}, ${cx + hw} ${cy - hh * 0.45} L ${cx + hw * 0.92} ${cy + hh * 0.35} C ${cx + hw * 0.85} ${cy + hh * 1.1}, ${cx - hw * 0.85} ${cy + hh * 1.1}, ${cx - hw * 0.92} ${cy + hh * 0.35} Z`,
+          fillColor || PINK,
+          BLACK,
+          SW
+        );
+        line(cx, cy - hh * 0.85, cx, cy + hh * 0.25, PINK_DARK, 4);
+        if (o.whiteCoating) {
+          ellipse(cx, cy - hh * 0.22, hw * 0.62, hh * 0.45, OFFWHITE, BLACK, 3);
+          ellipse(cx - 24, cy + hh * 0.12, hw * 0.3, hh * 0.18, OFFWHITE, BLACK, 3);
+        }
+        if (o.cracks) {
+          path(`M ${cx - 45} ${cy - 30} L ${cx - 15} ${cy} L ${cx - 40} ${cy + 30}`, "none", BLACK, 4);
+          path(`M ${cx + 42} ${cy - 10} L ${cx + 15} ${cy + 25} L ${cx + 48} ${cy + 55}`, "none", BLACK, 4);
+        }
+        if (o.patches) {
+          circle(cx - 35, cy - 30, 26, YELLOW, BLACK, 3);
+          circle(cx + 38, cy + 15, 24, CYAN, BLACK, 3);
+        }
+      }
+
+      function renderAt(t) {
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        const mouth = getMouthState(t);
+
+        // SCENE 1 (0.0 - 7.80s): Boy + Mirror -> Health Tool
+        if (t < 7.8) {
+          drawBackdrop("mustard", t);
+          drawHeader("CHECK YOUR TONGUE!", WHITE);
+          if (t < 3.8) {
+            drawHuman(440, 820, t, { holdMirror: true, tongueOut: true, brow: "raised", lookX: 8 });
+            // Mirror reflection mini-tongue
+            path("M 702 745 C 668 745, 668 820, 702 820 C 736 820, 736 745, 702 745 Z", PINK, BLACK, 3);
+          } else {
+            drawHuman(540, 820, t, { brow: "serious" });
+            rect(650, 510, 340, 92, YELLOW, BLACK, SW, 16);
+            outlinedText(820, 556, "HEALTH TOOL!", { color: RED, stroke: "none", size: 36, strokeWidth: 0 });
+            drawArrow(665, 585, 595, 680, RED);
+          }
+        }
+
+        // SCENE 2 (7.80 - 14.28s): Tongue Mascot on #4A1936 purple
+        else if (t < 14.28) {
+          drawBackdrop("purple", t);
+          drawHeader("JIHVA PARIKSHA", YELLOW);
+          drawTongueMascot(540, 830, t, { magnifier: true, badge: true, brow: "raised" });
+
+          const labels = [
+            { start: 10.1, x: 220, y: 510, txt: "COLOUR" },
+            { start: 10.9, x: 860, y: 510, txt: "COATING" },
+            { start: 11.7, x: 220, y: 1190, txt: "TEXTURE" },
+            { start: 12.5, x: 860, y: 1190, txt: "MOISTURE" },
+          ];
+          labels.forEach((lb) => {
+            if (t >= lb.start) {
+              rect(lb.x - 125, lb.y - 42, 250, 84, WHITE, BLACK, SW, 14);
+              outlinedText(lb.x, lb.y, lb.txt, { color: PURPLE, stroke: "none", size: 32, strokeWidth: 0 });
+            }
+          });
+        }
+
+        // SCENE 3 (14.28 - 23.95s): Cutaway Diagrams (AMA? & Dryness/Colour)
+        else if (t < 23.95) {
+          drawBackdrop("chalkboard", t);
+          if (t < 19.6) {
+            drawHeader("WHITE COATING = AMA?", YELLOW);
+            drawFlatTongue(540, 890, 340, 440, PINK, { whiteCoating: true });
+            // Animated toxin particles rising
+            for (let i = 0; i < 6; i++) {
+              const py = 780 - ((t * 90 + i * 45) % 210);
+              const px = 450 + i * 36;
+              circle(px, py, 14, LIME, BLACK, 3);
+            }
+            // Directional arrows + AMA? label safely inside right margin
+            drawArrow(675, 620, 585, 740, YELLOW);
+            rect(615, 500, 290, 108, RED, BLACK, SW, 14);
+            outlinedText(760, 554, "AMA? (TOXINS)", { color: WHITE, stroke: "none", size: 30, strokeWidth: 0 });
+          } else {
+            drawHeader("TONGUE CLUES!", WHITE);
+            // Left: Dryness
+            drawFlatTongue(315, 840, 220, 300, "#F9A8D4", { cracks: true });
+            rect(175, 1040, 280, 82, MUSTARD, BLACK, SW, 12);
+            outlinedText(315, 1081, "DRYNESS", { color: BLACK, stroke: "none", size: 34, strokeWidth: 0 });
+            drawArrow(315, 620, 315, 680, YELLOW);
+
+            // Right: Colour changes
+            drawFlatTongue(765, 840, 220, 300, PINK, { patches: true });
+            rect(625, 1040, 280, 82, CYAN, BLACK, SW, 12);
+            outlinedText(765, 1081, "COLOUR CLUES", { color: BLACK, stroke: "none", size: 30, strokeWidth: 0 });
+            drawArrow(765, 620, 765, 680, YELLOW);
+          }
+        }
+
+        // SCENE 4 (23.95 - 32.20s): Modern Medicine Doctor + Comparison
+        else if (t < 32.2) {
+          drawBackdrop("plum", t);
+          drawHeader("MODERN MEDICINE", WHITE);
+          if (t < 27.2) {
+            drawHuman(440, 810, t, { doctor: true, torch: true, brow: "raised" });
+            rect(650, 510, 350, 96, CYAN, BLACK, SW, 16);
+            outlinedText(825, 558, "CHECKUP!", { color: BLACK, stroke: "none", size: 38, strokeWidth: 0 });
+          } else {
+            // Left card: Pale Tongue = Anaemia
+            rect(95, 520, 405, 680, WHITE, BLACK, SW, 20);
+            drawFlatTongue(298, 790, 200, 280, PINK_PALE);
+            rect(125, 1030, 345, 96, YELLOW, BLACK, SW, 12);
+            outlinedText(298, 1062, "PALE TONGUE", { color: BLACK, stroke: "none", size: 28, strokeWidth: 0 });
+            outlinedText(298, 1098, "ANAEMIA CLUE", { color: RED, stroke: "none", size: 24, strokeWidth: 0 });
+
+            // Right card: Coated Tongue = Hygiene / Infection
+            rect(545, 520, 405, 680, WHITE, BLACK, SW, 20);
+            drawFlatTongue(748, 790, 200, 280, PINK, { whiteCoating: true });
+            rect(575, 1030, 345, 96, RED, BLACK, SW, 12);
+            outlinedText(748, 1062, "COATINGS", { color: WHITE, stroke: "none", size: 28, strokeWidth: 0 });
+            outlinedText(748, 1098, "HYGIENE / INFECTION", { color: YELLOW, stroke: "none", size: 22, strokeWidth: 0 });
+          }
+        }
+
+        // SCENE 5 (32.20 - 45.00s): Twist ("NOT A DIAGNOSIS") -> Mini Health Scanner
+        else {
+          drawBackdrop("disco", t);
+          if (t < 39.2) {
+            drawHeader("WAIT — TWIST!", YELLOW);
+            drawTongueMascot(390, 880, t, { wagFinger: true, brow: "serious", mouth: mouth });
+            // Bold red NOT A DIAGNOSIS stamp badge safely inside right margin
+            rect(550, 500, 390, 190, RED, BLACK, SW, 18);
+            outlinedText(745, 560, "NOT A", { color: WHITE, stroke: "none", size: 42, strokeWidth: 0 });
+            outlinedText(745, 620, "DIAGNOSIS!", { color: YELLOW, stroke: "none", size: 44, strokeWidth: 0 });
+            line(690, 725, 800, 835, WHITE, 14);
+            line(800, 725, 690, 835, WHITE, 14);
+          } else {
+            drawHeader("HEALTH SCANNER!", YELLOW);
+            // Glowing flat-vector Scanner Frame around mascot
+            rect(170, 460, 740, 820, "none", CYAN, 10, 28);
+            rect(190, 480, 700, 780, "none", BLACK, 4, 22);
+            drawTongueMascot(540, 880, t, { badge: true, brow: "raised", mouth: mouth });
+            // Sweeping horizontal laser scan bar
+            const scanY = 520 + ((Math.sin(t * 4.5) + 1) / 2) * 680;
+            line(210, scanY, 870, scanY, CYAN, 10);
+            line(210, scanY, 870, scanY, WHITE, 4);
+            // Green checkmarks
+            rect(230, 520, 240, 68, GREEN, BLACK, SW, 12);
+            outlinedText(350, 554, "SCAN: OK ✓", { color: BLACK, stroke: "none", size: 28, strokeWidth: 0 });
+          }
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#beat-bar", { scaleX: 0 }, { scaleX: 1, duration: 45, ease: "none" }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["reels_cartoon"] = tl;
+
+      window.addEventListener("hf-seek", function (e) {
+        if (e && e.detail && typeof e.detail.time === "number") {
+          renderAt(e.detail.time);
+        }
+      });
+
+      renderAt(0);
+    })();
+  </script>
+</template>

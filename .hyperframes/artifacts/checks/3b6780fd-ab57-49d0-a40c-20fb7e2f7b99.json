@@ -1,0 +1,937 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 3,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 498 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/shivendra/youtube-channel/compositions/reels_captions.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 31 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/shivendra/youtube-channel/compositions/reels_captions.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 27 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/shivendra/youtube-channel/compositions/reels_hybrid.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      }
+    ],
+    "filesScanned": 3
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 15,
+    "infoCount": 5,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 42.5,
+        "selector": "#sc6-stage",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -21.6,
+          "top": -38.4,
+          "right": 1101.6,
+          "bottom": 1958.4,
+          "width": 1123.2,
+          "height": 1996.8
+        },
+        "containerSelector": "#sc6",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 21.6,
+          "right": 21.6,
+          "top": 38.4,
+          "bottom": 38.4
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/reels_hybrid.html",
+        "bbox": {
+          "x": -21.6,
+          "y": -38.4,
+          "width": 1123.2,
+          "height": 1996.8
+        },
+        "firstSeen": 42.5,
+        "lastSeen": 44.967,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          42.5,
+          44.967
+        ]
+      },
+      {
+        "selector": "#rcap-1",
+        "dataAttributes": {
+          "data-start": "1.817",
+          "data-duration": "1.307",
+          "data-layout-allow-caption-zone": ""
+        },
+        "sourceFile": "compositions/reels_captions.html",
+        "bbox": {
+          "x": 123.47,
+          "y": 1432.9,
+          "width": 833.05,
+          "height": 83.16
+        },
+        "time": 2.5,
+        "rect": {
+          "left": 123.47,
+          "top": 1432.9,
+          "right": 956.52,
+          "bottom": 1516.06,
+          "width": 833.05,
+          "height": 83.16
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "ko mirror mein dekho kyunki",
+        "message": "<div> \"ko mirror mein dekho kyunki\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 2.5,
+        "lastSeen": 2.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.5
+        ]
+      },
+      {
+        "selector": "#rcap-5",
+        "dataAttributes": {
+          "data-start": "6.939",
+          "data-duration": "1.472",
+          "data-layout-allow-caption-zone": ""
+        },
+        "sourceFile": "compositions/reels_captions.html",
+        "bbox": {
+          "x": 158.98,
+          "y": 1432.9,
+          "width": 762.04,
+          "height": 83.16
+        },
+        "time": 7.5,
+        "rect": {
+          "left": 158.98,
+          "top": 1432.9,
+          "right": 921.02,
+          "bottom": 1516.06,
+          "width": 762.04,
+          "height": 83.16
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "serious tool hai Isse kehte",
+        "message": "<div> \"serious tool hai Isse kehte\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 7.5,
+        "lastSeen": 7.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          7.5
+        ]
+      },
+      {
+        "selector": "#tag-s2b",
+        "dataAttributes": {
+          "data-start": "10.8",
+          "data-duration": "3.45",
+          "data-track-index": "2"
+        },
+        "sourceFile": "compositions/reels_hybrid.html",
+        "bbox": {
+          "x": 772.97,
+          "y": 443,
+          "width": 162.03,
+          "height": 35
+        },
+        "time": 12.5,
+        "rect": {
+          "left": 772.97,
+          "top": 443,
+          "right": 935,
+          "bottom": 478,
+          "width": 162.03,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "COATING",
+        "message": "<div> \"COATING\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 12.5,
+        "lastSeen": 12.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          12.5
+        ]
+      },
+      {
+        "selector": "#tag-s2d",
+        "dataAttributes": {
+          "data-start": "12.4",
+          "data-duration": "1.85",
+          "data-track-index": "2"
+        },
+        "sourceFile": "compositions/reels_hybrid.html",
+        "bbox": {
+          "x": 764.81,
+          "y": 1203,
+          "width": 190.19,
+          "height": 35
+        },
+        "time": 12.5,
+        "rect": {
+          "left": 764.81,
+          "top": 1203,
+          "right": 955,
+          "bottom": 1238,
+          "width": 190.19,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "MOISTURE",
+        "message": "<div> \"MOISTURE\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 12.5,
+        "lastSeen": 12.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          12.5
+        ]
+      },
+      {
+        "selector": "#rcap-8",
+        "dataAttributes": {
+          "data-start": "11.882",
+          "data-duration": "1.176",
+          "data-layout-allow-caption-zone": ""
+        },
+        "sourceFile": "compositions/reels_captions.html",
+        "bbox": {
+          "x": 138.13,
+          "y": 1432.9,
+          "width": 803.75,
+          "height": 83.16
+        },
+        "time": 12.5,
+        "rect": {
+          "left": 138.13,
+          "top": 1432.9,
+          "right": 941.88,
+          "bottom": 1516.06,
+          "width": 803.75,
+          "height": 83.16
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "aur moisture dekh kar body",
+        "message": "<div> \"aur moisture dekh kar body\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 12.5,
+        "lastSeen": 12.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          12.5
+        ]
+      },
+      {
+        "selector": "#tag-s3-ama",
+        "dataAttributes": {
+          "data-start": "15.1",
+          "data-duration": "4.4",
+          "data-track-index": "2"
+        },
+        "sourceFile": "compositions/reels_hybrid.html",
+        "bbox": {
+          "x": 670.78,
+          "y": 488,
+          "width": 269.22,
+          "height": 35
+        },
+        "time": 17.5,
+        "rect": {
+          "left": 670.78,
+          "top": 488,
+          "right": 940,
+          "bottom": 523,
+          "width": 269.22,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "AMA? (TOXINS)",
+        "message": "<div> \"AMA? (TOXINS)\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 17.5,
+        "lastSeen": 17.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          17.5
+        ]
+      },
+      {
+        "selector": "#rcap-11",
+        "dataAttributes": {
+          "data-start": "16.024",
+          "data-duration": "1.559",
+          "data-layout-allow-caption-zone": ""
+        },
+        "sourceFile": "compositions/reels_captions.html",
+        "bbox": {
+          "x": 118.2,
+          "y": 1432.9,
+          "width": 849.3,
+          "height": 83.16
+        },
+        "time": 17.5,
+        "rect": {
+          "left": 118.2,
+          "top": 1432.9,
+          "right": 967.5,
+          "bottom": 1516.06,
+          "width": 849.3,
+          "height": 83.16
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "ko Ayurveda mein Ama yaani",
+        "message": "<div> \"ko Ayurveda mein Ama yaani\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 17.5,
+        "lastSeen": 17.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          17.5
+        ]
+      },
+      {
+        "selector": "#tag-s3-col",
+        "dataAttributes": {
+          "data-start": "21.0",
+          "data-duration": "2.9",
+          "data-track-index": "2"
+        },
+        "sourceFile": "compositions/reels_hybrid.html",
+        "bbox": {
+          "x": 660.5,
+          "y": 1203,
+          "width": 279.5,
+          "height": 35
+        },
+        "time": 22.5,
+        "rect": {
+          "left": 660.5,
+          "top": 1203,
+          "right": 940,
+          "bottom": 1238,
+          "width": 279.5,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "COLOUR CLUES",
+        "message": "<div> \"COLOUR CLUES\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 22.5,
+        "lastSeen": 22.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.5
+        ]
+      },
+      {
+        "selector": "#rcap-15",
+        "dataAttributes": {
+          "data-start": "22.056",
+          "data-duration": "1.643",
+          "data-layout-allow-caption-zone": ""
+        },
+        "sourceFile": "compositions/reels_captions.html",
+        "bbox": {
+          "x": 130.61,
+          "y": 1433.68,
+          "width": 813.58,
+          "height": 148.76
+        },
+        "time": 22.5,
+        "rect": {
+          "left": 130.61,
+          "top": 1433.68,
+          "right": 944.19,
+          "bottom": 1582.44,
+          "width": 813.58,
+          "height": 148.76
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "changes bhi important clues dete",
+        "message": "<div> \"changes bhi important clues dete\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 22.5,
+        "lastSeen": 22.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.5
+        ]
+      },
+      {
+        "selector": "#rcap-18",
+        "dataAttributes": {
+          "data-start": "27.024",
+          "data-duration": "1.077",
+          "data-layout-allow-caption-zone": ""
+        },
+        "sourceFile": "compositions/reels_captions.html",
+        "bbox": {
+          "x": 149.56,
+          "y": 1432.9,
+          "width": 780.86,
+          "height": 83.16
+        },
+        "time": 27.5,
+        "rect": {
+          "left": 149.56,
+          "top": 1432.9,
+          "right": 930.42,
+          "bottom": 1516.06,
+          "width": 780.86,
+          "height": 83.16
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "tongue anaemia ka clue ho",
+        "message": "<div> \"tongue anaemia ka clue ho\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 27.5,
+        "lastSeen": 27.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          27.5
+        ]
+      },
+      {
+        "selector": "#rcap-22",
+        "dataAttributes": {
+          "data-start": "32.418",
+          "data-duration": "1.179",
+          "data-layout-allow-caption-zone": ""
+        },
+        "sourceFile": "compositions/reels_captions.html",
+        "bbox": {
+          "x": 213.33,
+          "y": 1432.9,
+          "width": 650.78,
+          "height": 83.16
+        },
+        "time": 32.5,
+        "rect": {
+          "left": 213.33,
+          "top": 1432.9,
+          "right": 864.11,
+          "bottom": 1516.06,
+          "width": 650.78,
+          "height": 83.16
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "ek twist hai har white",
+        "message": "<div> \"ek twist hai har white\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 32.5,
+        "lastSeen": 32.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          32.5
+        ]
+      },
+      {
+        "selector": "#tag-s5",
+        "dataAttributes": {
+          "data-start": "34.2",
+          "data-duration": "4.95",
+          "data-track-index": "2"
+        },
+        "sourceFile": "compositions/reels_hybrid.html",
+        "bbox": {
+          "x": 540.5,
+          "y": 488,
+          "width": 404.5,
+          "height": 40
+        },
+        "time": 37.5,
+        "rect": {
+          "left": 540.5,
+          "top": 488,
+          "right": 945,
+          "bottom": 528,
+          "width": 404.5,
+          "height": 40
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "✕ NOT A DIAGNOSIS",
+        "message": "<div> \"✕ NOT A DIAGNOSIS\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 37.5,
+        "lastSeen": 37.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          37.5
+        ]
+      },
+      {
+        "selector": "#rcap-25",
+        "dataAttributes": {
+          "data-start": "36.164",
+          "data-duration": "1.653",
+          "data-layout-allow-caption-zone": ""
+        },
+        "sourceFile": "compositions/reels_captions.html",
+        "bbox": {
+          "x": 100.59,
+          "y": 1432.9,
+          "width": 878.8,
+          "height": 83.16
+        },
+        "time": 37.5,
+        "rect": {
+          "left": 100.59,
+          "top": 1432.9,
+          "right": 979.39,
+          "bottom": 1516.06,
+          "width": 878.8,
+          "height": 83.16
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "disease ka final diagnosis nahi",
+        "message": "<div> \"disease ka final diagnosis nahi\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 37.5,
+        "lastSeen": 37.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          37.5
+        ]
+      },
+      {
+        "selector": "#rcap-28",
+        "dataAttributes": {
+          "data-start": "40.963",
+          "data-duration": "1.619",
+          "data-layout-allow-caption-zone": ""
+        },
+        "sourceFile": "compositions/reels_captions.html",
+        "bbox": {
+          "x": 109.17,
+          "y": 1432.9,
+          "width": 870.82,
+          "height": 83.16
+        },
+        "time": 42.5,
+        "rect": {
+          "left": 109.17,
+          "top": 1432.9,
+          "right": 979.99,
+          "bottom": 1516.06,
+          "width": 870.82,
+          "height": 83.16
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "rakhna yeh sirf taste detector",
+        "message": "<div> \"rakhna yeh sirf taste detector\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 42.5,
+        "lastSeen": 42.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          42.5
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 2.5,
+        "selector": "#sc1-stage",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -10.96,
+          "top": -19.49,
+          "right": 1090.96,
+          "bottom": 1939.49,
+          "width": 1101.92,
+          "height": 1958.98
+        },
+        "containerSelector": "#sc1",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 10.96,
+          "right": 10.96,
+          "top": 19.49,
+          "bottom": 19.49
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/reels_hybrid.html",
+        "bbox": {
+          "x": -10.96,
+          "y": -19.49,
+          "width": 1101.92,
+          "height": 1958.98
+        },
+        "firstSeen": 2.5,
+        "lastSeen": 7.5,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          2.5,
+          7.5
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 12.5,
+        "selector": "#sc2-stage",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -10.8,
+          "top": -19.2,
+          "right": 1090.8,
+          "bottom": 1939.2,
+          "width": 1101.6,
+          "height": 1958.4
+        },
+        "containerSelector": "#sc2",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 10.8,
+          "right": 10.8,
+          "top": 19.2,
+          "bottom": 19.2
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/reels_hybrid.html",
+        "bbox": {
+          "x": -10.8,
+          "y": -19.2,
+          "width": 1101.6,
+          "height": 1958.4
+        },
+        "firstSeen": 12.5,
+        "lastSeen": 12.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          12.5
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 17.5,
+        "selector": "#sc3-stage",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -12.85,
+          "top": -22.85,
+          "right": 1092.85,
+          "bottom": 1942.85,
+          "width": 1105.7,
+          "height": 1965.7
+        },
+        "containerSelector": "#sc3",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 12.85,
+          "right": 12.85,
+          "top": 22.85,
+          "bottom": 22.85
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/reels_hybrid.html",
+        "bbox": {
+          "x": -12.85,
+          "y": -22.85,
+          "width": 1105.7,
+          "height": 1965.7
+        },
+        "firstSeen": 17.5,
+        "lastSeen": 22.5,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          17.5,
+          22.5
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 27.5,
+        "selector": "#sc4-stage",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -13.28,
+          "top": -23.62,
+          "right": 1093.28,
+          "bottom": 1943.62,
+          "width": 1106.57,
+          "height": 1967.23
+        },
+        "containerSelector": "#sc4",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 13.28,
+          "right": 13.28,
+          "top": 23.62,
+          "bottom": 23.62
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/reels_hybrid.html",
+        "bbox": {
+          "x": -13.28,
+          "y": -23.62,
+          "width": 1106.57,
+          "height": 1967.23
+        },
+        "firstSeen": 27.5,
+        "lastSeen": 27.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          27.5
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 32.5,
+        "selector": "#sc5-stage",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -11.29,
+          "top": -20.27,
+          "right": 1091.29,
+          "bottom": 1939.86,
+          "width": 1102.57,
+          "height": 1960.13
+        },
+        "containerSelector": "#sc5",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 11.29,
+          "right": 11.29,
+          "top": 20.27,
+          "bottom": 19.86
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/reels_hybrid.html",
+        "bbox": {
+          "x": -11.29,
+          "y": -20.27,
+          "width": 1102.57,
+          "height": 1960.13
+        },
+        "firstSeen": 32.5,
+        "lastSeen": 37.5,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          32.5,
+          37.5
+        ]
+      }
+    ],
+    "duration": 45,
+    "samples": [
+      2.5,
+      7.5,
+      12.5,
+      17.5,
+      22.5,
+      27.5,
+      32.5,
+      37.5,
+      42.5,
+      44.967
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 20,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      2.5,
+      12.5,
+      22.5,
+      32.5,
+      42.5
+    ],
+    "checked": 37,
+    "passed": 37
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 360
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

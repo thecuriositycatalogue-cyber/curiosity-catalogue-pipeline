@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="560" viewBox="0 0 460 560">
+  <g transform="">
+    <g transform="translate(36, 28)">
+      <line x1="200" y1="345" x2="162" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="200" y1="345" x2="238" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="200" y1="178" x2="200" y2="345" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 200 215 L 170 282 L 168 338" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 200 215 L 232 282 L 236 338" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="rotate(10 200 178)">
+        <circle cx="200" cy="120" r="58" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="170" y1="98" x2="192" y2="94" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><line x1="208" y1="94" x2="230" y2="98" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 174 114 Q 182 119 190 114" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M 210 114 Q 218 119 226 114" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 182 146 Q 192 140 202 146 Q 212 152 220 145" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </g>
+</svg>

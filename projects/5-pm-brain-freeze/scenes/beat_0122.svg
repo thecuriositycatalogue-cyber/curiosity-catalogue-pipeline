@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <rect x="0" y="0" width="1920" height="1080" fill="#FFFFFF"/>
+  <rect x="0" y="920" width="1920" height="160" fill="#C69C6D"/>
+  <line x1="0" y1="920" x2="1920" y2="920" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="108" y="64" width="146" height="46" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="4"/>
+  <text x="181" y="96" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="900" fill="#000000" text-anchor="middle">ACT 3</text>
+  
+  <g transform="translate(230, 420)">
+    <circle cx="200" cy="120" r="58" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="172" y1="98" x2="192" y2="106" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="228" y1="98" x2="208" y2="106" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="182" cy="115" r="4" fill="#000000"/>
+  <circle cx="218" cy="115" r="4" fill="#000000"/>
+  <path d="M 180 144 Q 190 134 200 144 Q 210 152 220 142" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="178" x2="200" y2="345" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="345" x2="162" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="345" x2="238" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 200 215 L 132 165 L 146 118" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 200 215 L 268 165 L 254 118" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M 650 470 L 870 470 L 870 440 L 940 485 L 870 530 L 870 500 L 650 500 Z" fill="#E53935" stroke="#000000" stroke-width="4" stroke-linejoin="round"/>
+  <g transform="translate(980, 310)">
+  <rect x="0" y="0" width="500" height="290" rx="18" fill="#FFFFFF" stroke="#000000" stroke-width="5"/>
+  <rect x="40" y="75" width="420" height="72" rx="12" fill="#D9D9D9" stroke="#000000" stroke-width="4"/>
+  <rect x="46" y="81" width="375" height="60" rx="8" fill="#E53935"/>
+  <line x1="150" y1="75" x2="150" y2="147" stroke="#000000" stroke-width="3"/>
+  <line x1="260" y1="75" x2="260" y2="147" stroke="#000000" stroke-width="3"/>
+  <line x1="370" y1="75" x2="370" y2="147" stroke="#000000" stroke-width="3"/>
+  <rect x="70" y="185" width="360" height="60" rx="10" fill="#000000"/>
+  <text x="250" y="226" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="900" fill="#FFFFFF" text-anchor="middle">DETOUR</text>
+</g>
+</svg>

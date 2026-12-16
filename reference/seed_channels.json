@@ -1,0 +1,49 @@
+{
+  "niche": "stickman psychology, evolutionary behavior & curiosity-driven science",
+  "min_duration_sec": 180,
+  "outlier_multiplier_threshold": 2.5,
+  "seed_channels": [
+    {
+      "name": "Zenn",
+      "handle": "@zenn_yt",
+      "url": "https://www.youtube.com/@zenn_yt/videos",
+      "search_fallback": "Zenn stickman psychology"
+    },
+    {
+      "name": "PsychDoodle",
+      "handle": "@PsychDoodle",
+      "url": "https://www.youtube.com/@PsychDoodle/videos",
+      "search_fallback": "PsychDoodle"
+    },
+    {
+      "name": "AlmondTheArtist",
+      "handle": "@AlmondTheArtist",
+      "url": "https://www.youtube.com/@AlmondTheArtist/videos",
+      "search_fallback": "AlmondTheArtist"
+    },
+    {
+      "name": "PsychToons",
+      "handle": "@PsychToons",
+      "url": "https://www.youtube.com/@PsychToons/videos",
+      "search_fallback": "PsychToons"
+    },
+    {
+      "name": "Kurzgesagt",
+      "handle": "@kurzgesagt",
+      "url": "https://www.youtube.com/@kurzgesagt/videos",
+      "search_fallback": "Kurzgesagt In a Nutshell"
+    },
+    {
+      "name": "AsapSCIENCE",
+      "handle": "@AsapSCIENCE",
+      "url": "https://www.youtube.com/@AsapSCIENCE/videos",
+      "search_fallback": "AsapSCIENCE"
+    }
+  ],
+  "search_queries": [
+    "stickman psychology",
+    "why your brain",
+    "evolutionary psychology explained",
+    "dark psychology stickman"
+  ]
+}

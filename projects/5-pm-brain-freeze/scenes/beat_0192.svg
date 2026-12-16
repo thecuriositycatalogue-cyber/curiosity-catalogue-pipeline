@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <rect x="0" y="0" width="1920" height="1080" fill="#FFFFFF"/>
+  <rect x="0" y="920" width="1920" height="160" fill="#4CA62B"/>
+  <line x1="0" y1="920" x2="1920" y2="920" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="108" y="64" width="146" height="46" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="4"/>
+  <text x="181" y="96" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="900" fill="#000000" text-anchor="middle">ACT 4</text>
+  
+  <g transform="translate(1280, 420)">
+    <circle cx="200" cy="120" r="58" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="186" cy="112" r="4" fill="#000000"/>
+  <circle cx="222" cy="112" r="4" fill="#000000"/>
+  <path d="M 186 140 Q 204 148 220 138" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="178" x2="200" y2="345" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="345" x2="162" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="345" x2="238" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="215" x2="140" y2="300" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="215" x2="352" y2="195" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="352" y1="195" x2="368" y2="195" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M 1210 470 L 990 470 L 990 440 L 920 485 L 990 530 L 990 500 L 1210 500 Z" fill="#E53935" stroke="#000000" stroke-width="4" stroke-linejoin="round"/>
+  <g transform="translate(470, 275)">
+  <rect x="0" y="0" width="340" height="360" rx="18" fill="#FFFFFF" stroke="#000000" stroke-width="5"/>
+  <path d="M 147 130 L 147 85 A 55 55 0 0 1 257 85 L 257 130" fill="none" stroke="#000000" stroke-width="14" stroke-linecap="round"/>
+  <rect x="85" y="128" width="170" height="135" rx="14" fill="#4CA62B" stroke="#000000" stroke-width="5"/>
+  <circle cx="170" cy="184" r="16" fill="#000000"/>
+  <rect x="162" y="194" width="16" height="34" fill="#000000"/>
+  <rect x="25" y="286" width="290" height="54" rx="10" fill="#000000"/>
+  <text x="170" y="324" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" text-anchor="middle">WALL GONE</text>
+</g>
+</svg>

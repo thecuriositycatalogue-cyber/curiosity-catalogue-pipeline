@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <rect x="0" y="0" width="1920" height="1080" fill="#FFFFFF"/>
+  <rect x="0" y="920" width="1920" height="160" fill="#808080"/>
+  <line x1="0" y1="920" x2="1920" y2="920" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="108" y="64" width="146" height="46" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="4"/>
+  <text x="181" y="96" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="900" fill="#000000" text-anchor="middle">ACT 3</text>
+  
+  <g transform="translate(1280, 420)">
+    <circle cx="200" cy="120" r="58" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="186" cy="112" r="4" fill="#000000"/>
+  <circle cx="222" cy="112" r="4" fill="#000000"/>
+  <path d="M 186 140 Q 204 148 220 138" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="178" x2="200" y2="345" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="345" x2="162" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="345" x2="238" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="215" x2="140" y2="300" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="215" x2="352" y2="195" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="352" y1="195" x2="368" y2="195" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M 1210 470 L 990 470 L 990 440 L 920 485 L 990 530 L 990 500 L 1210 500 Z" fill="#E53935" stroke="#000000" stroke-width="4" stroke-linejoin="round"/>
+  <g transform="translate(410, 280)">
+  <rect x="20" y="15" width="420" height="250" rx="14" fill="#FFFFFF" stroke="#000000" stroke-width="5"/>
+  <rect x="42" y="38" width="376" height="190" fill="#F4F6F9" stroke="#000000" stroke-width="4"/>
+  <!-- Floating messy tabs -->
+  <rect x="65" y="55" width="130" height="44" rx="6" fill="#EDE0A6" stroke="#000000" stroke-width="3"/>
+  <rect x="165" y="95" width="140" height="44" rx="6" fill="#6CA6DC" stroke="#000000" stroke-width="3"/>
+  <rect x="250" y="140" width="145" height="50" rx="6" fill="#E53935" stroke="#000000" stroke-width="3"/>
+  <polygon points="0,275 460,275 430,295 30,295" fill="#D9D9D9" stroke="#000000" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="60" y="305" width="340" height="56" rx="10" fill="#E53935" stroke="#000000" stroke-width="4"/>
+  <text x="230" y="344" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="900" fill="#FFFFFF" text-anchor="middle">20 YEARS</text>
+</g>
+</svg>

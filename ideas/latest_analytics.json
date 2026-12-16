@@ -1,0 +1,62 @@
+{
+  "generated_at_utc": "2026-12-16T22:28:37.779008+00:00",
+  "window_days": 28,
+  "start_date": "2026-11-18",
+  "end_date": "2026-12-16",
+  "channel": {
+    "channel_id": "UCKQABtmrRncSwkhg6zzWkyA",
+    "channel_title": "The Curiosity Catalogue",
+    "subscriber_count": 336,
+    "total_views": 3394,
+    "video_count": 0
+  },
+  "overall": {
+    "views": 2,
+    "estimatedMinutesWatched": 0.0,
+    "averageViewDuration": 19.0,
+    "averageViewPercentage": 3.36,
+    "subscribersGained": 0
+  },
+  "us_audience": {
+    "country": "US",
+    "views": 0,
+    "estimatedMinutesWatched": 0.0,
+    "watch_time_share_pct": 0.0,
+    "views_share_pct": 0.0,
+    "averageViewDuration": 0.0,
+    "averageViewPercentage": 0.0,
+    "subscribersGained": 0
+  },
+  "countries": [],
+  "videos": [
+    {
+      "video_id": "hWhf7qk1kI8",
+      "title": "We Weren't Always Racists ( Here's What Changed It)",
+      "privacy": "private",
+      "views": 1,
+      "estimatedMinutesWatched": 0.0,
+      "averageViewDuration": 30.0,
+      "averageViewPercentage": 4.71,
+      "subscribersGained": 0,
+      "us_views": 0,
+      "us_minutes_watched": 0.0,
+      "us_watch_time_share_pct": 0.0,
+      "us_avg_view_percentage": 0.0
+    },
+    {
+      "video_id": "kb_21ErUaU8",
+      "title": "Why Your Brain Makes You Fall In Love",
+      "privacy": "private",
+      "views": 1,
+      "estimatedMinutesWatched": 0.0,
+      "averageViewDuration": 8.0,
+      "averageViewPercentage": 1.68,
+      "subscribersGained": 0,
+      "us_views": 0,
+      "us_minutes_watched": 0.0,
+      "us_watch_time_share_pct": 0.0,
+      "us_avg_view_percentage": 0.0
+    }
+  ],
+  "focus_video": null
+}

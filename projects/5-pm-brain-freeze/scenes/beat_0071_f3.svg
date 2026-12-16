@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="560" viewBox="0 0 460 560">
+  <g transform="translate(460, 0) scale(-1, 1)">
+    <g transform="translate(30, 20)">
+      <line x1="200" y1="345" x2="162" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="200" y1="345" x2="238" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="200" y1="178" x2="200" y2="345" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="200" y1="215" x2="148" y2="306" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="200" y1="215" x2="312" y2="212" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="rotate(0 200 178)">
+        <circle cx="200" cy="120" r="58" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 172 90 Q 182 82 192 90" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M 208 90 Q 218 82 228 90" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="182" cy="113" r="5" fill="#000000"/><circle cx="218" cy="113" r="5" fill="#000000"/>
+        <path d="M 184 142 Q 200 152 216 142" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </g>
+</svg>

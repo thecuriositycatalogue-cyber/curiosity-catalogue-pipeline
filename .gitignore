@@ -1,0 +1,40 @@
+# Secrets & OAuth credentials
+client_secrets.json
+token.json
+.env
+.env.*
+
+# Virtual environments & Node dependencies
+.venv/
+venv/
+node_modules/
+
+# Heavy rendered outputs, models & intermediate artifacts
+assets/models/
+*.onnx
+*.bin
+output/*.mp4
+output/*.mkv
+output/*.mov
+output/*.wav
+output/.qa_tmp_*/
+projects/*/segments/
+projects/*/scenes_png/
+projects/*/cache/
+projects/*/audio/
+projects/*/video_only.mp4
+projects/*/narration.wav
+projects/*/master_audio.wav
+projects/*/*.tmp.*
+
+# Reference media caches
+reference/videos/
+reference/frames/
+reference/audio/
+reference/.analysis_tmp/
+
+# Python & OS caches
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store

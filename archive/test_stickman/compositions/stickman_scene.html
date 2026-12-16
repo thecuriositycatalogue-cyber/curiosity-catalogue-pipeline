@@ -1,0 +1,784 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      font-family: 'Inter', sans-serif;
+    }
+    #stage-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #frame-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 6px;
+      width: 1920px;
+      background: #2a9d8f;
+      transform-origin: left center;
+    }
+  </style>
+  <div id="root" data-composition-id="stickman_scene" data-width="1920" data-height="1080">
+    <svg id="stage-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="frame-progress" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const svg = document.getElementById("stage-svg");
+      const INK = "#111111";
+      const RED = "#E63946";
+      const TEAL = "#2A9D8F";
+      const BG = "#FFFFFF";
+
+      function clamp01(v) {
+        return Math.max(0, Math.min(1, v));
+      }
+      function lerp(a, b, t) {
+        return a + (b - a) * clamp01(t);
+      }
+      function easeOut(t) {
+        t = clamp01(t);
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function addSvg(tag, attrs, parent) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs || {})) {
+          el.setAttribute(k, String(v));
+        }
+        (parent || svg).appendChild(el);
+        return el;
+      }
+
+      function addText(x, y, text, opts) {
+        const o = opts || {};
+        const el = addSvg("text", {
+          x,
+          y,
+          fill: o.color || INK,
+          "font-family": o.mono ? "Space Mono, monospace" : "Inter, sans-serif",
+          "font-size": o.size || 32,
+          "font-weight": o.weight || 800,
+          "text-anchor": o.anchor || "middle",
+          "dominant-baseline": "central",
+          opacity: o.opacity !== undefined ? o.opacity : 1,
+        });
+        el.textContent = text;
+        return el;
+      }
+
+      function makeStyle(seed, stroke, strokeWidth, fill, fillStyle) {
+        return {
+          seed,
+          roughness: 1.5,
+          bowing: 1.2,
+          stroke: stroke || INK,
+          strokeWidth: strokeWidth || 5,
+          fill: fill || undefined,
+          fillStyle: fillStyle || "hachure",
+          hachureGap: 10,
+          fillWeight: 2,
+          disableMultiStroke: false,
+        };
+      }
+
+      function drawStickman(rc, baseSeed, p) {
+        let s = baseSeed;
+        const hx = p.hx;
+        const hy = p.hy;
+        const hr = p.hr || 46;
+        const sx = p.sx !== undefined ? p.sx : hx;
+        const sy = p.sy !== undefined ? p.sy : hy + hr + 8;
+        const px = p.px !== undefined ? p.px : sx;
+        const py = p.py !== undefined ? p.py : sy + 135;
+
+        // Legs
+        const lKnee = p.lKnee || [px - 26, py + 70];
+        const lFoot = p.lFoot || [px - 42, py + 140];
+        const rKnee = p.rKnee || [px + 26, py + 70];
+        const rFoot = p.rFoot || [px + 42, py + 140];
+
+        if (!p.hideLegs) {
+          svg.appendChild(rc.linearPath([[px, py], lKnee, lFoot], makeStyle(s++, INK, 5.5)));
+          svg.appendChild(rc.linearPath([[px, py], rKnee, rFoot], makeStyle(s++, INK, 5.5)));
+        }
+
+        // Torso
+        svg.appendChild(rc.line(sx, sy, px, py, makeStyle(s++, INK, 6)));
+
+        // Optional tie for Logical CEO
+        if (p.tie) {
+          const tx = lerp(sx, px, 0.15);
+          const ty = lerp(sy, py, 0.15);
+          svg.appendChild(
+            rc.polygon(
+              [
+                [tx - 10, ty],
+                [tx + 10, ty],
+                [tx + 12, ty + 62],
+                [tx, ty + 82],
+                [tx - 12, ty + 62],
+              ],
+              makeStyle(s++, TEAL, 3.5, TEAL, "solid")
+            )
+          );
+        }
+
+        // Arms
+        const shoulderY = lerp(sy, py, 0.12);
+        const shoulderX = lerp(sx, px, 0.12);
+        const lElbow = p.lElbow || [shoulderX - 55, shoulderY + 45];
+        const lHand = p.lHand || [shoulderX - 80, shoulderY + 95];
+        const rElbow = p.rElbow || [shoulderX + 55, shoulderY + 45];
+        const rHand = p.rHand || [shoulderX + 80, shoulderY + 95];
+
+        svg.appendChild(rc.linearPath([[shoulderX, shoulderY], lElbow, lHand], makeStyle(s++, INK, 5.5)));
+        svg.appendChild(rc.linearPath([[shoulderX, shoulderY], rElbow, rHand], makeStyle(s++, INK, 5.5)));
+
+        // Head
+        svg.appendChild(rc.circle(hx, hy, hr * 2, makeStyle(s++, INK, 5.5, BG, "solid")));
+
+        // Eyes
+        const eyeY = hy - 6 + (p.lookY || 0);
+        const eyeDX = 16;
+        const lx = hx - eyeDX + (p.lookX || 0);
+        const rx = hx + eyeDX + (p.lookX || 0);
+        const eyes = p.eyes || "normal";
+
+        if (eyes === "closed") {
+          svg.appendChild(rc.arc(lx, eyeY + 2, 18, 12, 0.1, Math.PI - 0.1, false, makeStyle(s++, INK, 4)));
+          svg.appendChild(rc.arc(rx, eyeY + 2, 18, 12, 0.1, Math.PI - 0.1, false, makeStyle(s++, INK, 4)));
+        } else if (eyes === "wide") {
+          svg.appendChild(rc.circle(lx, eyeY, 20, makeStyle(s++, INK, 3.5, BG, "solid")));
+          svg.appendChild(rc.circle(rx, eyeY, 20, makeStyle(s++, INK, 3.5, BG, "solid")));
+          addSvg("circle", { cx: lx, cy: eyeY, r: 4.5, fill: RED });
+          addSvg("circle", { cx: rx, cy: eyeY, r: 4.5, fill: RED });
+        } else if (eyes === "happy") {
+          svg.appendChild(rc.arc(lx, eyeY + 4, 18, 14, Math.PI + 0.2, Math.PI * 2 - 0.2, false, makeStyle(s++, INK, 4)));
+          svg.appendChild(rc.arc(rx, eyeY + 4, 18, 14, Math.PI + 0.2, Math.PI * 2 - 0.2, false, makeStyle(s++, INK, 4)));
+        } else if (eyes === "stressed") {
+          svg.appendChild(rc.line(lx - 10, eyeY - 12, lx + 8, eyeY - 6, makeStyle(s++, INK, 3.5)));
+          svg.appendChild(rc.line(rx + 10, eyeY - 12, rx - 8, eyeY - 6, makeStyle(s++, INK, 3.5)));
+          addSvg("circle", { cx: lx, cy: eyeY + 2, r: 4.5, fill: INK });
+          addSvg("circle", { cx: rx, cy: eyeY + 2, r: 4.5, fill: INK });
+        } else {
+          addSvg("circle", { cx: lx, cy: eyeY, r: 4.5, fill: INK });
+          addSvg("circle", { cx: rx, cy: eyeY, r: 4.5, fill: INK });
+        }
+
+        // Mouth
+        const my = hy + 18;
+        const mouth = p.mouth || "neutral";
+        if (mouth === "smile") {
+          svg.appendChild(rc.arc(hx, my - 4, 30, 20, 0.2, Math.PI - 0.2, false, makeStyle(s++, INK, 4)));
+        } else if (mouth === "frown" || mouth === "wavy") {
+          svg.appendChild(rc.arc(hx, my + 12, 28, 18, Math.PI + 0.3, Math.PI * 2 - 0.3, false, makeStyle(s++, INK, 4)));
+        } else if (mouth === "ooh") {
+          svg.appendChild(rc.ellipse(hx, my + 2, 16, 22, makeStyle(s++, INK, 4)));
+        } else {
+          svg.appendChild(rc.line(hx - 12, my, hx + 12, my, makeStyle(s++, INK, 4)));
+        }
+      }
+
+      function drawBed(rc, s, x, y, w) {
+        // Bed frame
+        svg.appendChild(rc.line(x, y, x, y + 150, makeStyle(s++, INK, 6)));
+        svg.appendChild(rc.line(x, y + 95, x + w, y + 95, makeStyle(s++, INK, 6)));
+        svg.appendChild(rc.line(x + w, y + 40, x + w, y + 150, makeStyle(s++, INK, 6)));
+        // Pillow
+        svg.appendChild(rc.rectangle(x + 16, y + 45, 115, 46, makeStyle(s++, TEAL, 4, "#E6F4F1", "solid")));
+      }
+
+      function drawBrainOutline(rc, s, cx, cy, scale, accentColor) {
+        const sc = scale || 1;
+        const pts = [
+          [cx - 110 * sc, cy + 20 * sc],
+          [cx - 125 * sc, cy - 35 * sc],
+          [cx - 85 * sc, cy - 90 * sc],
+          [cx - 15 * sc, cy - 105 * sc],
+          [cx + 60 * sc, cy - 95 * sc],
+          [cx + 115 * sc, cy - 50 * sc],
+          [cx + 120 * sc, cy + 15 * sc],
+          [cx + 75 * sc, cy + 65 * sc],
+          [cx + 10 * sc, cy + 60 * sc],
+          [cx - 55 * sc, cy + 65 * sc],
+        ];
+        svg.appendChild(rc.curve([...pts, pts[0]], makeStyle(s++, accentColor || INK, 5.5, BG, "solid")));
+        svg.appendChild(rc.curve([[cx - 10 * sc, cy - 95 * sc], [cx - 5 * sc, cy - 20 * sc], [cx + 5 * sc, cy + 50 * sc]], makeStyle(s++, INK, 3.5)));
+      }
+
+      function drawTag(rc, s, cx, cy, w, h, text, borderColor, textColor, fill) {
+        svg.appendChild(rc.rectangle(cx - w / 2, cy - h / 2, w, h, makeStyle(s++, borderColor || INK, 4.5, fill || BG, "solid")));
+        addText(cx, cy, text, { color: textColor || borderColor || INK, size: 30, weight: 800, mono: true });
+      }
+
+      function renderAt(t) {
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        const rc = rough.svg(svg);
+        const boil = Math.floor(t * 12) * 137;
+        let s = boil + 1;
+
+        // Subtle hand-drawn ground/baseline across scenes (except bed scenes where bed sits on it)
+        const floorY = 740;
+
+        // Top subtle header badge
+        addText(960, 56, "WHY YOUR BRAIN OVERTHINKS AT NIGHT", {
+          color: "#666666",
+          size: 22,
+          weight: 700,
+          mono: true,
+        });
+
+        // Beat 0: 0.0 - 3.5s ("Ever lie in bed completely exhausted...")
+        if (t < 3.5) {
+          const p = easeOut(t / 0.8);
+          svg.appendChild(rc.line(300, floorY, 1620, floorY, makeStyle(s++, INK, 4)));
+          drawBed(rc, s + 10, 560, 590, 760);
+          // Crescent moon
+          svg.appendChild(rc.arc(1460, 210, 110, 110, 0.5, 4.8, false, makeStyle(s++, TEAL, 5)));
+          svg.appendChild(rc.arc(1485, 195, 85, 85, 0.7, 4.6, false, makeStyle(s++, TEAL, 4)));
+          // Lying stickman
+          const breath = Math.sin(t * 3) * 4;
+          drawStickman(rc, s + 30, {
+            hx: 650,
+            hy: 590,
+            hr: 42,
+            sx: 695,
+            sy: 615,
+            px: 1020,
+            py: 645,
+            hideLegs: true,
+            lElbow: [740, 645 + breath],
+            lHand: [780, 655 + breath],
+            rElbow: [750, 600 + breath],
+            rHand: [790, 625 + breath],
+            eyes: "closed",
+            mouth: "neutral",
+          });
+          // Blanket over torso/legs
+          svg.appendChild(rc.rectangle(760, 585 + breath * 0.5, 520, 98, makeStyle(s + 50, TEAL, 5, "#E6F4F1", "solid")));
+          // Floating Zzz
+          const zShift = (t * 24) % 45;
+          addText(720, 490 - zShift, "Z", { color: TEAL, size: 42, opacity: p });
+          addText(770, 435 - zShift, "z", { color: TEAL, size: 32, opacity: p * 0.8 });
+          addText(810, 390 - zShift, "z", { color: TEAL, size: 24, opacity: p * 0.6 });
+          drawTag(rc, s + 70, 960, 210, 420, 68, "11:45 PM · EXHAUSTED", INK, INK);
+        }
+
+        // Beat 1: 3.5 - 8.9s ("only for your brain to suddenly start replaying every awkward thing you said back in 2016?")
+        else if (t < 8.9) {
+          const lt = t - 3.5;
+          const pop = easeOut(lt / 0.35);
+          svg.appendChild(rc.line(300, floorY, 1620, floorY, makeStyle(s++, INK, 4)));
+          drawBed(rc, s + 10, 440, 590, 740);
+          // Bolt-upright stickman
+          const shake = Math.sin(lt * 22) * 4;
+          drawStickman(rc, s + 30, {
+            hx: 560 + shake,
+            hy: lerp(580, 415, pop),
+            hr: 44,
+            sx: 565 + shake * 0.5,
+            sy: lerp(610, 468, pop),
+            px: 615,
+            py: 645,
+            hideLegs: true,
+            lElbow: [475, 445],
+            lHand: [512, 405],
+            rElbow: [655, 445],
+            rHand: [608, 405],
+            eyes: "wide",
+            mouth: "ooh",
+          });
+          svg.appendChild(rc.rectangle(620, 585, 520, 98, makeStyle(s + 50, TEAL, 5, "#E6F4F1", "solid")));
+          // Red shock lines
+          svg.appendChild(rc.line(485, 345, 450, 310, makeStyle(s + 60, RED, 5)));
+          svg.appendChild(rc.line(560, 325, 560, 280, makeStyle(s + 61, RED, 5)));
+          svg.appendChild(rc.line(635, 345, 670, 310, makeStyle(s + 62, RED, 5)));
+          // Red thought cloud with 2016 memory
+          const cloudY = 290 + Math.sin(lt * 5) * 6;
+          svg.appendChild(rc.circle(720, 390, 24, makeStyle(s + 65, RED, 4, BG, "solid")));
+          svg.appendChild(rc.circle(775, 355, 36, makeStyle(s + 66, RED, 4, BG, "solid")));
+          svg.appendChild(rc.ellipse(1150, cloudY, 560, 210, makeStyle(s + 68, RED, 5.5, "#FFF5F5", "solid")));
+          addText(1150, cloudY - 42, "◀◀ REPLAY: 2016", { color: RED, size: 30, mono: true });
+          addText(1150, cloudY + 20, '"Waiter: Enjoy your meal!"', { color: INK, size: 28 });
+          addText(1150, cloudY + 62, 'You: "Thanks, you too!!"', { color: RED, size: 32, weight: 900 });
+        }
+
+        // Beat 2: 8.9 - 11.1s ("It isn't actually broken.")
+        else if (t < 11.1) {
+          const lt = t - 8.9;
+          const pop = easeOut(lt / 0.35);
+          svg.appendChild(rc.line(300, floorY, 1620, floorY, makeStyle(s++, INK, 4)));
+          // Standing stickman pointing to brain diagram
+          drawStickman(rc, s + 20, {
+            hx: 640,
+            hy: 420,
+            sx: 640,
+            sy: 472,
+            px: 640,
+            py: 605,
+            lElbow: [590, 535],
+            lHand: [575, 590],
+            rElbow: [740, 470],
+            rHand: [835, 425],
+            lKnee: [615, 670],
+            lFoot: [595, 740],
+            rKnee: [665, 670],
+            rFoot: [685, 740],
+            eyes: "happy",
+            mouth: "smile",
+          });
+          // Easel & Brain
+          svg.appendChild(rc.line(1010, 560, 960, 740, makeStyle(s + 40, INK, 5)));
+          svg.appendChild(rc.line(1250, 560, 1300, 740, makeStyle(s + 41, INK, 5)));
+          svg.appendChild(rc.rectangle(940, 240, 380, 320, makeStyle(s + 42, INK, 5, BG, "solid")));
+          drawBrainOutline(rc, s + 50, 1130, 390, 1.0, TEAL);
+          if (pop > 0.3) {
+            drawTag(rc, s + 70, 1130, 595, 340, 68, "✓ NOT BROKEN", TEAL, TEAL, "#E6F4F1");
+          }
+        }
+
+        // Beat 3: 11.1 - 15.3s ("During the day, noise, screens, and constant tasks...")
+        else if (t < 15.3) {
+          const lt = t - 11.1;
+          svg.appendChild(rc.line(280, floorY, 1640, floorY, makeStyle(s++, INK, 4)));
+          // Desk
+          svg.appendChild(rc.rectangle(700, 540, 520, 26, makeStyle(s + 10, INK, 5, "#F3F4F6", "solid")));
+          svg.appendChild(rc.line(740, 566, 740, 740, makeStyle(s + 11, INK, 5)));
+          svg.appendChild(rc.line(1180, 566, 1180, 740, makeStyle(s + 12, INK, 5)));
+          // Stickman typing fast
+          const bob = Math.sin(lt * 14) * 5;
+          drawStickman(rc, s + 20, {
+            hx: 960,
+            hy: 390 + bob * 0.4,
+            sx: 960,
+            sy: 444 + bob * 0.4,
+            px: 960,
+            py: 540,
+            hideLegs: true,
+            lElbow: [895, 505],
+            lHand: [870, 535 + bob],
+            rElbow: [1025, 505],
+            rHand: [1050, 535 - bob],
+            eyes: "normal",
+            mouth: "neutral",
+          });
+          // Laptop on desk
+          svg.appendChild(rc.polygon([[890, 540], [1030, 540], [1055, 455], [915, 455]], makeStyle(s + 40, TEAL, 4.5, "#E6F4F1", "solid")));
+          // Orbiting daytime distractions
+          const float1 = Math.sin(lt * 4) * 12;
+          const float2 = Math.cos(lt * 4.5) * 12;
+          drawTag(rc, s + 50, 540, 320 + float1, 250, 86, "🔊 NOISE", INK, INK);
+          drawTag(rc, s + 55, 960, 220 + float2, 270, 86, "📱 SCREENS", TEAL, TEAL);
+          drawTag(rc, s + 60, 1380, 320 - float1, 270, 86, "☑ TASKS", TEAL, TEAL);
+          drawTag(rc, s + 65, 960, 130, 360, 56, "DAYTIME MODE: BUSY", TEAL, TEAL, "#E6F4F1");
+        }
+
+        // Beat 4: 15.3 - 19.7s ("keep your prefrontal cortex, the brain's logical CEO, busy.")
+        else if (t < 19.7) {
+          const lt = t - 15.3;
+          svg.appendChild(rc.line(280, floorY, 1640, floorY, makeStyle(s++, INK, 4)));
+          // Executive Desk
+          svg.appendChild(rc.rectangle(660, 550, 600, 190, makeStyle(s + 10, INK, 5, BG, "solid")));
+          addText(960, 645, "PREFRONTAL CORTEX · CEO", { color: TEAL, size: 28, mono: true });
+          // CEO Stickman with Teal Tie juggling clipboards
+          const armL = Math.sin(lt * 6) * 28;
+          const armR = Math.cos(lt * 6) * 28;
+          drawStickman(rc, s + 20, {
+            hx: 960,
+            hy: 350,
+            sx: 960,
+            sy: 404,
+            px: 960,
+            py: 550,
+            hideLegs: true,
+            tie: true,
+            lElbow: [860, 440 + armL * 0.5],
+            lHand: [805, 390 + armL],
+            rElbow: [1060, 440 + armR * 0.5],
+            rHand: [1115, 390 + armR],
+            eyes: "happy",
+            mouth: "smile",
+          });
+          // Juggling task cards cleanly above CEO head
+          const cards = ["LOGIC", "FOCUS", "PLAN"];
+          cards.forEach((label, idx) => {
+            const ang = lt * 3.2 + (idx * Math.PI * 2) / 3;
+            const cx = 960 + Math.cos(ang) * 230;
+            const cy = 205 + Math.sin(ang) * 48;
+            drawTag(rc, s + 40 + idx * 5, cx, cy, 150, 58, label, TEAL, INK, "#E6F4F1");
+          });
+        }
+
+        // Beat 5: 19.7 - 23.5s ("The moment the lights go out and external stimulation drops,")
+        else if (t < 23.5) {
+          const lt = t - 19.7;
+          const pulled = lt > 1.2;
+          svg.appendChild(rc.line(280, floorY, 1640, floorY, makeStyle(s++, INK, 4)));
+          // Ceiling light bulb + pull cord
+          svg.appendChild(rc.line(1080, 90, 1080, 230, makeStyle(s + 10, INK, 5)));
+          const bulbFill = pulled ? "#D1D5DB" : "#FFE066";
+          svg.appendChild(rc.circle(1080, 265, 70, makeStyle(s + 11, INK, 5, bulbFill, "solid")));
+          const cordPull = pulled ? 35 : 0;
+          svg.appendChild(rc.line(1040, 285, 1040, 415 + cordPull, makeStyle(s + 12, INK, 3.5)));
+          svg.appendChild(rc.circle(1040, 425 + cordPull, 16, makeStyle(s + 13, RED, 4, RED, "solid")));
+          if (pulled) {
+            addText(1185, 265, "CLICK!", { color: RED, size: 36, mono: true });
+            svg.appendChild(rc.line(1130, 230, 1160, 210, makeStyle(s + 15, RED, 4)));
+            svg.appendChild(rc.line(1135, 300, 1165, 315, makeStyle(s + 16, RED, 4)));
+          }
+          // Stickman reaching up to pull cord
+          drawStickman(rc, s + 20, {
+            hx: 920,
+            hy: 420,
+            sx: 920,
+            sy: 472,
+            px: 920,
+            py: 605,
+            lElbow: [870, 535],
+            lHand: [860, 590],
+            rElbow: [985, 455],
+            rHand: [1035, 425 + cordPull],
+            lKnee: [895, 670],
+            lFoot: [875, 740],
+            rKnee: [945, 670],
+            rFoot: [965, 740],
+            eyes: pulled ? "wide" : "normal",
+            mouth: "neutral",
+          });
+          const fadeOut = clamp01(1 - lt / 2.2);
+          if (fadeOut > 0.08) {
+            addText(520, 320 + lt * 40, "NOISE...", { color: "#888888", size: 30, opacity: fadeOut });
+            addText(1380, 340 + lt * 40, "SCREENS...", { color: "#888888", size: 30, opacity: fadeOut });
+          }
+          drawTag(rc, s + 50, 560, 165, 440, 62, pulled ? "STIMULATION: ZERO" : "LIGHTS GOING OUT...", pulled ? RED : INK, pulled ? RED : INK);
+        }
+
+        // Beat 6: 23.5 - 26.6s ("your brain flips into its Default Mode Network,")
+        else if (t < 26.6) {
+          const lt = t - 23.5;
+          const flip = easeOut(lt / 0.6);
+          // Toggle switch on top
+          svg.appendChild(rc.rectangle(760, 145, 400, 95, makeStyle(s + 10, INK, 5, BG, "solid")));
+          const knobX = lerp(820, 1100, flip);
+          svg.appendChild(rc.circle(knobX, 192, 68, makeStyle(s + 11, flip > 0.5 ? RED : TEAL, 5, flip > 0.5 ? RED : TEAL, "solid")));
+          addText(610, 192, "TASK MODE", { color: flip > 0.5 ? "#999999" : TEAL, size: 28, mono: true });
+          addText(1355, 192, "DEFAULT MODE", { color: flip > 0.5 ? RED : "#999999", size: 28, mono: true });
+
+          // Brain with glowing interconnected network nodes
+          drawBrainOutline(rc, s + 20, 960, 520, 2.0, flip > 0.5 ? RED : INK);
+          const nodes = [
+            [820, 470],
+            [940, 390],
+            [1090, 440],
+            [890, 560],
+            [1040, 575],
+            [965, 490],
+          ];
+          for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+              if ((i + j) % 2 === 0 || j === 5) {
+                svg.appendChild(rc.line(nodes[i][0], nodes[i][1], nodes[j][0], nodes[j][1], makeStyle(s + 30 + i * 7 + j, RED, 3.5)));
+              }
+            }
+          }
+          nodes.forEach((n, idx) => {
+            const pulse = 30 + Math.sin(lt * 8 + idx) * 6;
+            svg.appendChild(rc.circle(n[0], n[1], pulse, makeStyle(s + 80 + idx, RED, 4, "#FFE5E5", "solid")));
+          });
+          addText(960, 745, "DEFAULT MODE NETWORK: ACTIVE", { color: RED, size: 32, mono: true });
+        }
+
+        // Beat 7: 26.6 - 30.4s ("like an overeager intern reviewing every open browser tab.")
+        else if (t < 30.4) {
+          const lt = t - 26.6;
+          svg.appendChild(rc.line(280, floorY, 1640, floorY, makeStyle(s++, INK, 4)));
+          // Cascading browser tabs on right
+          const tabs = [
+            { x: 1080, y: 240, title: "TAB 1: 2016 CRINGE" },
+            { x: 1130, y: 345, title: "TAB 2: UNSENT EMAIL!" },
+            { x: 1090, y: 450, title: "TAB 3: LOCKED DOOR?" },
+            { x: 1150, y: 555, title: "TAB 4: 3AM WORRIES" },
+          ];
+          tabs.forEach((tb, idx) => {
+            const popT = clamp01((lt - idx * 0.35) / 0.3);
+            if (popT > 0) {
+              const jitter = Math.sin(lt * 10 + idx) * 6;
+              svg.appendChild(rc.rectangle(tb.x, tb.y + jitter, 460, 92, makeStyle(s + 10 + idx * 4, RED, 4.5, "#FFF5F5", "solid")));
+              addText(tb.x + 230, tb.y + 46 + jitter, tb.title, { color: INK, size: 25, mono: true });
+              addText(tb.x + 425, tb.y + 20 + jitter, "!", { color: RED, size: 30, weight: 900 });
+            }
+          });
+          // Frantic mini-intern stickman running
+          const runX = 640 + Math.sin(lt * 7) * 85;
+          const swing = Math.sin(lt * 18) * 35;
+          drawStickman(rc, s + 40, {
+            hx: runX,
+            hy: 430,
+            sx: runX - 15,
+            sy: 482,
+            px: runX - 30,
+            py: 605,
+            lElbow: [runX - 65, 520 + swing],
+            lHand: [runX - 95, 490 + swing],
+            rElbow: [runX + 55, 505 - swing],
+            rHand: [runX + 105, 475 - swing],
+            lKnee: [runX - 50 + swing, 675],
+            lFoot: [runX - 75 + swing, 740],
+            rKnee: [runX + 10 - swing, 675],
+            rFoot: [runX + 35 - swing, 740],
+            eyes: "wide",
+            mouth: "ooh",
+          });
+          drawTag(rc, s + 60, 620, 210, 340, 64, "OVEREAGER INTERN", RED, RED);
+        }
+
+        // Beat 8: 30.4 - 34.1s ("Meanwhile, your rational filter slowly powers down")
+        else if (t < 34.1) {
+          const lt = t - 30.4;
+          const drain = clamp01(lt / 2.8);
+          svg.appendChild(rc.line(280, floorY, 1640, floorY, makeStyle(s++, INK, 4)));
+          // Slumped CEO at desk
+          svg.appendChild(rc.rectangle(460, 560, 520, 180, makeStyle(s + 10, INK, 5, BG, "solid")));
+          addText(720, 650, "RATIONAL FILTER", { color: "#777777", size: 28, mono: true });
+          // Sleeping head on desk
+          drawStickman(rc, s + 20, {
+            hx: 750,
+            hy: 515,
+            hr: 42,
+            sx: 640,
+            sy: 525,
+            px: 560,
+            py: 560,
+            hideLegs: true,
+            tie: true,
+            lElbow: [680, 545],
+            lHand: [720, 555],
+            rElbow: [770, 545],
+            rHand: [810, 555],
+            eyes: "closed",
+            mouth: "neutral",
+          });
+          addText(825, 455, "z z", { color: "#888888", size: 30 });
+          // Battery draining on right
+          svg.appendChild(rc.rectangle(1150, 280, 360, 170, makeStyle(s + 40, INK, 5.5, BG, "solid")));
+          svg.appendChild(rc.rectangle(1510, 330, 28, 70, makeStyle(s + 41, INK, 5, INK, "solid")));
+          const chargeW = lerp(320, 48, drain);
+          const batColor = drain > 0.5 ? RED : TEAL;
+          svg.appendChild(rc.rectangle(1168, 298, chargeW, 134, makeStyle(s + 42, batColor, 3, batColor, "solid")));
+          addText(1330, 515, drain > 0.5 ? "POWER: 10% (OFFLINE)" : "POWERING DOWN...", { color: RED, size: 30, mono: true });
+        }
+
+        // Beat 9: 34.1 - 40.2s ("while your amygdala, the built-in alarm bell, flags unfinished problems as urgent survival threats.")
+        else if (t < 40.2) {
+          const lt = t - 34.1;
+          const ring = Math.sin(lt * 32) * 14;
+          svg.appendChild(rc.line(280, floorY, 1640, floorY, makeStyle(s++, INK, 4)));
+          // Giant Red Alarm Bell
+          const bx = 960 + ring * 0.6;
+          const by = 290;
+          svg.appendChild(rc.arc(bx, by + 35, 220, 220, Math.PI, Math.PI * 2, true, makeStyle(s + 10, RED, 6, "#FFE5E5", "solid")));
+          svg.appendChild(rc.line(bx - 125, by + 35, bx + 125, by + 35, makeStyle(s + 11, RED, 6)));
+          svg.appendChild(rc.circle(bx + ring * 0.8, by + 55, 34, makeStyle(s + 12, RED, 5, RED, "solid")));
+          // Ringing arcs
+          svg.appendChild(rc.arc(bx - 145, by - 10, 70, 90, 2.2, 4.1, false, makeStyle(s + 13, RED, 4.5)));
+          svg.appendChild(rc.arc(bx + 145, by - 10, 70, 90, -0.9, 1.0, false, makeStyle(s + 14, RED, 4.5)));
+          addText(960, 145, "AMYGDALA · ALARM BELL", { color: RED, size: 30, mono: true });
+
+          // Crouching nervous stickman on left
+          drawStickman(rc, s + 25, {
+            hx: 560,
+            hy: 485,
+            sx: 550,
+            sy: 535,
+            px: 535,
+            py: 645,
+            lElbow: [605, 515],
+            lHand: [625, 480],
+            rElbow: [625, 545],
+            rHand: [645, 515],
+            lKnee: [495, 690],
+            lFoot: [480, 740],
+            rKnee: [575, 690],
+            rFoot: [590, 740],
+            eyes: "stressed",
+            mouth: "frown",
+          });
+
+          // Sticky note stamped URGENT THREAT
+          svg.appendChild(rc.rectangle(1180, 455, 340, 210, makeStyle(s + 40, INK, 4.5, "#FFFDF0", "solid")));
+          addText(1350, 515, '"Reply to email"', { color: INK, size: 28 });
+          if (lt > 1.8) {
+            drawTag(rc, s + 50, 1350, 595, 310, 72, "URGENT THREAT!", RED, RED, "#FFE5E5");
+          }
+        }
+
+        // Beat 10: 40.2 - 46.7s ("Worse, your brain mistakes worrying for problem-solving, spinning endless what-ifs just to feel prepared.")
+        else if (t < 46.7) {
+          const lt = t - 40.2;
+          svg.appendChild(rc.line(280, floorY, 1640, floorY, makeStyle(s++, INK, 4)));
+          // Spinning circular arrow loop around stickman
+          const cx = 960;
+          const cy = 415;
+          const rot = lt * 2.2;
+          svg.appendChild(rc.circle(cx, cy, 350, makeStyle(s + 10, RED, 5)));
+          const labels = ["WHAT IF?", "WORRY!", "WHAT IF?"];
+          labels.forEach((lbl, idx) => {
+            const a = rot + (idx * Math.PI * 2) / 3;
+            const tx = cx + Math.cos(a) * 285;
+            const ty = cy + Math.sin(a) * 235;
+            drawTag(rc, s + 20 + idx * 4, tx, ty, 175, 56, lbl, RED, RED, "#FFF5F5");
+          });
+          // Stickman running inside the loop going nowhere
+          const leg = Math.sin(lt * 20) * 34;
+          drawStickman(rc, s + 40, {
+            hx: cx + 10,
+            hy: 350,
+            sx: cx,
+            sy: 402,
+            px: cx - 12,
+            py: 500,
+            lElbow: [cx - 45, 440 + leg * 0.5],
+            lHand: [cx - 75, 415 + leg * 0.5],
+            rElbow: [cx + 50, 440 - leg * 0.5],
+            rHand: [cx + 80, 415 - leg * 0.5],
+            lKnee: [cx - 28 + leg, 545],
+            lFoot: [cx - 45 + leg, 585],
+            rKnee: [cx + 22 - leg, 545],
+            rFoot: [cx + 40 - leg, 585],
+            eyes: "stressed",
+            mouth: "ooh",
+          });
+          drawTag(rc, s + 60, 1490, 260, 340, 74, "SOLVED: 0%", RED, RED);
+        }
+
+        // Beat 11: 46.7 - 51.3s ("Want to break the loop? Offload those thoughts onto paper right before bed.")
+        else if (t < 51.3) {
+          const lt = t - 46.7;
+          const cut = easeOut(lt / 0.7);
+          svg.appendChild(rc.line(280, floorY, 1640, floorY, makeStyle(s++, INK, 4)));
+          // Broken red loop on left
+          if (lt < 1.6) {
+            svg.appendChild(rc.arc(520, 440, 260, 260, 0.4, Math.PI * 1.7, false, makeStyle(s + 10, RED, 5)));
+            svg.appendChild(rc.line(520 - 30 * cut, 290, 520 + 30 * cut, 590, makeStyle(s + 11, TEAL, 7)));
+          }
+          // Stickman holding giant teal pencil writing on notepad
+          const writeBob = Math.sin(lt * 12) * 8;
+          drawStickman(rc, s + 20, {
+            hx: 660,
+            hy: 420,
+            sx: 660,
+            sy: 472,
+            px: 660,
+            py: 605,
+            lElbow: [610, 535],
+            lHand: [595, 590],
+            rElbow: [740, 515],
+            rHand: [835, 490 + writeBob],
+            lKnee: [635, 670],
+            lFoot: [615, 740],
+            rKnee: [685, 670],
+            rFoot: [705, 740],
+            eyes: "happy",
+            mouth: "smile",
+          });
+          // Teal pencil
+          svg.appendChild(rc.line(835, 490 + writeBob, 1020, 420 + writeBob * 0.5, makeStyle(s + 30, TEAL, 10)));
+          svg.appendChild(rc.line(1020, 420 + writeBob * 0.5, 1042, 410 + writeBob * 0.5, makeStyle(s + 31, INK, 6)));
+
+          // Notepad with neat teal bullet list
+          svg.appendChild(rc.rectangle(1030, 250, 420, 450, makeStyle(s + 40, INK, 5.5, BG, "solid")));
+          svg.appendChild(rc.line(1030, 320, 1450, 320, makeStyle(s + 41, TEAL, 4)));
+          addText(1240, 285, "BRAIN DUMP LIST", { color: TEAL, size: 28, mono: true });
+          const items = ["1. Reply tomorrow", "2. Check door once", "3. Sleep now ✓"];
+          items.forEach((it, idx) => {
+            if (lt > 0.7 + idx * 0.7) {
+              addText(1070, 395 + idx * 85, it, { color: INK, size: 28, anchor: "start" });
+              svg.appendChild(rc.line(1070, 422 + idx * 85, 1390, 422 + idx * 85, makeStyle(s + 50 + idx, TEAL, 3)));
+            }
+          });
+        }
+
+        // Beat 12: 51.3 - 56.2s ("Once your brain sees them safely stored, the alarm finally quiets down.")
+        else if (t < 56.2) {
+          const lt = t - 51.3;
+          const calm = easeOut(lt / 1.0);
+          svg.appendChild(rc.line(280, floorY, 1640, floorY, makeStyle(s++, INK, 4)));
+          // Safely stored notepad on left
+          svg.appendChild(rc.rectangle(460, 290, 340, 390, makeStyle(s + 10, TEAL, 5, "#E6F4F1", "solid")));
+          addText(630, 360, "SAFELY STORED", { color: TEAL, size: 28, mono: true });
+          svg.appendChild(rc.circle(630, 500, 110, makeStyle(s + 12, TEAL, 5, BG, "solid")));
+          svg.appendChild(rc.linearPath([[595, 500], [620, 528], [668, 472]], makeStyle(s + 13, TEAL, 7)));
+
+          // Smiling calm Brain in center
+          drawBrainOutline(rc, s + 25, 1020, 470, 1.25, TEAL);
+          svg.appendChild(rc.arc(980, 445, 22, 14, Math.PI + 0.2, Math.PI * 2 - 0.2, false, makeStyle(s + 30, INK, 4)));
+          svg.appendChild(rc.arc(1060, 445, 22, 14, Math.PI + 0.2, Math.PI * 2 - 0.2, false, makeStyle(s + 31, INK, 4)));
+          svg.appendChild(rc.arc(1020, 480, 40, 24, 0.2, Math.PI - 0.2, false, makeStyle(s + 32, INK, 4)));
+
+          // Shrinking / quiet alarm bell on right
+          const bellScale = lerp(1.0, 0.65, calm);
+          svg.appendChild(rc.arc(1400, 460, 140 * bellScale, 140 * bellScale, Math.PI, Math.PI * 2, true, makeStyle(s + 40, "#888888", 4, "#F3F4F6", "solid")));
+          svg.appendChild(rc.line(1400 - 75 * bellScale, 460, 1400 + 75 * bellScale, 460, makeStyle(s + 41, "#888888", 4)));
+          addText(1400, 535, "ALARM: QUIET", { color: TEAL, size: 26, mono: true });
+        }
+
+        // Beat 13: 56.2 - 60.0s (Peaceful sleep outro)
+        else {
+          const lt = t - 56.2;
+          const p = easeOut(lt / 0.6);
+          svg.appendChild(rc.line(300, floorY, 1620, floorY, makeStyle(s++, INK, 4)));
+          drawBed(rc, s + 10, 560, 590, 760);
+          svg.appendChild(rc.arc(1460, 210, 110, 110, 0.5, 4.8, false, makeStyle(s + 15, TEAL, 5)));
+          svg.appendChild(rc.arc(1485, 195, 85, 85, 0.7, 4.6, false, makeStyle(s + 16, TEAL, 4)));
+          const breath = Math.sin(t * 2.4) * 3;
+          drawStickman(rc, s + 30, {
+            hx: 650,
+            hy: 590,
+            hr: 42,
+            sx: 695,
+            sy: 615,
+            px: 1020,
+            py: 645,
+            hideLegs: true,
+            lElbow: [740, 645 + breath],
+            lHand: [780, 655 + breath],
+            rElbow: [750, 600 + breath],
+            rHand: [790, 625 + breath],
+            eyes: "happy",
+            mouth: "smile",
+          });
+          svg.appendChild(rc.rectangle(760, 585 + breath * 0.5, 520, 98, makeStyle(s + 50, TEAL, 5, "#E6F4F1", "solid")));
+          const zShift = (lt * 20) % 40;
+          addText(720, 485 - zShift, "Z", { color: TEAL, size: 42 });
+          addText(770, 430 - zShift, "z", { color: TEAL, size: 32 });
+          drawTag(rc, s + 70, 960, 210, 540, 76, "WRITE IT DOWN. SLEEP BETTER.", TEAL, INK, "#E6F4F1");
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(
+        "#frame-progress",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 60, ease: "none" },
+        0
+      );
+      window.__timelines = window.__timelines || {};
+      window.__timelines["stickman_scene"] = tl;
+
+      window.addEventListener("hf-seek", function (e) {
+        if (e && e.detail && typeof e.detail.time === "number") {
+          renderAt(e.detail.time);
+        }
+      });
+
+      renderAt(0);
+    })();
+  </script>
+</template>

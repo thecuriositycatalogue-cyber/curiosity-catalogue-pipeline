@@ -1,0 +1,293 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: 'Archivo Black', 'Nunito', 'Inter', sans-serif;
+    }
+    .scene-clip {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .scene-bg {
+      position: absolute;
+      inset: 0;
+    }
+    .scene-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+    }
+    .scene-img {
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+      display: block;
+    }
+    .top-header-clip {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      top: 245px;
+      text-align: center;
+      z-index: 20;
+    }
+    .top-header-inner {
+      display: inline-block;
+      font-family: 'Archivo Black', 'Inter', sans-serif;
+      font-weight: 900;
+      font-size: 62px;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      -webkit-text-stroke: 12px #000000;
+      paint-order: stroke fill;
+    }
+    .pill-clip {
+      position: absolute;
+      z-index: 25;
+    }
+    .pill-inner {
+      display: inline-block;
+      padding: 14px 26px;
+      border: 4px solid #000000;
+      border-radius: 16px;
+      font-family: 'Archivo Black', 'Nunito', sans-serif;
+      font-weight: 900;
+      font-size: 32px;
+      line-height: 1.15;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .pointer-svg {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      pointer-events: none;
+      z-index: 24;
+    }
+    .scanner-frame-clip {
+      position: absolute;
+      left: 150px;
+      top: 470px;
+      width: 780px;
+      height: 820px;
+      z-index: 22;
+      pointer-events: none;
+    }
+    .scanner-frame-box {
+      width: 100%;
+      height: 100%;
+      border: 8px solid #22d3ee;
+      border-radius: 28px;
+      box-sizing: border-box;
+      position: relative;
+      overflow: hidden;
+    }
+    .scanner-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 8px;
+      background: #22d3ee;
+      border-top: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+    }
+    .disco-beams {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+  </style>
+
+  <div id="root" data-composition-id="reels_hybrid" data-width="1080" data-height="1920">
+    <!-- Scene 1: 0.0 - 8.0s (Boy + Mirror) -->
+    <div id="sc1" class="clip scene-clip" data-start="0" data-duration="8.0" data-track-index="1">
+      <div class="scene-bg" style="background: #F6C85F" data-layout-ignore></div>
+      <div id="sc1-stage" class="scene-stage">
+        <img id="sc1-img" class="scene-img" src="assets/shorts_scenes/scene1_mirror.jpg" alt="Boy checking tongue in mirror" data-layout-ignore />
+      </div>
+    </div>
+    <div id="hdr1" class="clip top-header-clip" data-start="0.05" data-duration="7.9" data-track-index="2" data-layout-allow-safe-zone>
+      <div id="hdr1-inner" class="top-header-inner" style="color: #FFFFFF">CHECK YOUR TONGUE!</div>
+    </div>
+    <div id="tag-s1" class="clip pill-clip" style="left: 590px; top: 520px" data-start="4.2" data-duration="3.75" data-track-index="2">
+      <div id="tag-s1-inner" class="pill-inner" style="background: #FACC15; color: #D62828">HEALTH TOOL!</div>
+    </div>
+
+    <!-- Scene 2: 8.0 - 14.92s (Tongue Mascot) -->
+    <div id="sc2" class="clip scene-clip" data-start="8.0" data-duration="6.92" data-track-index="1">
+      <div class="scene-bg" style="background: #4A1936" data-layout-ignore></div>
+      <div id="sc2-stage" class="scene-stage">
+        <img id="sc2-img" class="scene-img" src="assets/shorts_scenes/scene2_mascot.jpg" alt="Jihva Pariksha tongue mascot" data-layout-ignore />
+      </div>
+    </div>
+    <div id="hdr2" class="clip top-header-clip" data-start="8.05" data-duration="6.82" data-track-index="2" data-layout-allow-safe-zone>
+      <div id="hdr2-inner" class="top-header-inner" style="color: #FACC15">JIHVA PARIKSHA</div>
+    </div>
+    <div id="tag-s2a" class="clip pill-clip" style="left: 95px; top: 425px" data-start="10.8" data-duration="4.05" data-track-index="2">
+      <div id="tag-s2a-inner" class="pill-inner" style="background: #FFFFFF; color: #4A1936">COLOUR</div>
+    </div>
+    <div id="tag-s2b" class="clip pill-clip" style="right: 115px; top: 425px" data-start="11.4" data-duration="3.45" data-track-index="2">
+      <div id="tag-s2b-inner" class="pill-inner" style="background: #FACC15; color: #000000">COATING</div>
+    </div>
+    <div id="tag-s2c" class="clip pill-clip" style="left: 95px; top: 1185px" data-start="12.0" data-duration="2.85" data-track-index="2">
+      <div id="tag-s2c-inner" class="pill-inner" style="background: #38BDF8; color: #000000">TEXTURE</div>
+    </div>
+    <div id="tag-s2d" class="clip pill-clip" style="right: 95px; top: 1185px" data-start="12.6" data-duration="2.25" data-track-index="2">
+      <div id="tag-s2d-inner" class="pill-inner" style="background: #4ADE80; color: #000000">MOISTURE</div>
+    </div>
+
+    <!-- Scene 3: 14.92 - 24.8s (AMA & Clues Diagram) -->
+    <div id="sc3" class="clip scene-clip" data-start="14.92" data-duration="9.88" data-track-index="1">
+      <div class="scene-bg" style="background: #1B4332" data-layout-ignore></div>
+      <div id="sc3-stage" class="scene-stage">
+        <img id="sc3-img" class="scene-img" src="assets/shorts_scenes/scene3_diagram.jpg" alt="Tongue white coating diagram" data-layout-ignore />
+      </div>
+    </div>
+    <div id="hdr3a" class="clip top-header-clip" data-start="14.96" data-duration="6.6" data-track-index="2" data-layout-allow-safe-zone>
+      <div id="hdr3a-inner" class="top-header-inner" style="color: #FACC15">WHITE COATING = AMA?</div>
+    </div>
+    <div id="hdr3b" class="clip top-header-clip" data-start="21.6" data-duration="3.15" data-track-index="2" data-layout-allow-safe-zone>
+      <div id="hdr3b-inner" class="top-header-inner" style="color: #FFFFFF">TONGUE CLUES!</div>
+    </div>
+    <div id="tag-s3-ama" class="clip pill-clip" style="right: 110px; top: 470px" data-start="15.5" data-duration="6.05" data-track-index="2">
+      <div id="tag-s3-ama-inner" class="pill-inner" style="background: #D62828; color: #FFFFFF">AMA? (TOXINS)</div>
+    </div>
+    <div id="arr-s3" class="clip pointer-svg" data-start="15.5" data-duration="6.05" data-track-index="2" data-layout-ignore>
+      <svg id="arr-s3-svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+        <line x1="740" y1="565" x2="585" y2="755" stroke="#000000" stroke-width="14" stroke-linecap="round" />
+        <line x1="740" y1="565" x2="585" y2="755" stroke="#FACC15" stroke-width="7" stroke-linecap="round" />
+        <path d="M 580 715 L 585 755 L 625 748" fill="none" stroke="#000000" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M 580 715 L 585 755 L 625 748" fill="none" stroke="#FACC15" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <div id="tag-s3-dry" class="clip pill-clip" style="left: 110px; top: 1185px" data-start="21.75" data-duration="3.0" data-track-index="2">
+      <div id="tag-s3-dry-inner" class="pill-inner" style="background: #F6C85F; color: #000000">DRYNESS</div>
+    </div>
+    <div id="tag-s3-col" class="clip pill-clip" style="right: 110px; top: 1185px" data-start="22.45" data-duration="2.3" data-track-index="2">
+      <div id="tag-s3-col-inner" class="pill-inner" style="background: #22D3EE; color: #000000">COLOUR CLUES</div>
+    </div>
+
+    <!-- Scene 4: 24.8 - 33.36s (Modern Doctor) -->
+    <div id="sc4" class="clip scene-clip" data-start="24.8" data-duration="8.56" data-track-index="1">
+      <div class="scene-bg" style="background: #3B1E54" data-layout-ignore></div>
+      <div id="sc4-stage" class="scene-stage">
+        <img id="sc4-img" class="scene-img" src="assets/shorts_scenes/scene4_doctor.jpg" alt="Modern medicine doctor" data-layout-ignore />
+      </div>
+    </div>
+    <div id="hdr4" class="clip top-header-clip" data-start="24.85" data-duration="8.46" data-track-index="2" data-layout-allow-safe-zone>
+      <div id="hdr4-inner" class="top-header-inner" style="color: #FFFFFF">MODERN MEDICINE</div>
+    </div>
+    <div id="tag-s4a" class="clip pill-clip" style="left: 95px; top: 425px" data-start="27.5" data-duration="5.8" data-track-index="2">
+      <div id="tag-s4a-inner" class="pill-inner" style="background: #FACC15; color: #000000">PALE = ANAEMIA</div>
+    </div>
+    <div id="tag-s4b" class="clip pill-clip" style="right: 115px; top: 425px" data-start="30.0" data-duration="3.3" data-track-index="2">
+      <div id="tag-s4b-inner" class="pill-inner" style="background: #D62828; color: #FFFFFF">INFECTION CLUE</div>
+    </div>
+
+    <!-- Scene 5a: 33.36 - 41.2s (Wait - Twist! Not a diagnosis) -->
+    <div id="sc5" class="clip scene-clip" data-start="33.36" data-duration="7.84" data-track-index="1">
+      <div class="scene-bg" style="background: #4A1936" data-layout-ignore></div>
+      <div id="sc5-stage" class="scene-stage">
+        <img id="sc5-img" class="scene-img" src="assets/shorts_scenes/scene5_warning.jpg" alt="Tongue mascot warning finger wag" data-layout-ignore />
+      </div>
+    </div>
+    <div id="hdr5" class="clip top-header-clip" data-start="33.4" data-duration="7.75" data-track-index="2" data-layout-allow-safe-zone>
+      <div id="hdr5-inner" class="top-header-inner" style="color: #FACC15">WAIT — TWIST!</div>
+    </div>
+    <div id="tag-s5" class="clip pill-clip" style="right: 105px; top: 470px" data-start="35.0" data-duration="6.15" data-track-index="2">
+      <div id="tag-s5-inner" class="pill-inner" style="background: #D62828; color: #FFFFFF; font-size: 36px">✕ NOT A DIAGNOSIS</div>
+    </div>
+
+    <!-- Scene 5b: 41.2 - 47.0s (Health Scanner Hero Finale) -->
+    <div id="sc6" class="clip scene-clip" data-start="41.2" data-duration="5.8" data-track-index="1">
+      <div class="scene-bg" style="background: #4A1936" data-layout-ignore></div>
+      <div id="sc6-stage" class="scene-stage">
+        <img id="sc6-img" class="scene-img" src="assets/shorts_scenes/scene6_scanner.jpg" alt="Happy tongue mascot health scanner" data-layout-ignore />
+      </div>
+    </div>
+    <div id="hdr6" class="clip top-header-clip" data-start="41.25" data-duration="5.7" data-track-index="2" data-layout-allow-safe-zone>
+      <div id="hdr6-inner" class="top-header-inner" style="color: #FACC15">HEALTH SCANNER!</div>
+    </div>
+    <div id="scanner-ui" class="clip scanner-frame-clip" data-start="41.3" data-duration="5.65" data-track-index="2" data-layout-ignore>
+      <div id="scanner-box" class="scanner-frame-box">
+        <div id="scanner-beam" class="scanner-beam"></div>
+      </div>
+    </div>
+    <div id="tag-s6" class="clip pill-clip" style="left: 200px; top: 510px" data-start="42.0" data-duration="4.95" data-track-index="2">
+      <div id="tag-s6-inner" class="pill-inner" style="background: #4ADE80; color: #000000">SCAN: OK ✓</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    function popHeader(sel, start) {
+      tl.fromTo(sel, { opacity: 0, y: -24, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.8)" }, start);
+    }
+    function popBadge(sel, start) {
+      tl.fromTo(sel, { opacity: 0, scale: 0.4, y: 18 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(2.0)" }, start);
+    }
+
+    // Scene 1: spring pop-in + punch-in zoom + subtle idle bounce
+    tl.fromTo("#sc1-stage", { scale: 0.9, y: 35 }, { scale: 1.0, y: 0, duration: 0.35, ease: "back.out(1.7)" }, 0);
+    tl.to("#sc1-stage", { scale: 1.07, duration: 7.6, ease: "none" }, 0.35);
+    tl.to("#sc1-img", { y: -14, duration: 0.65, yoyo: true, repeat: 9, ease: "sine.inOut" }, 0.4);
+    popHeader("#hdr1-inner", 0.05);
+    popBadge("#tag-s1-inner", 4.2);
+
+    // Scene 2: spring pop-in + lively bounce + 4 popping tags
+    tl.fromTo("#sc2-stage", { scale: 0.86, y: 45 }, { scale: 1.02, y: 0, duration: 0.35, ease: "back.out(1.8)" }, 8.0);
+    tl.to("#sc2-img", { y: -16, duration: 0.55, yoyo: true, repeat: 9, ease: "sine.inOut" }, 8.35);
+    popHeader("#hdr2-inner", 8.05);
+    popBadge("#tag-s2a-inner", 10.8);
+    popBadge("#tag-s2b-inner", 11.4);
+    popBadge("#tag-s2c-inner", 12.0);
+    popBadge("#tag-s2d-inner", 12.6);
+
+    // Scene 3: spring pop-in + zoom onto white coating + arrow & labels
+    tl.fromTo("#sc3-stage", { scale: 0.9, y: 30 }, { scale: 1.0, y: 0, duration: 0.32, ease: "back.out(1.6)" }, 14.92);
+    tl.to("#sc3-stage", { scale: 1.12, duration: 9.4, ease: "power1.inOut" }, 15.24);
+    popHeader("#hdr3a-inner", 14.96);
+    popHeader("#hdr3b-inner", 21.6);
+    popBadge("#tag-s3-ama-inner", 15.5);
+    tl.fromTo("#arr-s3-svg", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, 15.5);
+    tl.to("#arr-s3-svg", { y: 12, duration: 0.45, yoyo: true, repeat: 9, ease: "sine.inOut" }, 15.8);
+    popBadge("#tag-s3-dry-inner", 21.75);
+    popBadge("#tag-s3-col-inner", 22.45);
+
+    // Scene 4: doctor pop-in + breathing + comparison badges
+    tl.fromTo("#sc4-stage", { scale: 0.9, x: -40 }, { scale: 1.0, x: 0, duration: 0.34, ease: "back.out(1.7)" }, 24.8);
+    tl.to("#sc4-stage", { scale: 1.06, duration: 8.1, ease: "none" }, 25.15);
+    tl.to("#sc4-img", { y: -12, duration: 0.6, yoyo: true, repeat: 11, ease: "sine.inOut" }, 25.15);
+    popHeader("#hdr4-inner", 24.85);
+    popBadge("#tag-s4a-inner", 27.5);
+    popBadge("#tag-s4b-inner", 30.0);
+
+    // Scene 5a: warning finger wag rock + red NOT A DIAGNOSIS stamp
+    tl.fromTo("#sc5-stage", { scale: 0.88, y: 30 }, { scale: 1.02, y: 0, duration: 0.32, ease: "back.out(1.9)" }, 33.36);
+    tl.fromTo("#sc5-img", { rotation: -2 }, { rotation: 2, duration: 0.35, yoyo: true, repeat: 18, ease: "sine.inOut" }, 33.7);
+    popHeader("#hdr5-inner", 33.4);
+    popBadge("#tag-s5-inner", 35.0);
+
+    // Scene 5b: hero scanner finale + sweeping laser beam
+    tl.fromTo("#sc6-stage", { scale: 0.86, y: 35 }, { scale: 1.04, y: 0, duration: 0.36, ease: "back.out(1.9)" }, 41.2);
+    tl.to("#sc6-img", { y: -14, duration: 0.5, yoyo: true, repeat: 9, ease: "sine.inOut" }, 41.6);
+    popHeader("#hdr6-inner", 41.25);
+    tl.fromTo("#scanner-box", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, 41.3);
+    tl.fromTo("#scanner-beam", { y: 20 }, { y: 790, duration: 1.35, yoyo: true, repeat: 3, ease: "sine.inOut" }, 41.4);
+    popBadge("#tag-s6-inner", 42.0);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["reels_hybrid"] = tl;
+  </script>
+</template>

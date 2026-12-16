@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+  <rect x="0" y="610" width="1280" height="110" fill="#C69C6D"/>
+  <line x1="0" y1="610" x2="1280" y2="610" stroke="#000000" stroke-width="6"/>
+
+  <rect x="48" y="38" width="840" height="118" rx="12" fill="#000000"/>
+  <text x="245" y="118" font-family="DejaVu Sans, sans-serif" font-size="64" font-weight="900" fill="#FFFFFF" text-anchor="middle">STRESS</text>
+  <text x="640" y="118" font-family="DejaVu Sans, sans-serif" font-size="64" font-weight="900" fill="#E53935" text-anchor="middle">OVERFLOW</text>
+
+  <circle cx="320" cy="390" r="205" fill="#FDECEA" stroke="#E53935" stroke-width="14" stroke-dasharray="28 14"/>
+  <g transform="translate(120, 110)">
+    <circle cx="200" cy="120" r="58" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="180" cy="108" r="10" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="180" cy="108" r="3" fill="#000000"/>
+  <circle cx="220" cy="108" r="10" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="220" cy="108" r="3" fill="#000000"/>
+  <ellipse cx="200" cy="144" rx="12" ry="16" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="178" x2="200" y2="345" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="345" x2="162" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="345" x2="238" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 200 215 L 138 190 L 122 135" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 200 215 L 262 190 L 278 135" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M 296 250 Q 282 280 296 292 Q 310 280 296 250 Z" fill="#6CA6DC" stroke="#000000" stroke-width="4"/>
+
+  <path d="M 555 370 L 740 370 L 740 330 L 820 400 L 740 470 L 740 430 L 555 430 Z" fill="#E53935" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- Big Overflowing Bucket -->
+  <path d="M 865 205 L 900 530 L 1160 530 L 1195 205 Z" fill="#E6E6E6" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M 870 220 L 904 522 L 1156 522 L 1190 220 Z" fill="#E53935"/>
+  <path d="M 865 205 Q 830 275 848 330" fill="none" stroke="#6CA6DC" stroke-width="16" stroke-linecap="round"/>
+  <path d="M 1195 205 Q 1230 275 1212 330" fill="none" stroke="#6CA6DC" stroke-width="16" stroke-linecap="round"/>
+  <text x="1030" y="395" font-family="DejaVu Sans, sans-serif" font-size="72" font-weight="900" fill="#FFFFFF" text-anchor="middle">100%</text>
+</svg>

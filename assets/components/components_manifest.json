@@ -1,0 +1,56 @@
+{
+  "stroke_width_px": 4,
+  "ink_hex": "#000000",
+  "stickman_box": {
+    "width": 400,
+    "height": 520,
+    "head_cx": 200,
+    "head_cy": 120,
+    "head_r": 58,
+    "hip_y": 345,
+    "feet_y": 500
+  },
+  "stage_canvas": {
+    "width": 1920,
+    "height": 1080,
+    "ground_y": 920,
+    "default_character_translate_y": 420
+  },
+  "poses": [
+    "celebrating",
+    "curious",
+    "neutral",
+    "pointing",
+    "shocked",
+    "stressed",
+    "thinking"
+  ],
+  "callouts": [
+    "badge_check",
+    "badge_cross",
+    "red_arrow",
+    "speech_bubble"
+  ],
+  "stages": {
+    "stage_white_grey": {
+      "bg": "#FFFFFF",
+      "ground": "#808080"
+    },
+    "stage_white_green": {
+      "bg": "#FFFFFF",
+      "ground": "#4CA62B"
+    },
+    "stage_white_tan": {
+      "bg": "#FFFFFF",
+      "ground": "#C69C6D"
+    },
+    "stage_sky": {
+      "bg": "#6CA6DC",
+      "ground": "#4CA62B"
+    },
+    "stage_space_navy": {
+      "bg": "#1E3563",
+      "ground": null
+    }
+  }
+}

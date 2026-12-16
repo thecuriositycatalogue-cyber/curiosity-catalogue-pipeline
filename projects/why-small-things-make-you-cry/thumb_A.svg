@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="760" height="720" fill="#FFFFFF"/>
+  <rect x="760" y="0" width="520" height="720" fill="#1E3563"/>
+  <line x1="760" y1="0" x2="760" y2="720" stroke="#000000" stroke-width="6"/>
+  <rect x="0" y="610" width="1280" height="110" fill="#808080"/>
+  <line x1="0" y1="610" x2="1280" y2="610" stroke="#000000" stroke-width="6"/>
+
+  <rect x="44" y="42" width="640" height="112" rx="12" fill="#E53935" stroke="#000000" stroke-width="6"/>
+  <text x="364" y="118" font-family="DejaVu Sans, sans-serif" font-size="66" font-weight="900" fill="#FFFFFF" text-anchor="middle">NOT WEAKNESS</text>
+
+  <g transform="translate(80, 120)">
+    <circle cx="200" cy="120" r="58" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="172" y1="98" x2="192" y2="106" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="228" y1="98" x2="208" y2="106" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="182" cy="115" r="4" fill="#000000"/>
+  <circle cx="218" cy="115" r="4" fill="#000000"/>
+  <path d="M 180 144 Q 190 134 200 144 Q 210 152 220 142" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="178" x2="200" y2="345" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="345" x2="162" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="345" x2="238" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 200 215 L 132 165 L 146 118" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 200 215 L 268 165 L 254 118" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Big bright blue tear drop on stickman cheek -->
+  <path d="M 258 262 Q 245 288 258 298 Q 271 288 258 262 Z" fill="#6CA6DC" stroke="#000000" stroke-width="4"/>
+
+  <!-- Dropped coffee cup -->
+  <rect x="485" y="535" width="95" height="70" rx="8" fill="#C69C6D" stroke="#000000" stroke-width="5" transform="rotate(-35 530 570)"/>
+  <ellipse cx="620" cy="598" rx="75" ry="18" fill="#6B4423" stroke="#000000" stroke-width="4"/>
+
+  <path d="M 650 320 L 790 250 L 775 222 L 855 245 L 818 316 L 804 288 L 664 358 Z" fill="#E53935" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- Overflowing Brain/Stress Bucket on Navy side -->
+  <path d="M 890 190 L 920 500 L 1150 500 L 1180 190 Z" fill="#FFFFFF" stroke="#000000" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M 896 225 L 922 494 L 1148 494 L 1174 225 Z" fill="#E53935"/>
+  <path d="M 1035 120 Q 1005 168 1035 184 Q 1065 168 1035 120 Z" fill="#6CA6DC" stroke="#000000" stroke-width="5"/>
+  <text x="1035" y="385" font-family="DejaVu Sans, sans-serif" font-size="68" font-weight="900" fill="#FFFFFF" text-anchor="middle">99%</text>
+</svg>

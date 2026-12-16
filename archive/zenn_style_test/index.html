@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Why Humans Are Terrible at Predicting Happiness</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+  </head>
+  <body style="margin: 0; padding: 0; background: #ffffff; overflow: hidden">
+    <div
+      id="root"
+      data-composition-id="zenn_main"
+      data-start="0"
+      data-duration="45"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="stage-bg"
+        style="position: absolute; inset: 0; background: #ffffff"
+        data-layout-ignore
+      ></div>
+      <div
+        id="zenn_slides"
+        data-composition-id="zenn_slides"
+        data-composition-src="compositions/zenn_slides.html"
+        data-start="0"
+        data-duration="45"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <audio
+        id="zenn_voiceover"
+        class="clip"
+        src="voiceover/zenn_style_test.mp3"
+        data-start="0.4"
+        data-duration="43.92"
+        data-volume="1"
+        data-track-index="2"
+      ></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["zenn_main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

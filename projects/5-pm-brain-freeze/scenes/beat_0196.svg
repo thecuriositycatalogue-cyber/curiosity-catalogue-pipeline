@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <rect x="0" y="0" width="1920" height="1080" fill="#1E3563"/>
+  <rect x="108" y="64" width="146" height="46" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="4"/>
+  <text x="181" y="96" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="900" fill="#000000" text-anchor="middle">ACT 4</text>
+  <ellipse cx="1480" cy="670" rx="290" ry="280" fill="#FFFFFF" stroke="#000000" stroke-width="5"/>
+  <g transform="translate(1280, 420)">
+    <circle cx="200" cy="120" r="58" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="182" cy="112" r="5" fill="#000000"/>
+  <circle cx="220" cy="108" r="6" fill="#000000"/>
+  <path d="M 172 95 L 192 98" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 208 92 Q 220 84 234 90" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="204" cy="142" r="6" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="178" x2="200" y2="345" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="345" x2="162" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="345" x2="238" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="200" y1="215" x2="140" y2="305" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 200 215 L 252 245 L 236 168" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M 1210 470 L 990 470 L 990 440 L 920 485 L 990 530 L 990 500 L 1210 500 Z" fill="#E53935" stroke="#000000" stroke-width="4" stroke-linejoin="round"/>
+  <g transform="translate(400, 275)">
+  <rect x="0" y="0" width="480" height="350" rx="20" fill="#FFFFFF" stroke="#000000" stroke-width="5"/>
+  <!-- Brain / Graph split -->
+  <circle cx="165" cy="145" r="95" fill="#EDE0A6" stroke="#000000" stroke-width="4"/>
+  <circle cx="305" cy="145" r="85" fill="#FDECEA" stroke="#E53935" stroke-width="5"/>
+  <path d="M 110 145 Q 165 90 220 145" fill="none" stroke="#000000" stroke-width="4"/>
+  <path d="M 115 170 Q 165 215 215 170" fill="none" stroke="#000000" stroke-width="4"/>
+  <path d="M 260 175 L 295 115 L 330 155 L 365 95" fill="none" stroke="#E53935" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="165" y="275" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="800" fill="#000000" text-anchor="middle">PFC</text>
+  <text x="305" y="275" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="800" fill="#E53935" text-anchor="middle">ALARM</text>
+  <rect x="65" y="295" width="350" height="58" rx="10" fill="#000000"/>
+  <text x="240" y="334" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" text-anchor="middle">NOT BROKEN</text>
+</g>
+</svg>

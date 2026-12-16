@@ -1,0 +1,832 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      font-family: 'Archivo Black', 'Inter', sans-serif;
+    }
+    #paint-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #slide-tick {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 1920px;
+      background: transparent;
+      transform-origin: left center;
+    }
+  </style>
+  <div id="root" data-composition-id="zenn_slides" data-width="1920" data-height="1080">
+    <svg id="paint-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="slide-tick" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const svg = document.getElementById("paint-svg");
+
+      const BLACK = "#000000";
+      const WHITE = "#FFFFFF";
+      const RED = "#D62828";
+      const GREEN = "#2B9348";
+      const GRAY = "#808080";
+      const GRASS = "#4CA62B";
+      const TAN = "#C69C6D";
+      const SKY = "#6CA6DC";
+      const NAVY = "#1E3563";
+      const GOLD = "#F4B400";
+      const LAB = "#F1F5F9";
+      const SW = 4;
+
+      function el(tag, attrs, parent) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs || {})) {
+          node.setAttribute(k, String(v));
+        }
+        (parent || svg).appendChild(node);
+        return node;
+      }
+
+      function rect(x, y, w, h, fill, stroke, sw, rx) {
+        return el("rect", {
+          x,
+          y,
+          width: w,
+          height: h,
+          fill: fill || "none",
+          stroke: stroke === undefined ? BLACK : stroke,
+          "stroke-width": sw === undefined ? SW : sw,
+          "stroke-linejoin": "round",
+          rx: rx || 0,
+        });
+      }
+
+      function circle(cx, cy, r, fill, stroke, sw) {
+        return el("circle", {
+          cx,
+          cy,
+          r,
+          fill: fill || "none",
+          stroke: stroke === undefined ? BLACK : stroke,
+          "stroke-width": sw === undefined ? SW : sw,
+        });
+      }
+
+      function ellipse(cx, cy, rx, ry, fill, stroke, sw) {
+        return el("ellipse", {
+          cx,
+          cy,
+          rx,
+          ry,
+          fill: fill || "none",
+          stroke: stroke === undefined ? BLACK : stroke,
+          "stroke-width": sw === undefined ? SW : sw,
+        });
+      }
+
+      function line(x1, y1, x2, y2, stroke, sw) {
+        return el("line", {
+          x1,
+          y1,
+          x2,
+          y2,
+          stroke: stroke || BLACK,
+          "stroke-width": sw === undefined ? SW : sw,
+          "stroke-linecap": "round",
+        });
+      }
+
+      function path(d, fill, stroke, sw) {
+        return el("path", {
+          d,
+          fill: fill || "none",
+          stroke: stroke === undefined ? BLACK : stroke,
+          "stroke-width": sw === undefined ? SW : sw,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+        });
+      }
+
+      function txt(x, y, content, opts) {
+        const o = opts || {};
+        const t = el("text", {
+          x,
+          y,
+          fill: o.color || BLACK,
+          "font-family": "'Archivo Black', 'Outfit', 'Inter', sans-serif",
+          "font-size": o.size || 64,
+          "font-weight": 900,
+          "text-anchor": o.anchor || "middle",
+          "dominant-baseline": "central",
+          "letter-spacing": "0.02em",
+        });
+        t.textContent = content;
+        return t;
+      }
+
+      function setupScene(bgColor, groundColor) {
+        rect(0, 0, 1920, 1080, bgColor || WHITE, "none", 0);
+        // Bottom 15% horizontal ground bar (y = 918..1080)
+        rect(0, 918, 1920, 162, groundColor || GRAY, "none", 0);
+        line(0, 918, 1920, 918, BLACK, SW);
+      }
+
+      function drawCallout(x, y, text, color, boxed) {
+        if (boxed) {
+          const w = Math.max(420, text.length * 42 + 64);
+          rect(x - w / 2, y - 50, w, 100, WHITE, BLACK, SW, 12);
+        }
+        txt(x, y, text.toUpperCase(), { color: color || RED, size: 62 });
+      }
+
+      function drawBubble(cx, cy, w, h, tailX, tailY, text, textColor) {
+        const x = cx - w / 2;
+        const y = cy - h / 2;
+        path(
+          `M ${x + 18} ${y} H ${x + w - 18} Q ${x + w} ${y} ${x + w} ${y + 18} V ${y + h - 18} Q ${x + w} ${y + h} ${x + w - 18} ${y + h} H ${cx + 24} L ${tailX} ${tailY} L ${cx - 12} ${y + h} H ${x + 18} Q ${x} ${y + h} ${x} ${y + h - 18} V ${y + 18} Q ${x} ${y} ${x + 18} ${y} Z`,
+          WHITE,
+          BLACK,
+          SW
+        );
+        txt(cx, cy, text, { color: textColor || BLACK, size: 36 });
+      }
+
+      function drawRedArrow(x1, y1, x2, y2) {
+        line(x1, y1, x2, y2, RED, 8);
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const len = 28;
+        const a1 = ang - 0.52;
+        const a2 = ang + 0.52;
+        path(
+          `M ${x2 - len * Math.cos(a1)} ${y2 - len * Math.sin(a1)} L ${x2} ${y2} L ${x2 - len * Math.cos(a2)} ${y2 - len * Math.sin(a2)}`,
+          "none",
+          RED,
+          8
+        );
+      }
+
+      function drawRedX(cx, cy, size) {
+        const r = size / 2;
+        line(cx - r, cy - r, cx + r, cy + r, RED, 14);
+        line(cx + r, cy - r, cx - r, cy + r, RED, 14);
+      }
+
+      function drawGreenCheck(cx, cy, size) {
+        const r = size / 2;
+        path(
+          `M ${cx - r} ${cy + r * 0.05} L ${cx - r * 0.2} ${cy + r * 0.8} L ${cx + r} ${cy - r * 0.7}`,
+          "none",
+          GREEN,
+          14
+        );
+      }
+
+      function drawStickman(p) {
+        const hx = p.hx;
+        const hy = p.hy;
+        const hr = p.hr || 62;
+        const sx = p.sx !== undefined ? p.sx : hx;
+        const sy = p.sy !== undefined ? p.sy : hy + hr;
+        const px = p.px !== undefined ? p.px : sx;
+        const py = p.py !== undefined ? p.py : sy + 185;
+
+        // Legs
+        if (!p.hideLegs) {
+          const lk = p.lKnee || [px - 32, py + 90];
+          const lf = p.lFoot || [px - 52, py + 175];
+          const rk = p.rKnee || [px + 32, py + 90];
+          const rf = p.rFoot || [px + 52, py + 175];
+          path(`M ${px} ${py} L ${lk[0]} ${lk[1]} L ${lf[0]} ${lf[1]}`, "none", BLACK, SW);
+          path(`M ${px} ${py} L ${rk[0]} ${rk[1]} L ${rf[0]} ${rf[1]}`, "none", BLACK, SW);
+        }
+
+        // Torso
+        line(sx, sy, px, py, BLACK, SW);
+
+        // Optional flat lab coat
+        if (p.labCoat) {
+          path(
+            `M ${sx - 28} ${sy + 8} L ${sx + 28} ${sy + 8} L ${px + 48} ${py + 35} L ${px - 48} ${py + 35} Z`,
+            LAB,
+            BLACK,
+            SW
+          );
+          line(sx, sy + 12, px, py + 35, BLACK, SW);
+        }
+
+        // Optional tie
+        if (p.tie) {
+          path(
+            `M ${sx - 10} ${sy + 14} L ${sx + 10} ${sy + 14} L ${sx + 14} ${sy + 86} L ${sx} ${sy + 108} L ${sx - 14} ${sy + 86} Z`,
+            p.tieColor || RED,
+            BLACK,
+            SW
+          );
+        }
+
+        // Arms
+        const shY = sy + 24;
+        const le = p.lElbow || [sx - 70, shY + 55];
+        const lh = p.lHand || [sx - 110, shY + 110];
+        const re = p.rElbow || [sx + 70, shY + 55];
+        const rh = p.rHand || [sx + 110, shY + 110];
+        path(`M ${sx} ${shY} L ${le[0]} ${le[1]} L ${lh[0]} ${lh[1]}`, "none", BLACK, SW);
+        path(`M ${sx} ${shY} L ${re[0]} ${re[1]} L ${rh[0]} ${rh[1]}`, "none", BLACK, SW);
+
+        // Head
+        circle(hx, hy, hr, WHITE, BLACK, SW);
+
+        // Optional flat hair / cap / blindfold / glasses
+        if (p.hair === "spiky") {
+          path(
+            `M ${hx - 48} ${hy - 36} L ${hx - 36} ${hy - 82} L ${hx - 12} ${hy - 62} L ${hx + 8} ${hy - 88} L ${hx + 24} ${hy - 62} L ${hx + 48} ${hy - 78} L ${hx + 44} ${hy - 38} Z`,
+            p.hairColor || BLACK,
+            BLACK,
+            SW
+          );
+        } else if (p.cap) {
+          path(`M ${hx - 54} ${hy - 28} A 58 46 0 0 1 ${hx + 54} ${hy - 28} Z`, RED, BLACK, SW);
+          line(hx - 54, hy - 28, hx - 92, hy - 26, BLACK, 6);
+        }
+
+        const eyeY = hy - 10;
+        const lx = hx - 22 + (p.lookX || 0);
+        const rx = hx + 22 + (p.lookX || 0);
+        const eyes = p.eyes || "normal";
+
+        if (p.blindfold) {
+          rect(hx - 60, eyeY - 18, 120, 36, RED, BLACK, SW, 6);
+        } else if (p.sunglasses) {
+          rect(hx - 50, eyeY - 16, 42, 30, BLACK, BLACK, SW, 6);
+          rect(hx + 8, eyeY - 16, 42, 30, BLACK, BLACK, SW, 6);
+          line(hx - 8, eyeY - 4, hx + 8, eyeY - 4, BLACK, SW);
+        } else if (eyes === "closed") {
+          path(`M ${lx - 12} ${eyeY} Q ${lx} ${eyeY + 12} ${lx + 12} ${eyeY}`, "none", BLACK, SW);
+          path(`M ${rx - 12} ${eyeY} Q ${rx} ${eyeY + 12} ${rx + 12} ${eyeY}`, "none", BLACK, SW);
+        } else {
+          const er = eyes === "wide" ? 17 : 13;
+          circle(lx, eyeY, er, WHITE, BLACK, SW);
+          circle(rx, eyeY, er, WHITE, BLACK, SW);
+          circle(lx + (p.pupilX || 0), eyeY + (p.pupilY || 0), 5, BLACK, "none", 0);
+          circle(rx + (p.pupilX || 0), eyeY + (p.pupilY || 0), 5, BLACK, "none", 0);
+
+          // Distinct eyebrows
+          const brow = p.brow || "normal";
+          if (brow === "raised") {
+            path(`M ${lx - 14} ${eyeY - 24} Q ${lx} ${eyeY - 34} ${lx + 14} ${eyeY - 24}`, "none", BLACK, SW);
+            path(`M ${rx - 14} ${eyeY - 24} Q ${rx} ${eyeY - 34} ${rx + 14} ${eyeY - 24}`, "none", BLACK, SW);
+          } else if (brow === "angry" || brow === "worried") {
+            const d = brow === "angry" ? 8 : -8;
+            line(lx - 14, eyeY - 24 - d, lx + 14, eyeY - 24 + d, BLACK, SW);
+            line(rx - 14, eyeY - 24 + d, rx + 14, eyeY - 24 - d, BLACK, SW);
+          } else {
+            line(lx - 12, eyeY - 24, lx + 12, eyeY - 24, BLACK, SW);
+            line(rx - 12, eyeY - 24, rx + 12, eyeY - 24, BLACK, SW);
+          }
+        }
+
+        if (p.glasses) {
+          circle(lx, eyeY, 20, "none", BLACK, SW);
+          circle(rx, eyeY, 20, "none", BLACK, SW);
+          line(lx + 20, eyeY, rx - 20, eyeY, BLACK, SW);
+        }
+
+        // Mouth
+        const my = hy + 26;
+        const mouth = p.mouth || "smile";
+        if (mouth === "bigSmile") {
+          path(`M ${hx - 24} ${my - 6} Q ${hx} ${my + 26} ${hx + 24} ${my - 6} Z`, WHITE, BLACK, SW);
+        } else if (mouth === "smile") {
+          path(`M ${hx - 20} ${my - 4} Q ${hx} ${my + 18} ${hx + 20} ${my - 4}`, "none", BLACK, SW);
+        } else if (mouth === "frown") {
+          path(`M ${hx - 20} ${my + 12} Q ${hx} ${my - 10} ${hx + 20} ${my + 12}`, "none", BLACK, SW);
+        } else if (mouth === "ooh") {
+          ellipse(hx, my + 2, 12, 16, BLACK, BLACK, SW);
+        } else {
+          line(hx - 16, my, hx + 16, my, BLACK, SW);
+        }
+      }
+
+      function renderAt(t) {
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        const f2 = Math.floor(t * 3) % 2;
+
+        // Slide 1: 0.0 - 1.8s ("Think winning the lottery")
+        if (t < 1.8) {
+          setupScene(WHITE, GRAY);
+          drawCallout(960, 120, "WINNING BIG?", RED);
+          const jump = f2 === 0 ? 0 : -28;
+          drawStickman({
+            hx: 860,
+            hy: 490 + jump,
+            lElbow: [760, 460 + jump],
+            lHand: [710, 385 + jump],
+            rElbow: [960, 460 + jump],
+            rHand: [1015, 390 + jump],
+            lKnee: [805, 815 + jump * 0.5],
+            lFoot: [780, 918 + jump * 0.5],
+            rKnee: [915, 815 + jump * 0.5],
+            rFoot: [940, 918 + jump * 0.5],
+            eyes: "wide",
+            brow: "raised",
+            mouth: "bigSmile",
+          });
+          // Green lottery ticket
+          rect(1010, 330 + jump, 170, 90, GREEN, BLACK, SW, 8);
+          txt(1095, 375 + jump, "$$$", { color: WHITE, size: 44 });
+          // Flying coins
+          circle(660, 320 + f2 * 16, 28, GOLD, BLACK, SW);
+          circle(1190, 270 - f2 * 16, 28, GOLD, BLACK, SW);
+          circle(1270, 440 + f2 * 12, 24, GOLD, BLACK, SW);
+        }
+
+        // Slide 2: 1.8 - 4.5s ("or buying your dream car would make you happy forever?")
+        else if (t < 4.5) {
+          setupScene(SKY, GRAY);
+          drawCallout(960, 120, "HAPPY FOREVER?", BLACK, true);
+          // Flat red doodle convertible
+          const bounce = f2 * 6;
+          drawStickman({
+            hx: 880,
+            hy: 590 + bounce,
+            py: 760 + bounce,
+            hideLegs: true,
+            lElbow: [790, 680],
+            lHand: [740, 645],
+            rElbow: [960, 680],
+            rHand: [1020, 675],
+            sunglasses: true,
+            mouth: "bigSmile",
+          });
+          path(`M 620 ${710 + bounce} H 1260 L 1310 ${830 + bounce} H 590 Z`, RED, BLACK, SW);
+          circle(730, 845, 72, BLACK, BLACK, SW);
+          circle(730, 845, 32, WHITE, BLACK, SW);
+          circle(1150, 845, 72, BLACK, BLACK, SW);
+          circle(1150, 845, 32, WHITE, BLACK, SW);
+          drawBubble(1360, 460, 320, 110, 1180, 560, "SO HAPPY!", BLACK);
+        }
+
+        // Slide 3: 4.5 - 6.7s ("Science says you're probably wrong.")
+        else if (t < 6.7) {
+          setupScene(WHITE, GRAY);
+          drawCallout(960, 120, "PROBABLY WRONG", RED);
+          // Scientist stickman in lab coat
+          drawStickman({
+            hx: 640,
+            hy: 480,
+            labCoat: true,
+            glasses: true,
+            brow: "worried",
+            mouth: "frown",
+            lElbow: [555, 620],
+            lHand: [530, 700],
+            rElbow: [745, 600],
+            rHand: [830, 560 - f2 * 18],
+            lKnee: [615, 825],
+            lFoot: [595, 918],
+            rKnee: [665, 825],
+            rFoot: [685, 918],
+          });
+          // Small car crossed out by giant red X
+          rect(1080, 420, 440, 290, WHITE, BLACK, SW, 12);
+          path("M 1160 580 H 1440 L 1465 650 H 1140 Z", GOLD, BLACK, SW);
+          circle(1205, 655, 32, BLACK, BLACK, SW);
+          circle(1395, 655, 32, BLACK, BLACK, SW);
+          drawRedX(1300, 565, 220);
+        }
+
+        // Slide 4: 6.7 - 9.5s ("Psychologists call this affective forecasting,")
+        else if (t < 9.5) {
+          setupScene(WHITE, TAN);
+          drawCallout(960, 120, "AFFECTIVE FORECASTING", BLACK);
+          // Whiteboard
+          rect(860, 260, 700, 440, WHITE, BLACK, SW, 8);
+          txt(1210, 355, "FUTURE PREDICTION", { color: BLACK, size: 38 });
+          circle(1060, 535, 76, GOLD, BLACK, SW);
+          circle(1035, 515, 8, BLACK, "none", 0);
+          circle(1085, 515, 8, BLACK, "none", 0);
+          path("M 1030 555 Q 1060 585 1090 555", "none", BLACK, SW);
+          drawRedArrow(1170, 535, 1340, 535);
+          txt(1430, 535, "???", { color: RED, size: 78 });
+          // Lab coat stickman pointing
+          drawStickman({
+            hx: 560,
+            hy: 480,
+            labCoat: true,
+            glasses: true,
+            brow: "raised",
+            mouth: "neutral",
+            lElbow: [490, 620],
+            lHand: [470, 700],
+            rElbow: [680, 570],
+            rHand: [810, 515 + f2 * 14],
+            lKnee: [535, 825],
+            lFoot: [515, 918],
+            rKnee: [585, 825],
+            rFoot: [605, 918],
+          });
+        }
+
+        // Slide 5: 9.5 - 11.5s ("and humans are shockingly bad at it.")
+        else if (t < 11.5) {
+          setupScene(WHITE, GRAY);
+          drawCallout(960, 120, "SHOCKINGLY BAD", RED);
+          // Blindfolded stickman throwing dart off target
+          drawStickman({
+            hx: 560,
+            hy: 480,
+            blindfold: true,
+            mouth: "ooh",
+            lElbow: [490, 620],
+            lHand: [470, 695],
+            rElbow: [665, 560],
+            rHand: [750, 495 + f2 * 16],
+            lKnee: [535, 825],
+            lFoot: [515, 918],
+            rKnee: [585, 825],
+            rFoot: [605, 918],
+          });
+          // Target board
+          circle(1360, 560, 150, WHITE, BLACK, SW);
+          circle(1360, 560, 100, RED, BLACK, SW);
+          circle(1360, 560, 48, WHITE, BLACK, SW);
+          circle(1360, 560, 18, RED, BLACK, SW);
+          // Missed dart way up left
+          drawRedArrow(920, 420, 1140, 310);
+          txt(1160, 255, "MISS!", { color: RED, size: 54 });
+          drawRedX(1360, 560, 130);
+        }
+
+        // Slide 6: 11.5 - 13.4s ("When we imagine the future,")
+        else if (t < 13.4) {
+          setupScene(NAVY, GRAY);
+          drawCallout(960, 120, "IMAGINING THE FUTURE", BLACK, true);
+          // Flat stars
+          circle(320, 280, 8, GOLD, "none", 0);
+          circle(580, 220, 10, WHITE, "none", 0);
+          circle(1520, 260, 10, GOLD, "none", 0);
+          circle(1680, 420, 8, WHITE, "none", 0);
+          drawStickman({
+            hx: 720,
+            hy: 495,
+            eyes: "wide",
+            pupilY: -5,
+            brow: "raised",
+            mouth: "smile",
+            lElbow: [650, 640],
+            lHand: [635, 720],
+            rElbow: [790, 640],
+            rHand: [805, 720],
+            lKnee: [695, 825],
+            lFoot: [675, 918],
+            rKnee: [745, 825],
+            rFoot: [765, 918],
+          });
+          circle(880, 440, 18, WHITE, BLACK, SW);
+          circle(950, 395, 28, WHITE, BLACK, SW);
+          ellipse(1250, 370 + f2 * 10, 240, 120, WHITE, BLACK, SW);
+          txt(1250, 370 + f2 * 10, "PERFECT 2030!", { color: RED, size: 42 });
+        }
+
+        // Slide 7: 13.4 - 16.0s ("our brain acts like a sloppy movie director.")
+        else if (t < 16.0) {
+          setupScene(WHITE, TAN);
+          drawCallout(960, 120, "SLOPPY DIRECTOR", RED);
+          drawStickman({
+            hx: 760,
+            hy: 485,
+            cap: true,
+            brow: "angry",
+            mouth: "ooh",
+            lElbow: [680, 620],
+            lHand: [630, 560],
+            rElbow: [860, 570],
+            rHand: [950, 505 - f2 * 16],
+            lKnee: [735, 825],
+            lFoot: [715, 918],
+            rKnee: [785, 825],
+            rFoot: [805, 918],
+          });
+          // Megaphone
+          path(`M 950 ${505 - f2 * 16} L 1120 ${440 - f2 * 16} V ${570 - f2 * 16} Z`, RED, BLACK, SW);
+          // Clapperboard on left
+          rect(440, 520, 180, 140, BLACK, BLACK, SW, 6);
+          rect(440, 490, 180, 34, WHITE, BLACK, SW, 4);
+          txt(530, 595, "CUT!", { color: WHITE, size: 40 });
+          drawBubble(1360, 460, 340, 110, 1140, 505, "JUST WING IT!", RED);
+        }
+
+        // Slide 8: 16.0 - 18.4s ("It zooms in on one dramatic highlight—")
+        else if (t < 18.4) {
+          setupScene(WHITE, GRAY);
+          drawCallout(960, 120, "ONE HIGHLIGHT", RED);
+          // Stickman holding camera/zoom frame
+          drawStickman({
+            hx: 620,
+            hy: 480,
+            eyes: "wide",
+            brow: "raised",
+            mouth: "ooh",
+            lElbow: [700, 575],
+            lHand: [780, 540],
+            rElbow: [700, 610],
+            rHand: [780, 580],
+            lKnee: [595, 825],
+            lFoot: [575, 918],
+            rKnee: [645, 825],
+            rFoot: [665, 918],
+          });
+          // Zoom frame + trophy
+          const pad = f2 * 14;
+          rect(1040 - pad, 340 - pad, 440 + pad * 2, 380 + pad * 2, WHITE, RED, 8, 8);
+          path("M 1190 430 H 1330 L 1300 540 H 1220 Z", GOLD, BLACK, SW);
+          rect(1245, 540, 30, 60, GOLD, BLACK, SW);
+          rect(1205, 600, 110, 32, GOLD, BLACK, SW);
+          txt(1260, 675, "ZOOM 10X!", { color: RED, size: 38 });
+        }
+
+        // Slide 9: 18.4 - 20.9s ("the big promotion, the beach vacation—")
+        else if (t < 20.9) {
+          setupScene(SKY, TAN);
+          drawCallout(960, 120, "PROMOTION! VACATION!", BLACK, true);
+          // Sun
+          circle(1620, 260, 76, GOLD, BLACK, SW);
+          // Beach umbrella
+          line(1260, 420, 1260, 918, BLACK, 6);
+          path("M 1040 430 Q 1260 270 1480 430 Z", RED, BLACK, SW);
+          // Relaxing stickman with red tie & sunglasses
+          drawStickman({
+            hx: 820,
+            hy: 560,
+            tie: true,
+            sunglasses: true,
+            mouth: "bigSmile",
+            lElbow: [740, 690],
+            lHand: [690, 650 - f2 * 14],
+            rElbow: [900, 690],
+            rHand: [950, 680],
+            lKnee: [795, 860],
+            lFoot: [775, 918],
+            rKnee: [845, 860],
+            rFoot: [865, 918],
+          });
+          drawBubble(540, 460, 300, 100, 730, 540, "PARADISE!", GREEN);
+        }
+
+        // Slide 10: 20.9 - 23.4s ("while cropping out traffic, taxes,")
+        else if (t < 23.4) {
+          setupScene(WHITE, GRAY);
+          drawCallout(960, 120, "CROPPED OUT!", RED);
+          // Cards with red X marks
+          rect(420, 360, 360, 220, WHITE, BLACK, SW, 10);
+          txt(600, 470, "TRAFFIC", { color: BLACK, size: 48 });
+          drawRedX(600, 470, 170);
+
+          rect(1140, 360, 360, 220, WHITE, BLACK, SW, 10);
+          txt(1320, 470, "TAXES $$$", { color: BLACK, size: 48 });
+          drawRedX(1320, 470, 170);
+
+          // Scissors snipping in middle
+          const open = f2 === 0 ? 30 : 8;
+          circle(910, 740, 36, WHITE, GRAY, 6);
+          circle(1010, 740, 36, WHITE, GRAY, 6);
+          line(925, 710, 990 + open, 560, GRAY, 10);
+          line(995, 710, 930 - open, 560, GRAY, 10);
+        }
+
+        // Slide 11: 23.4 - 25.1s ("and Tuesday morning chores.")
+        else if (t < 25.1) {
+          setupScene(WHITE, TAN);
+          drawCallout(960, 120, "TUESDAY CHORES", BLACK);
+          // Tired stickman with broom
+          drawStickman({
+            hx: 760,
+            hy: 495 + f2 * 8,
+            eyes: "closed",
+            mouth: "frown",
+            lElbow: [680, 640],
+            lHand: [660, 720],
+            rElbow: [840, 625],
+            rHand: [910, 650],
+            lKnee: [735, 825],
+            lFoot: [715, 918],
+            rKnee: [785, 825],
+            rFoot: [805, 918],
+          });
+          // Broom
+          line(910, 500, 910, 880, TAN, 8);
+          rect(865, 860, 90, 58, GOLD, BLACK, SW, 4);
+          // Stack of dishes/boxes
+          rect(1180, 760, 220, 158, WHITE, BLACK, SW, 6);
+          rect(1200, 620, 180, 140, WHITE, BLACK, SW, 6);
+          rect(1220, 500, 140, 120, WHITE, BLACK, SW, 6);
+          txt(1290, 560, "CHORES", { color: RED, size: 28 });
+          drawBubble(520, 430, 240, 96, 680, 495, "UGH...", RED);
+        }
+
+        // Slide 12: 25.1 - 28.9s ("Even worse, we completely forget hedonic adaptation.")
+        else if (t < 28.9) {
+          setupScene(WHITE, GRAY);
+          drawCallout(960, 120, "HEDONIC ADAPTATION", RED);
+          drawStickman({
+            hx: 560,
+            hy: 485,
+            brow: "raised",
+            mouth: "ooh",
+            lElbow: [490, 625],
+            lHand: [470, 700],
+            rElbow: [660, 535],
+            rHand: [625, 455 + f2 * 10],
+            lKnee: [535, 825],
+            lFoot: [515, 918],
+            rKnee: [585, 825],
+            rFoot: [605, 918],
+          });
+          // Flat graph box
+          rect(880, 310, 680, 430, WHITE, BLACK, SW, 10);
+          line(940, 600, 1500, 600, GREEN, 6);
+          txt(1430, 640, "BASELINE", { color: GREEN, size: 28 });
+          path("M 940 600 L 1060 390 L 1220 585 L 1490 598", "none", RED, 8);
+          drawRedArrow(1100, 420, 1240, 565);
+        }
+
+        // Slide 13: 28.9 - 32.0s ("Whether it's a shiny new phone or a massive setback,")
+        else if (t < 32.0) {
+          setupScene(WHITE, GRAY);
+          line(960, 180, 960, 918, BLACK, SW);
+          // Left: shiny new phone
+          drawCallout(480, 120, "+ NEW PHONE", GREEN);
+          drawStickman({
+            hx: 480,
+            hy: 485,
+            brow: "raised",
+            mouth: "bigSmile",
+            lElbow: [405, 625],
+            lHand: [380, 700],
+            rElbow: [575, 595],
+            rHand: [645, 540 - f2 * 10],
+            lKnee: [455, 825],
+            lFoot: [435, 918],
+            rKnee: [505, 825],
+            rFoot: [525, 918],
+          });
+          rect(635, 460 - f2 * 10, 64, 108, SKY, BLACK, SW, 8);
+          // Right: massive setback
+          drawCallout(1440, 120, "- SETBACK", RED);
+          drawStickman({
+            hx: 1440,
+            hy: 505,
+            brow: "worried",
+            mouth: "frown",
+            lElbow: [1370, 640],
+            lHand: [1350, 715],
+            rElbow: [1510, 640],
+            rHand: [1530, 715],
+            lKnee: [1415, 825],
+            lFoot: [1395, 918],
+            rKnee: [1465, 825],
+            rFoot: [1485, 918],
+          });
+          ellipse(1440, 320, 150, 64, GRAY, BLACK, SW);
+          line(1380, 395 + f2 * 14, 1380, 425 + f2 * 14, SKY, 6);
+          line(1440, 395 + (1 - f2) * 14, 1440, 425 + (1 - f2) * 14, SKY, 6);
+          line(1500, 395 + f2 * 14, 1500, 425 + f2 * 14, SKY, 6);
+        }
+
+        // Slide 14: 32.0 - 36.0s ("your emotional baseline snaps back way faster than you expect.")
+        else if (t < 36.0) {
+          setupScene(WHITE, GRAY);
+          drawCallout(960, 120, "SNAPS BACK FAST!", RED);
+          // Baseline bar
+          rect(420, 570, 1080, 18, GREEN, BLACK, SW, 4);
+          txt(540, 530, "BASELINE", { color: GREEN, size: 34 });
+          // Neutral stickman in center
+          drawStickman({
+            hx: 960,
+            hy: 460,
+            mouth: "neutral",
+            lElbow: [890, 600],
+            lHand: [870, 680],
+            rElbow: [1030, 600],
+            rHand: [1050, 680],
+            lKnee: [935, 820],
+            lFoot: [915, 918],
+            rKnee: [985, 820],
+            rFoot: [1005, 918],
+          });
+          // Arrows snapping back from high and low
+          drawRedArrow(560, 290 + f2 * 16, 840, 460);
+          txt(510, 260, "HIGH", { color: GREEN, size: 38 });
+          drawRedArrow(1360, 760 - f2 * 16, 1080, 595);
+          txt(1410, 780, "LOW", { color: RED, size: 38 });
+        }
+
+        // Slide 15: 36.0 - 38.7s ("So stop chasing giant future upgrades.")
+        else if (t < 38.7) {
+          setupScene(WHITE, GRAY);
+          drawCallout(960, 120, "STOP CHASING!", RED);
+          const legSwing = f2 === 0 ? 45 : -45;
+          drawStickman({
+            hx: 680,
+            hy: 495,
+            sx: 660,
+            px: 640,
+            brow: "worried",
+            mouth: "ooh",
+            lElbow: [590, 590],
+            lHand: [540, 560],
+            rElbow: [740, 580],
+            rHand: [835, 535],
+            lKnee: [600 + legSwing, 825],
+            lFoot: [570 + legSwing, 918],
+            rKnee: [680 - legSwing, 825],
+            rFoot: [705 - legSwing, 918],
+          });
+          // Giant UPGRADE box + red X
+          rect(1080, 390, 380, 220, GOLD, BLACK, SW, 12);
+          txt(1270, 500, "BIG UPGRADE", { color: BLACK, size: 42 });
+          drawRedX(1270, 500, 210);
+        }
+
+        // Slide 16: 38.7 - 41.1s ("Lasting happiness hides in small,")
+        else if (t < 41.1) {
+          setupScene(SKY, GRASS);
+          drawCallout(960, 120, "SMALL MOMENTS", BLACK, true);
+          drawStickman({
+            hx: 840,
+            hy: 485,
+            eyes: "closed",
+            mouth: "smile",
+            lElbow: [770, 625],
+            lHand: [750, 700],
+            rElbow: [940, 610],
+            rHand: [1015, 575],
+            lKnee: [815, 825],
+            lFoot: [795, 918],
+            rKnee: [865, 825],
+            rFoot: [885, 918],
+          });
+          // Warm coffee mug
+          rect(1015, 520, 72, 86, WHITE, BLACK, SW, 8);
+          path(`M 1035 495 Q 1025 465 1045 435`, "none", WHITE, 5);
+          path(`M 1065 495 Q 1075 465 1055 435`, "none", WHITE, 5);
+          drawGreenCheck(1290, 500 - f2 * 10, 160);
+        }
+
+        // Slide 17: 41.1 - 45.0s ("daily habits you actually live every single day.")
+        else {
+          setupScene(SKY, GRASS);
+          drawCallout(960, 120, "LIVE EVERY DAY", GREEN, true);
+          drawStickman({
+            hx: 640,
+            hy: 485 - f2 * 10,
+            brow: "raised",
+            mouth: "bigSmile",
+            lElbow: [560, 615],
+            lHand: [510, 560],
+            rElbow: [725, 615],
+            rHand: [780, 550],
+            lKnee: [615, 825],
+            lFoot: [595, 918],
+            rKnee: [665, 825],
+            rFoot: [685, 918],
+          });
+          // 3 Daily Habit Cards with green checkmarks
+          const habits = ["WALK", "SLEEP", "CONNECT"];
+          habits.forEach((h, i) => {
+            const cy = 360 + i * 160;
+            rect(980, cy - 55, 520, 110, WHITE, BLACK, SW, 12);
+            txt(1210, cy, h, { color: BLACK, size: 46 });
+            drawGreenCheck(1430, cy, 56);
+          });
+          drawBubble(440, 390, 290, 100, 575, 470, "THIS WORKS!", GREEN);
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(
+        "#slide-tick",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 45, ease: "none" },
+        0
+      );
+      window.__timelines = window.__timelines || {};
+      window.__timelines["zenn_slides"] = tl;
+
+      window.addEventListener("hf-seek", function (e) {
+        if (e && e.detail && typeof e.detail.time === "number") {
+          renderAt(e.detail.time);
+        }
+      });
+
+      renderAt(0);
+    })();
+  </script>
+</template>

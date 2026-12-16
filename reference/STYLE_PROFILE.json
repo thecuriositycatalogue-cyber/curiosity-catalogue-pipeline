@@ -1,0 +1,84 @@
+{
+  "channel": "Zenn",
+  "format": "long-form",
+  "aspect_ratio": "16:9",
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 24.0,
+  "status": "calibrated_from_reference",
+  "reference_sources": {
+    "videos": [
+      "What Did Ancient Humans Do at Night_(1080P_HD).mp4"
+    ],
+    "frame_count": 512,
+    "audio_files": [
+      "What Did Ancient Humans Do at Night_(MP3_160K).mp3",
+      "What_Did_Ancient_Humans_Do_at_Night__1080P_HD_extracted.wav"
+    ],
+    "transcripts": []
+  },
+  "visual_style": {
+    "color_palette": {
+      "background": "#FCFCFC",
+      "secondary_backgrounds": [
+        "#061019",
+        "#2C4B71",
+        "#294C82"
+      ],
+      "ground_strip_color": "#FCFCFC",
+      "ink_outline": "#000000",
+      "accent": [
+        "#304880",
+        "#E87020",
+        "#987040",
+        "#284888"
+      ]
+    },
+    "typography": {
+      "headline_font": "",
+      "body_font": "",
+      "mono_font": "",
+      "caption_style": ""
+    },
+    "layout_and_composition": {
+      "ground_strip_height_px": 116,
+      "stroke_thickness_px": 12.0,
+      "character_head_to_body_ratio": 0.23,
+      "visual_motifs": []
+    }
+  },
+  "motion_and_pacing": {
+    "average_shot_duration_sec": 2.88,
+    "transition_styles": [],
+    "camera_moves": [],
+    "easing_character": "",
+    "estimated_scene_change_ratio": 0.373
+  },
+  "audio_and_voice": {
+    "narration_tone": "",
+    "speaking_pace_wpm": 51.65,
+    "voice_reference_path": "",
+    "music_style": "",
+    "sfx_palette": [],
+    "loudness_lufs": -19.45,
+    "wpm_source": "audio_envelope_estimate",
+    "pause_duration_mean_sec": 0.29,
+    "pause_duration_median_sec": 0.27,
+    "vocal_pitch_range_hz": {
+      "min_hz": 95.8,
+      "max_hz": 202.5
+    },
+    "music_bed_db": -29.65,
+    "speech_to_bed_gap_db": 11.45
+  },
+  "narrative_structure": {
+    "hook_pattern": "",
+    "chapter_cadence": "",
+    "outro_pattern": "",
+    "transcript_word_count": null,
+    "curiosity_loop_avg_spacing_sec": null
+  },
+  "notes": ""
+}
