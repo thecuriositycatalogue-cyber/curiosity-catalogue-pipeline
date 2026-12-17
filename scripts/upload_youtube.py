@@ -23,6 +23,12 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from set_thumbnail import set_thumbnail  # noqa: E402
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(line_buffering=True)
 
@@ -475,24 +481,36 @@ def ensure_playlist_and_link(youtube: Any, playlist_name_or_id: str, video_id: s
                 }
             print(f"Resolved existing playlist after 409: {target_title} ({target_id})", flush=True)
 
-    youtube.playlistItems().insert(
-        part="snippet",
-        body={
-            "snippet": {
-                "playlistId": target_id,
-                "resourceId": {
-                    "kind": "youtube#video",
-                    "videoId": video_id,
-                },
-            }
-        },
-    ).execute()
-    print(f"Linked video {video_id} to playlist '{target_title}' ({target_id})", flush=True)
+    already_in_playlist = False
+    try:
+        youtube.playlistItems().insert(
+            part="snippet",
+            body={
+                "snippet": {
+                    "playlistId": target_id,
+                    "resourceId": {
+                        "kind": "youtube#video",
+                        "videoId": video_id,
+                    },
+                }
+            },
+        ).execute()
+    except HttpError as err:
+        if not _is_already_exists_error(err):
+            raise
+        already_in_playlist = True
+        print(
+            f"Video {video_id} already in playlist '{target_title}' ({target_id}) (409 alreadyExists).",
+            flush=True,
+        )
+    else:
+        print(f"Linked video {video_id} to playlist '{target_title}' ({target_id})", flush=True)
+
     return {
         "playlist_id": target_id,
         "playlist_title": target_title,
         "created": created,
-        "status": "linked",
+        "status": "already_linked" if already_in_playlist else "linked",
     }
 
 
@@ -789,10 +807,8 @@ def upload_bundle(args: argparse.Namespace) -> dict[str, Any]:
 
     thumb_status = "skipped"
     if assets["thumbnail"]:
-        thumb_media = MediaFileUpload(str(assets["thumbnail"]), mimetype="image/png")
-        youtube.thumbnails().set(videoId=video_id, media_body=thumb_media).execute()
+        set_thumbnail(youtube, video_id, assets["thumbnail"])
         thumb_status = "uploaded"
-        print(f"Thumbnail attached: {assets['thumbnail'].name}")
 
     caption_status = "skipped"
     if assets["captions"]:

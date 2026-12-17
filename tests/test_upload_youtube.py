@@ -164,6 +164,29 @@ class EnsurePlaylistAndLinkTests(unittest.TestCase):
         with self.assertRaises(HttpError):
             upload_youtube.ensure_playlist_and_link(youtube, "Human Behavior", "VID_999")
 
+    def test_409_on_playlist_items_insert_does_not_crash(self) -> None:
+        youtube = MagicMock()
+        youtube.playlists.return_value.list.return_value.execute.return_value = {
+            "items": [{"id": "PL_EXISTING", "snippet": {"title": "Human Behavior"}}]
+        }
+        youtube.playlistItems.return_value.insert.return_value.execute.side_effect = make_http_error(
+            409,
+            "Requested entity already exists",
+            detail_reason="alreadyExists",
+        )
+
+        result = upload_youtube.ensure_playlist_and_link(youtube, "Human Behavior", "VID_DUP")
+
+        self.assertEqual(
+            result,
+            {
+                "playlist_id": "PL_EXISTING",
+                "playlist_title": "Human Behavior",
+                "created": False,
+                "status": "already_linked",
+            },
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
