@@ -377,47 +377,103 @@ def get_credentials(client_secrets: Path, token_path: Path, auth_mode: str = "au
     return creds
 
 
-def ensure_playlist_and_link(youtube: Any, playlist_name_or_id: str, video_id: str) -> dict[str, Any]:
-    """Find or create a YouTube playlist for the authenticated channel and add video_id to it."""
-    target_id: str | None = None
-    target_title = playlist_name_or_id
-    created = False
+def _is_already_exists_error(err: HttpError) -> bool:
+    """Return True when an HttpError represents HTTP 409 / alreadyExists."""
+    resp = getattr(err, "resp", None)
+    status = getattr(resp, "status", None)
+    if status is None:
+        status = getattr(err, "status_code", None)
+    try:
+        status_int = int(status) if status is not None else None
+    except (TypeError, ValueError):
+        status_int = None
 
+    if status_int is not None:
+        return status_int == 409
+
+    details = f"{getattr(err, 'reason', '')} {getattr(err, 'error_details', '')}".lower()
+    return "alreadyexists" in details
+
+
+def find_existing_playlist(youtube: Any, playlist_name_or_id: str) -> tuple[str | None, str]:
+    """List channel playlists and match by ID or case-insensitive title."""
+    target_query = playlist_name_or_id.strip()
+    target_lower = target_query.lower()
     page_token: str | None = None
+
     while True:
-        resp = youtube.playlists().list(
-            part="snippet",
-            mine=True,
-            maxResults=50,
-            pageToken=page_token,
-        ).execute()
+        list_kwargs: dict[str, Any] = {
+            "part": "snippet",
+            "mine": True,
+            "maxResults": 50,
+        }
+        if page_token:
+            list_kwargs["pageToken"] = page_token
+        resp = youtube.playlists().list(**list_kwargs).execute()
         for item in resp.get("items") or []:
-            pid = item.get("id", "")
-            ptitle = item.get("snippet", {}).get("title", "")
-            if pid == playlist_name_or_id or ptitle.strip().lower() == playlist_name_or_id.strip().lower():
-                target_id = pid
-                target_title = ptitle
-                break
+            pid = str(item.get("id") or "").strip()
+            snippet = item.get("snippet") or {}
+            ptitle = str(snippet.get("title") or "")
+            localized_title = str((snippet.get("localized") or {}).get("title") or "")
+            if (
+                (pid and pid == target_query)
+                or ptitle.strip().lower() == target_lower
+                or (localized_title and localized_title.strip().lower() == target_lower)
+            ):
+                return pid, (ptitle or localized_title or target_query)
         page_token = resp.get("nextPageToken")
-        if target_id or not page_token:
+        if not page_token:
             break
 
-    if not target_id:
-        created_resp = youtube.playlists().insert(
-            part="snippet,status",
-            body={
-                "snippet": {
-                    "title": playlist_name_or_id,
-                    "description": f"{playlist_name_or_id} explainers on The Curiosity Catalogue.",
-                    "defaultLanguage": DEFAULT_LANGUAGE,
+    return None, playlist_name_or_id
+
+
+def ensure_playlist_and_link(youtube: Any, playlist_name_or_id: str, video_id: str) -> dict[str, Any]:
+    """Find or create a YouTube playlist for the authenticated channel and add video_id to it."""
+    target_id, target_title = find_existing_playlist(youtube, playlist_name_or_id)
+    created = False
+
+    if target_id:
+        print(f"Reusing existing playlist: {target_title} ({target_id})", flush=True)
+    else:
+        clean_title = playlist_name_or_id.strip() or playlist_name_or_id
+        try:
+            created_resp = youtube.playlists().insert(
+                part="snippet,status",
+                body={
+                    "snippet": {
+                        "title": clean_title,
+                        "description": f"{clean_title} explainers on The Curiosity Catalogue.",
+                        "defaultLanguage": DEFAULT_LANGUAGE,
+                    },
+                    "status": {"privacyStatus": "public"},
                 },
-                "status": {"privacyStatus": "public"},
-            },
-        ).execute()
-        target_id = created_resp["id"]
-        target_title = created_resp.get("snippet", {}).get("title", playlist_name_or_id)
-        created = True
-        print(f"Created playlist: {target_title} ({target_id})", flush=True)
+            ).execute()
+            target_id = created_resp["id"]
+            target_title = created_resp.get("snippet", {}).get("title", clean_title)
+            created = True
+            print(f"Created playlist: {target_title} ({target_id})", flush=True)
+        except HttpError as err:
+            if not _is_already_exists_error(err):
+                raise
+            print(
+                f"Playlist '{clean_title}' already exists (409 alreadyExists); fetching existing playlist ID...",
+                flush=True,
+            )
+            target_id, target_title = find_existing_playlist(youtube, playlist_name_or_id)
+            if not target_id:
+                print(
+                    f"Warning: could not resolve existing playlist ID for '{clean_title}' after 409 alreadyExists; skipping playlist link.",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                return {
+                    "playlist_id": None,
+                    "playlist_title": clean_title,
+                    "created": False,
+                    "status": "unresolved_conflict",
+                }
+            print(f"Resolved existing playlist after 409: {target_title} ({target_id})", flush=True)
 
     youtube.playlistItems().insert(
         part="snippet",
