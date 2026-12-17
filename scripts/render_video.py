@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""True 30 fps cairocffi parametric stickman renderer with audio RMS speech sync & multi-core multiprocessing."""
+"""True 30 fps cairocffi hand-drawn stickman renderer with rotating scene layouts & RMS audio sync."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -21,17 +22,62 @@ import cairosvg
 import numpy as np
 import soundfile as sf
 
-BASE_DIR = Path.home() / "youtube-channel"
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import hand_drawn as hd  # noqa: E402
+
+BASE_DIR = SCRIPT_DIR.parent
 DEFAULT_OUTPUT_DIR = BASE_DIR / "output"
 FPS = 30
 
-STAGE_COLORS = {
-    "stage_white_grey": ("#FFFFFF", "#808080"),
-    "stage_white_green": ("#FFFFFF", "#4CA62B"),
-    "stage_white_tan": ("#FFFFFF", "#C69C6D"),
-    "stage_sky": ("#6CA6DC", "#4CA62B"),
-    "stage_space_navy": ("#1E3563", None),
+STAGE_PALETTES: dict[str, dict[str, str | None]] = {
+    "stage_white_grey": {
+        "bg": hd.WARM_PAPER,
+        "ground": hd.GROUND_WARM,
+        "glow": hd.ACCENT_AMBER,
+        "ink": hd.INK,
+        "dark": "0",
+    },
+    "stage_white_green": {
+        "bg": hd.WARM_PAPER,
+        "ground": "#9EC78E",
+        "glow": hd.ACCENT_GREEN,
+        "ink": hd.INK,
+        "dark": "0",
+    },
+    "stage_white_tan": {
+        "bg": hd.WARM_CREAM,
+        "ground": "#D2B88C",
+        "glow": hd.ACCENT_AMBER,
+        "ink": hd.INK,
+        "dark": "0",
+    },
+    "stage_sky": {
+        "bg": "#D9EAF7",
+        "ground": "#84B86F",
+        "glow": hd.ACCENT_CYAN,
+        "ink": hd.INK,
+        "dark": "0",
+    },
+    "stage_space_navy": {
+        "bg": hd.MOODY_NAVY,
+        "ground": hd.GROUND_DARK,
+        "glow": hd.ACCENT_CYAN,
+        "ink": "#F4F6FA",
+        "dark": "1",
+    },
 }
+
+SCENE_LAYOUTS = (
+    "full_scene_action",
+    "closeup_reaction",
+    "big_stat",
+    "simple_chart",
+    "contrast_verdict",
+    "giant_metaphor",
+)
 
 CANONICAL_ACTIONS = (
     "talking_explain",
@@ -65,15 +111,6 @@ def lerp(a: float, b: float, t: float) -> float:
     return a + (b - a) * t
 
 
-def escape_xml(s: str) -> str:
-    return (
-        s.replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-        .replace('"', "&quot;")
-    )
-
-
 def normalize_action_tag(beat: dict[str, Any]) -> str:
     """Resolve or infer one of the 7 canonical 30 fps stickman action states."""
     explicit = str(beat.get("action") or "").strip().lower()
@@ -100,155 +137,316 @@ def normalize_action_tag(beat: dict[str, Any]) -> str:
     return "talking_explain"
 
 
-def infer_entrance(beat: dict[str, Any], prev_beat: dict[str, Any] | None) -> str:
-    """Infer character entrance slide direction when entering or switching stage/framing."""
+def _candidate_layouts_for_beat(beat: dict[str, Any]) -> list[str]:
+    """Rank the 6 hand-drawn layouts by semantic fit for a beat."""
+    prop = str(beat.get("prop_type") or "").lower()
+    label = str(beat.get("label") or "").strip()
+    text = str(beat.get("text") or "").lower()
+    action = normalize_action_tag(beat)
+    framing = str(beat.get("framing") or "").lower()
+    joined = f"{prop} {label.lower()} {text}"
+
+    scores: dict[str, int] = {layout: 0 for layout in SCENE_LAYOUTS}
+
+    if any(k in joined for k in ("vs", "myth", "instead", "wrong", "right", "if_then", "plan", "reset", "fix", "check", "not weakness", "not laziness")):
+        scores["contrast_verdict"] += 5
+    if any(k in joined for k in ("chart", "graph", "curve", "timeline", "bar", "scale", "rpe", "schultz", "leroy", "uci", "baseline", "recovery", "spike", "drop", "ram", "battery", "gap_meter")):
+        scores["simple_chart"] += 5
+    if any(k in joined for k in ("monster", "shadow", "wall", "lock", "padlock", "bucket", "overflow", "giant", "weight", "pressure", "trap", "freeze", "mountain")):
+        scores["giant_metaphor"] += 5
+    if re.search(r"\d", label) or any(k in joined for k in ("seconds", "years", "percent", "%", "$", "miles", "5:00", "2 am", "99%", "47")):
+        scores["big_stat"] += 4
+    if framing == "closeup" or action in {"shocked_recoil", "thinking_scratch"} or any(k in joined for k in ("cry", "tear", "eye", "alarm", "amygdala", "shock", "panic")):
+        scores["closeup_reaction"] += 4
+    if any(k in joined for k in ("desk", "laptop", "bed", "2am", "sleep", "highway", "drive", "commute", "campfire", "coffee", "email", "inbox", "office", "home")):
+        scores["full_scene_action"] += 5
+    elif action in {"walking_in", "frantic_typing", "slumped_exhausted"}:
+        scores["full_scene_action"] += 2
+
+    if action == "pointing_chart":
+        scores["simple_chart"] += 2
+        scores["big_stat"] += 1
+
+    # Tie-break deterministically by beat_id rotation so even neutral beats vary cleanly.
+    bid = int(beat.get("beat_id") or 1)
+    ordered = sorted(
+        SCENE_LAYOUTS,
+        key=lambda lay: (-scores[lay], (SCENE_LAYOUTS.index(lay) - bid) % len(SCENE_LAYOUTS)),
+    )
+    return ordered
+
+
+def infer_scene_layout(beat: dict[str, Any], prev_layout: str | None) -> str:
+    """Choose one of the 6 rotating scene layouts without ever repeating two consecutive layouts."""
+    explicit = str(beat.get("layout") or "").strip().lower()
+    if explicit in SCENE_LAYOUTS and explicit != prev_layout:
+        return explicit
+
+    candidates = _candidate_layouts_for_beat(beat)
+    for cand in candidates:
+        if cand != prev_layout:
+            return cand
+    return candidates[0]
+
+
+def infer_entrance(beat: dict[str, Any], prev_beat: dict[str, Any] | None, layout: str) -> str:
+    """Infer subtle character entrance slide when scene layout or stage shifts."""
     explicit = str(beat.get("entrance") or "").strip().lower()
     if explicit in {"slide_left", "slide_right", "none"}:
         return explicit
+    if layout in {"closeup_reaction", "big_stat", "contrast_verdict"}:
+        return "none"
     framing = str(beat.get("framing") or "left")
-    if prev_beat is None or beat.get("stage") != prev_beat.get("stage") or framing != prev_beat.get("framing"):
+    if prev_beat is None or beat.get("stage") != prev_beat.get("stage"):
         return "slide_right" if framing == "right" else "slide_left"
     return "none"
 
 
-def build_stage_svg(stage_name: str, act: int, dark_spotlight_side: str | None) -> str:
-    """Build 1920x1080 background stage SVG (cached once per stage+act+spotlight)."""
-    bg, ground = STAGE_COLORS.get(stage_name, ("#FFFFFF", "#808080"))
-    parts = [f'<rect x="0" y="0" width="1920" height="1080" fill="{bg}"/>']
-    if ground:
-        parts.append(f'<rect x="0" y="920" width="1920" height="160" fill="{ground}"/>')
-        parts.append('<line x1="0" y1="920" x2="1920" y2="920" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
-    if dark_spotlight_side == "left":
-        parts.append('<ellipse cx="445" cy="655" rx="285" ry="275" fill="#FFFFFF" stroke="#000000" stroke-width="5"/>')
-    elif dark_spotlight_side == "right":
-        parts.append('<ellipse cx="1475" cy="655" rx="285" ry="275" fill="#FFFFFF" stroke="#000000" stroke-width="5"/>')
-    parts.append(
-        f'<rect x="108" y="64" width="146" height="46" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="4"/>'
-        f'<text x="181" y="96" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="900" fill="#000000" text-anchor="middle">ACT {act}</text>'
-    )
+def _clean_callout_words(label: str, fallback_text: str, max_words: int = 4) -> str:
+    raw = label.strip()
+    if not raw:
+        words = re.findall(r"[A-Za-z0-9$%:\-]+", fallback_text)
+        raw = " ".join(words[:max_words]) if words else "KEY SHIFT"
+    parts = raw.split()
+    return " ".join(parts[:max_words]).upper()
+
+
+def _wrap_callout_lines(text: str, max_chars: int = 12) -> list[str]:
+    words = text.split()
+    if not words:
+        return [""]
+    lines: list[str] = []
+    cur = words[0]
+    for w in words[1:]:
+        if len(cur) + 1 + len(w) <= max_chars:
+            cur = f"{cur} {w}"
+        else:
+            lines.append(cur)
+            cur = w
+    lines.append(cur)
+    return lines[:2]
+
+
+def build_stage_svg(stage_name: str, layout: str, focal_color: str | None = None) -> str:
+    """Build 1920x1080 hand-drawn background stage SVG with focal glow (no ACT pill)."""
+    pal = STAGE_PALETTES.get(stage_name, STAGE_PALETTES["stage_white_grey"])
+    bg = str(pal["bg"])
+    ground = pal["ground"]
+    dark_bg = pal["dark"] == "1"
+    glow_color = focal_color or str(pal["glow"] or hd.ACCENT_AMBER)
+    ink = "#F4F6FA" if dark_bg else hd.INK
+
+    glow_cx, glow_cy = "58%", "44%"
+    if layout == "closeup_reaction":
+        glow_cx, glow_cy = "38%", "46%"
+    elif layout == "big_stat":
+        glow_cx, glow_cy = "52%", "42%"
+    elif layout == "contrast_verdict":
+        glow_cx, glow_cy = "50%", "48%"
+
+    parts: list[str] = [
+        f'<defs>{hd.focal_glow_def("stageGlow", glow_color, peak_opacity=0.34 if dark_bg else 0.24)}</defs>',
+        f'<rect x="0" y="0" width="1920" height="1080" fill="{bg}"/>',
+        f'<ellipse cx="{glow_cx}" cy="{glow_cy}" rx="680" ry="440" fill="url(#stageGlow)"/>',
+    ]
+
+    # Subtle hand-drawn paper grain / horizon line (omitted in closeup/contrast for clean framing)
+    if ground and layout not in {"closeup_reaction", "contrast_verdict"}:
+        ground_pts = [(-12.0, 920.0), (1932.0, 920.0), (1932.0, 1094.0), (-12.0, 1094.0)]
+        parts.append(hd.wobbly_polygon(ground_pts, fill=str(ground), stroke="none", width=0.0, wobble=2.8, seed=f"g_{stage_name}"))
+        parts.append(hd.wobbly_line(0.0, 920.0, 1920.0, 920.0, stroke=ink, width=5.0, wobble=2.5, seed=f"hl_{stage_name}"))
+
     return '<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">\n  ' + "\n  ".join(parts) + "\n</svg>"
 
 
-def build_prop_layer_svg(prop_type: str, label: str) -> str:
-    """Build a standalone 560x420 transparent RGBA vector prop/chart/callout SVG."""
-    lbl = escape_xml(label)
-    panel_fill, ink, red, tan, blue, green, grey = "#FFFFFF", "#000000", "#E53935", "#EDE0A6", "#6CA6DC", "#4CA62B", "#D9D9D9"
+def _build_full_scene_env(prop_type: str, label: str, dark_bg: bool, seed: str) -> str:
+    """Full-scene hand-drawn environment elements placed directly on the 1920x1080 stage."""
+    ink = "#F4F6FA" if dark_bg else hd.INK
+    paper = "#213054" if dark_bg else "#FFFFFF"
+    p = prop_type.lower()
+    parts: list[str] = []
 
-    if any(k in prop_type for k in ("clock", "stopwatch", "timer", "537", "9am")):
-        inner = f'''<g transform="translate(90, 20)">
-  <circle cx="190" cy="180" r="155" fill="{panel_fill}" stroke="{ink}" stroke-width="6"/>
-  <circle cx="190" cy="180" r="132" fill="{panel_fill}" stroke="{red}" stroke-width="4"/>
-  <line x1="190" y1="180" x2="190" y2="78" stroke="{ink}" stroke-width="8" stroke-linecap="round"/>
-  <line x1="190" y1="180" x2="275" y2="230" stroke="{red}" stroke-width="8" stroke-linecap="round"/>
-  <circle cx="190" cy="180" r="10" fill="{ink}"/>
-  <rect x="45" y="315" width="290" height="58" rx="10" fill="{red}" stroke="{ink}" stroke-width="4"/>
-  <text x="190" y="355" font-family="DejaVu Sans, sans-serif" font-size="32" font-weight="900" fill="#FFFFFF" text-anchor="middle">{lbl}</text>
-</g>'''
-    elif any(k in prop_type for k in ("highway", "traffic", "drive", "commute")):
-        inner = f'''<g transform="translate(20, 45)">
-  <rect x="0" y="0" width="520" height="330" rx="18" fill="{panel_fill}" stroke="{ink}" stroke-width="4"/>
-  <rect x="20" y="190" width="480" height="110" fill="#808080" stroke="{ink}" stroke-width="4"/>
-  <line x1="50" y1="245" x2="470" y2="245" stroke="#FFFFFF" stroke-width="6" stroke-dasharray="28 22"/>
-  <path d="M 110 215 L 145 155 L 285 155 L 330 215 Z" fill="{blue}" stroke="{ink}" stroke-width="4" stroke-linejoin="round"/>
-  <rect x="85" y="210" width="275" height="50" rx="10" fill="{red}" stroke="{ink}" stroke-width="4"/>
-  <circle cx="145" cy="264" r="24" fill="#333333" stroke="{ink}" stroke-width="4"/>
-  <circle cx="295" cy="264" r="24" fill="#333333" stroke="{ink}" stroke-width="4"/>
-  <rect x="115" y="24" width="290" height="56" rx="10" fill="{ink}"/>
-  <text x="260" y="62" font-family="DejaVu Sans, sans-serif" font-size="32" font-weight="900" fill="#FFFFFF" text-anchor="middle">{lbl}</text>
-</g>'''
-    elif any(k in prop_type for k in ("email", "inbox", "slack", "form", "reply", "draft", "receipt", "password", "mileage", "send", "hello")):
-        inner = f'''<g transform="translate(50, 30)">
-  <rect x="20" y="20" width="400" height="270" rx="16" fill="{panel_fill}" stroke="{ink}" stroke-width="5"/>
-  <polyline points="20,30 220,165 420,30" fill="none" stroke="{ink}" stroke-width="5" stroke-linejoin="round"/>
-  <line x1="70" y1="215" x2="350" y2="215" stroke="{grey}" stroke-width="10" stroke-linecap="round"/>
-  <line x1="70" y1="245" x2="260" y2="245" stroke="{grey}" stroke-width="10" stroke-linecap="round"/>
-  <circle cx="405" cy="36" r="34" fill="{red}" stroke="{ink}" stroke-width="4"/>
-  <text x="405" y="49" font-family="DejaVu Sans, sans-serif" font-size="32" font-weight="900" fill="#FFFFFF" text-anchor="middle">!</text>
-  <rect x="65" y="290" width="310" height="58" rx="10" fill="{red}" stroke="{ink}" stroke-width="4"/>
-  <text x="220" y="330" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="900" fill="#FFFFFF" text-anchor="middle">{lbl}</text>
-</g>'''
-    elif any(k in prop_type for k in ("brain", "amygdala", "pfc", "dopamine", "rpe", "schultz", "neuron", "scale", "myth", "wire")):
-        inner = f'''<g transform="translate(40, 28)">
-  <rect x="0" y="0" width="480" height="350" rx="20" fill="{panel_fill}" stroke="{ink}" stroke-width="5"/>
-  <circle cx="165" cy="145" r="95" fill="{tan}" stroke="{ink}" stroke-width="4"/>
-  <circle cx="305" cy="145" r="85" fill="#FDECEA" stroke="{red}" stroke-width="5"/>
-  <path d="M 110 145 Q 165 90 220 145" fill="none" stroke="{ink}" stroke-width="4"/>
-  <path d="M 115 170 Q 165 215 215 170" fill="none" stroke="{ink}" stroke-width="4"/>
-  <path d="M 260 175 L 295 115 L 330 155 L 365 95" fill="none" stroke="{red}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="165" y="275" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="800" fill="{ink}" text-anchor="middle">PFC</text>
-  <text x="305" y="275" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="800" fill="{red}" text-anchor="middle">ALARM</text>
-  <rect x="65" y="295" width="350" height="58" rx="10" fill="{ink}"/>
-  <text x="240" y="334" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" text-anchor="middle">{lbl}</text>
-</g>'''
-    elif any(k in prop_type for k in ("ram", "battery", "bar", "shrink", "recovery", "lost_focus", "fractured", "baseline", "gap_meter")):
-        inner = f'''<g transform="translate(30, 65)">
-  <rect x="0" y="0" width="500" height="290" rx="18" fill="{panel_fill}" stroke="{ink}" stroke-width="5"/>
-  <rect x="40" y="75" width="420" height="72" rx="12" fill="{grey}" stroke="{ink}" stroke-width="4"/>
-  <rect x="46" y="81" width="375" height="60" rx="8" fill="{red}"/>
-  <line x1="150" y1="75" x2="150" y2="147" stroke="{ink}" stroke-width="3"/>
-  <line x1="260" y1="75" x2="260" y2="147" stroke="{ink}" stroke-width="3"/>
-  <line x1="370" y1="75" x2="370" y2="147" stroke="{ink}" stroke-width="3"/>
-  <rect x="70" y="185" width="360" height="60" rx="10" fill="{ink}"/>
-  <text x="250" y="226" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="900" fill="#FFFFFF" text-anchor="middle">{lbl}</text>
-</g>'''
-    elif any(k in prop_type for k in ("lock", "wall", "padlock", "resistance", "shut")):
-        is_open = "open" in prop_type or "crumbled" in prop_type or "unlock" in prop_type
-        fill_c = green if is_open else red
-        shift_x = 32 if is_open else 0
-        inner = f'''<g transform="translate(110, 28)">
-  <rect x="0" y="0" width="340" height="360" rx="18" fill="{panel_fill}" stroke="{ink}" stroke-width="5"/>
-  <path d="M {115+shift_x} 130 L {115+shift_x} 85 A 55 55 0 0 1 {225+shift_x} 85 L {225+shift_x} 130" fill="none" stroke="{ink}" stroke-width="14" stroke-linecap="round"/>
-  <rect x="85" y="128" width="170" height="135" rx="14" fill="{fill_c}" stroke="{ink}" stroke-width="5"/>
-  <circle cx="170" cy="184" r="16" fill="{ink}"/>
-  <rect x="162" y="194" width="16" height="34" fill="{ink}"/>
-  <rect x="25" y="286" width="290" height="54" rx="10" fill="{ink}"/>
-  <text x="170" y="324" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" text-anchor="middle">{lbl}</text>
-</g>'''
-    elif any(k in prop_type for k in ("laptop", "phone", "tab", "screen", "spreadsheet", "dread", "scroll", "feed", "glow")):
-        inner = f'''<g transform="translate(50, 24)">
-  <rect x="20" y="15" width="420" height="250" rx="14" fill="{panel_fill}" stroke="{ink}" stroke-width="5"/>
-  <rect x="42" y="38" width="376" height="190" fill="#F4F6F9" stroke="{ink}" stroke-width="4"/>
-  <rect x="65" y="55" width="130" height="44" rx="6" fill="{tan}" stroke="{ink}" stroke-width="3"/>
-  <rect x="165" y="95" width="140" height="44" rx="6" fill="{blue}" stroke="{ink}" stroke-width="3"/>
-  <rect x="250" y="140" width="145" height="50" rx="6" fill="{red}" stroke="{ink}" stroke-width="3"/>
-  <polygon points="0,275 460,275 430,295 30,295" fill="{grey}" stroke="{ink}" stroke-width="4" stroke-linejoin="round"/>
-  <rect x="60" y="305" width="340" height="56" rx="10" fill="{red}" stroke="{ink}" stroke-width="4"/>
-  <text x="230" y="344" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="900" fill="#FFFFFF" text-anchor="middle">{lbl}</text>
-</g>'''
-    elif any(k in prop_type for k in ("note", "plan", "checklist", "if_then", "gate", "cue", "reset", "step", "gollwitzer", "leroy", "study", "uci", "card", "blueprint", "trio", "levers")):
-        accent = green if any(k in prop_type for k in ("plan", "check", "if_then", "gate", "reset", "cue", "step")) else blue
-        inner = f'''<g transform="translate(50, 35)">
-  <rect x="15" y="10" width="430" height="310" rx="16" fill="{tan}" stroke="{ink}" stroke-width="5"/>
-  <rect x="45" y="42" width="370" height="58" rx="10" fill="{accent}" stroke="{ink}" stroke-width="4"/>
-  <text x="230" y="82" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="900" fill="#FFFFFF" text-anchor="middle">{lbl}</text>
-  <circle cx="80" cy="145" r="18" fill="{green}" stroke="{ink}" stroke-width="4"/>
-  <polyline points="72,145 78,152 90,138" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
-  <line x1="118" y1="145" x2="375" y2="145" stroke="{ink}" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="80" cy="205" r="18" fill="{green}" stroke="{ink}" stroke-width="4"/>
-  <polyline points="72,205 78,212 90,198" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
-  <line x1="118" y1="205" x2="345" y2="205" stroke="{ink}" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="80" cy="265" r="18" fill="{panel_fill}" stroke="{ink}" stroke-width="4"/>
-  <line x1="118" y1="265" x2="320" y2="265" stroke="{ink}" stroke-width="6" stroke-linecap="round"/>
-</g>'''
+    if any(k in p for k in ("bed", "sleep", "night", "2am", "3am")):
+        # Bedroom at 2 AM: moonlight window + glowing bedside clock + bed frame
+        parts.append(hd.wobbly_rect(1280, 130, 320, 260, fill="#1E3563", stroke=ink, width=6.0, seed=f"{seed}_win"))
+        parts.append(hd.wobbly_line(1440, 130, 1440, 390, stroke=ink, width=4.5, seed=f"{seed}_wm1"))
+        parts.append(hd.wobbly_line(1280, 260, 1600, 260, stroke=ink, width=4.5, seed=f"{seed}_wm2"))
+        parts.append(hd.wobbly_circle(1360, 200, 34, fill="#FBE58C", stroke=ink, width=3.5, seed=f"{seed}_moon"))
+        parts.append(hd.wobbly_rect(760, 740, 620, 180, fill="#C69C6D", stroke=ink, width=6.0, seed=f"{seed}_bed"))
+        parts.append(hd.wobbly_rect(795, 690, 175, 60, fill=paper, stroke=ink, width=5.0, seed=f"{seed}_pil"))
+        parts.append(hd.draw_icon_svg("clock", 1560, 690, size=150, dark_bg=dark_bg, seed=f"{seed}_clk"))
+    elif any(k in p for k in ("highway", "traffic", "drive", "commute", "mile")):
+        # Winding hand-drawn road + car + skyline
+        parts.append(hd.wobbly_polygon([(740, 920), (1180, 560), (1380, 560), (1680, 920)], fill="#6C727F", stroke=ink, width=5.5, seed=f"{seed}_road"))
+        parts.append(hd.wobbly_line(1240, 595, 1180, 880, stroke="#FAF6EE", width=7.0, dash="26 22", seed=f"{seed}_rline"))
+        parts.append(hd.wobbly_polygon([(920, 830), (990, 750), (1220, 750), (1290, 830)], fill=hd.ACCENT_BLUE, stroke=ink, width=5.5, seed=f"{seed}_car"))
+        parts.append(hd.wobbly_rect(880, 825, 450, 72, fill=hd.ACCENT_RED, stroke=ink, width=5.5, seed=f"{seed}_cb"))
+        parts.append(hd.wobbly_circle(970, 900, 32, fill="#2A2E37", stroke=ink, width=5.0, seed=f"{seed}_w1"))
+        parts.append(hd.wobbly_circle(1240, 900, 32, fill="#2A2E37", stroke=ink, width=5.0, seed=f"{seed}_w2"))
+    elif any(k in p for k in ("campfire", "tribe", "ancient", "survival", "predator", "evol")):
+        # Ancient campfire & stars
+        for sx, sy in ((920, 160), (1140, 110), (1490, 175), (1680, 240)):
+            parts.append(hd.wobbly_circle(sx, sy, 6, fill="#FBE58C", stroke="none", width=0.0, seed=f"{seed}_st{sx}"))
+        parts.append(hd.wobbly_polygon([(1150, 920), (1225, 730), (1285, 810), (1345, 710), (1410, 920)], fill=hd.ACCENT_AMBER, stroke=ink, width=5.5, seed=f"{seed}_fire"))
+        parts.append(hd.wobbly_polygon([(1210, 920), (1260, 795), (1315, 855), (1350, 920)], fill=hd.ACCENT_RED, stroke=ink, width=4.0, seed=f"{seed}_fire2"))
+        parts.append(hd.wobbly_line(1110, 915, 1450, 900, stroke="#6B4423", width=16.0, seed=f"{seed}_log1"))
+    elif any(k in p for k in ("coffee", "cup", "spoon", "tea")):
+        # Kitchen counter + spilled coffee cup & puddle
+        parts.append(hd.wobbly_rect(860, 680, 740, 40, fill="#C69C6D", stroke=ink, width=5.5, seed=f"{seed}_cnt"))
+        parts.append(hd.wobbly_line(930, 720, 930, 920, stroke=ink, width=6.5, seed=f"{seed}_cl1"))
+        parts.append(hd.wobbly_line(1520, 720, 1520, 920, stroke=ink, width=6.5, seed=f"{seed}_cl2"))
+        parts.append(hd.draw_icon_svg("coffee", 1180, 585, size=240, dark_bg=dark_bg, seed=f"{seed}_cof"))
     else:
-        inner = f'''<g transform="translate(60, 55)">
-  <rect x="0" y="0" width="440" height="310" rx="20" fill="{panel_fill}" stroke="{ink}" stroke-width="5"/>
-  <rect x="35" y="45" width="370" height="125" rx="12" fill="{tan}" stroke="{ink}" stroke-width="4"/>
-  <line x1="70" y1="88" x2="350" y2="88" stroke="{ink}" stroke-width="6" stroke-linecap="round"/>
-  <line x1="70" y1="128" x2="275" y2="128" stroke="{red}" stroke-width="6" stroke-linecap="round"/>
-  <rect x="45" y="210" width="350" height="66" rx="12" fill="{red}" stroke="{ink}" stroke-width="4"/>
-  <text x="220" y="254" font-family="DejaVu Sans, sans-serif" font-size="31" font-weight="900" fill="#FFFFFF" text-anchor="middle">{lbl}</text>
-</g>'''
+        # Glowing desk + laptop + ambient mug (default relatable scene)
+        parts.append(hd.wobbly_rect(830, 690, 780, 42, fill="#C69C6D", stroke=ink, width=5.5, seed=f"{seed}_dsk"))
+        parts.append(hd.wobbly_line(890, 732, 890, 920, stroke=ink, width=7.0, seed=f"{seed}_dl1"))
+        parts.append(hd.wobbly_line(1540, 732, 1540, 920, stroke=ink, width=7.0, seed=f"{seed}_dl2"))
+        parts.append(hd.wobbly_polygon([(990, 690), (1055, 505), (1365, 505), (1315, 690)], fill="#E9F2FA", stroke=ink, width=5.5, seed=f"{seed}_scr"))
+        parts.append(hd.wobbly_line(965, 690, 1345, 690, stroke=ink, width=9.0, seed=f"{seed}_base"))
+        parts.append(hd.draw_icon_svg(prop_type, 1495, 595, size=145, dark_bg=dark_bg, seed=f"{seed}_prop"))
 
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="560" height="420" viewBox="0 0 560 420">\n{inner}\n</svg>'
+    if label.strip():
+        lbl = _clean_callout_words(label, label, max_words=3)
+        parts.append(hd.marker_text(1240, 200, lbl, size=64, fill=ink, rotate=-1.5))
+        parts.append(hd.marker_underline(1240, 218, min(520.0, max(200.0, len(lbl) * 34.0)), color=hd.ACCENT_AMBER, seed=f"{seed}_ul"))
+
+    return "\n".join(parts)
 
 
-def build_arrow_svg(pointing_left: bool) -> str:
-    if pointing_left:
-        d = "M 300 35 L 80 35 L 80 5 L 10 50 L 80 95 L 80 65 L 300 65 Z"
+def _build_big_stat_overlay(prop_type: str, label: str, text: str, dark_bg: bool, seed: str) -> str:
+    """Massive 2-4 word handwritten marker callout + one crisp hand-drawn icon."""
+    ink = "#F4F6FA" if dark_bg else hd.INK
+    callout = _clean_callout_words(label, text, max_words=4)
+    lines = _wrap_callout_lines(callout, max_chars=11)
+    parts: list[str] = []
+
+    y_base = 350.0 if len(lines) == 1 else 290.0
+    for idx, ln in enumerate(lines):
+        color = hd.ACCENT_AMBER if (dark_bg and idx == 0) else (hd.ACCENT_RED if idx == 0 and any(ch.isdigit() for ch in ln) else ink)
+        parts.append(hd.marker_text(1120.0, y_base + idx * 145.0, ln, size=126 if len(ln) <= 10 else 102, fill=color, rotate=-1.4))
+
+    ul_y = y_base + (len(lines) - 1) * 145.0 + 28.0
+    parts.append(hd.marker_underline(1120.0, ul_y, min(680.0, max(260.0, len(lines[-1]) * 56.0)), color=hd.ACCENT_CYAN if dark_bg else hd.ACCENT_AMBER, thickness=14.0, seed=f"{seed}_stat_ul"))
+    parts.append(hd.draw_icon_svg(prop_type or text, 1120.0, 680.0, size=270.0, dark_bg=dark_bg, seed=f"{seed}_stat_ic"))
+    return "\n".join(parts)
+
+
+def _build_simple_chart_overlay(prop_type: str, label: str, text: str, dark_bg: bool, seed: str) -> str:
+    """Full-canvas hand-drawn timeline, curve, or before/after bar comparison (zero card box)."""
+    ink = "#F4F6FA" if dark_bg else hd.INK
+    callout = _clean_callout_words(label, text, max_words=4)
+    p = f"{prop_type} {text}".lower()
+    parts: list[str] = [
+        hd.marker_text(1180.0, 175.0, callout, size=68, fill=ink, rotate=-1.0),
+        hd.marker_underline(1180.0, 195.0, min(580.0, max(240.0, len(callout) * 35.0)), color=hd.ACCENT_AMBER, seed=f"{seed}_ch_ul"),
+    ]
+
+    if any(k in p for k in ("ram", "battery", "percent", "99%", "full", "pie", "bucket", "load")):
+        # Hand-drawn capacity bar / meter without boxed border
+        parts.append(hd.wobbly_rect(760, 420, 860, 130, fill="none", stroke=ink, width=7.0, seed=f"{seed}_bar_o"))
+        parts.append(hd.wobbly_rect(774, 434, 760, 102, fill=hd.ACCENT_RED, stroke="none", width=0.0, seed=f"{seed}_bar_f"))
+        for tick_x in (975, 1190, 1405):
+            parts.append(hd.wobbly_line(tick_x, 420, tick_x, 550, stroke=ink, width=4.0, seed=f"{seed}_tk{tick_x}"))
+        parts.append(hd.marker_text(1190.0, 640.0, "OVERLOAD LIMIT", size=44, fill=hd.ACCENT_RED))
+    elif any(k in p for k in ("bar", "before", "after", "compare", "recovery", "gap", "shrink")):
+        # Hand-drawn Before / After bar comparison
+        parts.append(hd.wobbly_line(780, 740, 1620, 740, stroke=ink, width=6.5, seed=f"{seed}_ax"))
+        parts.append(hd.wobbly_line(780, 290, 780, 740, stroke=ink, width=6.5, seed=f"{seed}_ay"))
+        parts.append(hd.wobbly_rect(910, 340, 190, 400, fill=hd.ACCENT_RED, stroke=ink, width=5.5, seed=f"{seed}_b1"))
+        parts.append(hd.wobbly_rect(1280, 560, 190, 180, fill=hd.ACCENT_GREEN, stroke=ink, width=5.5, seed=f"{seed}_b2"))
+        parts.append(hd.marker_text(1005.0, 815.0, "OLD", size=44, fill=ink))
+        parts.append(hd.marker_text(1375.0, 815.0, "NEW", size=44, fill=hd.ACCENT_GREEN))
     else:
-        d = "M 10 35 L 230 35 L 230 5 L 300 50 L 230 95 L 230 65 L 10 65 Z"
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="310" height="100" viewBox="0 0 310 100"><path d="{d}" fill="#E53935" stroke="#000000" stroke-width="4" stroke-linejoin="round"/></svg>'
+        # Hand-drawn spike & drop curve / timeline
+        parts.append(hd.wobbly_line(740, 730, 1660, 730, stroke=ink, width=6.5, seed=f"{seed}_tx"))
+        parts.append(hd.wobbly_line(740, 290, 740, 730, stroke=ink, width=6.5, seed=f"{seed}_ty"))
+        parts.append(hd.wobbly_polygon([(760, 640), (960, 430), (1140, 340)], fill="none", stroke=hd.ACCENT_RED, width=11.0, closed=False, seed=f"{seed}_c1"))
+        parts.append(hd.wobbly_polygon([(1140, 340), (1340, 560), (1600, 610)], fill="none", stroke=hd.ACCENT_GREEN, width=11.0, closed=False, seed=f"{seed}_c2"))
+        parts.append(hd.wobbly_circle(1140, 340, 22, fill=hd.ACCENT_AMBER, stroke=ink, width=5.0, seed=f"{seed}_pk"))
+        parts.append(hd.marker_text(1140.0, 295.0, "PEAK", size=38, fill=hd.ACCENT_RED))
+
+    return "\n".join(parts)
+
+
+def _build_contrast_verdict_overlay(label: str, text: str, dark_bg: bool, seed: str) -> str:
+    """Bold hand-drawn red X vs. green checkmark contrast."""
+    ink = "#F4F6FA" if dark_bg else hd.INK
+    parts: list[str] = [
+        hd.wobbly_line(960, 150, 960, 560, stroke=ink, width=5.0, dash="20 16", seed=f"{seed}_div"),
+        # Left: Big hand-drawn Red X
+        hd.wobbly_line(340, 270, 620, 550, stroke=hd.ACCENT_RED, width=26.0, wobble=4.0, seed=f"{seed}_x1"),
+        hd.wobbly_line(620, 270, 340, 550, stroke=hd.ACCENT_RED, width=26.0, wobble=4.0, seed=f"{seed}_x2"),
+        hd.marker_text(480.0, 665.0, "THE TRAP", size=62, fill=hd.ACCENT_RED, rotate=-1.5),
+        # Right: Big hand-drawn Green Checkmark
+        hd.wobbly_polygon([(1260, 425), (1375, 540), (1610, 265)], fill="none", stroke=hd.ACCENT_GREEN, width=26.0, wobble=3.8, closed=False, seed=f"{seed}_chk"),
+        hd.marker_text(1440.0, 665.0, "THE FIX", size=62, fill=hd.ACCENT_GREEN, rotate=1.2),
+    ]
+    if label.strip():
+        lbl = _clean_callout_words(label, text, max_words=3)
+        parts.append(hd.marker_text(960.0, 110.0, lbl, size=66, fill=ink))
+        parts.append(hd.marker_underline(960.0, 128.0, min(520.0, max(220.0, len(lbl) * 34.0)), color=hd.ACCENT_AMBER, seed=f"{seed}_cv_ul"))
+    return "\n".join(parts)
+
+
+def _build_giant_metaphor_overlay(prop_type: str, label: str, text: str, dark_bg: bool, seed: str) -> str:
+    """Massive looming hand-drawn shadow/object dwarfing a small stickman."""
+    ink = "#F4F6FA" if dark_bg else hd.INK
+    p = f"{prop_type} {text}".lower()
+    parts: list[str] = []
+
+    if any(k in p for k in ("clock", "time", "5:00", "2am", "hour", "year", "deadline")):
+        parts.append(hd.draw_icon_svg("clock", 1320.0, 480.0, size=640.0, dark_bg=dark_bg, seed=f"{seed}_gclk"))
+    elif any(k in p for k in ("lock", "wall", "freeze", "stuck", "shut")):
+        parts.append(hd.draw_icon_svg("lock", 1320.0, 500.0, size=600.0, dark_bg=dark_bg, seed=f"{seed}_glk"))
+    elif any(k in p for k in ("bucket", "overflow", "stress", "99%", "full", "pressure", "tear")):
+        parts.append(hd.draw_icon_svg("bucket", 1320.0, 500.0, size=620.0, dark_bg=dark_bg, seed=f"{seed}_gbkt"))
+    else:
+        # Looming dark stress shadow monster with glowing eyes
+        shadow_pts = [
+            (960, 920), (920, 580), (990, 320), (1160, 160), (1380, 130),
+            (1580, 230), (1680, 470), (1660, 920),
+        ]
+        parts.append(hd.wobbly_polygon(shadow_pts, fill="#111521" if not dark_bg else "#080D1A", stroke=ink, width=7.0, wobble=8.0, seed=f"{seed}_mon"))
+        parts.append(hd.wobbly_circle(1220, 360, 28, fill=hd.ACCENT_RED, stroke="none", width=0.0, seed=f"{seed}_me1"))
+        parts.append(hd.wobbly_circle(1390, 360, 28, fill=hd.ACCENT_RED, stroke="none", width=0.0, seed=f"{seed}_me2"))
+        parts.append(hd.wobbly_polygon([(1210, 455), (1260, 430), (1310, 458), (1360, 430), (1410, 455)], fill="none", stroke="#FFFFFF", width=7.0, closed=False, seed=f"{seed}_mm"))
+
+    if label.strip():
+        lbl = _clean_callout_words(label, text, max_words=3)
+        parts.append(hd.marker_text(620.0, 220.0, lbl, size=82, fill=hd.ACCENT_RED if not dark_bg else hd.ACCENT_AMBER, rotate=-2.0))
+        parts.append(hd.marker_underline(620.0, 242.0, min(520.0, max(220.0, len(lbl) * 42.0)), color=hd.ACCENT_AMBER, seed=f"{seed}_gm_ul"))
+    return "\n".join(parts)
+
+
+def build_layout_overlay_svg(beat: dict[str, Any], layout: str, stage_name: str) -> str:
+    """Build full-frame 1920x1080 transparent hand-drawn SVG layer for the chosen layout."""
+    pal = STAGE_PALETTES.get(stage_name, STAGE_PALETTES["stage_white_grey"])
+    dark_bg = pal["dark"] == "1"
+    prop_type = str(beat.get("prop_type") or "spark")
+    label = str(beat.get("label") or "")
+    text = str(beat.get("text") or "")
+    seed = f"{layout}_{prop_type}_{label}"
+
+    if layout == "full_scene_action":
+        inner = _build_full_scene_env(prop_type, label, dark_bg=dark_bg, seed=seed)
+    elif layout == "closeup_reaction":
+        parts = [hd.draw_icon_svg(prop_type or text, 1480.0, 320.0, size=240.0, dark_bg=dark_bg, seed=f"{seed}_cu")]
+        if label.strip():
+            lbl = _clean_callout_words(label, text, max_words=3)
+            ink = "#F4F6FA" if dark_bg else hd.INK
+            parts.append(hd.marker_text(1480.0, 520.0, lbl, size=70, fill=ink, rotate=-1.5))
+            parts.append(hd.marker_underline(1480.0, 540.0, min(460.0, max(200.0, len(lbl) * 36.0)), color=hd.ACCENT_RED, seed=f"{seed}_cu_ul"))
+        inner = "\n".join(parts)
+    elif layout == "big_stat":
+        inner = _build_big_stat_overlay(prop_type, label, text, dark_bg=dark_bg, seed=seed)
+    elif layout == "simple_chart":
+        inner = _build_simple_chart_overlay(prop_type, label, text, dark_bg=dark_bg, seed=seed)
+    elif layout == "contrast_verdict":
+        inner = _build_contrast_verdict_overlay(label, text, dark_bg=dark_bg, seed=seed)
+    else:
+        inner = _build_giant_metaphor_overlay(prop_type, label, text, dark_bg=dark_bg, seed=seed)
+
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">\n{inner}\n</svg>'
 
 
 def rasterize_cached(svg_text: str, cache_dir: Path, prefix: str, width: int, height: int) -> Path:
@@ -303,7 +501,6 @@ def extract_rms_envelope(pcm: np.ndarray, sample_rate: int, start_sec: float, du
         return [0.0] * n_frames
 
     norm = np.clip(arr / ref, 0.0, 1.0)
-    # Gate silent pauses strictly to 0.0 so mouth & gestures rest cleanly.
     norm[norm < 0.08] = 0.0
 
     smoothed: list[float] = []
@@ -318,13 +515,18 @@ def extract_rms_envelope(pcm: np.ndarray, sample_rate: int, start_sec: float, du
 
 
 def compute_beat_envelopes(project_dir: Path, beats: list[dict[str, Any]]) -> list[list[float]]:
-    """Build exact 30 Hz RMS amplitude envelopes for every beat from sentence MP3/WAV clips or narration.wav."""
+    """Build exact 30 Hz RMS amplitude envelopes for every beat from narration/sentence clips."""
     audio_dir = project_dir / "audio"
     sent_cache: dict[int, tuple[np.ndarray, float]] = {}
     narration_pcm: np.ndarray | None = None
     sample_rate = 12000
 
-    # Group beats by sentence_id so sub-beat offsets inside a sentence clip align accurately.
+    narr_path = project_dir / "narration.wav"
+    if not narr_path.exists():
+        narr_path = project_dir / "master_audio.wav"
+    if narr_path.exists():
+        narration_pcm = decode_audio_pcm(narr_path, sample_rate=sample_rate)
+
     by_sent: dict[int, list[dict[str, Any]]] = {}
     for b in beats:
         sid = int(b.get("sentence_id") or 0)
@@ -348,25 +550,23 @@ def compute_beat_envelopes(project_dir: Path, beats: list[dict[str, Any]]) -> li
         n_frames = max(1, end_frame - cum_frames)
         cum_frames += n_frames
 
-        sid = int(b.get("sentence_id") or 0)
-        mp3_path = audio_dir / f"sent_{sid:04d}.mp3" if sid > 0 else None
-        wav_path = audio_dir / f"sent_{sid:04d}.wav" if sid > 0 else None
-        clip_path = wav_path if (wav_path and wav_path.exists()) else (mp3_path if (mp3_path and mp3_path.exists()) else None)
-
-        if clip_path is not None:
-            if sid not in sent_cache:
-                pcm = decode_audio_pcm(clip_path, sample_rate=sample_rate)
-                sent_cache[sid] = (pcm, len(pcm) / float(sample_rate))
-            pcm, _ = sent_cache[sid]
-            rel_start = beat_rel_offset.get(bid, 0.0)
-            env = extract_rms_envelope(pcm, sample_rate, rel_start, dur_sec, n_frames)
-        else:
-            if narration_pcm is None:
-                narr_path = project_dir / "narration.wav"
-                if not narr_path.exists():
-                    narr_path = project_dir / "master_audio.wav"
-                narration_pcm = decode_audio_pcm(narr_path, sample_rate=sample_rate) if narr_path.exists() else np.zeros(0, dtype=np.float32)
+        # Prefer master narration timeline when available so pause padding stays synced.
+        if narration_pcm is not None:
             env = extract_rms_envelope(narration_pcm, sample_rate, start_sec, dur_sec, n_frames)
+        else:
+            sid = int(b.get("sentence_id") or 0)
+            wav_path = audio_dir / f"sent_{sid:04d}.wav" if sid > 0 else None
+            mp3_path = audio_dir / f"sent_{sid:04d}.mp3" if sid > 0 else None
+            clip_path = wav_path if (wav_path and wav_path.exists()) else (mp3_path if (mp3_path and mp3_path.exists()) else None)
+            if clip_path is not None:
+                if sid not in sent_cache:
+                    pcm = decode_audio_pcm(clip_path, sample_rate=sample_rate)
+                    sent_cache[sid] = (pcm, len(pcm) / float(sample_rate))
+                pcm, _ = sent_cache[sid]
+                rel_start = beat_rel_offset.get(bid, 0.0)
+                env = extract_rms_envelope(pcm, sample_rate, rel_start, dur_sec, n_frames)
+            else:
+                env = [0.0] * n_frames
         envelopes.append(env)
 
     return envelopes
@@ -374,7 +574,6 @@ def compute_beat_envelopes(project_dir: Path, beats: list[dict[str, Any]]) -> li
 
 def _action_pose_params(action: str, t: float, amp: float) -> dict[str, float]:
     """Compute parametric stickman joint angles & facial state for an action at time t & audio amp."""
-    # Default neutral anatomy (angles in degrees; 0 = straight down for limbs, + = forward/right)
     p = {
         "torso_lean": 0.0,
         "head_tilt": 0.0,
@@ -407,6 +606,7 @@ def _action_pose_params(action: str, t: float, amp: float) -> dict[str, float]:
         p["el_r"] = 48.0 + 28.0 * math.cos(t * 6.8) * (0.3 + 0.7 * amp)
         p["body_dy"] = bounce
         p["smile"] = 0.55
+        p["pupil_dx"] = 2.5 * math.sin(t * 1.4)
 
     elif action == "walking_in":
         stride = math.sin(t * 7.2)
@@ -420,18 +620,19 @@ def _action_pose_params(action: str, t: float, amp: float) -> dict[str, float]:
         p["el_r"] = 22.0
         p["body_dy"] = -6.0 * abs(stride) + bounce * 0.5
         p["smile"] = 0.4
+        p["pupil_dx"] = 3.2
 
     elif action == "thinking_scratch":
         p["torso_lean"] = -2.0
         p["head_tilt"] = -6.0 + 2.0 * math.sin(t * 1.8) + nod * 0.5
         p["sh_l"] = -34.0
-        p["el_l"] = 32.0  # hand resting toward hip
+        p["el_l"] = 32.0
         p["sh_r"] = 66.0
-        p["el_r"] = 104.0 + 8.0 * math.sin(t * 4.5)  # hand scratching chin/temple
+        p["el_r"] = 104.0 + 8.0 * math.sin(t * 4.5)
         p["brow_y"] = -4.0
         p["brow_ang"] = -10.0
-        p["pupil_dx"] = 3.0
-        p["pupil_dy"] = -3.0
+        p["pupil_dx"] = 3.4
+        p["pupil_dy"] = -3.6
         p["body_dy"] = bounce * 0.5
         p["smile"] = -0.1
 
@@ -446,6 +647,7 @@ def _action_pose_params(action: str, t: float, amp: float) -> dict[str, float]:
         p["body_dy"] = drop + 2.0 * math.sin(t * 2.2) + bounce * 0.3
         p["brow_y"] = 3.0
         p["brow_ang"] = -14.0
+        p["pupil_dy"] = 2.5
         p["smile"] = -0.5
 
     elif action == "frantic_typing":
@@ -461,6 +663,7 @@ def _action_pose_params(action: str, t: float, amp: float) -> dict[str, float]:
         p["body_dy"] = shake_y + bounce * 0.5
         p["brow_y"] = 1.0
         p["brow_ang"] = 16.0
+        p["pupil_dx"] = 2.0 * math.sin(t * 12.0)
         p["smile"] = -0.6
 
     elif action == "pointing_chart":
@@ -469,11 +672,11 @@ def _action_pose_params(action: str, t: float, amp: float) -> dict[str, float]:
         p["head_tilt"] = 2.0 * math.sin(t * 2.8) + nod
         p["sh_l"] = -30.0 - 10.0 * gest
         p["el_l"] = -28.0 - 15.0 * gest
-        p["sh_r"] = 88.0 + pulse * 0.6  # extended toward chart
+        p["sh_r"] = 88.0 + pulse * 0.6
         p["el_r"] = 6.0 + pulse * 0.4
         p["body_dy"] = bounce
         p["smile"] = 0.45
-        p["pupil_dx"] = 3.0
+        p["pupil_dx"] = 4.0
 
     elif action == "shocked_recoil":
         recoil = ease_out_cubic(min(1.0, t / 0.28))
@@ -493,6 +696,72 @@ def _action_pose_params(action: str, t: float, amp: float) -> dict[str, float]:
     return p
 
 
+def _jitter_offset(boil_step: int, tag: int) -> float:
+    """Deterministic fast hash jitter in [-1.0, 1.0] for hand-drawn line boil."""
+    h = ((boil_step * 73856093) ^ (tag * 19349663)) & 0xFFFF
+    return (h / 32767.5) - 1.0
+
+
+def _cairo_wobbly_line(
+    ctx: cairo.Context,
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    boil_step: int,
+    tag: int,
+    wobble: float = 1.7,
+) -> None:
+    dx, dy = x2 - x1, y2 - y1
+    dist = math.hypot(dx, dy)
+    if dist < 4.0:
+        ctx.move_to(x1, y1)
+        ctx.line_to(x2, y2)
+        return
+    nx, ny = -dy / dist, dx / dist
+    o1 = _jitter_offset(boil_step, tag) * wobble
+    o2 = _jitter_offset(boil_step, tag + 7) * wobble
+    p1x = x1 + dx * 0.35 + nx * o1
+    p1y = y1 + dy * 0.35 + ny * o1
+    p2x = x1 + dx * 0.70 + nx * o2
+    p2y = y1 + dy * 0.70 + ny * o2
+    ctx.move_to(x1, y1)
+    ctx.curve_to(p1x, p1y, p2x, p2y, x2, y2)
+
+
+def _cairo_wobbly_circle_path(
+    ctx: cairo.Context,
+    cx: float,
+    cy: float,
+    r: float,
+    boil_step: int,
+    tag: int,
+    wobble: float = 1.5,
+    segments: int = 18,
+) -> None:
+    pts: list[tuple[float, float]] = []
+    for i in range(segments):
+        ang = (2.0 * math.pi * i) / float(segments)
+        rr = r + _jitter_offset(boil_step, tag + i * 3) * wobble
+        pts.append((cx + rr * math.cos(ang), cy + rr * math.sin(ang)))
+    mids = [
+        ((pts[i][0] + pts[(i + 1) % segments][0]) * 0.5, (pts[i][1] + pts[(i + 1) % segments][1]) * 0.5)
+        for i in range(segments)
+    ]
+    ctx.move_to(mids[-1][0], mids[-1][1])
+    for i, ctrl in enumerate(pts):
+        nx, ny = mids[i]
+        ctx.curve_to(
+            (mids[(i - 1) % segments][0] + 2.0 * ctrl[0]) / 3.0,
+            (mids[(i - 1) % segments][1] + 2.0 * ctrl[1]) / 3.0,
+            (nx + 2.0 * ctrl[0]) / 3.0,
+            (ny + 2.0 * ctrl[1]) / 3.0,
+            nx,
+            ny,
+        )
+    ctx.close_path()
+
+
 def draw_stickman_rig(
     ctx: cairo.Context,
     cx: float,
@@ -501,87 +770,103 @@ def draw_stickman_rig(
     facing_left: bool,
     params: dict[str, float],
     global_t: float,
+    persona: str = "narrator",
+    ink_rgb: tuple[float, float, float] = (0.086, 0.094, 0.114),
+    show_sweat: bool = False,
 ) -> None:
-    """Draw the locked-proportion stickman rig in cairocffi with 4px #000000 rounded strokes."""
+    """Draw the hand-drawn stickman rig in cairocffi with subtle line boil, dynamic pupils & persona traits."""
+    boil_step = int(global_t * 6.0)
+
     ctx.save()
     ctx.translate(cx + params["body_dx"], ground_y + params["body_dy"])
     ctx.scale(-scale if facing_left else scale, scale)
 
-    ctx.set_line_width(4.0)
+    ctx.set_line_width(4.8)
     ctx.set_line_cap(cairo.LINE_CAP_ROUND)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
 
-    # Hip sits at (0, -155) relative to ground feet y=0 -> legs length 155 plant feet on ground
     hip_x, hip_y = 0.0, -155.0
     leg_len = 155.0
-    for hip_deg in (params["hip_l"], params["hip_r"]):
+    ctx.set_source_rgb(*ink_rgb)
+    for idx, hip_deg in enumerate((params["hip_l"], params["hip_r"])):
         rad = math.radians(hip_deg)
         fx = hip_x + leg_len * math.sin(rad)
         fy = hip_y + leg_len * math.cos(rad)
-        ctx.set_source_rgb(0.0, 0.0, 0.0)
-        ctx.move_to(hip_x, hip_y)
-        ctx.line_to(fx, fy)
+        _cairo_wobbly_line(ctx, hip_x, hip_y, fx, fy, boil_step, 10 + idx * 17, wobble=1.7)
         ctx.stroke()
 
-    # Torso from hip up to neck (length 167 -> neck at -322)
     t_rad = math.radians(params["torso_lean"])
     neck_x = hip_x + 167.0 * math.sin(t_rad)
     neck_y = hip_y - 167.0 * math.cos(t_rad)
     sh_x = hip_x + 130.0 * math.sin(t_rad)
     sh_y = hip_y - 130.0 * math.cos(t_rad)
 
-    ctx.set_source_rgb(0.0, 0.0, 0.0)
-    ctx.move_to(hip_x, hip_y)
-    ctx.line_to(neck_x, neck_y)
+    _cairo_wobbly_line(ctx, hip_x, hip_y, neck_x, neck_y, boil_step, 41, wobble=1.8)
     ctx.stroke()
 
-    # Articulated 2-segment arms (upper=58, forearm=54)
-    for sh_deg, el_deg in ((params["sh_l"], params["el_l"]), (params["sh_r"], params["el_r"])):
+    for idx, (sh_deg, el_deg) in enumerate(((params["sh_l"], params["el_l"]), (params["sh_r"], params["el_r"]))):
         r1 = math.radians(sh_deg + params["torso_lean"])
         ex = sh_x + 58.0 * math.sin(r1)
         ey = sh_y + 58.0 * math.cos(r1)
         r2 = r1 + math.radians(el_deg)
         hx = ex + 54.0 * math.sin(r2)
         hy = ey + 54.0 * math.cos(r2)
-        ctx.move_to(sh_x, sh_y)
-        ctx.line_to(ex, ey)
-        ctx.line_to(hx, hy)
+        _cairo_wobbly_line(ctx, sh_x, sh_y, ex, ey, boil_step, 70 + idx * 19, wobble=1.4)
+        ctx.stroke()
+        _cairo_wobbly_line(ctx, ex, ey, hx, hy, boil_step, 110 + idx * 19, wobble=1.4)
         ctx.stroke()
 
-    # Head rotated cleanly around neck (radius 58, head center 58px above neck)
     ctx.save()
     ctx.translate(neck_x, neck_y)
     ctx.rotate(math.radians(params["head_tilt"]))
     hcx, hcy = 0.0, -58.0
 
-    # White filled head circle + 4px black outline
-    ctx.arc(hcx, hcy, 58.0, 0.0, 2.0 * math.pi)
+    face_ink_rgb = (0.086, 0.094, 0.114)
+    _cairo_wobbly_circle_path(ctx, hcx, hcy, 58.0, boil_step, 150, wobble=1.6, segments=20)
     ctx.set_source_rgb(1.0, 1.0, 1.0)
     ctx.fill_preserve()
-    ctx.set_source_rgb(0.0, 0.0, 0.0)
+    ctx.set_source_rgb(*face_ink_rgb)
     ctx.stroke()
 
-    # Periodic natural eye blink every ~3.1s (duration 0.14s)
+    # Persona hair or glasses
+    p_low = persona.lower()
+    if p_low in {"researcher", "expert", "study", "quote_male"}:
+        ctx.set_line_width(3.0)
+        _cairo_wobbly_circle_path(ctx, -18.0, hcy - 7.0, 14.0, boil_step, 210, wobble=0.6, segments=12)
+        ctx.stroke()
+        _cairo_wobbly_circle_path(ctx, 18.0, hcy - 7.0, 14.0, boil_step, 230, wobble=0.6, segments=12)
+        ctx.stroke()
+        _cairo_wobbly_line(ctx, -4.0, hcy - 7.0, 4.0, hcy - 7.0, boil_step, 240, wobble=0.4)
+        ctx.stroke()
+        ctx.set_line_width(4.8)
+    elif p_low in {"character", "dialogue", "quote", "female"}:
+        ctx.set_line_width(3.6)
+        _cairo_wobbly_line(ctx, -16.0, hcy - 54.0, -4.0, hcy - 74.0, boil_step, 250, wobble=0.8)
+        ctx.stroke()
+        _cairo_wobbly_line(ctx, -4.0, hcy - 74.0, 9.0, hcy - 56.0, boil_step, 260, wobble=0.8)
+        ctx.stroke()
+        _cairo_wobbly_line(ctx, 9.0, hcy - 56.0, 22.0, hcy - 70.0, boil_step, 270, wobble=0.8)
+        ctx.stroke()
+        ctx.set_line_width(4.8)
+
     blink_phase = global_t % 3.1
     if blink_phase < 0.14:
         eye_open = max(0.06, 1.0 - math.sin(math.pi * (blink_phase / 0.14)))
     else:
         eye_open = 1.0
-    if params["torso_lean"] > 8.5:  # slumped_exhausted heavy eyelids
+    if params["torso_lean"] > 8.5:
         eye_open *= 0.45
 
-    # Eyebrows
+    ctx.set_source_rgb(*face_ink_rgb)
     by = hcy - 24.0 + params["brow_y"]
     ba = math.radians(params["brow_ang"])
-    for side in (-1.0, 1.0):
+    for idx, side in enumerate((-1.0, 1.0)):
         bx = side * 18.0
-        dx = 10.0 * math.cos(ba)
-        dy = side * 10.0 * math.sin(ba)
-        ctx.move_to(bx - dx, by - dy)
-        ctx.line_to(bx + dx, by + dy)
+        dx = 10.5 * math.cos(ba)
+        dy = side * 10.5 * math.sin(ba)
+        _cairo_wobbly_line(ctx, bx - dx, by - dy, bx + dx, by + dy, boil_step, 290 + idx * 11, wobble=0.7)
         ctx.stroke()
 
-    # Eyes (normal dots or wide shocked rings, squashed vertically during blinks)
     ey = hcy - 7.0
     for side in (-1.0, 1.0):
         ex = side * 18.0
@@ -589,27 +874,35 @@ def draw_stickman_rig(
             ctx.save()
             ctx.translate(ex, ey)
             ctx.scale(1.0, eye_open)
-            ctx.arc(0.0, 0.0, 10.0, 0.0, 2.0 * math.pi)
+            _cairo_wobbly_circle_path(ctx, 0.0, 0.0, 10.5, boil_step, 310 + int(side), wobble=0.5, segments=12)
             ctx.set_source_rgb(1.0, 1.0, 1.0)
             ctx.fill_preserve()
-            ctx.set_source_rgb(0.0, 0.0, 0.0)
+            ctx.set_source_rgb(*face_ink_rgb)
             ctx.stroke()
-            ctx.arc(params["pupil_dx"] * 0.5, params["pupil_dy"] * 0.5, 3.5, 0.0, 2.0 * math.pi)
+            ctx.arc(params["pupil_dx"] * 0.65, params["pupil_dy"] * 0.65, 3.8, 0.0, 2.0 * math.pi)
             ctx.fill()
             ctx.restore()
         elif eye_open < 0.25:
-            ctx.move_to(ex - 7.0, ey)
-            ctx.line_to(ex + 7.0, ey)
+            _cairo_wobbly_line(ctx, ex - 7.0, ey, ex + 7.0, ey, boil_step, 330 + int(side), wobble=0.6)
             ctx.stroke()
         else:
             ctx.save()
             ctx.translate(ex + params["pupil_dx"], ey + params["pupil_dy"])
             ctx.scale(1.0, eye_open)
-            ctx.arc(0.0, 0.0, 5.2, 0.0, 2.0 * math.pi)
+            ctx.arc(0.0, 0.0, 5.4, 0.0, 2.0 * math.pi)
             ctx.fill()
             ctx.restore()
 
-    # Mouth (audio-driven open ellipse when speaking, expressive curve when silent)
+    if show_sweat:
+        ctx.save()
+        ctx.set_source_rgb(0.298, 0.788, 0.941)
+        ctx.move_to(44.0, hcy - 28.0)
+        ctx.curve_to(38.0, hcy - 14.0, 40.0, hcy - 6.0, 44.0, hcy - 6.0)
+        ctx.curve_to(48.0, hcy - 6.0, 50.0, hcy - 14.0, 44.0, hcy - 28.0)
+        ctx.fill()
+        ctx.restore()
+        ctx.set_source_rgb(*face_ink_rgb)
+
     my = hcy + 24.0
     mo = params["mouth_open"]
     if mo > 0.14:
@@ -622,7 +915,7 @@ def draw_stickman_rig(
         ctx.restore()
         ctx.set_source_rgb(1.0, 1.0, 1.0)
         ctx.fill_preserve()
-        ctx.set_source_rgb(0.0, 0.0, 0.0)
+        ctx.set_source_rgb(*face_ink_rgb)
         ctx.stroke()
     else:
         curve = params["smile"] * 10.0
@@ -635,37 +928,32 @@ def draw_stickman_rig(
 
 
 def prepare_assets_and_envelopes(project_dir: Path, beats: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Render beat background PNGs once per beat/stage, cache prop/arrow PNGs, and compute 30 Hz RMS audio sync."""
+    """Render stage and layout-overlay PNGs once per unique SVG and compute 30 Hz RMS audio sync."""
     t0 = time.time()
     scenes_dir = project_dir / "scenes"
     cache_dir = project_dir / "cache"
     scenes_dir.mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
 
-    arrow_right_png = rasterize_cached(build_arrow_svg(False), cache_dir, "arrow_r", 310, 100)
-    arrow_left_png = rasterize_cached(build_arrow_svg(True), cache_dir, "arrow_l", 310, 100)
     envelopes = compute_beat_envelopes(project_dir, beats)
 
     enriched: list[dict[str, Any]] = []
     prev_beat: dict[str, Any] | None = None
+    prev_layout: str | None = None
     unique_stages = set()
-    unique_props = set()
+    unique_overlays = set()
 
     for b, env in zip(beats, envelopes):
         bid = int(b["beat_id"])
         action = normalize_action_tag(b)
-        entrance = infer_entrance(b, prev_beat)
-        framing = str(b.get("framing") or "left")
+        layout = infer_scene_layout(b, prev_layout)
+        entrance = infer_entrance(b, prev_beat, layout)
         stage = str(b.get("stage") or "stage_white_grey")
-        act = int(b.get("act") or 1)
-        dark_bg = stage == "stage_space_navy"
-        spotlight_side = ("right" if framing == "right" else "left") if dark_bg else None
 
-        stage_svg_txt = build_stage_svg(stage, act, spotlight_side)
-        stage_png = rasterize_cached(stage_svg_txt, cache_dir, f"stage_{stage}_a{act}", 1920, 1080)
+        stage_svg_txt = build_stage_svg(stage, layout)
+        stage_png = rasterize_cached(stage_svg_txt, cache_dir, f"stage_{stage}_{layout}", 1920, 1080)
         unique_stages.add(stage_png.name)
 
-        # Link/materialize per-beat 1920x1080 background PNG once per beat without wasting disk/time
         beat_bg_png = scenes_dir / f"beat_{bid:04d}_bg.png"
         if not beat_bg_png.exists():
             try:
@@ -673,31 +961,50 @@ def prepare_assets_and_envelopes(project_dir: Path, beats: list[dict[str, Any]])
             except OSError:
                 shutil.copyfile(stage_png, beat_bg_png)
 
-        prop_svg_txt = build_prop_layer_svg(str(b.get("prop_type") or "card"), str(b.get("label") or ""))
-        prop_png = rasterize_cached(prop_svg_txt, cache_dir, "prop", 560, 420)
-        unique_props.add(prop_png.name)
+        overlay_svg_txt = build_layout_overlay_svg(b, layout, stage)
+        overlay_png = rasterize_cached(overlay_svg_txt, cache_dir, f"lay_{layout}", 1920, 1080)
+        unique_overlays.add(overlay_png.name)
 
         item = {
             **b,
             "action": action,
+            "layout": layout,
             "prev_action": prev_beat["action"] if prev_beat else action,
             "entrance": entrance,
             "bg_png": str(beat_bg_png),
             "stage_png": str(stage_png),
-            "prop_png": str(prop_png),
-            "arrow_png": str(arrow_left_png if framing == "right" else arrow_right_png) if framing in {"left", "right"} else None,
+            "overlay_png": str(overlay_png),
             "rms_env": env,
         }
         enriched.append(item)
         prev_beat = item
+        prev_layout = layout
 
     elapsed = time.time() - t0
     print(
-        f"Prepared {len(enriched)} 30fps beats + RMS envelopes in {elapsed:.2f}s "
-        f"(cache: {len(unique_stages)} stages, {len(unique_props)} props)",
+        f"Prepared {len(enriched)} 30fps beats + rotating layouts in {elapsed:.2f}s "
+        f"(cache: {len(unique_stages)} stages, {len(unique_overlays)} layout scenes)",
         flush=True,
     )
     return enriched
+
+
+def _layout_character_placement(layout: str, framing: str) -> tuple[float, float, float, bool]:
+    """Return (char_cx, ground_y, scale, facing_left) for each of the 6 layouts."""
+    if layout == "closeup_reaction":
+        return 640.0, 1320.0, 2.45, False
+    if layout == "giant_metaphor":
+        return 420.0, 920.0, 0.65, False
+    if layout == "big_stat":
+        return 350.0, 945.0, 0.90, False
+    if layout == "contrast_verdict":
+        return 960.0, 975.0, 0.72, False
+    if layout == "simple_chart":
+        return 370.0, 920.0, 0.96, False
+    # full_scene_action
+    if framing == "right":
+        return 430.0, 920.0, 1.0, False
+    return 440.0, 920.0, 1.02, False
 
 
 def _render_segment_worker(args: tuple[int, list[dict[str, Any]], str, int]) -> tuple[int, str, float, int]:
@@ -734,73 +1041,46 @@ def _render_segment_worker(args: tuple[int, list[dict[str, Any]], str, int]) -> 
     try:
         for b in grp:
             bg_surf = get_surface(b["stage_png"])
-            prop_surf = get_surface(b["prop_png"])
-            arr_surf = get_surface(b["arrow_png"]) if b.get("arrow_png") else None
+            overlay_surf = get_surface(b["overlay_png"])
 
+            layout = str(b.get("layout") or "full_scene_action")
             framing = str(b.get("framing") or "left")
-            facing_left = framing == "right"
+            stage = str(b.get("stage") or "stage_white_grey")
+            dark_bg = STAGE_PALETTES.get(stage, {}).get("dark") == "1"
+            ink_rgb = (0.957, 0.965, 0.980) if dark_bg else (0.086, 0.094, 0.114)
+            persona = str(b.get("speaker") or "narrator")
             action = b["action"]
             prev_action = b["prev_action"]
             entrance = b["entrance"]
             env: list[float] = b["rms_env"]
             n_frames = len(env)
-            dur = max(0.05, n_frames / float(FPS))
             beat_global_start = float(b["start_sec"])
 
-            if framing == "right":
-                char_cx, ground_y, scale = 1475.0, 920.0, 1.0
-                prop_x, prop_y, prop_dir = 360.0, 265.0, -1.0
-                arr_x, arr_y = 900.0, 445.0
-            elif framing == "closeup":
-                char_cx, ground_y, scale = 445.0, 955.0, 1.24
-                prop_x, prop_y, prop_dir = 980.0, 255.0, 1.0
-                arr_x, arr_y = 0.0, 0.0
-            elif framing == "wide":
-                char_cx, ground_y, scale = 380.0, 920.0, 0.85
-                prop_x, prop_y, prop_dir = 920.0, 265.0, 1.0
-                arr_x, arr_y = 0.0, 0.0
-            else:
-                char_cx, ground_y, scale = 445.0, 920.0, 1.0
-                prop_x, prop_y, prop_dir = 980.0, 265.0, 1.0
-                arr_x, arr_y = 665.0, 445.0
+            char_cx, ground_y, scale, facing_left = _layout_character_placement(layout, framing)
+            show_sweat = action in {"frantic_typing", "shocked_recoil", "slumped_exhausted"}
 
             for f_i in range(n_frames):
                 t = f_i / float(FPS)
                 global_t = beat_global_start + t
                 amp = env[f_i]
 
-                # 1. Blit opaque cached 1920x1080 background layer (zero alpha math)
                 ctx.set_operator(cairo.OPERATOR_SOURCE)
                 ctx.set_source_surface(bg_surf, 0.0, 0.0)
                 ctx.paint()
                 ctx.set_operator(cairo.OPERATOR_OVER)
 
-                # 2. Prop/chart layer with smooth 30 fps cosine slide + scale easing
-                pe = cosine_ease(t / 0.34)
-                ps = lerp(0.84, 1.0, pe)
-                px = prop_x + prop_dir * (1.0 - pe) * 190.0
-                py = prop_y + (1.0 - pe) * 28.0
+                # Smooth gentle cosine reveal on the layout overlay layer
+                ov_ease = cosine_ease(t / 0.28)
+                ov_scale = lerp(0.95, 1.0, ov_ease)
+                ov_dy = (1.0 - ov_ease) * 18.0
                 ctx.save()
-                ctx.translate(px + 280.0, py + 210.0)
-                ctx.scale(ps, ps)
-                ctx.translate(-280.0, -210.0)
-                ctx.set_source_surface(prop_surf, 0.0, 0.0)
-                ctx.paint()
+                ctx.translate(960.0, 540.0 + ov_dy)
+                ctx.scale(ov_scale, ov_scale)
+                ctx.translate(-960.0, -540.0)
+                ctx.set_source_surface(overlay_surf, 0.0, 0.0)
+                ctx.paint_with_alpha(lerp(0.25, 1.0, ov_ease))
                 ctx.restore()
 
-                # 3. Directional arrow slide-in (t = 0.08s..0.40s)
-                if arr_surf is not None and t >= 0.08:
-                    ae = cosine_ease((t - 0.08) / 0.32)
-                    ax = arr_x - prop_dir * (1.0 - ae) * 140.0
-                    ctx.save()
-                    ctx.translate(ax + 155.0, arr_y + 50.0)
-                    ctx.scale(lerp(0.75, 1.0, ae), lerp(0.75, 1.0, ae))
-                    ctx.translate(-155.0, -50.0)
-                    ctx.set_source_surface(arr_surf, 0.0, 0.0)
-                    ctx.paint()
-                    ctx.restore()
-
-                # 4. Stickman rig pose evaluation + smooth 0.25s transition + entrance slide
                 cur_p = _action_pose_params(action, t, amp)
                 if entrance == "none" and prev_action != action and t < 0.25:
                     prev_p = _action_pose_params(prev_action, t, 0.0)
@@ -810,10 +1090,10 @@ def _render_segment_worker(args: tuple[int, list[dict[str, Any]], str, int]) -> 
                     params = cur_p
 
                 ent_dx = 0.0
-                if entrance == "slide_left" and t < 0.40:
-                    ent_dx = -340.0 * (1.0 - cosine_ease(t / 0.40))
-                elif entrance == "slide_right" and t < 0.40:
-                    ent_dx = 340.0 * (1.0 - cosine_ease(t / 0.40))
+                if entrance == "slide_left" and t < 0.36:
+                    ent_dx = -300.0 * (1.0 - cosine_ease(t / 0.36))
+                elif entrance == "slide_right" and t < 0.36:
+                    ent_dx = 300.0 * (1.0 - cosine_ease(t / 0.36))
 
                 draw_stickman_rig(
                     ctx=ctx,
@@ -823,6 +1103,9 @@ def _render_segment_worker(args: tuple[int, list[dict[str, Any]], str, int]) -> 
                     facing_left=facing_left,
                     params=params,
                     global_t=global_t,
+                    persona=persona,
+                    ink_rgb=ink_rgb,
+                    show_sweat=show_sweat,
                 )
 
                 frame_surf.flush()
@@ -831,6 +1114,8 @@ def _render_segment_worker(args: tuple[int, list[dict[str, Any]], str, int]) -> 
 
         proc.stdin.close()
         stderr_bytes = proc.stderr.read() if proc.stderr else b""
+        if proc.stderr:
+            proc.stderr.close()
         ret = proc.wait()
         if ret != 0:
             raise RuntimeError(f"FFmpeg failed on seg_{seg_idx:02d}: {stderr_bytes.decode('utf-8', 'ignore')[-500:]}")
@@ -926,12 +1211,12 @@ def mux_final_video(project_dir: Path, slug: str, seg_paths: list[Path], out_dir
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="True 30 fps cairocffi stickman renderer with RMS audio sync & multiprocessing.")
-    parser.add_argument("--slug", required=True, help="Project slug inside ~/youtube-channel/projects/<slug>/")
+    parser = argparse.ArgumentParser(description="True 30 fps cairocffi hand-drawn stickman renderer with rotating scene layouts.")
+    parser.add_argument("--slug", required=True, help="Project slug inside projects/<slug>/")
     parser.add_argument("--project-dir", type=Path, help="Override project directory path")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--workers", type=int, help="Override multiprocessing worker count (default: os.cpu_count())")
-    parser.add_argument("--assets-only", action="store_true", help="Prepare background/prop PNGs & RMS envelopes without FFmpeg encode")
+    parser.add_argument("--assets-only", action="store_true", help="Prepare stage/layout PNGs & RMS envelopes without FFmpeg encode")
     parser.add_argument("--force-segments", action="store_true", help="Clear existing segments before rendering")
     return parser
 
@@ -944,7 +1229,7 @@ def main() -> None:
 
     enriched = prepare_assets_and_envelopes(project_dir, beats_data["beats"])
     beats_data["beats"] = [
-        {k: v for k, v in b.items() if k not in {"stage_png", "prop_png", "arrow_png", "rms_env"}}
+        {k: v for k, v in b.items() if k not in {"stage_png", "overlay_png", "prop_png", "arrow_png", "rms_env"}}
         for b in enriched
     ]
     beats_path.write_text(json.dumps(beats_data, indent=2) + "\n", encoding="utf-8")
@@ -956,10 +1241,11 @@ def main() -> None:
         shutil.rmtree(project_dir / "segments", ignore_errors=True)
 
     seg_paths = render_segments(project_dir, enriched, workers=args.workers)
-    mux_final_video(project_dir, args.slug, seg_paths, args.output_dir)
+    final_mp4 = mux_final_video(project_dir, args.slug, seg_paths, args.output_dir)
 
+    grid_path = args.output_dir / f"{args.slug}_qa_grid.png"
     subprocess.run([
-        sys.executable, str(BASE_DIR / "scripts/qa_check.py"), "--slug", args.slug
+        sys.executable, str(BASE_DIR / "scripts/qa_check.py"), "--video", str(final_mp4), "--out", str(grid_path)
     ], check=True)
 
 

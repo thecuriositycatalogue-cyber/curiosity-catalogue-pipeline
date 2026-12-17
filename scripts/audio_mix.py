@@ -12,8 +12,9 @@ from typing import Any
 
 import soundfile as sf
 
-DEFAULT_SFX_DIR = Path.home() / "youtube-channel/assets/sfx"
-DEFAULT_MODELS_DIR = Path.home() / "youtube-channel/assets/models"
+BASE_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_SFX_DIR = BASE_DIR / "assets/sfx"
+DEFAULT_MODELS_DIR = BASE_DIR / "assets/models"
 DEFAULT_KOKORO_MODEL = DEFAULT_MODELS_DIR / "kokoro-v1.0.onnx"
 DEFAULT_KOKORO_VOICES = DEFAULT_MODELS_DIR / "voices-v1.0.bin"
 
@@ -21,9 +22,6 @@ SFX_EVENT_MAP = {
     "transition": "whoosh.wav",
     "scene_transition": "whoosh.wav",
     "whoosh": "whoosh.wav",
-    "callout": "pop.wav",
-    "pop_in": "pop.wav",
-    "pop": "pop.wav",
     "insight": "ding.wav",
     "ding": "ding.wav",
     "twist": "scratch.wav",
@@ -37,6 +35,7 @@ SFX_EVENT_MAP = {
     "typewriter": "typewriter_tick.wav",
     "typewriter_tick": "typewriter_tick.wav",
 }
+SUPPRESSED_TRANSITION_SFX = {"pop", "pop_in", "callout", "pop.wav"}
 
 
 def probe_duration(audio_path: Path) -> float:
@@ -149,11 +148,15 @@ def synthesize_tts(
 
 
 def resolve_sfx_file(sfx_name: str, sfx_dir: Path) -> Path | None:
-    """Map an event or filename in beats.json to an existing WAV in assets/sfx/."""
+    """Map an event or filename in beats.json to an existing WAV in assets/sfx/, skipping repetitive pop SFX."""
     key = sfx_name.strip().lower()
-    if key in {"", "none", "null"}:
+    if key in {"", "none", "null"} or key in SUPPRESSED_TRANSITION_SFX:
         return None
-    mapped = SFX_EVENT_MAP.get(key, key if key.endswith(".wav") else f"{key}.wav")
+    mapped = SFX_EVENT_MAP.get(key)
+    if not mapped:
+        if not key.endswith(".wav"):
+            return None
+        mapped = key
     candidate = sfx_dir / mapped
     return candidate if candidate.exists() else None
 

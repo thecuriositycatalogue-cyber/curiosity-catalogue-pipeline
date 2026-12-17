@@ -1,39 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
-  <rect x="0" y="0" width="760" height="720" fill="#FFFFFF"/>
-  <rect x="760" y="0" width="520" height="720" fill="#1E3563"/>
-  <line x1="760" y1="0" x2="760" y2="720" stroke="#000000" stroke-width="6"/>
-  <rect x="0" y="610" width="1280" height="110" fill="#808080"/>
-  <line x1="0" y1="610" x2="1280" y2="610" stroke="#000000" stroke-width="6"/>
-
-  <rect x="44" y="42" width="640" height="112" rx="12" fill="#E53935" stroke="#000000" stroke-width="6"/>
-  <text x="364" y="118" font-family="DejaVu Sans, sans-serif" font-size="66" font-weight="900" fill="#FFFFFF" text-anchor="middle">NOT WEAKNESS</text>
-
-  <g transform="translate(80, 120)">
-    <circle cx="200" cy="120" r="58" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="172" y1="98" x2="192" y2="106" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="228" y1="98" x2="208" y2="106" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="182" cy="115" r="4" fill="#000000"/>
-  <circle cx="218" cy="115" r="4" fill="#000000"/>
-  <path d="M 180 144 Q 190 134 200 144 Q 210 152 220 142" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="200" y1="178" x2="200" y2="345" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="200" y1="345" x2="162" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="200" y1="345" x2="238" y2="500" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 200 215 L 132 165 L 146 118" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 200 215 L 268 165 L 254 118" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-
-  <!-- Big bright blue tear drop on stickman cheek -->
-  <path d="M 258 262 Q 245 288 258 298 Q 271 288 258 262 Z" fill="#6CA6DC" stroke="#000000" stroke-width="4"/>
-
-  <!-- Dropped coffee cup -->
-  <rect x="485" y="535" width="95" height="70" rx="8" fill="#C69C6D" stroke="#000000" stroke-width="5" transform="rotate(-35 530 570)"/>
-  <ellipse cx="620" cy="598" rx="75" ry="18" fill="#6B4423" stroke="#000000" stroke-width="4"/>
-
-  <path d="M 650 320 L 790 250 L 775 222 L 855 245 L 818 316 L 804 288 L 664 358 Z" fill="#E53935" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
-
-  <!-- Overflowing Brain/Stress Bucket on Navy side -->
-  <path d="M 890 190 L 920 500 L 1150 500 L 1180 190 Z" fill="#FFFFFF" stroke="#000000" stroke-width="7" stroke-linejoin="round"/>
-  <path d="M 896 225 L 922 494 L 1148 494 L 1174 225 Z" fill="#E53935"/>
-  <path d="M 1035 120 Q 1005 168 1035 184 Q 1065 168 1035 120 Z" fill="#6CA6DC" stroke="#000000" stroke-width="5"/>
-  <text x="1035" y="385" font-family="DejaVu Sans, sans-serif" font-size="68" font-weight="900" fill="#FFFFFF" text-anchor="middle">99%</text>
+  <defs><radialGradient id="thumbGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#4CC9F0" stop-opacity="0.45"/><stop offset="55%" stop-color="#4CC9F0" stop-opacity="0.19"/><stop offset="100%" stop-color="#4CC9F0" stop-opacity="0"/></radialGradient></defs>
+  <rect x="0" y="0" width="1280" height="720" fill="#15223E"/>
+  <ellipse cx="38%" cy="56%" rx="460" ry="340" fill="url(#thumbGlow)"/>
+  <g transform="translate(370.0, 1120.0) scale(2.220, 2.220)">
+<path d="M 0.0 -155.0 Q -4.8 -132.5 -7.7 -121.4 Q -10.6 -110.3 -14.6 -99.5 Q -18.5 -88.7 -20.4 -77.3 Q -22.3 -66.0 -26.1 -55.1 Q -29.8 -44.2 -32.6 -33.1 Q -35.4 -22.0 -38.7 -11.0 L -42.0 0.0" fill="none" stroke="#F5F7FA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 0.0 -155.0 Q 7.3 -133.2 9.1 -121.8 Q 10.9 -110.4 14.4 -99.5 Q 17.8 -88.5 20.1 -77.2 Q 22.3 -66.0 26.8 -55.3 Q 31.3 -44.6 34.2 -33.5 Q 37.1 -22.4 39.6 -11.2 L 42.0 0.0" fill="none" stroke="#F5F7FA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 0.0 -155.0 Q 1.5 -178.9 1.1 -190.8 Q 0.7 -202.7 -0.4 -214.6 Q -1.4 -226.6 -1.5 -238.5 Q -1.6 -250.4 0.2 -262.4 Q 1.9 -274.3 0.8 -286.2 Q -0.3 -298.1 -0.2 -310.1 L 0.0 -322.0" fill="none" stroke="#F5F7FA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 0.0 -285.0 Q -19.3 -289.0 -28.5 -292.4 Q -37.7 -295.8 -46.9 -299.4 Q -56.0 -303.0 -54.3 -315.1 Q -52.6 -327.2 -52.9 -339.4 Q -53.2 -351.7 -52.6 -363.8 L -52.0 -376.0" fill="none" stroke="#F5F7FA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 0.0 -285.0 Q 19.6 -290.1 29.3 -293.0 Q 39.0 -296.0 48.5 -299.5 Q 58.0 -303.0 57.7 -315.2 Q 57.5 -327.5 56.0 -339.6 Q 54.6 -351.7 53.3 -363.9 L 52.0 -376.0" fill="none" stroke="#F5F7FA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(0.0, -322.0) rotate(0.0)">
+<path d="M 58.7 -62.5 Q 59.9 -58.0 58.3 -53.6 Q 56.8 -49.2 55.8 -44.7 Q 54.8 -40.2 52.7 -36.2 Q 50.7 -32.2 48.6 -28.2 Q 46.5 -24.2 43.2 -21.2 Q 39.9 -18.2 36.5 -15.4 Q 33.0 -12.6 29.0 -10.8 Q 24.9 -9.1 21.1 -6.9 Q 17.3 -4.8 13.0 -4.0 Q 8.6 -3.3 4.3 -2.5 Q 0.0 -1.6 -4.4 -2.0 Q -8.8 -2.3 -13.2 -3.2 Q -17.5 -4.2 -21.4 -6.2 Q -25.4 -8.2 -29.4 -10.2 Q -33.3 -12.2 -37.3 -14.6 Q -41.2 -17.0 -44.9 -19.9 Q -48.6 -22.7 -50.3 -27.0 Q -52.1 -31.3 -53.2 -35.9 Q -54.2 -40.4 -54.8 -44.8 Q -55.4 -49.2 -56.2 -53.6 Q -57.0 -58.0 -56.3 -62.4 Q -55.6 -66.7 -54.4 -71.0 Q -53.3 -75.3 -52.0 -79.7 Q -50.7 -84.0 -49.1 -88.3 Q -47.5 -92.5 -43.9 -95.3 Q -40.2 -98.0 -36.9 -101.1 Q -33.5 -104.2 -29.9 -106.9 Q -26.2 -109.6 -22.2 -111.8 Q -18.2 -113.9 -13.6 -114.4 Q -9.1 -114.8 -4.5 -115.4 Q -0.0 -116.0 4.3 -114.8 Q 8.7 -113.6 13.2 -112.9 Q 17.6 -112.2 21.6 -110.1 Q 25.5 -108.0 29.6 -106.2 Q 33.7 -104.4 37.1 -101.4 Q 40.5 -98.5 43.5 -95.1 Q 46.5 -91.8 48.3 -87.7 Q 50.0 -83.6 52.0 -79.5 Q 54.0 -75.5 55.7 -71.2 Q 57.5 -67.0 58.7 -62.5 Z" fill="#FFFFFF" stroke="#16181D" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M -28.0 -84.0 Q -17.9 -80.7 -13.0 -78.9 L -8.0 -77.0" fill="none" stroke="#16181D" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 8.0 -77.0 Q 17.8 -81.2 22.9 -82.6 L 28.0 -84.0" fill="none" stroke="#16181D" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M -7.2 -65.8 Q -6.9 -65.0 -7.1 -64.1 Q -7.3 -63.3 -7.3 -62.4 Q -7.4 -61.6 -7.8 -60.8 Q -8.2 -60.0 -8.7 -59.3 Q -9.2 -58.6 -9.6 -57.8 Q -10.1 -57.0 -10.6 -56.3 Q -11.1 -55.5 -12.0 -55.3 Q -12.9 -55.1 -13.8 -54.9 Q -14.7 -54.7 -15.5 -54.6 Q -16.3 -54.6 -17.2 -54.4 Q -18.0 -54.3 -18.8 -54.6 Q -19.6 -54.9 -20.4 -55.0 Q -21.2 -55.1 -21.9 -55.5 Q -22.7 -55.8 -23.4 -56.1 Q -24.2 -56.5 -25.0 -56.8 Q -25.8 -57.2 -26.5 -57.8 Q -27.2 -58.3 -27.6 -59.1 Q -28.1 -59.9 -28.6 -60.6 Q -29.2 -61.4 -29.2 -62.3 Q -29.1 -63.2 -28.9 -64.1 Q -28.7 -65.0 -28.8 -65.9 Q -28.8 -66.8 -28.9 -67.7 Q -29.0 -68.6 -28.7 -69.4 Q -28.3 -70.2 -27.8 -71.0 Q -27.3 -71.7 -26.7 -72.4 Q -26.1 -73.1 -25.3 -73.6 Q -24.6 -74.1 -23.8 -74.5 Q -23.0 -75.0 -22.3 -75.4 Q -21.6 -75.9 -20.7 -76.0 Q -19.8 -76.1 -18.9 -76.2 Q -18.0 -76.3 -17.2 -76.0 Q -16.3 -75.8 -15.5 -75.6 Q -14.6 -75.5 -13.8 -75.1 Q -13.0 -74.7 -12.1 -74.5 Q -11.3 -74.3 -10.7 -73.5 Q -10.2 -72.8 -9.9 -72.0 Q -9.6 -71.1 -9.2 -70.4 Q -8.9 -69.6 -8.5 -68.9 Q -8.0 -68.2 -7.8 -67.4 Q -7.5 -66.6 -7.2 -65.8 Z" fill="#FFFFFF" stroke="#16181D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-15.0" cy="-66.5" r="4.2" fill="#16181D"/>
+<path d="M 29.2 -65.9 Q 29.4 -65.0 29.3 -64.1 Q 29.2 -63.2 29.0 -62.4 Q 28.7 -61.5 28.1 -60.9 Q 27.5 -60.3 26.9 -59.6 Q 26.4 -58.9 25.9 -58.2 Q 25.4 -57.6 24.9 -56.9 Q 24.3 -56.3 23.7 -55.7 Q 23.0 -55.1 22.3 -54.6 Q 21.5 -54.1 20.6 -54.1 Q 19.8 -54.0 18.9 -53.9 Q 18.0 -53.9 17.1 -54.0 Q 16.3 -54.1 15.4 -54.2 Q 14.5 -54.3 13.7 -54.6 Q 12.9 -55.0 12.2 -55.5 Q 11.5 -56.0 10.9 -56.7 Q 10.3 -57.3 9.9 -58.0 Q 9.4 -58.8 8.9 -59.5 Q 8.3 -60.2 7.7 -60.8 Q 7.1 -61.5 7.2 -62.3 Q 7.4 -63.2 7.3 -64.1 Q 7.2 -65.0 7.4 -65.8 Q 7.7 -66.7 7.6 -67.5 Q 7.6 -68.4 7.9 -69.2 Q 8.2 -70.1 8.4 -71.0 Q 8.6 -71.8 9.2 -72.5 Q 9.9 -73.1 10.6 -73.6 Q 11.4 -74.1 12.1 -74.5 Q 12.9 -75.0 13.7 -75.2 Q 14.6 -75.5 15.4 -75.4 Q 16.3 -75.2 17.1 -75.3 Q 18.0 -75.3 18.8 -75.3 Q 19.7 -75.4 20.5 -75.3 Q 21.3 -75.2 22.2 -74.9 Q 23.0 -74.6 23.9 -74.5 Q 24.8 -74.4 25.5 -73.8 Q 26.2 -73.2 26.8 -72.5 Q 27.4 -71.8 27.8 -71.0 Q 28.1 -70.2 28.4 -69.3 Q 28.6 -68.4 28.8 -67.6 Q 29.0 -66.7 29.2 -65.9 Z" fill="#FFFFFF" stroke="#16181D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="21.0" cy="-66.5" r="4.2" fill="#16181D"/>
+<path d="M 21 -54.0 Q 13 -35.0 21 -27.0 Q 29 -35.0 21 -54.0 Z" fill="#4CC9F0" stroke="#16181D" stroke-width="2.5"/>
+<path d="M -21 -53.0 Q -28 -38.0 -21 -31.0 Q -14 -38.0 -21 -53.0 Z" fill="#4CC9F0" stroke="#16181D" stroke-width="2.5"/>
+<path d="M -16.0 -29.0 Q -10.4 -32.8 -7.7 -34.9 Q -5.0 -37.0 -2.5 -35.7 Q -0.0 -34.5 2.5 -33.2 Q 5.0 -32.0 7.7 -33.0 Q 10.5 -34.1 13.2 -35.0 L 16.0 -36.0" fill="none" stroke="#16181D" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
+</g></g>
+  <g transform="translate(925.0, 370.0) scale(0.896)">
+<path d="M -67.7 -37.6 Q -70.0 -50.0 -57.0 -50.7 Q -44.0 -51.5 -31.0 -49.7 Q -18.0 -47.9 -5.0 -49.8 Q 8.0 -51.7 21.0 -50.5 Q 34.0 -49.3 47.0 -49.6 Q 60.0 -50.0 59.0 -37.4 Q 58.0 -24.8 55.2 -12.4 Q 52.4 -0.1 50.6 12.4 Q 48.7 24.9 46.7 37.4 Q 44.7 49.9 43.3 62.4 Q 42.0 75.0 30.2 74.9 Q 18.5 74.8 6.8 73.9 Q -5.0 73.1 -16.8 74.7 Q -28.5 76.3 -40.2 75.6 Q -52.0 75.0 -53.3 62.4 Q -54.6 49.9 -57.7 37.5 Q -60.8 25.2 -61.4 12.6 Q -62.1 -0.1 -63.8 -12.6 Q -65.5 -25.1 -67.7 -37.6 Z" fill="#C69C6D" stroke="#F5F7FA" stroke-width="6.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 93.6 3.0 Q 93.6 5.0 93.3 6.8 Q 92.9 8.6 92.5 10.4 Q 92.0 12.2 91.8 14.1 Q 91.5 16.1 91.1 18.1 Q 90.7 20.1 88.8 20.8 Q 87.0 21.5 85.5 22.9 Q 84.0 24.3 82.7 25.9 Q 81.4 27.4 79.7 28.5 Q 78.0 29.6 76.0 29.5 Q 74.0 29.3 72.0 29.2 Q 70.0 29.0 68.1 28.9 Q 66.1 28.9 64.2 28.9 Q 62.2 28.9 60.7 27.7 Q 59.2 26.5 57.7 25.2 Q 56.3 23.9 55.0 22.6 Q 53.7 21.3 53.0 19.6 Q 52.2 17.9 50.6 16.7 Q 49.0 15.4 47.5 14.1 Q 45.9 12.8 46.5 10.9 Q 47.1 9.0 47.3 7.0 Q 47.6 5.0 47.1 3.1 Q 46.7 1.3 46.7 -0.7 Q 46.7 -2.6 48.0 -3.9 Q 49.4 -5.3 50.7 -6.7 Q 52.1 -8.0 52.7 -9.8 Q 53.4 -11.6 54.5 -13.2 Q 55.7 -14.7 57.4 -15.6 Q 59.2 -16.5 60.7 -17.8 Q 62.2 -19.2 64.1 -18.7 Q 66.1 -18.2 68.0 -17.8 Q 70.0 -17.3 72.0 -17.5 Q 74.0 -17.6 75.9 -18.2 Q 77.8 -18.9 79.7 -18.3 Q 81.6 -17.8 83.3 -16.7 Q 85.0 -15.6 85.7 -13.7 Q 86.5 -11.9 87.4 -10.1 Q 88.3 -8.3 89.6 -6.8 Q 90.9 -5.2 92.4 -4.0 Q 94.0 -2.8 93.8 -0.9 Q 93.5 1.1 93.6 3.0 Z" fill="none" stroke="#F5F7FA" stroke-width="6.0" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="-5" cy="-50" rx="65" ry="16" fill="#5D3A1A" stroke="#F5F7FA" stroke-width="5"/>
+<ellipse cx="45" cy="95" rx="85" ry="18" fill="#6B4423" stroke="#F5F7FA" stroke-width="4" opacity="0.9"/>
+</g>
+  <text x="905.0" y="145.0" font-family="Patrick Hand, Caveat Brush, Comic Sans MS, DejaVu Sans, sans-serif" font-size="102" font-weight="900" fill="#F4A236" text-anchor="middle" stroke="#16181D" stroke-width="8.0" paint-order="stroke" transform="rotate(-1.8 905.0 145.0)">WHY CRY?</text>
+  <path d="M 676.5 167.0 Q 699.4 168.3 710.8 168.4 Q 722.2 168.5 733.7 168.6 Q 745.1 168.8 756.5 168.1 Q 767.9 167.4 779.3 166.8 Q 790.8 166.2 802.2 165.0 Q 813.6 163.7 825.0 165.0 Q 836.5 166.2 847.9 164.6 Q 859.3 163.0 870.7 164.3 Q 882.2 165.6 893.6 164.8 Q 905.0 163.9 916.4 165.4 Q 927.9 167.0 939.3 165.0 Q 950.7 163.0 962.1 163.3 Q 973.5 163.6 985.0 164.5 Q 996.4 165.4 1007.8 163.9 Q 1019.2 162.5 1030.7 163.4 Q 1042.1 164.4 1053.5 165.5 Q 1065.0 166.6 1076.4 164.8 Q 1087.8 163.1 1099.2 163.1 Q 1110.6 163.2 1122.1 163.6 L 1133.5 164.0" fill="none" stroke="#4CC9F0" stroke-width="12.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+<path d="M 690.5 176.0 Q 713.9 176.5 725.6 175.4 Q 737.3 174.2 749.0 174.0 Q 760.7 173.8 772.4 174.6 Q 784.1 175.4 795.8 176.0 Q 807.5 176.6 819.1 174.8 Q 830.8 172.9 842.5 174.8 Q 854.2 176.7 865.9 174.6 Q 877.6 172.6 889.3 173.7 Q 901.0 174.7 912.7 175.8 Q 924.4 176.9 936.1 175.7 Q 947.8 174.6 959.5 173.9 Q 971.2 173.2 982.9 174.0 Q 994.6 174.9 1006.3 175.3 Q 1017.9 175.7 1029.6 175.4 Q 1041.3 175.1 1053.0 173.8 Q 1064.7 172.5 1076.4 172.6 Q 1088.1 172.7 1099.8 172.8 L 1111.5 173.0" fill="none" stroke="#4CC9F0" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
 </svg>

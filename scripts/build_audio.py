@@ -225,6 +225,38 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+REVEAL_LAYOUTS = {"big_stat", "giant_metaphor", "contrast_verdict"}
+REVEAL_SFX = {"thud", "ding", "reveal", "impact", "insight"}
+SUPPRESSED_TRANSITION_SFX = {"pop", "pop_in", "callout", "pop.wav"}
+
+
+def compute_lead_pause_sec(
+    sentence: dict[str, Any],
+    sent_beats: list[dict[str, Any]],
+    act: int,
+    prev_act: int | None,
+) -> float:
+    """Return natural pause padding before chapter boundaries and major visual reveals."""
+    if prev_act is not None and act != prev_act:
+        return 0.65
+    lead_beat = sent_beats[0] if sent_beats else {}
+    layout = str(lead_beat.get("layout") or sentence.get("layout") or "").strip().lower()
+    sfx = str(lead_beat.get("sfx") or sentence.get("sfx") or "").strip().lower()
+    if bool(lead_beat.get("reveal") or sentence.get("reveal")) or layout in REVEAL_LAYOUTS or sfx in REVEAL_SFX:
+        return 0.45
+    return 0.0
+
+
+def _sanitize_beat_sfx(raw_sfx: Any, part_index: int) -> str | None:
+    """Keep intentional story SFX on beat entry and drop repetitive pop transition SFX."""
+    if part_index > 0 or not raw_sfx:
+        return None
+    cleaned = str(raw_sfx).strip()
+    if cleaned.lower() in SUPPRESSED_TRANSITION_SFX:
+        return None
+    return cleaned
+
+
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
@@ -280,8 +312,19 @@ def main() -> None:
     act_starts: dict[int, float] = {}
 
     cur_t = 0.0
+    prev_act: int | None = None
     for idx, (s, clip, dur, used_voice) in enumerate(zip(sentences, sent_clips, sent_durations, sent_voices), start=1):
         act = int(s.get("act") or 1)
+        s_beats = beats_by_sent[int(s["sentence_id"])]
+
+        lead_pause = compute_lead_pause_sec(s, s_beats, act=act, prev_act=prev_act) if idx > 1 else 0.0
+        if lead_pause > 0.0:
+            lead_samples = np.zeros(int(round(lead_pause * sample_rate)), dtype=np.float32)
+            combined_parts.append(lead_samples)
+            if final_beats:
+                final_beats[-1]["duration_sec"] = round(float(final_beats[-1]["duration_sec"]) + lead_pause, 4)
+            cur_t += lead_pause
+
         if act not in act_starts:
             act_starts[act] = cur_t
 
@@ -290,7 +333,6 @@ def main() -> None:
         srt_lines.append(f"{idx}\n{fmt_srt_ts(start_t)} --> {fmt_srt_ts(end_t)}\n{s['text']}\n")
 
         span_dur = dur + (args.pause_sec if idx < len(sentences) else 0.0)
-        s_beats = beats_by_sent[int(s["sentence_id"])]
         n_parts = len(s_beats)
         part_dur = span_dur / n_parts
 
@@ -309,17 +351,19 @@ def main() -> None:
                 "stage": b.get("stage", "stage_white_grey"),
                 "pose": b.get("pose", "neutral"),
                 "action": b.get("action"),
+                "layout": b.get("layout"),
                 "framing": b.get("framing", "left"),
                 "prop_type": b.get("prop_type", "card"),
                 "label": b.get("label", ""),
                 "scene_svg": b.get("scene_svg", f"scenes/beat_{int(b['beat_id']):04d}_f1.svg"),
-                "sfx": b.get("sfx") if (p_i == 0 or (idx % 4 == 0 and p_i == 1)) else None,
+                "sfx": _sanitize_beat_sfx(b.get("sfx"), p_i),
             })
 
         combined_parts.append(clip)
         if idx < len(sentences):
             combined_parts.append(pause_samples)
         cur_t += span_dur
+        prev_act = act
 
     narration_arr = np.concatenate(combined_parts)
     narration_path = project_dir / "narration.wav"
