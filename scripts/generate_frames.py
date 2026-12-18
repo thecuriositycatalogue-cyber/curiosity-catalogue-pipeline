@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 import random
 import re
+import shutil
 import sys
 import time
 from typing import Any
@@ -33,8 +34,8 @@ DEFAULT_SEED = 42
 DEFAULT_WIDTH = 1280
 DEFAULT_HEIGHT = 720
 DEFAULT_MODEL = "flux"
-DEFAULT_MAX_RETRIES = 5
-DEFAULT_TIMEOUT_SEC = 60.0
+DEFAULT_MAX_RETRIES = 2
+DEFAULT_TIMEOUT_SEC = 25.0
 DEFAULT_BASE_BACKOFF_SEC = 2.0
 DEFAULT_REQUEST_DELAY_SEC = 0.5
 
@@ -357,7 +358,9 @@ def generate_frames_for_project(
     downloaded = 0
     skipped = 0
     planned = 0
+    reused_prev_frame = 0
     fallback_svg = 0
+    last_valid_frame: Path | None = None
     results: list[dict[str, Any]] = []
 
     for idx, entry in enumerate(entries):
@@ -365,6 +368,7 @@ def generate_frames_for_project(
         dest_path = frames_dir / filename
         if dest_path.exists() and dest_path.stat().st_size > 0:
             skipped += 1
+            last_valid_frame = dest_path
             results.append({"filename": filename, "status": "skipped_existing", "path": str(dest_path)})
             continue
 
@@ -403,18 +407,41 @@ def generate_frames_for_project(
                 sleep_fn=sleep_fn,
             )
             downloaded += 1
+            last_valid_frame = dest_path
             results.append({"filename": filename, **res})
             print(f"Saved frame {filename} ({res['bytes']} bytes, attempts={res['attempts']})", flush=True)
         except RuntimeError as err:
             if not fallback_on_error:
                 raise
-            fallback_svg += 1
-            results.append({"filename": filename, "status": "fallback_svg", "error": str(err)})
-            print(
-                f"Warning: {filename} failed after retries ({err}); falling back to hand_drawn.py SVG.",
-                file=sys.stderr,
-                flush=True,
-            )
+            if last_valid_frame is not None and last_valid_frame.exists():
+                tmp_copy = dest_path.with_suffix(".tmp.png")
+                shutil.copyfile(last_valid_frame, tmp_copy)
+                tmp_copy.replace(dest_path)
+                reused_prev_frame += 1
+                results.append(
+                    {
+                        "filename": filename,
+                        "status": "reused_prev_frame",
+                        "source_frame": last_valid_frame.name,
+                        "path": str(dest_path),
+                        "error": str(err),
+                    }
+                )
+                print(
+                    f"Warning: {filename} failed after retries ({err}); reusing previous valid frame "
+                    f"{last_valid_frame.name} (Ken Burns rotation keeps visual continuity).",
+                    file=sys.stderr,
+                    flush=True,
+                )
+            else:
+                fallback_svg += 1
+                results.append({"filename": filename, "status": "fallback_svg", "error": str(err)})
+                print(
+                    f"Warning: {filename} failed after retries ({err}) with no prior valid frame; "
+                    f"falling back to hand_drawn.py SVG.",
+                    file=sys.stderr,
+                    flush=True,
+                )
 
         if delay_sec > 0 and idx < len(entries) - 1:
             sleep_fn(delay_sec)
@@ -431,12 +458,13 @@ def generate_frames_for_project(
         "downloaded": downloaded,
         "skipped": skipped,
         "planned": planned,
+        "reused_prev_frame": reused_prev_frame,
         "fallback_svg": fallback_svg,
         "results": results,
     }
     print(
         f"Frames summary: total={len(entries)} downloaded={downloaded} skipped={skipped} "
-        f"fallback_svg={fallback_svg} planned={planned} seed={active_seed}",
+        f"reused_prev_frame={reused_prev_frame} fallback_svg={fallback_svg} planned={planned} seed={active_seed}",
         flush=True,
     )
     return summary

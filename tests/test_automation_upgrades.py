@@ -187,9 +187,9 @@ class GenerateFramesTests(unittest.TestCase):
                 generate_frames._decode_and_save_png(b"not-an-image-payload" * 30, dest, 1280, 720)
             self.assertFalse(dest.exists())
 
-    def test_per_frame_failure_falls_back_to_svg_without_crashing(self) -> None:
+    def test_mid_video_failure_reuses_previous_valid_frame(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            proj = Path(tmp) / "fallback-ep"
+            proj = Path(tmp) / "reuse-ep"
             proj.mkdir(parents=True)
             beats = [
                 {"beat_id": 1, "stage": "stage_white_grey", "text": "Good frame."},
@@ -197,11 +197,10 @@ class GenerateFramesTests(unittest.TestCase):
             ]
             (proj / "beats.json").write_text(json.dumps({"beats": beats}), encoding="utf-8")
             good_bytes = _make_png_bytes(1280, 720, (250, 246, 238))
-            call_count = 0
+            timeouts: list[float] = []
 
-            def fake_opener(req: object, timeout: float = 60.0) -> _FakeHTTPResponse:
-                nonlocal call_count
-                call_count += 1
+            def fake_opener(req: object, timeout: float = 25.0) -> _FakeHTTPResponse:
+                timeouts.append(timeout)
                 url = getattr(req, "full_url", str(req))
                 if "Bad%20frame" in url:
                     raise urllib_error.HTTPError(url, 503, "Service Unavailable", {}, None)
@@ -209,7 +208,6 @@ class GenerateFramesTests(unittest.TestCase):
 
             summary = generate_frames.generate_frames_for_project(
                 proj,
-                max_retries=2,
                 base_backoff_sec=0.0,
                 delay_sec=0.0,
                 fallback_on_error=True,
@@ -217,10 +215,51 @@ class GenerateFramesTests(unittest.TestCase):
                 sleep_fn=lambda _: None,
             )
             self.assertEqual(summary["downloaded"], 1)
-            self.assertEqual(summary["fallback_svg"], 1)
-            self.assertTrue((proj / "frames" / "scene_01.png").exists())
-            self.assertFalse((proj / "frames" / "scene_02.png").exists())
+            self.assertEqual(summary["reused_prev_frame"], 1)
+            self.assertEqual(summary["fallback_svg"], 0)
+            self.assertTrue(all(t == 25.0 for t in timeouts))
+            # 1 attempt for scene_01 + 2 retry attempts (default cap) for scene_02
+            self.assertEqual(len(timeouts), 3)
+            f1 = proj / "frames" / "scene_01.png"
+            f2 = proj / "frames" / "scene_02.png"
+            self.assertTrue(f1.exists())
+            self.assertTrue(f2.exists())
+            self.assertEqual(f1.read_bytes(), f2.read_bytes())
+            self.assertEqual(summary["results"][1]["status"], "reused_prev_frame")
+            self.assertEqual(summary["results"][1]["source_frame"], "scene_01.png")
             self.assertEqual(summary["seed"], generate_frames.derive_project_seed(proj))
+
+    def test_frame_zero_failure_falls_back_to_svg_without_crashing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp) / "frame0-fallback"
+            proj.mkdir(parents=True)
+            beats = [
+                {"beat_id": 1, "stage": "stage_white_grey", "text": "Bad opening."},
+                {"beat_id": 2, "stage": "stage_white_grey", "text": "Good second."},
+            ]
+            (proj / "beats.json").write_text(json.dumps({"beats": beats}), encoding="utf-8")
+            good_bytes = _make_png_bytes(1280, 720, (250, 246, 238))
+
+            def fake_opener(req: object, timeout: float = 25.0) -> _FakeHTTPResponse:
+                url = getattr(req, "full_url", str(req))
+                if "Bad%20opening" in url:
+                    raise urllib_error.HTTPError(url, 503, "Service Unavailable", {}, None)
+                return _FakeHTTPResponse(good_bytes, status=200)
+
+            summary = generate_frames.generate_frames_for_project(
+                proj,
+                base_backoff_sec=0.0,
+                delay_sec=0.0,
+                fallback_on_error=True,
+                opener=fake_opener,
+                sleep_fn=lambda _: None,
+            )
+            self.assertEqual(summary["downloaded"], 1)
+            self.assertEqual(summary["reused_prev_frame"], 0)
+            self.assertEqual(summary["fallback_svg"], 1)
+            self.assertFalse((proj / "frames" / "scene_01.png").exists())
+            self.assertTrue((proj / "frames" / "scene_02.png").exists())
+            self.assertEqual(summary["results"][0]["status"], "fallback_svg")
 
     def test_default_use_pollinations_true_in_shell_and_workflow(self) -> None:
         sh_text = (REPO_ROOT / "scripts" / "cloud_render.sh").read_text(encoding="utf-8")
@@ -230,6 +269,14 @@ class GenerateFramesTests(unittest.TestCase):
         self.assertIn("use_pollinations:", wf_text)
         self.assertIn("default: true", wf_text)
         self.assertIn("inputs.use_pollinations != false", wf_text)
+        # Quota safety net checks
+        self.assertIn("timeout-minutes: 40", wf_text)
+        self.assertNotIn("timeout-minutes: 90", wf_text)
+        self.assertIn("concurrency:", wf_text)
+        self.assertIn("group: cloud-render-${{ inputs.slug }}", wf_text)
+        self.assertIn("cancel-in-progress: true", wf_text)
+        self.assertEqual(generate_frames.DEFAULT_TIMEOUT_SEC, 25.0)
+        self.assertEqual(generate_frames.DEFAULT_MAX_RETRIES, 2)
 
     def test_generates_from_beats_retries_and_skips_existing_colab_frames(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
