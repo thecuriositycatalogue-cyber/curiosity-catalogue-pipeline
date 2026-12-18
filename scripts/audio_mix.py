@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +38,108 @@ SFX_EVENT_MAP = {
     "typewriter_tick": "typewriter_tick.wav",
 }
 SUPPRESSED_TRANSITION_SFX = {"pop", "pop_in", "callout", "pop.wav"}
+NONVERBAL_SILENT_CUES = {"", "none", "null", "pause_beat", "pause"}
+DEFAULT_CUE_GAIN_DB = -20.0
+DEFAULT_CUE_FADE_MS = 20
+DEFAULT_MIN_CUE_BEAT_GAP = 4
+INLINE_CUE_PATTERN = re.compile(
+    r"\[\s*(sigh|inhale|chuckle|pause_beat|pause)\s*\]",
+    flags=re.IGNORECASE,
+)
+
+
+def strip_inline_cues(text: str) -> str:
+    """Strip inline bracketed non-verbal cues before sending text to TTS."""
+    cleaned = INLINE_CUE_PATTERN.sub(" ", text)
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    return re.sub(r"\s+([,.!?;:])", r"\1", cleaned).strip()
+
+
+def load_sfx_manifest(sfx_dir: Path = DEFAULT_SFX_DIR) -> dict[str, Any]:
+    """Load assets/sfx/manifest.json cleanly; return empty mapping when missing."""
+    manifest_path = sfx_dir / "manifest.json"
+    if not manifest_path.exists():
+        return {"defaults": {}, "cues": {}}
+    try:
+        raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            return raw
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"Warning: failed to read {manifest_path}: {exc}", file=sys.stderr, flush=True)
+    return {"defaults": {}, "cues": {}}
+
+
+def resolve_sfx_cue_file(
+    cue_name: str,
+    sfx_dir: Path,
+    manifest: dict[str, Any] | None = None,
+) -> tuple[Path | None, float, int]:
+    """Resolve a non-verbal cue via manifest.json to (path, gain_db, fade_ms), skipping cleanly if absent."""
+    data = manifest if manifest is not None else load_sfx_manifest(sfx_dir)
+    defaults = data.get("defaults") or {}
+    default_gain = float(defaults.get("gain_db", DEFAULT_CUE_GAIN_DB))
+    default_fade = int(defaults.get("fade_ms", DEFAULT_CUE_FADE_MS))
+
+    key = cue_name.strip().lower().strip("[]")
+    if key in NONVERBAL_SILENT_CUES:
+        return None, default_gain, default_fade
+
+    cues_map = data.get("cues") or {}
+    entry = cues_map.get(key)
+    if not isinstance(entry, dict):
+        print(f"Warning: unknown non-verbal SFX cue {key!r}; skipping cleanly.", file=sys.stderr, flush=True)
+        return None, default_gain, default_fade
+
+    gain_db = float(entry.get("gain_db", default_gain))
+    fade_ms = max(0, int(entry.get("fade_ms", default_fade)))
+    rel_file = entry.get("file")
+    if not rel_file:
+        return None, gain_db, fade_ms
+
+    primary = sfx_dir / str(rel_file)
+    candidates = [primary]
+    if primary.suffix.lower() == ".wav":
+        candidates.append(primary.with_suffix(".mp3"))
+    elif primary.suffix.lower() == ".mp3":
+        candidates.append(primary.with_suffix(".wav"))
+
+    for cand in candidates:
+        if cand.exists() and cand.stat().st_size > 0:
+            return cand, gain_db, fade_ms
+
+    print(
+        f"Warning: non-verbal SFX clip for cue {key!r} not found at {primary}; skipping cleanly.",
+        file=sys.stderr,
+        flush=True,
+    )
+    return None, gain_db, fade_ms
+
+
+def filter_nonverbal_cues(
+    cues: list[dict[str, Any]],
+    min_beat_gap: int = DEFAULT_MIN_CUE_BEAT_GAP,
+) -> list[dict[str, Any]]:
+    """Keep non-verbal cues understated: at most 1 audible cue per min_beat_gap beats."""
+    gap = max(1, int(min_beat_gap))
+    ordered = sorted(
+        cues,
+        key=lambda c: (
+            int(c.get("timestamp_ms", round(float(c.get("time_sec", 0.0)) * 1000))),
+            int(c.get("beat_id", 0)),
+        ),
+    )
+    kept: list[dict[str, Any]] = []
+    last_beat_id: int | None = None
+    for item in ordered:
+        cue_name = str(item.get("cue") or "").strip().lower().strip("[]")
+        if cue_name in NONVERBAL_SILENT_CUES:
+            continue
+        bid = int(item.get("beat_id", 0))
+        if last_beat_id is not None and (bid - last_beat_id) < gap:
+            continue
+        kept.append(item)
+        last_beat_id = bid
+    return kept
 
 
 def probe_duration(audio_path: Path) -> float:
@@ -95,6 +199,7 @@ def synthesize_tts(
 ) -> dict[str, Any]:
     """Synthesize US English narration with kokoro-onnx (am_adam) or edge-tts fallback."""
     out_wav.parent.mkdir(parents=True, exist_ok=True)
+    text = strip_inline_cues(text)
     raw_wav = out_wav.with_suffix(".raw_tts.wav")
     engine = "kokoro-onnx"
 
@@ -169,8 +274,12 @@ def mix_beats_audio(
     sfx_db: float = -16.0,
     bed_db: float = -27.0,
     target_lufs: float = -14.0,
+    audio_cues_json: Path | None = None,
+    cue_db: float | None = None,
+    cue_fade_ms: int | None = None,
+    min_cue_beat_gap: int | None = None,
 ) -> Path:
-    """Mix narration, looped ambient_bed.wav, and timed SFX events from beats.json."""
+    """Mix narration, looped ambient_bed.wav, story SFX, and subtle non-verbal audio cues."""
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg is required for audio mixing.")
 
@@ -191,6 +300,34 @@ def mix_beats_audio(
             sfx_path = resolve_sfx_file(ev_name, sfx_dir)
             if sfx_path:
                 triggers.append((max(0.0, ev_time), sfx_path))
+
+    manifest = load_sfx_manifest(sfx_dir)
+    manifest_defaults = manifest.get("defaults") or {}
+    effective_gap = int(
+        min_cue_beat_gap
+        if min_cue_beat_gap is not None
+        else manifest_defaults.get("min_beat_gap", DEFAULT_MIN_CUE_BEAT_GAP)
+    )
+
+    cues_path = audio_cues_json if audio_cues_json is not None else (beats_json.parent / "audio_cues.json")
+    raw_cues: list[dict[str, Any]] = []
+    if cues_path and cues_path.exists():
+        cues_payload = json.loads(cues_path.read_text(encoding="utf-8"))
+        raw_cues = list(cues_payload.get("cues", cues_payload) if isinstance(cues_payload, dict) else cues_payload)
+
+    cue_triggers: list[tuple[int, Path, float, int]] = []
+    for item in filter_nonverbal_cues(raw_cues, min_beat_gap=effective_gap):
+        cue_name = str(item.get("cue") or "")
+        clip_path, gain_db, fade_ms = resolve_sfx_cue_file(cue_name, sfx_dir, manifest=manifest)
+        if not clip_path:
+            continue
+        if cue_db is not None:
+            gain_db = float(cue_db)
+        gain_db = max(-22.0, min(-18.0, gain_db))
+        if cue_fade_ms is not None:
+            fade_ms = max(0, int(cue_fade_ms))
+        delay_ms = max(0, int(item.get("timestamp_ms", round(float(item.get("time_sec", 0.0)) * 1000))))
+        cue_triggers.append((delay_ms, clip_path, gain_db, fade_ms))
 
     norm_narr = out_audio.with_suffix(".narr_norm.wav")
     normalize_lufs(narration_wav, norm_narr, target_lufs=target_lufs, stereo=True)
@@ -218,6 +355,28 @@ def mix_beats_audio(
             filter_parts.append(
                 f"[{input_idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
                 f"volume={sfx_db}dB,adelay={delay_ms}|{delay_ms}[{lbl}]"
+            )
+            mix_labels.append(f"[{lbl}]")
+            input_idx += 1
+
+        for delay_ms, cue_file, gain_db, fade_ms in cue_triggers[:60]:
+            cmd.extend(["-i", str(cue_file)])
+            lbl = f"cue{input_idx}"
+            fade_sec = max(0.0, fade_ms / 1000.0)
+            fade_chain = ""
+            if fade_sec > 0.0:
+                try:
+                    clip_dur = probe_duration(cue_file)
+                except Exception:
+                    clip_dur = 0.0
+                if clip_dur > fade_sec * 2.0:
+                    fade_out_start = max(0.0, clip_dur - fade_sec)
+                    fade_chain = f",afade=t=in:st=0:d={fade_sec:.3f},afade=t=out:st={fade_out_start:.3f}:d={fade_sec:.3f}"
+                else:
+                    fade_chain = f",afade=t=in:st=0:d={fade_sec:.3f}"
+            filter_parts.append(
+                f"[{input_idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
+                f"volume={gain_db:.1f}dB{fade_chain},adelay={delay_ms}|{delay_ms}[{lbl}]"
             )
             mix_labels.append(f"[{lbl}]")
             input_idx += 1
@@ -255,6 +414,10 @@ def main() -> None:
     parser.add_argument("--sfx-dir", type=Path, default=DEFAULT_SFX_DIR)
     parser.add_argument("--sfx-db", type=float, default=-16.0)
     parser.add_argument("--bed-db", type=float, default=-27.0)
+    parser.add_argument("--audio-cues", type=Path, help="Optional audio_cues.json for non-verbal SFX splicing")
+    parser.add_argument("--cue-db", type=float, default=None, help="Override non-verbal cue gain in dB (clamped to -22..-18)")
+    parser.add_argument("--cue-fade-ms", type=int, default=None, help="Fade-in/out duration for non-verbal cues (default: 20ms)")
+    parser.add_argument("--min-cue-beat-gap", type=int, default=None, help="Minimum beats between audible non-verbal cues (default: 4)")
     args = parser.parse_args()
 
     if args.tts_text:
@@ -271,7 +434,18 @@ def main() -> None:
         return
 
     if args.narration and args.beats and args.out:
-        out = mix_beats_audio(args.narration, args.beats, args.out, sfx_dir=args.sfx_dir, sfx_db=args.sfx_db, bed_db=args.bed_db)
+        out = mix_beats_audio(
+            args.narration,
+            args.beats,
+            args.out,
+            sfx_dir=args.sfx_dir,
+            sfx_db=args.sfx_db,
+            bed_db=args.bed_db,
+            audio_cues_json=args.audio_cues,
+            cue_db=args.cue_db,
+            cue_fade_ms=args.cue_fade_ms,
+            min_cue_beat_gap=args.min_cue_beat_gap,
+        )
         print(f"Mixed audio written to {out}")
         return
 

@@ -7,6 +7,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -18,7 +19,174 @@ import soundfile as sf
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT_DIR = BASE_DIR / "output"
+DEFAULT_SFX_DIR = BASE_DIR / "assets/sfx"
 PAUSE_SEC_DEFAULT = 0.28
+DEFAULT_SPEECH_SPEED = 1.0
+DEFAULT_PAUSE_BEAT_SEC = 0.38
+KNOWN_NONVERBAL_CUES = {"sigh", "inhale", "chuckle", "pause_beat", "pause"}
+INLINE_CUE_PATTERN = re.compile(
+    r"\[\s*(sigh|inhale|chuckle|pause_beat|pause)\s*\]",
+    flags=re.IGNORECASE,
+)
+
+
+def extract_inline_cues(text: str) -> tuple[str, list[str]]:
+    """Strip inline bracketed non-verbal cues ([sigh], [inhale], [chuckle], [pause_beat]) before TTS."""
+    found: list[str] = []
+
+    def _collect(match: re.Match[str]) -> str:
+        cue = match.group(1).strip().lower()
+        if cue == "pause":
+            cue = "pause_beat"
+        found.append(cue)
+        return " "
+
+    cleaned = INLINE_CUE_PATTERN.sub(_collect, text)
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    cleaned = re.sub(r"\s+([,.!?;:])", r"\1", cleaned).strip()
+    return cleaned, found
+
+
+def load_sfx_manifest(sfx_dir: Path = DEFAULT_SFX_DIR) -> dict[str, Any]:
+    """Load assets/sfx/manifest.json safely, returning an empty structure if absent."""
+    manifest_path = sfx_dir / "manifest.json"
+    if not manifest_path.exists():
+        return {"defaults": {}, "cues": {}}
+    try:
+        raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            return raw
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"Warning: could not parse {manifest_path}: {exc}", file=sys.stderr, flush=True)
+    return {"defaults": {}, "cues": {}}
+
+
+AUTO_HOOK_SPEED = 1.05
+AUTO_REVEAL_SPEED = 0.95
+REVEAL_PHRASES = ("here's why", "the truth is", "turns out")
+AUTO_SFX_CUE_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("sigh", re.compile(r"\b(?:exhausted|tired|burnout|burnt\s+out|drained)\b", flags=re.IGNORECASE)),
+    ("chuckle", re.compile(r"\b(?:funny\s+enough|ironically|hilarious)\b", flags=re.IGNORECASE)),
+    ("pause_beat", re.compile(r"(?:\bwait\s*(?:—|--|-)|\bhere['’]s\s+the\s+catch\b|\bpause\b)", flags=re.IGNORECASE)),
+)
+
+
+def infer_auto_speed(
+    text: str,
+    beat_position: int | None = None,
+    default_speed: float = DEFAULT_SPEECH_SPEED,
+) -> float:
+    """Rule-based speed tagging when speed is omitted: 1.05 hooks, 0.95 reveals/questions, else default."""
+    if beat_position is not None and 1 <= beat_position <= 2:
+        return AUTO_HOOK_SPEED
+    normalized = text.strip().replace("\u2019", "'").lower()
+    if normalized.endswith("?") or any(phrase in normalized for phrase in REVEAL_PHRASES):
+        return AUTO_REVEAL_SPEED
+    return float(default_speed)
+
+
+def infer_auto_sfx_cue(text: str) -> str | None:
+    """Rule-based non-verbal cue tagging when sfx_cue is omitted."""
+    normalized = text.strip()
+    if not normalized:
+        return None
+    for cue_name, pattern in AUTO_SFX_CUE_RULES:
+        if pattern.search(normalized):
+            return cue_name
+    return None
+
+
+def resolve_beat_speed(
+    sentence: dict[str, Any],
+    sent_beats: list[dict[str, Any]],
+    default_speed: float = DEFAULT_SPEECH_SPEED,
+    *,
+    beat_position: int | None = None,
+    clean_text: str | None = None,
+) -> float:
+    """Resolve optional per-beat speed override (clamped to [0.75, 1.35]), or auto-tag by rule."""
+    lead_beat = sent_beats[0] if sent_beats else {}
+    raw = lead_beat.get("speed")
+    if raw is None:
+        raw = sentence.get("speed")
+    if raw is None or str(raw).strip() == "":
+        pos = beat_position
+        if pos is None and lead_beat.get("beat_id") is not None:
+            try:
+                pos = int(lead_beat["beat_id"])
+            except (TypeError, ValueError):
+                pos = None
+        text_for_rule = clean_text if clean_text is not None else str(lead_beat.get("text") or sentence.get("text") or "")
+        return infer_auto_speed(text_for_rule, beat_position=pos, default_speed=default_speed)
+    try:
+        val = float(raw)
+    except (TypeError, ValueError):
+        return float(default_speed)
+    return round(max(0.75, min(1.35, val)), 3)
+
+
+def _normalize_cue_name(raw_cue: Any) -> str | None:
+    if raw_cue is None:
+        return None
+    cue = str(raw_cue).strip().lower().strip("[]")
+    if not cue or cue == "none" or cue == "null":
+        return None
+    if cue == "pause":
+        return "pause_beat"
+    return cue
+
+
+def resolve_unit_sfx_cues(
+    sentence: dict[str, Any],
+    sent_beats: list[dict[str, Any]],
+    inline_cues: list[str],
+    *,
+    clean_text: str | None = None,
+) -> list[tuple[str, str]]:
+    """Collect (cue_name, source) from inline markers, explicit sfx_cue, or rule-based auto-tagging."""
+    collected: list[tuple[str, str]] = []
+    seen: set[str] = set()
+
+    for cue in inline_cues:
+        norm = _normalize_cue_name(cue)
+        if norm and norm not in seen:
+            collected.append((norm, "inline"))
+            seen.add(norm)
+
+    lead_beat = sent_beats[0] if sent_beats else {}
+    explicit_values = (lead_beat.get("sfx_cue"), sentence.get("sfx_cue"))
+    explicitly_set = any(v is not None and str(v).strip() != "" for v in explicit_values)
+
+    for candidate in explicit_values:
+        norm = _normalize_cue_name(candidate)
+        if norm and norm not in seen:
+            collected.append((norm, "sfx_cue"))
+            seen.add(norm)
+
+    if not collected and not explicitly_set:
+        text_for_rule = clean_text if clean_text is not None else str(lead_beat.get("text") or sentence.get("text") or "")
+        auto_cue = infer_auto_sfx_cue(text_for_rule)
+        if auto_cue:
+            collected.append((auto_cue, "auto"))
+
+    return collected
+
+
+def build_audio_cues_payload(
+    slug: str,
+    cues: list[dict[str, Any]],
+    default_speed: float = DEFAULT_SPEECH_SPEED,
+    sfx_dir: Path = DEFAULT_SFX_DIR,
+) -> dict[str, Any]:
+    """Build serializable audio_cues.json payload with millisecond timestamps."""
+    manifest_path = sfx_dir / "manifest.json"
+    return {
+        "slug": slug,
+        "default_speed": default_speed,
+        "manifest_path": str(manifest_path),
+        "cue_count": len(cues),
+        "cues": cues,
+    }
 
 KOKORO_SPEAKER_MAP = {
     "narrator": "am_michael",
@@ -201,12 +369,14 @@ def ensure_sentence_wav(
 
     if engine == "kokoro":
         assert kokoro_engine is not None
-        samples, sr = kokoro_engine.create(text, voice=voice, speed=speed, lang="en-us")
+        clean_text, _ = extract_inline_cues(text)
+        samples, sr = kokoro_engine.create(clean_text, voice=voice, speed=speed, lang="en-us")
         sf.write(str(wav_path), np.asarray(samples, dtype=np.float32), sr)
         return wav_path
 
     if engine in {"edge", "edge-cached"}:
-        synth_edge_clip(text, voice, speed, mp3_path, wav_path)
+        clean_text, _ = extract_inline_cues(text)
+        synth_edge_clip(clean_text, voice, speed, mp3_path, wav_path)
         return wav_path
 
     raise RuntimeError(f"Unsupported TTS engine: {engine}")
@@ -219,9 +389,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--tts-engine", "--engine", dest="tts_engine", choices=["kokoro", "edge", "edge-cached"], default="kokoro")
     parser.add_argument("--voice", help="Default narrator voice (kokoro: am_michael/am_adam; edge: en-US-AndrewNeural)")
-    parser.add_argument("--speed", type=float, default=1.03, help="Speech rate multiplier (default: 1.03)")
+    parser.add_argument("--speed", type=float, default=DEFAULT_SPEECH_SPEED, help="Default speech rate multiplier (default: 1.0)")
     parser.add_argument("--threads", type=int, default=8, help="ONNX Runtime intra_op_num_threads (default: 8)")
     parser.add_argument("--pause-sec", type=float, default=PAUSE_SEC_DEFAULT, help="Inter-sentence pause in seconds")
+    parser.add_argument("--sfx-dir", type=Path, default=DEFAULT_SFX_DIR, help="Directory holding SFX clips and manifest.json")
     return parser
 
 
@@ -269,6 +440,10 @@ def main() -> None:
     default_voice = args.voice or ("am_michael" if engine == "kokoro" else "en-US-AndrewNeural")
 
     sentences, beats_by_sent = load_script_units(project_dir)
+    manifest = load_sfx_manifest(args.sfx_dir)
+    pause_beat_sec = float(
+        ((manifest.get("cues") or {}).get("pause_beat") or {}).get("pause_ms", DEFAULT_PAUSE_BEAT_SEC * 1000)
+    ) / 1000.0
     audio_dir = project_dir / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
 
@@ -282,16 +457,26 @@ def main() -> None:
     sent_clips: list[np.ndarray] = []
     sent_durations: list[float] = []
     sent_voices: list[str] = []
+    sent_clean_texts: list[str] = []
+    sent_speeds: list[float] = []
+    sent_cues: list[list[tuple[str, str]]] = []
 
     for idx, s in enumerate(sentences, start=1):
+        s_beats = beats_by_sent[int(s["sentence_id"])]
+        clean_text, inline_cues = extract_inline_cues(str(s["text"]))
+        beat_pos = int(s_beats[0]["beat_id"]) if (s_beats and s_beats[0].get("beat_id") is not None) else idx
+        unit_speed = resolve_beat_speed(
+            s, s_beats, default_speed=args.speed, beat_position=beat_pos, clean_text=clean_text
+        )
+        unit_cues = resolve_unit_sfx_cues(s, s_beats, inline_cues, clean_text=clean_text)
         voice = resolve_voice_for_speaker(s.get("speaker"), "kokoro" if engine == "kokoro" else "edge", default_voice)
         wav_path = ensure_sentence_wav(
             audio_dir=audio_dir,
             idx=idx,
-            text=str(s["text"]),
+            text=clean_text,
             engine=engine,
             voice=voice,
-            speed=args.speed,
+            speed=unit_speed,
             kokoro_engine=kokoro_engine,
         )
         samples, sr = sf.read(str(wav_path), dtype="float32")
@@ -302,6 +487,9 @@ def main() -> None:
         sent_clips.append(samples)
         sent_durations.append(dur)
         sent_voices.append(voice)
+        sent_clean_texts.append(clean_text)
+        sent_speeds.append(unit_speed)
+        sent_cues.append(unit_cues)
         if idx % 20 == 0 or idx == len(sentences):
             print(f"TTS synthesized {idx}/{len(sentences)} clips (cumul speech: {sum(sent_durations):.1f}s)", flush=True)
 
@@ -309,15 +497,22 @@ def main() -> None:
     combined_parts: list[np.ndarray] = []
     srt_lines: list[str] = []
     final_beats: list[dict[str, Any]] = []
+    audio_cue_events: list[dict[str, Any]] = []
     act_starts: dict[int, float] = {}
 
     cur_t = 0.0
     prev_act: int | None = None
-    for idx, (s, clip, dur, used_voice) in enumerate(zip(sentences, sent_clips, sent_durations, sent_voices), start=1):
+    for idx, (s, clip, dur, used_voice, clean_text, used_speed, unit_cues) in enumerate(
+        zip(sentences, sent_clips, sent_durations, sent_voices, sent_clean_texts, sent_speeds, sent_cues),
+        start=1,
+    ):
         act = int(s.get("act") or 1)
         s_beats = beats_by_sent[int(s["sentence_id"])]
 
         lead_pause = compute_lead_pause_sec(s, s_beats, act=act, prev_act=prev_act) if idx > 1 else 0.0
+        has_pause_beat = any(c == "pause_beat" for c, _ in unit_cues)
+        if has_pause_beat:
+            lead_pause = max(lead_pause, pause_beat_sec)
         if lead_pause > 0.0:
             lead_samples = np.zeros(int(round(lead_pause * sample_rate)), dtype=np.float32)
             combined_parts.append(lead_samples)
@@ -330,7 +525,20 @@ def main() -> None:
 
         start_t = cur_t
         end_t = start_t + dur
-        srt_lines.append(f"{idx}\n{fmt_srt_ts(start_t)} --> {fmt_srt_ts(end_t)}\n{s['text']}\n")
+        srt_lines.append(f"{idx}\n{fmt_srt_ts(start_t)} --> {fmt_srt_ts(end_t)}\n{clean_text}\n")
+
+        # Record millisecond timestamps for non-verbal cues at the natural pause point entering this unit.
+        first_beat_id = int(s_beats[0]["beat_id"]) if s_beats else idx
+        cue_time_sec = max(0.0, start_t - (min(0.12, lead_pause * 0.5) if lead_pause > 0.0 else 0.0))
+        for cue_name, cue_source in unit_cues:
+            audio_cue_events.append({
+                "cue": cue_name,
+                "beat_id": first_beat_id,
+                "sentence_id": int(s["sentence_id"]),
+                "timestamp_ms": int(round(cue_time_sec * 1000)),
+                "time_sec": round(cue_time_sec, 3),
+                "source": cue_source,
+            })
 
         span_dur = dur + (args.pause_sec if idx < len(sentences) else 0.0)
         n_parts = len(s_beats)
@@ -339,7 +547,9 @@ def main() -> None:
         for p_i, b in enumerate(s_beats):
             b_start = start_t + p_i * part_dur
             b_dur = part_dur if p_i < n_parts - 1 else (start_t + span_dur - b_start)
-            final_beats.append({
+            beat_clean_text, _ = extract_inline_cues(str(b.get("text") or clean_text))
+            primary_cue = unit_cues[0][0] if (p_i == 0 and unit_cues) else None
+            beat_entry: dict[str, Any] = {
                 "beat_id": b["beat_id"],
                 "sentence_id": s["sentence_id"],
                 "start_sec": round(b_start, 4),
@@ -347,7 +557,8 @@ def main() -> None:
                 "act": act,
                 "speaker": b.get("speaker") or s.get("speaker") or "narrator",
                 "voice": used_voice,
-                "text": b.get("text") or s["text"],
+                "speed": used_speed,
+                "text": beat_clean_text or clean_text,
                 "stage": b.get("stage", "stage_white_grey"),
                 "pose": b.get("pose", "neutral"),
                 "action": b.get("action"),
@@ -357,7 +568,10 @@ def main() -> None:
                 "label": b.get("label", ""),
                 "scene_svg": b.get("scene_svg", f"scenes/beat_{int(b['beat_id']):04d}_f1.svg"),
                 "sfx": _sanitize_beat_sfx(b.get("sfx"), p_i),
-            })
+            }
+            if primary_cue:
+                beat_entry["sfx_cue"] = primary_cue
+            final_beats.append(beat_entry)
 
         combined_parts.append(clip)
         if idx < len(sentences):
@@ -373,11 +587,16 @@ def main() -> None:
         "slug": slug,
         "channel": "The Curiosity Catalogue",
         "tts_engine": engine,
+        "default_speed": args.speed,
         "total_duration_sec": round(cur_t, 3),
         "act_starts_sec": {str(k): round(v, 2) for k, v in act_starts.items()},
         "beats": final_beats,
     }
     (project_dir / "beats.json").write_text(json.dumps(beats_payload, indent=2) + "\n", encoding="utf-8")
+
+    audio_cues_path = project_dir / "audio_cues.json"
+    audio_cues_payload = build_audio_cues_payload(slug, audio_cue_events, default_speed=args.speed, sfx_dir=args.sfx_dir)
+    audio_cues_path.write_text(json.dumps(audio_cues_payload, indent=2) + "\n", encoding="utf-8")
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     srt_path = args.output_dir / f"{slug}_captions.srt"
@@ -389,6 +608,8 @@ def main() -> None:
         str(BASE_DIR / "scripts/audio_mix.py"),
         "--narration", str(narration_path),
         "--beats", str(project_dir / "beats.json"),
+        "--audio-cues", str(audio_cues_path),
+        "--sfx-dir", str(args.sfx_dir),
         "--out", str(master_wav),
     ], check=True)
 
@@ -406,6 +627,7 @@ def main() -> None:
     print(f"  Total duration: {cur_t:.2f}s ({cur_t/60:.2f} min)")
     print("  Act starts: " + ", ".join(f"Act {k}={fmt_mmss(v)}" for k, v in sorted(act_starts.items())))
     print(f"  Captions SRT: {srt_path}")
+    print(f"  Audio cues: {audio_cues_path} ({len(audio_cue_events)} cue(s))")
     print(f"  Master audio: {master_wav} (linked at {audio_master})")
 
 

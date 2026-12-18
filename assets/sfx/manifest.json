@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "description": "Optional lightweight non-verbal vocal/pacing SFX cues for The Curiosity Catalogue. Drop short royalty-free WAV or MP3 files into assets/sfx/; missing files are skipped cleanly with a warning.",
+  "defaults": {
+    "gain_db": -20.0,
+    "fade_ms": 20,
+    "min_beat_gap": 4
+  },
+  "cues": {
+    "sigh": {
+      "file": "sigh.wav",
+      "gain_db": -20.0,
+      "fade_ms": 20,
+      "notes": "Subtle exhale/sigh for weary or relatable moments (add royalty-free sigh.wav or sigh.mp3)."
+    },
+    "inhale": {
+      "file": "inhale.wav",
+      "gain_db": -21.0,
+      "fade_ms": 20,
+      "notes": "Soft natural breath inhale before pivot or reveal lines (add royalty-free inhale.wav or inhale.mp3)."
+    },
+    "chuckle": {
+      "file": "chuckle.wav",
+      "gain_db": -20.0,
+      "fade_ms": 20,
+      "notes": "Brief understated chuckle for ironic observations (add royalty-free chuckle.wav or chuckle.mp3)."
+    },
+    "pause_beat": {
+      "file": null,
+      "pause_ms": 380,
+      "notes": "Silent pacing pause only (no audio clip required)."
+    },
+    "none": {
+      "file": null,
+      "notes": "Explicitly disable non-verbal cue on this beat."
+    }
+  }
+}
