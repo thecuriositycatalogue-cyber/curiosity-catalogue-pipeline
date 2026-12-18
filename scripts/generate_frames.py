@@ -10,9 +10,11 @@ any existing frame (so Colab-generated PNGs are always preserved).
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 import random
 import re
@@ -28,7 +30,12 @@ from PIL import Image
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 BASE_DIR = SCRIPT_DIR.parent
-POLLINATIONS_BASE_URL = "https://image.pollinations.ai/prompt/"
+POLLINATIONS_CLASSIC_URL = "https://image.pollinations.ai/prompt/"
+POLLINATIONS_BASE_URL = POLLINATIONS_CLASSIC_URL  # backward-compatible alias
+POLLINATIONS_AUTH_URL = "https://gen.pollinations.ai/image/"
+CLOUDFLARE_AI_URL_TEMPLATE = (
+    "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+)
 
 DEFAULT_SEED = 42
 DEFAULT_WIDTH = 1280
@@ -38,6 +45,7 @@ DEFAULT_MAX_RETRIES = 2
 DEFAULT_TIMEOUT_SEC = 25.0
 DEFAULT_BASE_BACKOFF_SEC = 2.0
 DEFAULT_REQUEST_DELAY_SEC = 0.5
+STRICT_MAX_FAILURE_RATIO = 0.20
 
 VISUAL_BIBLE_BASE = (
     "flat 2D thick black outline stickman comic, perfect white circle head, "
@@ -67,6 +75,36 @@ def build_visual_prompt(scene_prompt: str, bg_mode: str = "light") -> str:
     return ", ".join(parts)
 
 
+def resolve_image_provider(requested: str = "auto") -> dict[str, Any]:
+    """Select active image provider from CLI flag and env secrets.
+
+    Priority in 'auto' mode:
+      1. cloudflare (CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN) -> ~200+ free FLUX images/day
+      2. pollinations authenticated (POLLINATIONS_API_KEY) -> gen.pollinations.ai with Bearer token
+      3. pollinations classic (no key) -> image.pollinations.ai (heavily throttled / may return 402/503)
+    """
+    choice = requested.strip().lower()
+    cf_account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    cf_token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    poll_key = os.environ.get("POLLINATIONS_API_KEY", "").strip()
+
+    if choice == "cloudflare":
+        if not cf_account or not cf_token:
+            raise RuntimeError(
+                "Provider 'cloudflare' requires CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN env vars."
+            )
+        return {"name": "cloudflare", "account_id": cf_account, "api_key": cf_token, "authenticated": True}
+
+    if choice == "pollinations":
+        return {"name": "pollinations", "api_key": poll_key or None, "authenticated": bool(poll_key)}
+
+    if cf_account and cf_token:
+        return {"name": "cloudflare", "account_id": cf_account, "api_key": cf_token, "authenticated": True}
+    if poll_key:
+        return {"name": "pollinations", "api_key": poll_key, "authenticated": True}
+    return {"name": "pollinations", "api_key": None, "authenticated": False}
+
+
 def build_pollinations_url(
     full_prompt: str,
     *,
@@ -74,8 +112,9 @@ def build_pollinations_url(
     height: int = DEFAULT_HEIGHT,
     seed: int = DEFAULT_SEED,
     model: str = DEFAULT_MODEL,
+    authenticated: bool = False,
 ) -> str:
-    """Construct a Pollinations.ai image URL with fixed seed and 16:9 dimensions."""
+    """Construct a Pollinations.ai URL (gen.pollinations.ai when authenticated, else classic)."""
     encoded_prompt = urllib_parse.quote(full_prompt, safe="")
     query = urllib_parse.urlencode(
         {
@@ -86,7 +125,58 @@ def build_pollinations_url(
             "nologo": "true",
         }
     )
-    return f"{POLLINATIONS_BASE_URL}{encoded_prompt}?{query}"
+    base_url = POLLINATIONS_AUTH_URL if authenticated else POLLINATIONS_CLASSIC_URL
+    return f"{base_url}{encoded_prompt}?{query}"
+
+
+def build_image_request(
+    full_prompt: str,
+    *,
+    provider: dict[str, Any],
+    width: int = DEFAULT_WIDTH,
+    height: int = DEFAULT_HEIGHT,
+    seed: int = DEFAULT_SEED,
+    model: str = DEFAULT_MODEL,
+) -> tuple[urllib_request.Request, str]:
+    """Build a urllib Request for the chosen provider and return (request, redacted_url)."""
+    headers: dict[str, str] = {"User-Agent": "TheCuriosityCatalogue/1.0 (stickman-explainer-pipeline)"}
+    if provider["name"] == "cloudflare":
+        url = CLOUDFLARE_AI_URL_TEMPLATE.format(account_id=provider["account_id"])
+        headers["Authorization"] = f"Bearer {provider['api_key']}"
+        headers["Content-Type"] = "application/json"
+        body = json.dumps(
+            {
+                "prompt": full_prompt,
+                "num_steps": 4,
+            }
+        ).encode("utf-8")
+        return urllib_request.Request(url, data=body, headers=headers, method="POST"), url
+
+    is_auth = bool(provider.get("api_key"))
+    url = build_pollinations_url(
+        full_prompt,
+        width=width,
+        height=height,
+        seed=seed,
+        model=model,
+        authenticated=is_auth,
+    )
+    if is_auth:
+        headers["Authorization"] = f"Bearer {provider['api_key']}"
+    return urllib_request.Request(url, headers=headers), url
+
+
+def _extract_image_bytes(raw_bytes: bytes, provider_name: str) -> bytes:
+    """Decode raw PNG bytes or Cloudflare JSON {result: {image: base64}} payloads."""
+    if provider_name == "cloudflare" and raw_bytes.lstrip().startswith(b"{"):
+        parsed = json.loads(raw_bytes.decode("utf-8"))
+        if not parsed.get("success", True):
+            raise ValueError(f"Cloudflare Workers AI error: {parsed.get('errors') or parsed}")
+        b64_img = (parsed.get("result") or {}).get("image")
+        if not b64_img:
+            raise ValueError(f"Cloudflare response missing result.image: {str(parsed)[:200]}")
+        return base64.b64decode(b64_img)
+    return raw_bytes
 
 
 def _infer_bg_mode(beat: dict[str, Any]) -> str:
@@ -262,6 +352,14 @@ def _decode_and_save_png(image_bytes: bytes, dest_path: Path, width: int, height
         raise
 
 
+class FatalImageProviderError(RuntimeError):
+    """Raised on non-recoverable auth/billing errors (e.g. HTTP 401/402) in strict mode."""
+
+    def __init__(self, message: str, status_code: int | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
+
 def download_frame_with_retry(
     url: str,
     dest_path: Path,
@@ -273,22 +371,28 @@ def download_frame_with_retry(
     base_backoff_sec: float = DEFAULT_BASE_BACKOFF_SEC,
     opener: Any = None,
     sleep_fn: Any = time.sleep,
+    request_obj: urllib_request.Request | None = None,
+    provider_name: str = "pollinations",
 ) -> dict[str, Any]:
-    """Download a Pollinations.ai image with exponential backoff and atomic PNG save."""
+    """Download an AI illustration frame with exponential backoff and atomic PNG save."""
     fetch = opener or urllib_request.urlopen
     last_err: Exception | None = None
+    last_status: int | None = None
 
     for attempt in range(1, max_retries + 1):
-        req = urllib_request.Request(
+        req = request_obj or urllib_request.Request(
             url,
             headers={"User-Agent": "TheCuriosityCatalogue/1.0 (stickman-explainer-pipeline)"},
         )
         try:
             with fetch(req, timeout=timeout_sec) as resp:
                 status = int(getattr(resp, "status", 200))
-                data = resp.read()
+                raw_data = resp.read()
+            if status in {401, 402}:
+                raise urllib_error.HTTPError(url, status, f"HTTP {status}", {}, None)
             if status in RETRIABLE_HTTP_CODES:
                 raise urllib_error.HTTPError(url, status, f"HTTP {status}", {}, None)
+            data = _extract_image_bytes(raw_data, provider_name)
             if not data or len(data) < 256:
                 raise ValueError(f"Downloaded payload too small ({len(data)} bytes)")
             _decode_and_save_png(data, dest_path, width=width, height=height)
@@ -300,7 +404,8 @@ def download_frame_with_retry(
             }
         except urllib_error.HTTPError as err:
             last_err = err
-            if err.code not in RETRIABLE_HTTP_CODES or attempt >= max_retries:
+            last_status = err.code
+            if err.code in {401, 402} or err.code not in RETRIABLE_HTTP_CODES or attempt >= max_retries:
                 break
         except (urllib_error.URLError, TimeoutError, OSError, ValueError) as err:
             last_err = err
@@ -315,6 +420,14 @@ def download_frame_with_retry(
         )
         sleep_fn(wait)
 
+    if last_status in {401, 402}:
+        raise FatalImageProviderError(
+            f"Provider '{provider_name}' returned HTTP {last_status} on {dest_path.name} ({last_err}). "
+            "Set POLLINATIONS_API_KEY (from https://enter.pollinations.ai/keys) or "
+            "CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (free ~200 FLUX images/day) in GitHub Secrets, "
+            "or run with use_pollinations=false for SVG-only.",
+            status_code=last_status,
+        )
     raise RuntimeError(f"Failed to download {dest_path.name} after {max_retries} attempts: {last_err}")
 
 
@@ -325,11 +438,15 @@ def generate_frames_for_project(
     width: int = DEFAULT_WIDTH,
     height: int = DEFAULT_HEIGHT,
     model: str = DEFAULT_MODEL,
+    provider_name: str = "auto",
     max_retries: int = DEFAULT_MAX_RETRIES,
     timeout_sec: float = DEFAULT_TIMEOUT_SEC,
     base_backoff_sec: float = DEFAULT_BASE_BACKOFF_SEC,
     delay_sec: float = DEFAULT_REQUEST_DELAY_SEC,
     max_scenes: int | None = None,
+    single_frame: str | None = None,
+    strict: bool = False,
+    max_failure_ratio: float = STRICT_MAX_FAILURE_RATIO,
     dry_run: bool = False,
     fallback_on_error: bool = True,
     opener: Any = None,
@@ -337,9 +454,12 @@ def generate_frames_for_project(
 ) -> dict[str, Any]:
     """Generate missing 16:9 PNG frames for a project without overwriting existing files.
 
-    Reuses a fixed project seed and falls back per-frame to hand_drawn.py SVG if a
-    single frame repeatedly fails to download or validate.
+    In strict mode (used by cloud_render.yml when use_pollinations=true):
+      - HTTP 401/402 fails fast immediately (never masks billing errors with copies).
+      - Frame 0 failing aborts immediately with a non-zero exit.
+      - Failure ratio > max_failure_ratio (default 20%) aborts before rendering/uploading.
     """
+    provider = resolve_image_provider(provider_name)
     requested_seed = derive_project_seed(project_dir) if seed is None else seed
     entries, file_seed, prompts_path = load_or_create_scene_prompts(
         project_dir,
@@ -348,7 +468,10 @@ def generate_frames_for_project(
     )
     active_seed = seed if seed is not None else file_seed
 
-    if max_scenes is not None and max_scenes >= 0:
+    if single_frame:
+        base_entry = entries[0]
+        entries = [{**base_entry, "filename": single_frame}]
+    elif max_scenes is not None and max_scenes >= 0:
         entries = entries[:max_scenes]
 
     frames_dir = project_dir / "frames"
@@ -373,8 +496,9 @@ def generate_frames_for_project(
             continue
 
         full_prompt = build_visual_prompt(entry["prompt"], bg_mode=entry.get("bg", "light"))
-        url = build_pollinations_url(
+        req_obj, redacted_url = build_image_request(
             full_prompt,
+            provider=provider,
             width=width,
             height=height,
             seed=active_seed,
@@ -387,16 +511,18 @@ def generate_frames_for_project(
                 {
                     "filename": filename,
                     "status": "dry_run",
+                    "provider": provider["name"],
+                    "authenticated": provider["authenticated"],
                     "bg": entry.get("bg", "light"),
                     "prompt": full_prompt,
-                    "url": url,
+                    "url": redacted_url,
                 }
             )
             continue
 
         try:
             res = download_frame_with_retry(
-                url,
+                redacted_url,
                 dest_path,
                 width=width,
                 height=height,
@@ -405,12 +531,42 @@ def generate_frames_for_project(
                 base_backoff_sec=base_backoff_sec,
                 opener=opener,
                 sleep_fn=sleep_fn,
+                request_obj=req_obj,
+                provider_name=provider["name"],
             )
             downloaded += 1
             last_valid_frame = dest_path
             results.append({"filename": filename, **res})
             print(f"Saved frame {filename} ({res['bytes']} bytes, attempts={res['attempts']})", flush=True)
+        except FatalImageProviderError as err:
+            if strict:
+                raise
+            if not fallback_on_error:
+                raise
+            if last_valid_frame is not None and last_valid_frame.exists():
+                tmp_copy = dest_path.with_suffix(".tmp.png")
+                shutil.copyfile(last_valid_frame, tmp_copy)
+                tmp_copy.replace(dest_path)
+                reused_prev_frame += 1
+                results.append(
+                    {
+                        "filename": filename,
+                        "status": "reused_prev_frame",
+                        "source_frame": last_valid_frame.name,
+                        "path": str(dest_path),
+                        "error": str(err),
+                    }
+                )
+            else:
+                fallback_svg += 1
+                results.append({"filename": filename, "status": "fallback_svg", "error": str(err)})
+            print(f"Warning: {err}", file=sys.stderr, flush=True)
         except RuntimeError as err:
+            if strict and idx == 0 and last_valid_frame is None:
+                raise RuntimeError(
+                    f"HARD FAIL-SAFE: Frame 0 ({filename}) failed in strict mode ({err}). "
+                    "Aborting workflow so a bad SVG-fallback video is not uploaded to YouTube."
+                ) from err
             if not fallback_on_error:
                 raise
             if last_valid_frame is not None and last_valid_frame.exists():
@@ -446,25 +602,39 @@ def generate_frames_for_project(
         if delay_sec > 0 and idx < len(entries) - 1:
             sleep_fn(delay_sec)
 
+    failed_count = reused_prev_frame + fallback_svg
+    total_count = len(entries)
+    failure_ratio = (failed_count / float(total_count)) if total_count > 0 else 0.0
+    if strict and not dry_run and total_count > 0 and failure_ratio > max_failure_ratio:
+        raise RuntimeError(
+            f"HARD FAIL-SAFE: {failed_count}/{total_count} frames failed ({failure_ratio:.1%} > "
+            f"{max_failure_ratio:.0%} limit). Aborting workflow before rendering/uploading."
+        )
+
     summary = {
         "project_dir": str(project_dir),
         "prompts_file": str(prompts_path),
         "frames_dir": str(frames_dir),
+        "provider": provider["name"],
+        "authenticated": provider["authenticated"],
         "seed": active_seed,
         "width": width,
         "height": height,
         "model": model,
-        "total": len(entries),
+        "total": total_count,
         "downloaded": downloaded,
         "skipped": skipped,
         "planned": planned,
         "reused_prev_frame": reused_prev_frame,
         "fallback_svg": fallback_svg,
+        "failure_ratio": round(failure_ratio, 4),
         "results": results,
     }
     print(
-        f"Frames summary: total={len(entries)} downloaded={downloaded} skipped={skipped} "
-        f"reused_prev_frame={reused_prev_frame} fallback_svg={fallback_svg} planned={planned} seed={active_seed}",
+        f"Frames summary: provider={provider['name']} auth={provider['authenticated']} "
+        f"total={total_count} downloaded={downloaded} skipped={skipped} "
+        f"reused_prev_frame={reused_prev_frame} fallback_svg={fallback_svg} "
+        f"failure_ratio={failure_ratio:.1%} planned={planned} seed={active_seed}",
         flush=True,
     )
     return summary
@@ -479,12 +649,16 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--seed", type=int, default=None, help="Fixed generation seed (default: file seed or deterministic project seed)")
     parser.add_argument("--width", type=int, default=DEFAULT_WIDTH, help="Frame width in pixels (default: 1280)")
     parser.add_argument("--height", type=int, default=DEFAULT_HEIGHT, help="Frame height in pixels (default: 720)")
-    parser.add_argument("--model", default=DEFAULT_MODEL, help=f"Pollinations model name (default: {DEFAULT_MODEL})")
+    parser.add_argument("--model", default=DEFAULT_MODEL, help=f"Image model name (default: {DEFAULT_MODEL})")
+    parser.add_argument("--provider", choices=["auto", "cloudflare", "pollinations"], default="auto", help="Image provider (default: auto)")
     parser.add_argument("--max-retries", type=int, default=DEFAULT_MAX_RETRIES)
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT_SEC)
     parser.add_argument("--base-backoff", type=float, default=DEFAULT_BASE_BACKOFF_SEC)
     parser.add_argument("--delay", type=float, default=DEFAULT_REQUEST_DELAY_SEC, help="Pause between requests in seconds")
     parser.add_argument("--max-scenes", type=int, default=None, help="Optional cap on number of scenes to process")
+    parser.add_argument("--single-frame", default=None, help="Generate only one test frame with this filename (e.g. scene_00.png)")
+    parser.add_argument("--strict", action="store_true", help="Hard fail-safe: exit non-zero on HTTP 401/402, Frame 0 failure, or >20%% failures")
+    parser.add_argument("--max-failure-ratio", type=float, default=STRICT_MAX_FAILURE_RATIO, help="Max allowed failed frame ratio in --strict mode (default: 0.20)")
     parser.add_argument("--dry-run", action="store_true", help="Build prompts & URLs without downloading")
     return parser
 
@@ -501,11 +675,15 @@ def main() -> None:
         width=args.width,
         height=args.height,
         model=args.model,
+        provider_name=args.provider,
         max_retries=args.max_retries,
         timeout_sec=args.timeout,
         base_backoff_sec=args.base_backoff,
         delay_sec=args.delay,
         max_scenes=args.max_scenes,
+        single_frame=args.single_frame,
+        strict=args.strict,
+        max_failure_ratio=args.max_failure_ratio,
         dry_run=args.dry_run,
     )
     if args.dry_run:

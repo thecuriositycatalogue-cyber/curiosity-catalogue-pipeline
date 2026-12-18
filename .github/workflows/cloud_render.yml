@@ -140,9 +140,13 @@ jobs:
 
       - name: Generate Pollinations.ai body frames (default enabled; set use_pollinations=false for SVG-only)
         if: ${{ inputs.use_pollinations != false }}
+        env:
+          POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           SLUG="${{ inputs.slug }}"
-          python scripts/generate_frames.py --slug "${SLUG}"
+          python scripts/generate_frames.py --slug "${SLUG}" --strict --timeout 25 --max-retries 2
 
       - name: Render 30fps stickman video
         run: |

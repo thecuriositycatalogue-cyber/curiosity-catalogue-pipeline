@@ -275,8 +275,96 @@ class GenerateFramesTests(unittest.TestCase):
         self.assertIn("concurrency:", wf_text)
         self.assertIn("group: cloud-render-${{ inputs.slug }}", wf_text)
         self.assertIn("cancel-in-progress: true", wf_text)
+        self.assertIn("--strict --timeout 25 --max-retries 2", wf_text)
+        self.assertIn("POLLINATIONS_API_KEY:", wf_text)
+        self.assertIn("CLOUDFLARE_ACCOUNT_ID:", wf_text)
+        self.assertIn("CLOUDFLARE_API_TOKEN:", wf_text)
         self.assertEqual(generate_frames.DEFAULT_TIMEOUT_SEC, 25.0)
         self.assertEqual(generate_frames.DEFAULT_MAX_RETRIES, 2)
+
+    def test_auth_providers_and_strict_hard_failsafes(self) -> None:
+        import base64
+        import os
+        from unittest.mock import patch
+
+        # 1. POLLINATIONS_API_KEY routes to gen.pollinations.ai with Bearer header
+        with patch.dict(os.environ, {"POLLINATIONS_API_KEY": "sk_test_123"}, clear=True):
+            prov = generate_frames.resolve_image_provider("auto")
+            self.assertEqual(prov["name"], "pollinations")
+            self.assertTrue(prov["authenticated"])
+            req, url = generate_frames.build_image_request("stickman", provider=prov, seed=42)
+            self.assertTrue(url.startswith("https://gen.pollinations.ai/image/"))
+            self.assertEqual(req.get_header("Authorization"), "Bearer sk_test_123")
+
+        # 2. Cloudflare Workers AI JSON base64 payload decodes cleanly
+        cf_env = {"CLOUDFLARE_ACCOUNT_ID": "acct_1", "CLOUDFLARE_API_TOKEN": "tok_1"}
+        png_bytes = _make_png_bytes(1280, 720, (250, 246, 238))
+        cf_json = json.dumps({"success": True, "result": {"image": base64.b64encode(png_bytes).decode()}}).encode()
+        with patch.dict(os.environ, cf_env, clear=True):
+            prov = generate_frames.resolve_image_provider("auto")
+            self.assertEqual(prov["name"], "cloudflare")
+            decoded = generate_frames._extract_image_bytes(cf_json, "cloudflare")
+            self.assertEqual(decoded, png_bytes)
+
+        # 3. Strict mode aborts immediately on HTTP 402
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp) / "strict-402"
+            proj.mkdir()
+            (proj / "beats.json").write_text(
+                json.dumps({"beats": [{"beat_id": 1, "stage": "stage_white_grey", "text": "Beat one."}]}),
+                encoding="utf-8",
+            )
+
+            def opener_402(req: object, timeout: float = 25.0) -> _FakeHTTPResponse:
+                raise urllib_error.HTTPError(getattr(req, "full_url", ""), 402, "Payment Required", {}, None)
+
+            with self.assertRaises(generate_frames.FatalImageProviderError) as ctx:
+                generate_frames.generate_frames_for_project(
+                    proj, strict=True, base_backoff_sec=0.0, delay_sec=0.0, opener=opener_402, sleep_fn=lambda _: None
+                )
+            self.assertEqual(ctx.exception.status_code, 402)
+
+        # 4. Strict mode aborts on Frame 0 failure
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp) / "strict-f0"
+            proj.mkdir()
+            (proj / "beats.json").write_text(
+                json.dumps({"beats": [{"beat_id": 1, "stage": "stage_white_grey", "text": "Frame zero."}]}),
+                encoding="utf-8",
+            )
+
+            def opener_503(req: object, timeout: float = 25.0) -> _FakeHTTPResponse:
+                raise urllib_error.HTTPError(getattr(req, "full_url", ""), 503, "Service Unavailable", {}, None)
+
+            with self.assertRaises(RuntimeError) as ctx:
+                generate_frames.generate_frames_for_project(
+                    proj, strict=True, base_backoff_sec=0.0, delay_sec=0.0, opener=opener_503, sleep_fn=lambda _: None
+                )
+            self.assertIn("Frame 0", str(ctx.exception))
+
+        # 5. Strict mode aborts when > 20% of frames fail
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp) / "strict-pct"
+            proj.mkdir()
+            beats = [
+                {"beat_id": 1, "stage": "stage_white_grey", "text": "Good one."},
+                {"beat_id": 2, "stage": "stage_white_grey", "text": "Good two."},
+                {"beat_id": 3, "stage": "stage_white_grey", "text": "Good three."},
+                {"beat_id": 4, "stage": "stage_white_grey", "text": "Bad four."},
+            ]
+            (proj / "beats.json").write_text(json.dumps({"beats": beats}), encoding="utf-8")
+
+            def opener_25pct(req: object, timeout: float = 25.0) -> _FakeHTTPResponse:
+                url = getattr(req, "full_url", "")
+                if "Bad%20four" in url:
+                    raise urllib_error.HTTPError(url, 503, "Service Unavailable", {}, None)
+                return _FakeHTTPResponse(png_bytes, status=200)
+
+            with self.assertRaises(RuntimeError) as ctx:
+                generate_frames.generate_frames_for_project(
+                    proj, strict=True, base_backoff_sec=0.0, delay_sec=0.0, opener=opener_25pct, sleep_fn=lambda _: None
+                )
+            self.assertIn("25.0%", str(ctx.exception))
 
     def test_generates_from_beats_retries_and_skips_existing_colab_frames(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
