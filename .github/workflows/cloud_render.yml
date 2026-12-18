@@ -14,9 +14,9 @@ on:
         default: true
         type: boolean
       use_pollinations:
-        description: "Generate missing body illustration frames via Pollinations.ai"
+        description: "Generate missing body illustration frames via Pollinations.ai (uncheck for SVG-only fallback)"
         required: false
-        default: false
+        default: true
         type: boolean
 
 permissions:
@@ -134,8 +134,8 @@ jobs:
             python "projects/${SLUG}/render_thumbnails.py"
           fi
 
-      - name: Generate Pollinations.ai body frames (optional)
-        if: ${{ inputs.use_pollinations == true }}
+      - name: Generate Pollinations.ai body frames (default enabled; set use_pollinations=false for SVG-only)
+        if: ${{ inputs.use_pollinations != false }}
         run: |
           SLUG="${{ inputs.slug }}"
           python scripts/generate_frames.py --slug "${SLUG}"

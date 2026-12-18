@@ -7,13 +7,13 @@ set -euo pipefail
 # the Codespace by default once upload is confirmed (pass --keep-stopped to stop instead).
 #
 # Usage:
-#   bash scripts/cloud_render.sh <slug> [--codespace <name>] [--repo <owner/repo>] [--machine <spec>] [--use-pollinations] [--pollinations-seed <seed>] [--delete-after | --keep-stopped] [-- <upload_youtube.py flags>]
+#   bash scripts/cloud_render.sh <slug> [--codespace <name>] [--repo <owner/repo>] [--machine <spec>] [--use-pollinations | --no-pollinations] [--pollinations-seed <seed>] [--delete-after | --keep-stopped] [-- <upload_youtube.py flags>]
 # Example:
 #   bash scripts/cloud_render.sh 5-pm-brain-freeze --schedule --post-comment
-#   bash scripts/cloud_render.sh 5-pm-brain-freeze --use-pollinations --keep-stopped --schedule
+#   bash scripts/cloud_render.sh 5-pm-brain-freeze --no-pollinations --keep-stopped --schedule
 
 if [ $# -lt 1 ]; then
-  echo "Usage: $0 <slug> [--codespace <name>] [--repo <owner/repo>] [--machine <spec>] [--use-pollinations] [--pollinations-seed <seed>] [--delete-after | --keep-stopped] [-- <upload_youtube.py flags>]" >&2
+  echo "Usage: $0 <slug> [--codespace <name>] [--repo <owner/repo>] [--machine <spec>] [--use-pollinations | --no-pollinations] [--pollinations-seed <seed>] [--delete-after | --keep-stopped] [-- <upload_youtube.py flags>]" >&2
   exit 1
 fi
 
@@ -28,7 +28,7 @@ shift
 CODESPACE_NAME=""
 REPO=""
 MACHINE="standardLinux32gb"
-USE_POLLINATIONS=false
+USE_POLLINATIONS=true
 POLLINATIONS_SEED=""
 DELETE_AFTER=true
 UPLOAD_VERIFIED=false

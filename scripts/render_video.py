@@ -1066,6 +1066,21 @@ def _stream_hook_video_frames(video_path: str, n_frames: int, out_pipe: Any) -> 
     return written
 
 
+KEN_BURNS_MODES = ("zoom_in", "pan_right", "zoom_out", "pan_left")
+
+
+def get_ken_burns_motion(motion_index: int) -> dict[str, Any]:
+    """Return an edge-safe subtle Ken Burns motion preset cycling 4 distinct directions."""
+    mode = KEN_BURNS_MODES[motion_index % len(KEN_BURNS_MODES)]
+    if mode == "zoom_in":
+        return {"mode": mode, "z0": 1.02, "z1": 1.08, "dx0": 0.0, "dx1": 0.0, "dy0": 6.0, "dy1": -6.0}
+    if mode == "pan_right":
+        return {"mode": mode, "z0": 1.06, "z1": 1.06, "dx0": -28.0, "dx1": 28.0, "dy0": 0.0, "dy1": 0.0}
+    if mode == "zoom_out":
+        return {"mode": mode, "z0": 1.08, "z1": 1.02, "dx0": 0.0, "dx1": 0.0, "dy0": -6.0, "dy1": 6.0}
+    return {"mode": mode, "z0": 1.06, "z1": 1.06, "dx0": 28.0, "dx1": -28.0, "dy0": 0.0, "dy1": 0.0}
+
+
 def _draw_bold_outlined_callout(
     ctx: cairo.Context,
     label_text: str,
@@ -1084,6 +1099,11 @@ def _draw_bold_outlined_callout(
     ctx.select_font_face("DejaVu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
     font_size = 76.0 if max(len(ln) for ln in lines) <= 12 else 62.0
     ctx.set_font_size(font_size)
+    max_width = 860.0  # Stay inside top-left zone, well clear of bottom-right YouTube badge.
+    widest = max(ctx.text_extents(ln)[2] for ln in lines)
+    if widest > max_width and widest > 0:
+        font_size *= max_width / widest
+        ctx.set_font_size(font_size)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
     ctx.set_line_cap(cairo.LINE_CAP_ROUND)
 
@@ -1123,16 +1143,15 @@ def _render_ken_burns_frame(
     n_frames: int,
     label_text: str,
     dark_bg: bool,
+    motion_index: int | None = None,
 ) -> None:
-    """Paint an illustrated PNG with subtle Ken Burns drift and bold outlined callout text."""
+    """Paint an illustrated PNG with alternating subtle Ken Burns motion and bold callout text."""
     progress = f_i / float(max(1, n_frames - 1))
     eased = cosine_ease(progress)
-    zoom_in = (beat_id % 2) == 1
-    kb_zoom = lerp(1.00, 1.07, eased) if zoom_in else lerp(1.07, 1.00, eased)
-    pan_dir_x = 1.0 if (beat_id % 4) in {1, 2} else -1.0
-    pan_dir_y = 1.0 if (beat_id % 3) == 0 else -1.0
-    pan_dx = pan_dir_x * lerp(-18.0, 18.0, eased)
-    pan_dy = pan_dir_y * lerp(-10.0, 10.0, eased)
+    preset = get_ken_burns_motion(beat_id if motion_index is None else motion_index)
+    kb_zoom = lerp(preset["z0"], preset["z1"], eased)
+    pan_dx = lerp(preset["dx0"], preset["dx1"], eased)
+    pan_dy = lerp(preset["dy0"], preset["dy1"], eased)
 
     img_w = float(max(1, img_surf.get_width()))
     img_h = float(max(1, img_surf.get_height()))
@@ -1172,6 +1191,7 @@ def prepare_assets_and_envelopes(project_dir: Path, beats: list[dict[str, Any]])
     unique_stages = set()
     unique_overlays = set()
     mode_counts = {"hook_video": 0, "frame_image": 0, "svg_fallback": 0}
+    kb_motion_cursor = 0
 
     for b, env in zip(beats, envelopes):
         bid = int(b["beat_id"])
@@ -1193,6 +1213,10 @@ def prepare_assets_and_envelopes(project_dir: Path, beats: list[dict[str, Any]])
         }
         if media_path is not None:
             item["media_path"] = str(media_path)
+        if media_mode == "frame_image":
+            item["kb_motion_index"] = kb_motion_cursor
+            item["kb_motion"] = get_ken_burns_motion(kb_motion_cursor)["mode"]
+            kb_motion_cursor += 1
 
         if media_mode == "svg_fallback":
             stage_svg_txt = build_stage_svg(stage, layout)
@@ -1299,6 +1323,7 @@ def _render_segment_worker(args: tuple[int, list[dict[str, Any]], str, int]) -> 
                     surf_cache[str(media_path)] = img_surf
                 callout_label = str(b.get("label") or "")
                 bid = int(b.get("beat_id") or 1)
+                kb_idx = b.get("kb_motion_index")
                 for f_i in range(n_frames):
                     _render_ken_burns_frame(
                         ctx=ctx,
@@ -1308,6 +1333,7 @@ def _render_segment_worker(args: tuple[int, list[dict[str, Any]], str, int]) -> 
                         n_frames=n_frames,
                         label_text=callout_label,
                         dark_bg=dark_bg,
+                        motion_index=int(kb_idx) if kb_idx is not None else None,
                     )
                     frame_surf.flush()
                     proc.stdin.write(frame_surf.get_data())

@@ -10,6 +10,7 @@ any existing frame (so Colab-generated PNGs are always preserved).
 from __future__ import annotations
 
 import argparse
+import hashlib
 from io import BytesIO
 import json
 from pathlib import Path
@@ -38,12 +39,14 @@ DEFAULT_BASE_BACKOFF_SEC = 2.0
 DEFAULT_REQUEST_DELAY_SEC = 0.5
 
 VISUAL_BIBLE_BASE = (
-    "flat 2D thick black outline stickman doodle, perfect white circle head, "
-    "no neck, solid flat colors, zero gradients/shading"
+    "flat 2D thick black outline stickman comic, perfect white circle head, "
+    "no neck, solid flat muted colors, zero gradients/shading"
 )
-VISUAL_BIBLE_LIGHT_BG = "clean warm off-white #FAF6EE background"
-VISUAL_BIBLE_DARK_BG = "moody dark #152238 background"
-VISUAL_BIBLE_SUFFIX = "editorial minimalist vector explainer style, no text, no watermark"
+VISUAL_BIBLE_LIGHT_BG = "clean warm off-white #FAF6EE background, no text"
+VISUAL_BIBLE_DARK_BG = "moody dark #152238 background, no text"
+VISUAL_BIBLE_SUFFIX = "editorial minimalist vector explainer style, no watermark"
+TARGET_ASPECT_RATIO = 16.0 / 9.0
+MAX_ASPECT_DEVIATION = 0.25
 
 RETRIABLE_HTTP_CODES = {408, 425, 429, 500, 502, 503, 504}
 
@@ -216,15 +219,46 @@ def load_or_create_scene_prompts(
     return payload["scenes"], seed, prompts_path
 
 
+def derive_project_seed(project_dir: Path) -> int:
+    """Return a deterministic fixed seed derived from the project slug."""
+    digest = hashlib.sha256(project_dir.name.encode("utf-8")).hexdigest()[:8]
+    return max(1, int(digest, 16) % 2_147_483_647)
+
+
 def _decode_and_save_png(image_bytes: bytes, dest_path: Path, width: int, height: int) -> None:
-    """Validate downloaded bytes as an image, enforce 16:9 PNG, and write atomically."""
-    with Image.open(BytesIO(image_bytes)) as img:
-        img = img.convert("RGB")
-        if img.size != (width, height):
-            img = img.resize((width, height), Image.Resampling.LANCZOS)
-        tmp_path = dest_path.with_suffix(".tmp.png")
-        img.save(tmp_path, format="PNG")
+    """Verify bytes are a non-corrupt 16:9 image, save atomically as PNG, and validate output."""
+    with Image.open(BytesIO(image_bytes)) as probe:
+        probe.verify()
+
+    tmp_path = dest_path.with_suffix(".tmp.png")
+    try:
+        with Image.open(BytesIO(image_bytes)) as img:
+            src_w, src_h = img.size
+            if src_w < 64 or src_h < 64:
+                raise ValueError(f"Image dimensions too small: {src_w}x{src_h}")
+            aspect = src_w / float(src_h)
+            if abs(aspect - TARGET_ASPECT_RATIO) > MAX_ASPECT_DEVIATION:
+                raise ValueError(
+                    f"Image aspect ratio {aspect:.2f} ({src_w}x{src_h}) is not 16:9"
+                )
+            rgb = img.convert("RGB")
+            if rgb.size != (width, height):
+                rgb = rgb.resize((width, height), Image.Resampling.LANCZOS)
+            rgb.save(tmp_path, format="PNG")
+
+        # Re-open and verify the written PNG is valid and exact 16:9 target size.
+        with Image.open(tmp_path) as check:
+            check.verify()
+        with Image.open(tmp_path) as check_size:
+            if check_size.format != "PNG" or check_size.size != (width, height):
+                raise ValueError(
+                    f"Saved frame failed PNG validation: format={check_size.format} size={check_size.size}"
+                )
         tmp_path.replace(dest_path)
+    except Exception:
+        if tmp_path.exists():
+            tmp_path.unlink()
+        raise
 
 
 def download_frame_with_retry(
@@ -296,11 +330,16 @@ def generate_frames_for_project(
     delay_sec: float = DEFAULT_REQUEST_DELAY_SEC,
     max_scenes: int | None = None,
     dry_run: bool = False,
+    fallback_on_error: bool = True,
     opener: Any = None,
     sleep_fn: Any = time.sleep,
 ) -> dict[str, Any]:
-    """Generate missing 16:9 PNG frames for a project without overwriting existing files."""
-    requested_seed = DEFAULT_SEED if seed is None else seed
+    """Generate missing 16:9 PNG frames for a project without overwriting existing files.
+
+    Reuses a fixed project seed and falls back per-frame to hand_drawn.py SVG if a
+    single frame repeatedly fails to download or validate.
+    """
+    requested_seed = derive_project_seed(project_dir) if seed is None else seed
     entries, file_seed, prompts_path = load_or_create_scene_prompts(
         project_dir,
         seed=requested_seed,
@@ -318,6 +357,7 @@ def generate_frames_for_project(
     downloaded = 0
     skipped = 0
     planned = 0
+    fallback_svg = 0
     results: list[dict[str, Any]] = []
 
     for idx, entry in enumerate(entries):
@@ -350,20 +390,32 @@ def generate_frames_for_project(
             )
             continue
 
-        res = download_frame_with_retry(
-            url,
-            dest_path,
-            width=width,
-            height=height,
-            max_retries=max_retries,
-            timeout_sec=timeout_sec,
-            base_backoff_sec=base_backoff_sec,
-            opener=opener,
-            sleep_fn=sleep_fn,
-        )
-        downloaded += 1
-        results.append({"filename": filename, **res})
-        print(f"Saved frame {filename} ({res['bytes']} bytes, attempts={res['attempts']})", flush=True)
+        try:
+            res = download_frame_with_retry(
+                url,
+                dest_path,
+                width=width,
+                height=height,
+                max_retries=max_retries,
+                timeout_sec=timeout_sec,
+                base_backoff_sec=base_backoff_sec,
+                opener=opener,
+                sleep_fn=sleep_fn,
+            )
+            downloaded += 1
+            results.append({"filename": filename, **res})
+            print(f"Saved frame {filename} ({res['bytes']} bytes, attempts={res['attempts']})", flush=True)
+        except RuntimeError as err:
+            if not fallback_on_error:
+                raise
+            fallback_svg += 1
+            results.append({"filename": filename, "status": "fallback_svg", "error": str(err)})
+            print(
+                f"Warning: {filename} failed after retries ({err}); falling back to hand_drawn.py SVG.",
+                file=sys.stderr,
+                flush=True,
+            )
+
         if delay_sec > 0 and idx < len(entries) - 1:
             sleep_fn(delay_sec)
 
@@ -379,10 +431,12 @@ def generate_frames_for_project(
         "downloaded": downloaded,
         "skipped": skipped,
         "planned": planned,
+        "fallback_svg": fallback_svg,
         "results": results,
     }
     print(
-        f"Frames summary: total={len(entries)} downloaded={downloaded} skipped={skipped} planned={planned} seed={active_seed}",
+        f"Frames summary: total={len(entries)} downloaded={downloaded} skipped={skipped} "
+        f"fallback_svg={fallback_svg} planned={planned} seed={active_seed}",
         flush=True,
     )
     return summary
@@ -394,7 +448,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--slug", required=True, help="Project slug inside projects/<slug>/")
     parser.add_argument("--project-dir", type=Path, help="Override project directory path")
-    parser.add_argument("--seed", type=int, default=None, help=f"Fixed generation seed (default: file seed or {DEFAULT_SEED})")
+    parser.add_argument("--seed", type=int, default=None, help="Fixed generation seed (default: file seed or deterministic project seed)")
     parser.add_argument("--width", type=int, default=DEFAULT_WIDTH, help="Frame width in pixels (default: 1280)")
     parser.add_argument("--height", type=int, default=DEFAULT_HEIGHT, help="Frame height in pixels (default: 720)")
     parser.add_argument("--model", default=DEFAULT_MODEL, help=f"Pollinations model name (default: {DEFAULT_MODEL})")

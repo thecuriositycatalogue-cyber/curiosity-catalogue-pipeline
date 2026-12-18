@@ -163,9 +163,73 @@ class GenerateFramesTests(unittest.TestCase):
     def test_visual_bible_prefix_light_and_dark(self) -> None:
         light = generate_frames.build_visual_prompt("stickman at desk", bg_mode="light")
         dark = generate_frames.build_visual_prompt("stickman in bed", bg_mode="dark")
-        self.assertIn("flat 2D thick black outline stickman doodle", light)
+        self.assertIn("flat 2D thick black outline stickman comic", light)
+        self.assertIn("solid flat muted colors", light)
         self.assertIn("#FAF6EE", light)
         self.assertIn("#152238", dark)
+        self.assertIn("no text", light)
+        self.assertIn("no text", dark)
+        self.assertEqual(light.count("no text"), 1)
+
+    def test_deterministic_project_seed_and_non_16_9_rejection(self) -> None:
+        p1 = Path("/tmp/demo-episode")
+        p2 = Path("/tmp/other-episode")
+        self.assertEqual(generate_frames.derive_project_seed(p1), generate_frames.derive_project_seed(p1))
+        self.assertNotEqual(generate_frames.derive_project_seed(p1), generate_frames.derive_project_seed(p2))
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "bad.png"
+            # Square image must be rejected as non-16:9
+            with self.assertRaises(ValueError):
+                generate_frames._decode_and_save_png(_make_png_bytes(512, 512), dest, 1280, 720)
+            self.assertFalse(dest.exists())
+            # Corrupt bytes must be rejected
+            with self.assertRaises(Exception):
+                generate_frames._decode_and_save_png(b"not-an-image-payload" * 30, dest, 1280, 720)
+            self.assertFalse(dest.exists())
+
+    def test_per_frame_failure_falls_back_to_svg_without_crashing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp) / "fallback-ep"
+            proj.mkdir(parents=True)
+            beats = [
+                {"beat_id": 1, "stage": "stage_white_grey", "text": "Good frame."},
+                {"beat_id": 2, "stage": "stage_white_grey", "text": "Bad frame."},
+            ]
+            (proj / "beats.json").write_text(json.dumps({"beats": beats}), encoding="utf-8")
+            good_bytes = _make_png_bytes(1280, 720, (250, 246, 238))
+            call_count = 0
+
+            def fake_opener(req: object, timeout: float = 60.0) -> _FakeHTTPResponse:
+                nonlocal call_count
+                call_count += 1
+                url = getattr(req, "full_url", str(req))
+                if "Bad%20frame" in url:
+                    raise urllib_error.HTTPError(url, 503, "Service Unavailable", {}, None)
+                return _FakeHTTPResponse(good_bytes, status=200)
+
+            summary = generate_frames.generate_frames_for_project(
+                proj,
+                max_retries=2,
+                base_backoff_sec=0.0,
+                delay_sec=0.0,
+                fallback_on_error=True,
+                opener=fake_opener,
+                sleep_fn=lambda _: None,
+            )
+            self.assertEqual(summary["downloaded"], 1)
+            self.assertEqual(summary["fallback_svg"], 1)
+            self.assertTrue((proj / "frames" / "scene_01.png").exists())
+            self.assertFalse((proj / "frames" / "scene_02.png").exists())
+            self.assertEqual(summary["seed"], generate_frames.derive_project_seed(proj))
+
+    def test_default_use_pollinations_true_in_shell_and_workflow(self) -> None:
+        sh_text = (REPO_ROOT / "scripts" / "cloud_render.sh").read_text(encoding="utf-8")
+        wf_text = (REPO_ROOT / ".github" / "workflows" / "cloud_render.yml").read_text(encoding="utf-8")
+        self.assertIn("USE_POLLINATIONS=true", sh_text)
+        self.assertIn("--no-pollinations)\n      USE_POLLINATIONS=false", sh_text)
+        self.assertIn("use_pollinations:", wf_text)
+        self.assertIn("default: true", wf_text)
+        self.assertIn("inputs.use_pollinations != false", wf_text)
 
     def test_generates_from_beats_retries_and_skips_existing_colab_frames(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -249,6 +313,20 @@ class HybridRenderTests(unittest.TestCase):
 
             enriched = render_video.prepare_assets_and_envelopes(proj, beats)
             self.assertEqual([b["media_mode"] for b in enriched], ["hook_video", "frame_image", "svg_fallback"])
+            self.assertEqual(enriched[1]["kb_motion"], "zoom_in")
+
+            # Add extra frames to confirm 4-direction Ken Burns rotation never repeats back-to-back.
+            (frames_dir / "scene_04.png").write_bytes(_make_png_bytes(1280, 720, (250, 246, 238)))
+            (frames_dir / "scene_05.png").write_bytes(_make_png_bytes(1280, 720, (250, 246, 238)))
+            (frames_dir / "scene_06.png").write_bytes(_make_png_bytes(1280, 720, (250, 246, 238)))
+            beats_multi = beats + [
+                {"beat_id": 4, "sentence_id": 4, "start_sec": 1.2, "duration_sec": 0.4, "act": 1, "stage": "stage_white_grey", "label": "TWO", "text": "Frame four."},
+                {"beat_id": 5, "sentence_id": 5, "start_sec": 1.6, "duration_sec": 0.4, "act": 1, "stage": "stage_white_grey", "label": "THREE", "text": "Frame five."},
+                {"beat_id": 6, "sentence_id": 6, "start_sec": 2.0, "duration_sec": 0.4, "act": 1, "stage": "stage_white_grey", "label": "FOUR", "text": "Frame six."},
+            ]
+            enriched_multi = render_video.prepare_assets_and_envelopes(proj, beats_multi)
+            kb_modes = [b["kb_motion"] for b in enriched_multi if b["media_mode"] == "frame_image"]
+            self.assertEqual(kb_modes, ["zoom_in", "pan_right", "zoom_out", "pan_left"])
 
             seg_idx, seg_path, seg_dur, n_beats = render_video._render_segment_worker((1, enriched, str(seg_dir), 1))
             self.assertEqual(seg_idx, 1)
