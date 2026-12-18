@@ -225,6 +225,7 @@ jobs:
           name: render-deliverables-${{ inputs.slug }}
           if-no-files-found: ignore
           path: |
+            output/${{ inputs.slug }}_final.mp4
             output/${{ inputs.slug }}_qa_grid.png
             output/${{ inputs.slug }}_package.md
             output/${{ inputs.slug }}_captions.srt

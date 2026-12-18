@@ -183,17 +183,23 @@ if [ -f 'projects/${SLUG}/render_thumbnails.py' ]; then
   .venv/bin/python 'projects/${SLUG}/render_thumbnails.py'
 fi
 .venv/bin/python scripts/render_video.py --slug '${SLUG}'
-echo '=== Disk Space BEFORE Cleanup ==='
+echo '=== Disk Space BEFORE Upload ==='
 df -h /workspaces 2>/dev/null || df -h '${REMOTE_ROOT}'
-.venv/bin/python scripts/upload_youtube.py --slug '${SLUG}' --cleanup-after-upload${UPLOAD_ESCAPED}
-echo '=== Disk Space AFTER Cleanup ==='
+.venv/bin/python scripts/upload_youtube.py --slug '${SLUG}' --no-cleanup-after-upload${UPLOAD_ESCAPED}
+echo '=== Disk Space AFTER Upload ==='
 df -h /workspaces 2>/dev/null || df -h '${REMOTE_ROOT}'
 "
 
-# Copy lightweight preserved deliverables back locally before Codespace teardown
-for f in "${SLUG}_qa_grid.png" "${SLUG}_package.md" "${SLUG}_captions.srt" "${SLUG}_thumb_A.png" "${SLUG}_thumb_B.png" "${SLUG}_thumb_C.png"; do
+# Copy final MP4 video + lightweight preserved deliverables back locally before Codespace teardown
+for f in "${SLUG}_final.mp4" "${SLUG}_qa_grid.png" "${SLUG}_package.md" "${SLUG}_captions.srt" "${SLUG}_thumb_A.png" "${SLUG}_thumb_B.png" "${SLUG}_thumb_C.png"; do
   gh codespace cp -e --codespace "${CODESPACE_NAME}" "remote:${REMOTE_ROOT}/output/${f}" "${LOCAL_ROOT}/output/" 2>/dev/null || true
 done
+if [ -s "${LOCAL_ROOT}/output/${SLUG}_final.mp4" ]; then
+  echo "Saved final video locally: ${LOCAL_ROOT}/output/${SLUG}_final.mp4"
+  ls -lh "${LOCAL_ROOT}/output/${SLUG}_final.mp4"
+else
+  echo "Warning: ${LOCAL_ROOT}/output/${SLUG}_final.mp4 was not downloaded from Codespace." >&2
+fi
 
 UPLOAD_VERIFIED=true
 if [ "${DELETE_AFTER}" = true ]; then

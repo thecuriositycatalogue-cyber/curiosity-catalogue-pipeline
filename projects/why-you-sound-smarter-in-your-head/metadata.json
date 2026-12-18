@@ -1,0 +1,81 @@
+{
+  "slug": "why-you-sound-smarter-in-your-head",
+  "channel": "The Curiosity Catalogue",
+  "title": "Why You Sound Smarter in Your Head",
+  "description_hook": "Why you sound smarter in your head comes down to a real thought-to-speech bottleneck—here is why I forget words when speaking out loud and how to articulate your thoughts clearly.\nDiscover Willem Levelt's speech pipeline, the tip-of-the-tongue stall, working-memory overload, and three simple upgrades that stop rambling without memorizing fancy vocabulary.",
+  "chapters": [
+    {
+      "timestamp": "00:00",
+      "title": "The Head-to-Mouth Bottleneck",
+      "match": "rehearsed a sharp point"
+    },
+    {
+      "timestamp": "02:15",
+      "title": "Levelt's 4-Stage Speech Pipeline & Tip-of-the-Tongue",
+      "match": "Psycholinguist Willem Levelt"
+    },
+    {
+      "timestamp": "04:45",
+      "title": "Working Memory Overload & Why 'Uh' vs 'Um' Happen",
+      "match": "George Miller published"
+    },
+    {
+      "timestamp": "07:05",
+      "title": "The 3-Step Articulation Reset",
+      "match": "three simple upgrades that unclog"
+    },
+    {
+      "timestamp": "08:30",
+      "title": "Watch Next: Why 1 Silent Pause Commands Any Room",
+      "match": "psychology of the silent pause"
+    }
+  ],
+  "description_body": "In this episode of The Curiosity Catalogue, we cover:\n- Why thoughts run in parallel while speech travels single-file (creating rambling and mind blanks)\n- Willem Levelt's 4-stage speech production model (Conceptualizer, Formulator, Articulator, Self-Monitor)\n- Roger Brown & David McNeill's 1966 tip-of-the-tongue study and how interloper words crowd out recall\n- George Miller's 1956 working-memory limit (7 ± 2 items) and chunking\n- Why Herbert Clark & Jean Fox Tree found 'uh' and 'um' signal two distinct planning delays\n- Three practical fixes using Barbara Minto's Pyramid Principle, the half-second pause, and the plain-word bypass\n\nWho this is for: anyone who writes clear emails, thinks deeply in private, and still freezes or rambles when speaking live in meetings, interviews, or conversations.\nWhat it assumes: zero linguistics background—every concept is broken down with plain-English stickman visuals.",
+  "tags": [
+    "why you sound smarter in your head",
+    "how to articulate your thoughts",
+    "why i forget words when speaking",
+    "thought to speech bottleneck",
+    "verbal intelligence psychology",
+    "tip of the tongue phenomenon",
+    "willem levelt speech model",
+    "george miller 7 plus minus 2",
+    "barbara minto pyramid principle",
+    "why do i ramble when i talk",
+    "how to stop using filler words",
+    "uh and um psychology",
+    "communication psychology",
+    "stickman psychology",
+    "The Curiosity Catalogue"
+  ],
+  "target_queries": [
+    "sound smarter in your head",
+    "how to articulate your thoughts",
+    "why i forget words when speaking"
+  ],
+  "category_id": "27",
+  "privacy": "private",
+  "language": "en-US",
+  "playlist": "Brain & Focus",
+  "comment_hook": "Be honest: do you sound way sharper in emails and in your own head than when someone puts you on the spot live? What's the one word or phrase your brain always forgets mid-sentence?",
+  "ab_variants": [
+    {
+      "variant": "A",
+      "title": "Why You Sound Smarter in Your Head",
+      "thumbnail": "why-you-sound-smarter-in-your-head_thumb_A.png",
+      "headline": "BRAIN ≠ MOUTH"
+    },
+    {
+      "variant": "B",
+      "title": "Why 1 Thought Breaks When You Speak",
+      "thumbnail": "why-you-sound-smarter-in-your-head_thumb_B.png",
+      "headline": "MIND BLANK"
+    },
+    {
+      "variant": "C",
+      "title": "Why Your Brain Loses Words Out Loud",
+      "thumbnail": "why-you-sound-smarter-in-your-head_thumb_C.png",
+      "headline": "LOST WORDS"
+    }
+  ]
+}
