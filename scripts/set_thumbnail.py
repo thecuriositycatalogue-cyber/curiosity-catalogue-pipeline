@@ -100,20 +100,30 @@ def verify_video_thumbnail(youtube: Any, video_id: str) -> dict[str, Any]:
 def set_thumbnail(
     youtube: Any,
     video_id: str,
-    thumbnail_path: Path,
+    thumbnail_path: Path | str | None = None,
     verify: bool = False,
+    *,
+    image_path: Path | str | None = None,
 ) -> dict[str, Any]:
-    """Upload a custom thumbnail image to a YouTube video via thumbnails().set."""
-    if not thumbnail_path.exists():
-        raise FileNotFoundError(f"Thumbnail file not found: {thumbnail_path}")
+    """Upload a custom thumbnail image to a YouTube video via thumbnails().set.
 
-    media = MediaFileUpload(str(thumbnail_path), mimetype=_guess_mimetype(thumbnail_path))
+    Accepts either positional/keyword ``thumbnail_path`` or keyword ``image_path``
+    so callers across scripts and pipelines share one helper.
+    """
+    target = thumbnail_path if thumbnail_path is not None else image_path
+    if target is None:
+        raise ValueError("Provide thumbnail_path (or image_path) to set_thumbnail().")
+    resolved_path = Path(target)
+    if not resolved_path.exists():
+        raise FileNotFoundError(f"Thumbnail file not found: {resolved_path}")
+
+    media = MediaFileUpload(str(resolved_path), mimetype=_guess_mimetype(resolved_path))
     resp = youtube.thumbnails().set(videoId=video_id, media_body=media).execute()
-    print(f"Thumbnail attached: {thumbnail_path.name} (video={video_id})", flush=True)
+    print(f"Thumbnail attached: {resolved_path.name} (video={video_id})", flush=True)
 
     result: dict[str, Any] = {
         "video_id": video_id,
-        "thumbnail": str(thumbnail_path),
+        "thumbnail": str(resolved_path),
         "status": "uploaded",
         "api_items": resp.get("items") or [],
     }

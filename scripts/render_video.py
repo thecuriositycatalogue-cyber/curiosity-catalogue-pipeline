@@ -20,6 +20,7 @@ from typing import Any
 import cairocffi as cairo
 import cairosvg
 import numpy as np
+from PIL import Image
 import soundfile as sf
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -927,8 +928,235 @@ def draw_stickman_rig(
     ctx.restore()
 
 
+def _load_frame_map(project_dir: Path) -> dict[int, str]:
+    """Optional beat_id -> filename mapping from scenes_prompts.json for grouped scenes."""
+    prompts_path = project_dir / "scenes_prompts.json"
+    if not prompts_path.exists():
+        return {}
+    try:
+        raw = json.loads(prompts_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    items = raw.get("scenes") if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
+    mapping: dict[int, str] = {}
+    if isinstance(items, list):
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            fname = str(item.get("filename") or "").strip()
+            if not fname:
+                continue
+            if isinstance(item.get("beat_ids"), list):
+                for bid in item["beat_ids"]:
+                    try:
+                        mapping[int(bid)] = fname
+                    except (TypeError, ValueError):
+                        continue
+            elif item.get("beat_id") is not None:
+                try:
+                    mapping[int(item["beat_id"])] = fname
+                except (TypeError, ValueError):
+                    continue
+    return mapping
+
+
+def resolve_hybrid_beat_asset(
+    project_dir: Path,
+    beat_id: int,
+    frame_map: dict[int, str] | None = None,
+) -> tuple[str, Path | None]:
+    """Resolve hybrid beat source by priority: hook clip > illustrated frame > SVG fallback."""
+    hooks_dir = project_dir / "hooks"
+    for name in (f"hook_{beat_id:02d}.mp4", f"hook_{beat_id:03d}.mp4", f"hook_{beat_id:04d}.mp4"):
+        cand = hooks_dir / name
+        if cand.is_file() and cand.stat().st_size > 0:
+            return "hook_video", cand
+
+    frames_dir = project_dir / "frames"
+    frame_candidates = [f"scene_{beat_id:02d}.png", f"scene_{beat_id:03d}.png", f"scene_{beat_id:04d}.png"]
+    if frame_map and beat_id in frame_map:
+        mapped = frame_map[beat_id]
+        if mapped not in frame_candidates:
+            frame_candidates.insert(0, mapped)
+    for name in frame_candidates:
+        cand = frames_dir / name
+        if cand.is_file() and cand.stat().st_size > 0:
+            return "frame_image", cand
+
+    return "svg_fallback", None
+
+
+def _load_image_surface(path_str: str) -> cairo.ImageSurface:
+    """Load an image file into an owned Cairo ARGB32 surface via Pillow."""
+    with Image.open(path_str) as img:
+        rgba = img.convert("RGBA")
+        w, h = rgba.size
+        arr = np.asarray(rgba, dtype=np.uint8)
+        bgra = np.empty_like(arr)
+        alpha = arr[:, :, 3].astype(np.float32) / 255.0
+        bgra[:, :, 0] = (arr[:, :, 2].astype(np.float32) * alpha).astype(np.uint8)
+        bgra[:, :, 1] = (arr[:, :, 1].astype(np.float32) * alpha).astype(np.uint8)
+        bgra[:, :, 2] = (arr[:, :, 0].astype(np.float32) * alpha).astype(np.uint8)
+        bgra[:, :, 3] = arr[:, :, 3]
+        surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+        stride = surf.get_stride()
+        raw_bytes = bgra.tobytes()
+        data = surf.get_data()
+        row_bytes = w * 4
+        if stride == row_bytes:
+            data[:] = raw_bytes
+        else:
+            for row in range(h):
+                src_off = row * row_bytes
+                dst_off = row * stride
+                data[dst_off : dst_off + row_bytes] = raw_bytes[src_off : src_off + row_bytes]
+        surf.mark_dirty()
+        return surf
+
+
+def _read_exact_bytes(stream: Any, size: int) -> bytes:
+    """Read exactly size bytes from a stream unless EOF is reached."""
+    buf = bytearray()
+    while len(buf) < size:
+        chunk = stream.read(size - len(buf))
+        if not chunk:
+            break
+        buf.extend(chunk)
+    return bytes(buf)
+
+
+def _stream_hook_video_frames(video_path: str, n_frames: int, out_pipe: Any) -> int:
+    """Decode hook_XX.mp4 scaled/cropped to 1920x1080 bgr0 at FPS, trimmed or padded to n_frames."""
+    frame_bytes = 1920 * 1080 * 4
+    cmd = [
+        "ffmpeg", "-v", "error", "-i", video_path,
+        "-vf", f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps={FPS}",
+        "-f", "rawvideo", "-pix_fmt", "bgr0", "-",
+    ]
+    dec = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert dec.stdout is not None
+    written = 0
+    last_frame: bytes | None = None
+    try:
+        while written < n_frames:
+            chunk = _read_exact_bytes(dec.stdout, frame_bytes)
+            if len(chunk) == frame_bytes:
+                last_frame = chunk
+                out_pipe.write(chunk)
+                written += 1
+            else:
+                if last_frame is None:
+                    raise RuntimeError(f"Hook clip produced no decodable frames: {video_path}")
+                while written < n_frames:
+                    out_pipe.write(last_frame)
+                    written += 1
+                break
+    finally:
+        dec.stdout.close()
+        if dec.poll() is None:
+            dec.terminate()
+        stderr_data = dec.stderr.read() if dec.stderr else b""
+        if dec.stderr:
+            dec.stderr.close()
+        dec.wait()
+        if last_frame is None and stderr_data:
+            raise RuntimeError(
+                f"Hook clip decode failed ({video_path}): {stderr_data.decode('utf-8', 'ignore')[-400:]}"
+            )
+    return written
+
+
+def _draw_bold_outlined_callout(
+    ctx: cairo.Context,
+    label_text: str,
+    dark_bg: bool,
+    t: float,
+) -> None:
+    """Draw bold outlined callout text over illustrated frames (top-left safe zone)."""
+    callout = label_text.strip().upper()
+    if not callout:
+        return
+    words = callout.split()[:4]
+    lines = _wrap_callout_lines(" ".join(words), max_chars=16)
+    alpha = lerp(0.0, 1.0, cosine_ease(t / 0.25))
+
+    ctx.save()
+    ctx.select_font_face("DejaVu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    font_size = 76.0 if max(len(ln) for ln in lines) <= 12 else 62.0
+    ctx.set_font_size(font_size)
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+
+    fill_rgba = (1.0, 0.89, 0.36, alpha) if dark_bg else (1.0, 1.0, 1.0, alpha)
+    stroke_rgba = (0.08, 0.10, 0.14, alpha)
+    shadow_rgba = (0.0, 0.0, 0.0, 0.35 * alpha)
+
+    x_pos = 96.0
+    y_base = 128.0
+    line_step = font_size * 1.18
+
+    for idx, line in enumerate(lines):
+        y_pos = y_base + idx * line_step
+        ctx.new_path()
+        ctx.move_to(x_pos + 5.0, y_pos + 6.0)
+        ctx.text_path(line)
+        ctx.set_source_rgba(*shadow_rgba)
+        ctx.fill()
+
+        ctx.new_path()
+        ctx.move_to(x_pos, y_pos)
+        ctx.text_path(line)
+        ctx.set_source_rgba(*stroke_rgba)
+        ctx.set_line_width(14.0)
+        ctx.stroke_preserve()
+        ctx.set_source_rgba(*fill_rgba)
+        ctx.fill()
+
+    ctx.restore()
+
+
+def _render_ken_burns_frame(
+    ctx: cairo.Context,
+    img_surf: cairo.ImageSurface,
+    beat_id: int,
+    f_i: int,
+    n_frames: int,
+    label_text: str,
+    dark_bg: bool,
+) -> None:
+    """Paint an illustrated PNG with subtle Ken Burns drift and bold outlined callout text."""
+    progress = f_i / float(max(1, n_frames - 1))
+    eased = cosine_ease(progress)
+    zoom_in = (beat_id % 2) == 1
+    kb_zoom = lerp(1.00, 1.07, eased) if zoom_in else lerp(1.07, 1.00, eased)
+    pan_dir_x = 1.0 if (beat_id % 4) in {1, 2} else -1.0
+    pan_dir_y = 1.0 if (beat_id % 3) == 0 else -1.0
+    pan_dx = pan_dir_x * lerp(-18.0, 18.0, eased)
+    pan_dy = pan_dir_y * lerp(-10.0, 10.0, eased)
+
+    img_w = float(max(1, img_surf.get_width()))
+    img_h = float(max(1, img_surf.get_height()))
+    cover_scale = max(1920.0 / img_w, 1080.0 / img_h) * kb_zoom
+
+    ctx.save()
+    ctx.set_operator(cairo.OPERATOR_SOURCE)
+    ctx.set_source_rgb(0.082, 0.133, 0.220) if dark_bg else ctx.set_source_rgb(0.980, 0.965, 0.933)
+    ctx.paint()
+    ctx.set_operator(cairo.OPERATOR_OVER)
+
+    ctx.translate(960.0 + pan_dx, 540.0 + pan_dy)
+    ctx.scale(cover_scale, cover_scale)
+    ctx.translate(-img_w * 0.5, -img_h * 0.5)
+    ctx.set_source_surface(img_surf, 0.0, 0.0)
+    ctx.paint()
+    ctx.restore()
+
+    if label_text.strip():
+        _draw_bold_outlined_callout(ctx, label_text, dark_bg=dark_bg, t=f_i / float(FPS))
+
+
 def prepare_assets_and_envelopes(project_dir: Path, beats: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Render stage and layout-overlay PNGs once per unique SVG and compute 30 Hz RMS audio sync."""
+    """Resolve hybrid beat assets (hooks > frames > SVG fallback) and compute 30 Hz RMS audio sync."""
     t0 = time.time()
     scenes_dir = project_dir / "scenes"
     cache_dir = project_dir / "cache"
@@ -936,12 +1164,14 @@ def prepare_assets_and_envelopes(project_dir: Path, beats: list[dict[str, Any]])
     cache_dir.mkdir(parents=True, exist_ok=True)
 
     envelopes = compute_beat_envelopes(project_dir, beats)
+    frame_map = _load_frame_map(project_dir)
 
     enriched: list[dict[str, Any]] = []
     prev_beat: dict[str, Any] | None = None
     prev_layout: str | None = None
     unique_stages = set()
     unique_overlays = set()
+    mode_counts = {"hook_video": 0, "frame_image": 0, "svg_fallback": 0}
 
     for b, env in zip(beats, envelopes):
         bid = int(b["beat_id"])
@@ -949,41 +1179,50 @@ def prepare_assets_and_envelopes(project_dir: Path, beats: list[dict[str, Any]])
         layout = infer_scene_layout(b, prev_layout)
         entrance = infer_entrance(b, prev_beat, layout)
         stage = str(b.get("stage") or "stage_white_grey")
+        media_mode, media_path = resolve_hybrid_beat_asset(project_dir, bid, frame_map=frame_map)
+        mode_counts[media_mode] += 1
 
-        stage_svg_txt = build_stage_svg(stage, layout)
-        stage_png = rasterize_cached(stage_svg_txt, cache_dir, f"stage_{stage}_{layout}", 1920, 1080)
-        unique_stages.add(stage_png.name)
-
-        beat_bg_png = scenes_dir / f"beat_{bid:04d}_bg.png"
-        if not beat_bg_png.exists():
-            try:
-                os.link(stage_png, beat_bg_png)
-            except OSError:
-                shutil.copyfile(stage_png, beat_bg_png)
-
-        overlay_svg_txt = build_layout_overlay_svg(b, layout, stage)
-        overlay_png = rasterize_cached(overlay_svg_txt, cache_dir, f"lay_{layout}", 1920, 1080)
-        unique_overlays.add(overlay_png.name)
-
-        item = {
+        item: dict[str, Any] = {
             **b,
             "action": action,
             "layout": layout,
             "prev_action": prev_beat["action"] if prev_beat else action,
             "entrance": entrance,
-            "bg_png": str(beat_bg_png),
-            "stage_png": str(stage_png),
-            "overlay_png": str(overlay_png),
+            "media_mode": media_mode,
             "rms_env": env,
         }
+        if media_path is not None:
+            item["media_path"] = str(media_path)
+
+        if media_mode == "svg_fallback":
+            stage_svg_txt = build_stage_svg(stage, layout)
+            stage_png = rasterize_cached(stage_svg_txt, cache_dir, f"stage_{stage}_{layout}", 1920, 1080)
+            unique_stages.add(stage_png.name)
+
+            beat_bg_png = scenes_dir / f"beat_{bid:04d}_bg.png"
+            if not beat_bg_png.exists():
+                try:
+                    os.link(stage_png, beat_bg_png)
+                except OSError:
+                    shutil.copyfile(stage_png, beat_bg_png)
+
+            overlay_svg_txt = build_layout_overlay_svg(b, layout, stage)
+            overlay_png = rasterize_cached(overlay_svg_txt, cache_dir, f"lay_{layout}", 1920, 1080)
+            unique_overlays.add(overlay_png.name)
+            item["bg_png"] = str(beat_bg_png)
+            item["stage_png"] = str(stage_png)
+            item["overlay_png"] = str(overlay_png)
+
         enriched.append(item)
         prev_beat = item
         prev_layout = layout
 
     elapsed = time.time() - t0
     print(
-        f"Prepared {len(enriched)} 30fps beats + rotating layouts in {elapsed:.2f}s "
-        f"(cache: {len(unique_stages)} stages, {len(unique_overlays)} layout scenes)",
+        f"Prepared {len(enriched)} 30fps beats in {elapsed:.2f}s "
+        f"(hooks={mode_counts['hook_video']}, frames={mode_counts['frame_image']}, "
+        f"svg_fallback={mode_counts['svg_fallback']}; "
+        f"cache: {len(unique_stages)} stages, {len(unique_overlays)} layout scenes)",
         flush=True,
     )
     return enriched
@@ -1040,20 +1279,52 @@ def _render_segment_worker(args: tuple[int, list[dict[str, Any]], str, int]) -> 
     total_frames = 0
     try:
         for b in grp:
+            media_mode = str(b.get("media_mode") or "svg_fallback")
+            media_path = b.get("media_path")
+            stage = str(b.get("stage") or "stage_white_grey")
+            dark_bg = STAGE_PALETTES.get(stage, {}).get("dark") == "1"
+            env: list[float] = b["rms_env"]
+            n_frames = len(env)
+
+            # Priority 1: Animated Wan 2.2 / Colab hook clip trimmed/padded to beat duration.
+            if media_mode == "hook_video" and media_path and Path(media_path).exists():
+                total_frames += _stream_hook_video_frames(str(media_path), n_frames, proc.stdin)
+                continue
+
+            # Priority 2: Illustrated PNG frame with subtle Ken Burns drift + bold outlined callout.
+            if media_mode == "frame_image" and media_path and Path(media_path).exists():
+                img_surf = surf_cache.get(str(media_path))
+                if img_surf is None:
+                    img_surf = _load_image_surface(str(media_path))
+                    surf_cache[str(media_path)] = img_surf
+                callout_label = str(b.get("label") or "")
+                bid = int(b.get("beat_id") or 1)
+                for f_i in range(n_frames):
+                    _render_ken_burns_frame(
+                        ctx=ctx,
+                        img_surf=img_surf,
+                        beat_id=bid,
+                        f_i=f_i,
+                        n_frames=n_frames,
+                        label_text=callout_label,
+                        dark_bg=dark_bg,
+                    )
+                    frame_surf.flush()
+                    proc.stdin.write(frame_surf.get_data())
+                    total_frames += 1
+                continue
+
+            # Priority 3: Existing hand_drawn.py SVG + cairocffi stickman rig fallback.
             bg_surf = get_surface(b["stage_png"])
             overlay_surf = get_surface(b["overlay_png"])
 
             layout = str(b.get("layout") or "full_scene_action")
             framing = str(b.get("framing") or "left")
-            stage = str(b.get("stage") or "stage_white_grey")
-            dark_bg = STAGE_PALETTES.get(stage, {}).get("dark") == "1"
             ink_rgb = (0.957, 0.965, 0.980) if dark_bg else (0.086, 0.094, 0.114)
             persona = str(b.get("speaker") or "narrator")
             action = b["action"]
             prev_action = b["prev_action"]
             entrance = b["entrance"]
-            env: list[float] = b["rms_env"]
-            n_frames = len(env)
             beat_global_start = float(b["start_sec"])
 
             char_cx, ground_y, scale, facing_left = _layout_character_placement(layout, framing)
@@ -1229,7 +1500,7 @@ def main() -> None:
 
     enriched = prepare_assets_and_envelopes(project_dir, beats_data["beats"])
     beats_data["beats"] = [
-        {k: v for k, v in b.items() if k not in {"stage_png", "overlay_png", "prop_png", "arrow_png", "rms_env"}}
+        {k: v for k, v in b.items() if k not in {"stage_png", "overlay_png", "prop_png", "arrow_png", "rms_env", "media_path"}}
         for b in enriched
     ]
     beats_path.write_text(json.dumps(beats_data, indent=2) + "\n", encoding="utf-8")

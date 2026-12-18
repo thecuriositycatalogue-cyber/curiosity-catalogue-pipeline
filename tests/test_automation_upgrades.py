@@ -1,0 +1,261 @@
+"""Unit tests for automation upgrades: metadata.json, generate_frames, and hybrid rendering."""
+
+from __future__ import annotations
+
+from io import BytesIO
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import MagicMock
+from urllib import error as urllib_error
+
+from googleapiclient.errors import HttpError
+from PIL import Image
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+import generate_frames  # noqa: E402
+import render_video  # noqa: E402
+import set_thumbnail  # noqa: E402
+import upload_youtube  # noqa: E402
+
+
+def _make_png_bytes(width: int = 1280, height: int = 720, color: tuple[int, int, int] = (250, 246, 238)) -> bytes:
+    buf = BytesIO()
+    Image.new("RGB", (width, height), color).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+class _FakeHTTPResponse:
+    def __init__(self, body: bytes, status: int = 200) -> None:
+        self._body = body
+        self.status = status
+
+    def read(self) -> bytes:
+        return self._body
+
+    def __enter__(self) -> "_FakeHTTPResponse":
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        return None
+
+
+class MetadataAndUploadTests(unittest.TestCase):
+    def test_set_thumbnail_accepts_image_path_keyword(self) -> None:
+        youtube = MagicMock()
+        youtube.thumbnails.return_value.set.return_value.execute.return_value = {"items": []}
+        with tempfile.TemporaryDirectory() as tmp:
+            thumb = Path(tmp) / "thumb_A.png"
+            thumb.write_bytes(_make_png_bytes(320, 180))
+            res = set_thumbnail.set_thumbnail(youtube, "VID_X", image_path=thumb)
+        self.assertEqual(res["status"], "uploaded")
+        self.assertEqual(res["video_id"], "VID_X")
+
+    def test_all_three_project_metadata_files_pass_yt_seo_checks(self) -> None:
+        slugs = (
+            "5-pm-brain-freeze",
+            "why-small-things-make-you-cry",
+            "quietest-person-in-the-room",
+        )
+        for slug in slugs:
+            meta_path = REPO_ROOT / "projects" / slug / "metadata.json"
+            self.assertTrue(meta_path.exists(), f"Missing {meta_path}")
+            raw = json.loads(meta_path.read_text(encoding="utf-8"))
+            self.assertIn("target_queries", raw)
+            self.assertEqual(len(raw["target_queries"]), 3)
+            self.assertLessEqual(len(raw["title"]), 100)
+            self.assertLessEqual(len(raw["tags"]), 15)
+            joined_tags = ",".join(raw["tags"])
+            self.assertLess(len(joined_tags), 500, f"Tags exceed 500 chars for {slug}")
+
+            # yt-seo query test: every query word appears in title + first 2 description lines
+            first_two_lines = " ".join(raw["description_hook"].splitlines()[:2])
+            haystack = f"{raw['title']} {first_two_lines}".lower()
+            for q in raw["target_queries"]:
+                for word in q.lower().split():
+                    self.assertIn(word, haystack, f"Query word {word!r} missing from title/hook in {slug}")
+
+            # Ensure load_project_metadata parses and syncs cleanly
+            srt_path = REPO_ROOT / "output" / f"{slug}_captions.srt"
+            loaded = upload_youtube.load_project_metadata(
+                meta_path,
+                captions_path=srt_path if srt_path.exists() else None,
+            )
+            self.assertEqual(loaded["title"], raw["title"])
+            self.assertIn("Chapters:\n00:00 ", loaded["description"])
+            self.assertEqual(loaded["first_comment"], raw["comment_hook"])
+            self.assertLess(len(",".join(loaded["tags"])), 500)
+
+    def test_srt_chapter_sync_snaps_timestamp(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            srt = Path(tmp) / "caps.srt"
+            srt.write_text(
+                "1\n00:00:00,000 --> 00:00:04,000\nWelcome to the test.\n\n"
+                "2\n00:02:13,500 --> 00:02:18,000\nHere is the dopamine prediction trap.\n",
+                encoding="utf-8",
+            )
+            chapters = [
+                {"timestamp": "00:00", "title": "Intro", "match": "Welcome"},
+                {"timestamp": "01:59", "title": "Dopamine Trap", "match": "dopamine prediction"},
+            ]
+            lines = upload_youtube.sync_chapters_with_srt(chapters, srt)
+        self.assertEqual(lines, ["00:00 Intro", "02:14 Dopamine Trap"])
+
+    def test_resolve_assets_prefers_thumb_a_and_finds_metadata_json(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out_dir = root / "output"
+            proj_dir = root / "projects" / "demo"
+            out_dir.mkdir(parents=True)
+            proj_dir.mkdir(parents=True)
+            (out_dir / "demo_final.mp4").write_bytes(b"mp4")
+            (out_dir / "demo_thumb_A.png").write_bytes(b"pngA")
+            (out_dir / "demo_thumbnail.png").write_bytes(b"pngGeneric")
+            (proj_dir / "metadata.json").write_text('{"title": "Demo"}', encoding="utf-8")
+
+            args = SimpleNamespace(
+                slug="demo",
+                output_dir=out_dir,
+                video=None,
+                thumbnail=None,
+                captions=None,
+                package=None,
+                metadata=None,
+            )
+            assets = upload_youtube.resolve_assets(args)
+            self.assertEqual(assets["thumbnail"], out_dir / "demo_thumb_A.png")
+            self.assertEqual(assets["metadata"], proj_dir / "metadata.json")
+
+    def test_post_first_comment_includes_studio_pin_note(self) -> None:
+        youtube = MagicMock()
+        youtube.commentThreads.return_value.insert.return_value.execute.return_value = {"id": "CMT_1"}
+        res = upload_youtube.post_first_comment(youtube, "VID_1", "What do you think?")
+        self.assertEqual(res["status"], "posted")
+        self.assertIn("YouTube Studio", res["pin_note"])
+
+    def test_video_already_in_playlist_400_handled(self) -> None:
+        youtube = MagicMock()
+        youtube.playlists.return_value.list.return_value.execute.return_value = {
+            "items": [{"id": "PL_1", "snippet": {"title": "Brain & Focus"}}]
+        }
+        payload = {
+            "error": {
+                "code": 400,
+                "message": "Video already in playlist",
+                "errors": [{"reason": "videoAlreadyInPlaylist", "message": "Video already in playlist"}],
+            }
+        }
+        resp = SimpleNamespace(status=400, reason="videoAlreadyInPlaylist")
+        youtube.playlistItems.return_value.insert.return_value.execute.side_effect = HttpError(
+            resp, json.dumps(payload).encode("utf-8")
+        )
+        res = upload_youtube.ensure_playlist_and_link(youtube, "Brain & Focus", "VID_1")
+        self.assertEqual(res["status"], "already_linked")
+
+
+class GenerateFramesTests(unittest.TestCase):
+    def test_visual_bible_prefix_light_and_dark(self) -> None:
+        light = generate_frames.build_visual_prompt("stickman at desk", bg_mode="light")
+        dark = generate_frames.build_visual_prompt("stickman in bed", bg_mode="dark")
+        self.assertIn("flat 2D thick black outline stickman doodle", light)
+        self.assertIn("#FAF6EE", light)
+        self.assertIn("#152238", dark)
+
+    def test_generates_from_beats_retries_and_skips_existing_colab_frames(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp) / "ep"
+            frames_dir = proj / "frames"
+            frames_dir.mkdir(parents=True)
+            beats = [
+                {"beat_id": 1, "stage": "stage_white_grey", "action": "thinking", "prop_type": "clock", "label": "5 PM", "text": "Beat one."},
+                {"beat_id": 2, "stage": "stage_space_navy", "action": "shocked", "prop_type": "bed", "label": "2 AM", "text": "Beat two."},
+            ]
+            (proj / "beats.json").write_text(json.dumps({"beats": beats}), encoding="utf-8")
+
+            # Existing Colab-generated frame must never be overwritten.
+            colab_bytes = _make_png_bytes(1280, 720, (12, 34, 56))
+            existing = frames_dir / "scene_01.png"
+            existing.write_bytes(colab_bytes)
+
+            calls: list[str] = []
+            good_bytes = _make_png_bytes(1024, 576, (21, 34, 56))
+
+            def fake_opener(req: object, timeout: float = 60.0) -> _FakeHTTPResponse:
+                url = getattr(req, "full_url", str(req))
+                calls.append(url)
+                if len(calls) == 1:
+                    raise urllib_error.HTTPError(url, 429, "Too Many Requests", {}, None)
+                return _FakeHTTPResponse(good_bytes, status=200)
+
+            summary = generate_frames.generate_frames_for_project(
+                proj,
+                seed=777,
+                max_retries=3,
+                base_backoff_sec=0.01,
+                delay_sec=0.0,
+                opener=fake_opener,
+                sleep_fn=lambda _: None,
+            )
+
+            self.assertTrue((proj / "scenes_prompts.json").exists())
+            self.assertEqual(summary["skipped"], 1)
+            self.assertEqual(summary["downloaded"], 1)
+            self.assertEqual(len(calls), 2)
+            self.assertIn("seed=777", calls[0])
+            self.assertIn("%23152238", calls[0])
+            # Colab frame untouched
+            self.assertEqual(existing.read_bytes(), colab_bytes)
+            # Downloaded frame normalized to 1280x720 PNG
+            with Image.open(frames_dir / "scene_02.png") as im:
+                self.assertEqual(im.size, (1280, 720))
+
+
+class HybridRenderTests(unittest.TestCase):
+    def test_hybrid_priority_resolution_and_segment_encode(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp) / "hybrid"
+            hooks_dir = proj / "hooks"
+            frames_dir = proj / "frames"
+            seg_dir = proj / "segments"
+            hooks_dir.mkdir(parents=True)
+            frames_dir.mkdir(parents=True)
+            seg_dir.mkdir(parents=True)
+
+            # Create a tiny 0.2s hook clip (shorter than 0.4s beat to test padding!)
+            hook_mp4 = hooks_dir / "hook_01.mp4"
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-v", "error",
+                    "-f", "lavfi", "-i", "color=c=#152238:s=640x360:r=30:d=0.2",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", str(hook_mp4),
+                ],
+                check=True,
+            )
+            # Also put a lower-priority scene_01.png to prove hook_01.mp4 wins Priority 1.
+            (frames_dir / "scene_01.png").write_bytes(_make_png_bytes(1280, 720, (250, 246, 238)))
+            (frames_dir / "scene_02.png").write_bytes(_make_png_bytes(1280, 720, (250, 246, 238)))
+
+            beats = [
+                {"beat_id": 1, "sentence_id": 1, "start_sec": 0.0, "duration_sec": 0.4, "act": 1, "stage": "stage_space_navy", "label": "HOOK", "text": "Hook clip beat."},
+                {"beat_id": 2, "sentence_id": 2, "start_sec": 0.4, "duration_sec": 0.4, "act": 1, "stage": "stage_white_grey", "label": "BIG IDEA", "text": "Frame image beat."},
+                {"beat_id": 3, "sentence_id": 3, "start_sec": 0.8, "duration_sec": 0.4, "act": 1, "stage": "stage_white_grey", "label": "FALLBACK", "text": "SVG fallback beat."},
+            ]
+
+            enriched = render_video.prepare_assets_and_envelopes(proj, beats)
+            self.assertEqual([b["media_mode"] for b in enriched], ["hook_video", "frame_image", "svg_fallback"])
+
+            seg_idx, seg_path, seg_dur, n_beats = render_video._render_segment_worker((1, enriched, str(seg_dir), 1))
+            self.assertEqual(seg_idx, 1)
+            self.assertEqual(n_beats, 3)
+            self.assertAlmostEqual(seg_dur, 1.2, delta=0.1)
+            self.assertGreater(Path(seg_path).stat().st_size, 5000)
+
+
+if __name__ == "__main__":
+    unittest.main()

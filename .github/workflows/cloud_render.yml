@@ -13,6 +13,11 @@ on:
         required: true
         default: true
         type: boolean
+      use_pollinations:
+        description: "Generate missing body illustration frames via Pollinations.ai"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -128,6 +133,12 @@ jobs:
           if [ -f "projects/${SLUG}/render_thumbnails.py" ]; then
             python "projects/${SLUG}/render_thumbnails.py"
           fi
+
+      - name: Generate Pollinations.ai body frames (optional)
+        if: ${{ inputs.use_pollinations == true }}
+        run: |
+          SLUG="${{ inputs.slug }}"
+          python scripts/generate_frames.py --slug "${SLUG}"
 
       - name: Render 30fps stickman video
         run: |

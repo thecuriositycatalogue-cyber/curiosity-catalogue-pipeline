@@ -7,13 +7,13 @@ set -euo pipefail
 # the Codespace by default once upload is confirmed (pass --keep-stopped to stop instead).
 #
 # Usage:
-#   bash scripts/cloud_render.sh <slug> [--codespace <name>] [--repo <owner/repo>] [--machine <spec>] [--delete-after | --keep-stopped] [-- <upload_youtube.py flags>]
+#   bash scripts/cloud_render.sh <slug> [--codespace <name>] [--repo <owner/repo>] [--machine <spec>] [--use-pollinations] [--pollinations-seed <seed>] [--delete-after | --keep-stopped] [-- <upload_youtube.py flags>]
 # Example:
 #   bash scripts/cloud_render.sh 5-pm-brain-freeze --schedule --post-comment
-#   bash scripts/cloud_render.sh 5-pm-brain-freeze --keep-stopped --schedule
+#   bash scripts/cloud_render.sh 5-pm-brain-freeze --use-pollinations --keep-stopped --schedule
 
 if [ $# -lt 1 ]; then
-  echo "Usage: $0 <slug> [--codespace <name>] [--repo <owner/repo>] [--machine <spec>] [--delete-after | --keep-stopped] [-- <upload_youtube.py flags>]" >&2
+  echo "Usage: $0 <slug> [--codespace <name>] [--repo <owner/repo>] [--machine <spec>] [--use-pollinations] [--pollinations-seed <seed>] [--delete-after | --keep-stopped] [-- <upload_youtube.py flags>]" >&2
   exit 1
 fi
 
@@ -28,6 +28,8 @@ shift
 CODESPACE_NAME=""
 REPO=""
 MACHINE="standardLinux32gb"
+USE_POLLINATIONS=false
+POLLINATIONS_SEED=""
 DELETE_AFTER=true
 UPLOAD_VERIFIED=false
 UPLOAD_ARGS=()
@@ -44,6 +46,18 @@ while [ $# -gt 0 ]; do
       ;;
     --machine)
       MACHINE="${2:-}"
+      shift 2
+      ;;
+    --use-pollinations)
+      USE_POLLINATIONS=true
+      shift
+      ;;
+    --no-pollinations)
+      USE_POLLINATIONS=false
+      shift
+      ;;
+    --pollinations-seed)
+      POLLINATIONS_SEED="${2:-}"
       shift 2
       ;;
     --delete-after)
@@ -149,12 +163,21 @@ if [ ${#UPLOAD_ARGS[@]} -gt 0 ]; then
   printf -v UPLOAD_ESCAPED " %q" "${UPLOAD_ARGS[@]}"
 fi
 
+POLLINATIONS_SEED_ARG=""
+if [ -n "${POLLINATIONS_SEED}" ]; then
+  printf -v POLLINATIONS_SEED_ARG " --seed %q" "${POLLINATIONS_SEED}"
+fi
+
 gh codespace ssh --codespace "${CODESPACE_NAME}" -- bash -lc "
 set -euo pipefail
 cd '${REMOTE_ROOT}'
 if [ '${HAS_LOCAL_AUDIO}' = false ] && [ ! -f 'projects/${SLUG}/audio/master.wav' ] && [ ! -f 'projects/${SLUG}/master_audio.wav' ]; then
   echo 'Running cloud Kokoro-ONNX multi-voice TTS synthesis...'
   .venv/bin/python scripts/build_audio.py --slug '${SLUG}' --tts-engine kokoro
+fi
+if [ '${USE_POLLINATIONS}' = true ]; then
+  echo 'Generating missing body illustration frames via Pollinations.ai...'
+  .venv/bin/python scripts/generate_frames.py --slug '${SLUG}'${POLLINATIONS_SEED_ARG}
 fi
 if [ -f 'projects/${SLUG}/render_thumbnails.py' ]; then
   .venv/bin/python 'projects/${SLUG}/render_thumbnails.py'

@@ -1,0 +1,81 @@
+{
+  "slug": "why-small-things-make-you-cry",
+  "channel": "The Curiosity Catalogue",
+  "title": "Why 1 Tiny Moment Makes You Cry",
+  "description_hook": "Why small things make you cry after you stayed calm all day: the psychology of crying over small things comes down to delayed stress overflow, not weakness.\nSee how one tiny moment tips your emotional stress bucket, what tear chemistry and parasympathetic rebound do next, and three pressure valves to reset before you crash.",
+  "chapters": [
+    {
+      "timestamp": "00:00",
+      "title": "The Emergency vs. Dropped Coffee Paradox",
+      "match": "4-hour crisis"
+    },
+    {
+      "timestamp": "01:40",
+      "title": "The Emotional Stress Bucket",
+      "match": "quietly fill what psychologists call"
+    },
+    {
+      "timestamp": "02:45",
+      "title": "William Frey & Emotional Tear Chemistry",
+      "match": "Dr. William Frey"
+    },
+    {
+      "timestamp": "05:30",
+      "title": "The Parasympathetic Rebound (Vingerhoets & Bylsma)",
+      "match": "Ad Vingerhoets, Lauren Bylsma"
+    },
+    {
+      "timestamp": "08:20",
+      "title": "The 3-Step Pressure-Valve Reset",
+      "match": "three small pressure valves"
+    }
+  ],
+  "description_body": "In this episode of The Curiosity Catalogue, we cover:\n- Why you can hold steady through a 4-hour crisis and still tear up over a dropped coffee cup or short text\n- The emotional stress bucket model and how micro-stressors stack invisibly across the day\n- Dr. William Frey's 1980s Minnesota findings comparing reflex tears and emotional tears (prolactin, adrenocorticotropic hormone, and leucine-enkephalin)\n- Parasympathetic rebound research from Ad Vingerhoets, Lauren Bylsma, and Asmir Gracanin—and when crying actually brings relief\n- Three small pressure valves to drain stress before the final drop hits\n\nWho this is for: anyone who has ever felt embarrassed crying over something tiny after handling much bigger problems calmly.\nWhat it assumes: zero biology background—everything is explained plainly with stickman visuals.",
+  "tags": [
+    "why small things make you cry",
+    "why 1 tiny moment makes you cry",
+    "crying over small things psychology",
+    "stress overflow crying",
+    "psychology of crying easily",
+    "parasympathetic rebound",
+    "william frey tears",
+    "ad vingerhoets",
+    "lauren bylsma",
+    "emotional tear chemistry",
+    "why do i cry over stupid things",
+    "emotional regulation neuroscience",
+    "nervous system reset",
+    "stickman psychology",
+    "The Curiosity Catalogue"
+  ],
+  "target_queries": [
+    "why small things make you cry",
+    "crying over small things psychology",
+    "stress overflow crying"
+  ],
+  "category_id": "27",
+  "privacy": "private",
+  "language": "en-US",
+  "playlist": "Human Behavior",
+  "comment_hook": "Have you ever stayed completely calm through a real emergency, then lost it over something tiny like a dropped spoon or a short text? What was the \"last drop\" trigger for you?",
+  "ab_variants": [
+    {
+      "variant": "A",
+      "title": "Why 1 Tiny Moment Makes You Cry",
+      "thumbnail": "why-small-things-make-you-cry_thumb_A.png",
+      "headline": "NOT WEAKNESS"
+    },
+    {
+      "variant": "B",
+      "title": "Why You Cry Over 1 Small Thing",
+      "thumbnail": "why-small-things-make-you-cry_thumb_B.png",
+      "headline": "STRESS OVERFLOW"
+    },
+    {
+      "variant": "C",
+      "title": "Why 1 Dropped Cup Breaks Your Brain",
+      "thumbnail": "why-small-things-make-you-cry_thumb_C.png",
+      "headline": "HIDDEN RELIEF"
+    }
+  ]
+}

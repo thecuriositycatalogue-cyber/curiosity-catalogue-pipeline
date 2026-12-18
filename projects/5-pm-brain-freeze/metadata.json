@@ -1,0 +1,86 @@
+{
+  "slug": "5-pm-brain-freeze",
+  "channel": "The Curiosity Catalogue",
+  "title": "The 5 PM Brain Freeze Explained",
+  "description_hook": "The 5 PM brain freeze happens when one two-minute email feels impossible after a full workday—here is the procrastination neuroscience behind why small tasks freeze your brain.\nDiscover how your amygdala, dopamine prediction error, and attention residue trigger the crash, plus a 60-second reset that breaks it without extra willpower.",
+  "chapters": [
+    {
+      "timestamp": "00:00",
+      "title": "The 5 PM Brain Freeze Paradox",
+      "match": "You blame willpower at 5 PM"
+    },
+    {
+      "timestamp": "01:16",
+      "title": "Why Your Brain Treats Small Tasks Like Threats",
+      "match": "Procrastination researchers Dr. Timothy Pychyl"
+    },
+    {
+      "timestamp": "02:42",
+      "title": "The Dopamine Prediction Trap",
+      "match": "crack that paradox, we have to erase"
+    },
+    {
+      "timestamp": "05:06",
+      "title": "Attention Residue & The 47-Second Focus Crash",
+      "match": "Gloria Mark's research"
+    },
+    {
+      "timestamp": "07:29",
+      "title": "The 60-Second Reset (3 Science-Backed Fixes)",
+      "match": "disarming each of the three bottlenecks"
+    },
+    {
+      "timestamp": "10:00",
+      "title": "Why You Still Wake Up Tired After 8 Hours",
+      "match": "sleep a full eight hours"
+    }
+  ],
+  "description_body": "In this episode of The Curiosity Catalogue, we cover:\n- Why avoidance is a mood-repair loop, not a time-management flaw (Dr. Timothy Pychyl & Dr. Fuschia Sirois)\n- Why dopamine reward-prediction error makes routine chores feel flat (Wolfram Schultz)\n- How digital task switching drops average focus to 47 seconds (Dr. Gloria Mark, UC Irvine)\n- How attention residue jams working memory across meetings and Slack pings (Dr. Sophie Leroy & Theresa Glomb)\n- Three practical resets to start small tasks fast without forcing motivation\n\nWho this is for: anyone who handles hard work all day and still freezes on simple emails, forms, or messages at 5:00 PM.\nWhat it assumes: zero neuroscience background—every concept is broken down with plain-English stickman visuals.",
+  "tags": [
+    "5 pm brain freeze",
+    "the 5 pm brain freeze explained",
+    "why small tasks feel impossible",
+    "procrastination neuroscience",
+    "dopamine prediction error",
+    "attention residue",
+    "gloria mark 47 seconds",
+    "sophie leroy",
+    "wolfram schultz",
+    "timothy pychyl",
+    "fuschia sirois",
+    "executive dysfunction explained",
+    "why am i exhausted after work",
+    "stickman psychology",
+    "The Curiosity Catalogue"
+  ],
+  "target_queries": [
+    "5 pm brain freeze",
+    "why small tasks feel impossible",
+    "procrastination neuroscience"
+  ],
+  "category_id": "27",
+  "privacy": "private",
+  "language": "en-US",
+  "playlist": "Brain & Focus",
+  "comment_hook": "Be honest: what is the tiniest 2-minute task sitting on your plate right now that your brain has been dodging all week? Drop it below (and try opening the draft for just 15 seconds today!).",
+  "ab_variants": [
+    {
+      "variant": "A",
+      "title": "The 5 PM Brain Freeze Explained",
+      "thumbnail": "5-pm-brain-freeze_thumb_A.png",
+      "headline": "STUCK HERE"
+    },
+    {
+      "variant": "B",
+      "title": "Why 2-Minute Tasks Feel Impossible",
+      "thumbnail": "5-pm-brain-freeze_thumb_B.png",
+      "headline": "DOPAMINE TRAP"
+    },
+    {
+      "variant": "C",
+      "title": "Why 1 Tiny Email Stops Your Brain",
+      "thumbnail": "5-pm-brain-freeze_thumb_C.png",
+      "headline": "SYSTEM LOCKED"
+    }
+  ]
+}

@@ -168,6 +168,203 @@ def clean_markdown_value(text: str) -> str:
     return stripped
 
 
+def trim_tags_under_limit(tags: list[str], max_chars: int = 500) -> list[str]:
+    """Deduplicate, sanitize, and keep comma-joined YouTube tags strictly under max_chars."""
+    deduped: list[str] = []
+    seen: set[str] = set()
+    total_len = 0
+    for raw_tag in tags:
+        tag = str(raw_tag).strip().lstrip("-* ").strip().strip('"').strip("'")
+        if not tag or len(tag) > 100:
+            continue
+        low = tag.lower()
+        if low in seen:
+            continue
+        added_len = len(tag) + (1 if deduped else 0)
+        if total_len + added_len >= max_chars:
+            break
+        seen.add(low)
+        deduped.append(tag)
+        total_len += added_len
+    return deduped
+
+
+def _format_chapter_timestamp(seconds: float) -> str:
+    """Format non-negative seconds as MM:SS (or H:MM:SS when >= 1 hour)."""
+    total = max(0, int(round(seconds)))
+    hours, rem = divmod(total, 3600)
+    mins, secs = divmod(rem, 60)
+    if hours > 0:
+        return f"{hours}:{mins:02d}:{secs:02d}"
+    return f"{mins:02d}:{secs:02d}"
+
+
+def _parse_timestamp_to_seconds(ts: str) -> float | None:
+    """Parse MM:SS or HH:MM:SS (with optional ,ms/.ms) into seconds."""
+    cleaned = ts.strip().replace(",", ".")
+    match = re.match(r"^(?:(\d+):)?(\d{1,2}):(\d{2}(?:\.\d+)?)$", cleaned)
+    if not match:
+        return None
+    hours = int(match.group(1) or 0)
+    mins = int(match.group(2))
+    secs = float(match.group(3))
+    return hours * 3600 + mins * 60 + secs
+
+
+def parse_srt_entries(srt_path: Path) -> list[tuple[float, str]]:
+    """Parse an SRT caption file into ordered (start_seconds, caption_text) entries."""
+    if not srt_path.exists():
+        return []
+    raw = srt_path.read_text(encoding="utf-8", errors="ignore")
+    entries: list[tuple[float, str]] = []
+    for block in re.split(r"\n\s*\n", raw.strip()):
+        lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
+        if len(lines) < 2:
+            continue
+        ts_line = next((ln for ln in lines if "-->" in ln), "")
+        if not ts_line:
+            continue
+        start_raw = ts_line.split("-->", 1)[0].strip()
+        start_sec = _parse_timestamp_to_seconds(start_raw)
+        if start_sec is None:
+            continue
+        ts_idx = lines.index(ts_line)
+        text = " ".join(lines[ts_idx + 1 :]).strip()
+        entries.append((start_sec, text))
+    return entries
+
+
+def sync_chapters_with_srt(chapters: list[Any], captions_path: Path | None) -> list[str]:
+    """Build formatted 'MM:SS Title' chapter lines, snapping timestamps to captions.srt cues."""
+    srt_entries = parse_srt_entries(captions_path) if captions_path and captions_path.exists() else []
+    synced: list[tuple[float, str]] = []
+    used_titles: set[str] = set()
+
+    for idx, item in enumerate(chapters):
+        fallback_sec: float | None = None
+        match_cue = ""
+        title = ""
+
+        if isinstance(item, str):
+            m = re.match(r"^\s*(\d+:\d{2}(?::\d{2})?)\s+(.+?)\s*$", item)
+            if not m:
+                continue
+            fallback_sec = _parse_timestamp_to_seconds(m.group(1))
+            title = m.group(2).strip()
+        elif isinstance(item, dict):
+            title = str(item.get("title") or item.get("label") or "").strip()
+            match_cue = str(item.get("match") or item.get("cue") or "").strip()
+            raw_ts = item.get("timestamp") or item.get("time") or ""
+            if raw_ts:
+                fallback_sec = _parse_timestamp_to_seconds(str(raw_ts))
+            elif item.get("start_sec") is not None:
+                fallback_sec = float(item["start_sec"])
+        else:
+            continue
+
+        if not title or title.lower() in used_titles:
+            continue
+
+        resolved_sec: float | None = 0.0 if idx == 0 else None
+        if resolved_sec is None and srt_entries and match_cue:
+            cue_low = match_cue.lower()
+            for start_sec, caption_text in srt_entries:
+                if cue_low in caption_text.lower():
+                    resolved_sec = start_sec
+                    break
+        if resolved_sec is None:
+            resolved_sec = fallback_sec
+        if resolved_sec is None:
+            continue
+
+        used_titles.add(title.lower())
+        synced.append((max(0.0, resolved_sec), title))
+
+    synced.sort(key=lambda pair: pair[0])
+    if synced and synced[0][0] != 0.0:
+        synced[0] = (0.0, synced[0][1])
+    return [f"{_format_chapter_timestamp(sec)} {title}" for sec, title in synced]
+
+
+def load_project_metadata(metadata_path: Path, captions_path: Path | None = None) -> dict[str, Any]:
+    """Load projects/<slug>/metadata.json and compose YouTube-ready SEO metadata."""
+    raw = json.loads(metadata_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError(f"Expected JSON object in {metadata_path}")
+
+    title = str(raw.get("title") or "").strip()[:100]
+
+    chapters_raw = raw.get("chapters") or []
+    chapter_lines = sync_chapters_with_srt(chapters_raw, captions_path) if isinstance(chapters_raw, list) else []
+    chapters_block = "\n".join(chapter_lines)
+
+    description = str(raw.get("description") or "").strip()
+    hook = str(raw.get("description_hook") or raw.get("hook") or "").strip()
+    resource_line = str(raw.get("resource_line") or "").strip()
+    body_text = str(raw.get("description_body") or raw.get("long_description") or "").strip()
+
+    if hook or body_text:
+        parts: list[str] = []
+        if hook:
+            parts.append(hook)
+        if resource_line:
+            parts.append(resource_line)
+        if chapters_block:
+            parts.append(f"Chapters:\n{chapters_block}")
+        if body_text:
+            parts.append(body_text)
+        description = "\n\n".join(parts)
+    elif chapters_block:
+        chapters_pattern = re.compile(r"(?:^|\n{1,2})Chapters:\n(?:\d+:\d{2}(?::\d{2})?\s+.*(?:\n|$))+", flags=re.IGNORECASE)
+        if chapters_pattern.search(description):
+            description = chapters_pattern.sub(f"\n\nChapters:\n{chapters_block}\n", description).strip()
+        else:
+            description = f"{description}\n\nChapters:\n{chapters_block}".strip() if description else f"Chapters:\n{chapters_block}"
+
+    raw_tags = raw.get("tags") or []
+    if isinstance(raw_tags, str):
+        tag_list = re.split(r"[,\n]+", raw_tags)
+    elif isinstance(raw_tags, list):
+        tag_list = [str(t) for t in raw_tags]
+    else:
+        tag_list = []
+    tags = trim_tags_under_limit(tag_list, max_chars=500)
+
+    category_raw = str(raw.get("category_id") or raw.get("categoryId") or "").strip()
+    cat_match = re.search(r"\b(\d{1,2})\b", category_raw)
+    category_id = cat_match.group(1) if cat_match else ""
+
+    privacy_raw = str(raw.get("privacy") or "").strip().lower()
+    privacy = privacy_raw if privacy_raw in {"private", "unlisted", "public"} else ""
+
+    language_raw = str(raw.get("language") or "").strip()
+    language = normalize_us_language(language_raw) if language_raw else ""
+
+    playlist = str(raw.get("playlist") or "").strip()
+    comment_hook = str(
+        raw.get("comment_hook") or raw.get("first_comment") or raw.get("pinned_comment") or ""
+    ).strip()
+
+    out: dict[str, Any] = {}
+    if title:
+        out["title"] = title
+    if description:
+        out["description"] = description
+    if tags:
+        out["tags"] = tags
+    if category_id:
+        out["category_id"] = category_id
+    if privacy:
+        out["privacy"] = privacy
+    if language:
+        out["language"] = language
+    if playlist:
+        out["playlist"] = playlist
+    if comment_hook:
+        out["first_comment"] = comment_hook
+    return out
+
+
 def parse_package_markdown(package_path: Path) -> dict[str, Any]:
     """Parse title, description, chapters, tags, and settings from <slug>_package.md."""
     raw = package_path.read_text(encoding="utf-8")
@@ -227,20 +424,7 @@ def parse_package_markdown(package_path: Path) -> dict[str, Any]:
             tag = part.strip().lstrip("-* ").strip().strip('"').strip("'")
             if tag and len(tag) <= 100:
                 tags.append(tag)
-        deduped: list[str] = []
-        seen: set[str] = set()
-        total_len = 0
-        for tag in tags:
-            low = tag.lower()
-            if low in seen:
-                continue
-            added_len = len(tag) + (1 if deduped else 0)
-            if total_len + added_len > 480:
-                break
-            seen.add(low)
-            deduped.append(tag)
-            total_len += added_len
-        tags = deduped
+        tags = trim_tags_under_limit(tags, max_chars=500)
 
     category_raw = find_section("category_id", "category")
     category_match = re.search(r"\b(\d{1,2})\b", category_raw)
@@ -384,7 +568,7 @@ def get_credentials(client_secrets: Path, token_path: Path, auth_mode: str = "au
 
 
 def _is_already_exists_error(err: HttpError) -> bool:
-    """Return True when an HttpError represents HTTP 409 / alreadyExists."""
+    """Return True when an HttpError represents HTTP 409 / alreadyExists or duplicate playlist item."""
     resp = getattr(err, "resp", None)
     status = getattr(resp, "status", None)
     if status is None:
@@ -394,11 +578,15 @@ def _is_already_exists_error(err: HttpError) -> bool:
     except (TypeError, ValueError):
         status_int = None
 
-    if status_int is not None:
-        return status_int == 409
-
     details = f"{getattr(err, 'reason', '')} {getattr(err, 'error_details', '')}".lower()
-    return "alreadyexists" in details
+    if status_int == 409:
+        return True
+    if status_int == 400 and "videoalreadyinplaylist" in details:
+        return True
+    if status_int is not None:
+        return False
+
+    return "alreadyexists" in details or "videoalreadyinplaylist" in details
 
 
 def find_existing_playlist(youtube: Any, playlist_name_or_id: str) -> tuple[str | None, str]:
@@ -500,7 +688,7 @@ def ensure_playlist_and_link(youtube: Any, playlist_name_or_id: str, video_id: s
             raise
         already_in_playlist = True
         print(
-            f"Video {video_id} already in playlist '{target_title}' ({target_id}) (409 alreadyExists).",
+            f"Video {video_id} already in playlist '{target_title}' ({target_id}); skipping duplicate insert.",
             flush=True,
         )
     else:
@@ -516,6 +704,7 @@ def ensure_playlist_and_link(youtube: Any, playlist_name_or_id: str, video_id: s
 
 def post_first_comment(youtube: Any, video_id: str, comment_text: str) -> dict[str, Any]:
     """Post a top-level discussion comment hook via commentThreads().insert."""
+    pin_note = "Pinning takes 1 click in YouTube Studio (YouTube Data API v3 does not expose comment pinning)."
     resp = youtube.commentThreads().insert(
         part="snippet",
         body={
@@ -531,7 +720,13 @@ def post_first_comment(youtube: Any, video_id: str, comment_text: str) -> dict[s
     ).execute()
     comment_id = resp.get("id", "")
     print(f"Posted first comment ({comment_id}) on video {video_id}", flush=True)
-    return {"status": "posted", "comment_id": comment_id, "text": comment_text}
+    print(f"Note: {pin_note}", flush=True)
+    return {
+        "status": "posted",
+        "comment_id": comment_id,
+        "text": comment_text,
+        "pin_note": pin_note,
+    }
 
 
 def verify_uploaded_video(youtube: Any, video_id: str, expect_scheduled: bool = False) -> dict[str, Any]:
@@ -676,17 +871,20 @@ def execute_resumable_upload(request: Any) -> dict[str, Any]:
 
 
 def resolve_assets(args: argparse.Namespace) -> dict[str, Path | None]:
-    """Resolve video, thumbnail, captions, and package paths from --slug or explicit args."""
+    """Resolve video, thumbnail, captions, package, and metadata.json paths from --slug or explicit args."""
     out_dir = args.output_dir
     slug = args.slug
     video = args.video or (out_dir / f"{slug}_final.mp4" if slug else None)
     thumb = args.thumbnail or (
-        (out_dir / f"{slug}_thumbnail.png")
-        if (slug and (out_dir / f"{slug}_thumbnail.png").exists())
-        else (out_dir / f"{slug}_thumb_A.png" if slug else None)
+        (out_dir / f"{slug}_thumb_A.png")
+        if (slug and (out_dir / f"{slug}_thumb_A.png").exists())
+        else (out_dir / f"{slug}_thumbnail.png" if slug else None)
     )
     captions = args.captions or (out_dir / f"{slug}_captions.srt" if slug else None)
     package = args.package or (out_dir / f"{slug}_package.md" if slug else None)
+    repo_root = out_dir.parent
+    explicit_meta = getattr(args, "metadata", None)
+    metadata_path = explicit_meta or (repo_root / "projects" / slug / "metadata.json" if slug else None)
 
     if not video or not video.exists():
         raise FileNotFoundError(f"Video file not found: {video}")
@@ -695,6 +893,7 @@ def resolve_assets(args: argparse.Namespace) -> dict[str, Path | None]:
         "thumbnail": thumb if thumb and thumb.exists() else None,
         "captions": captions if captions and captions.exists() else None,
         "package": package if package and package.exists() else None,
+        "metadata": metadata_path if metadata_path and metadata_path.exists() else None,
     }
 
 
@@ -713,6 +912,12 @@ def upload_bundle(args: argparse.Namespace) -> dict[str, Any]:
     }
     if assets["package"]:
         meta.update({k: v for k, v in parse_package_markdown(assets["package"]).items() if v})
+    if assets.get("metadata"):
+        meta.update({
+            k: v
+            for k, v in load_project_metadata(assets["metadata"], captions_path=assets["captions"]).items()
+            if v
+        })
 
     if args.title:
         meta["title"] = args.title[:100]
@@ -720,6 +925,7 @@ def upload_bundle(args: argparse.Namespace) -> dict[str, Any]:
         meta["description"] = args.description
     if args.tags:
         meta["tags"] = [t.strip() for t in args.tags.split(",") if t.strip()]
+    meta["tags"] = trim_tags_under_limit(meta["tags"], max_chars=500)
     if args.category_id:
         meta["category_id"] = args.category_id
     if args.privacy:
@@ -775,6 +981,7 @@ def upload_bundle(args: argparse.Namespace) -> dict[str, Any]:
         "thumbnail": str(assets["thumbnail"]) if assets["thumbnail"] else None,
         "captions": str(assets["captions"]) if assets["captions"] else None,
         "package": str(assets["package"]) if assets["package"] else None,
+        "metadata_file": str(assets["metadata"]) if assets.get("metadata") else None,
         "notifySubscribers": notify_subscribers,
         "schedule": schedule_info,
         "playlist": target_playlist,
@@ -837,12 +1044,18 @@ def upload_bundle(args: argparse.Namespace) -> dict[str, Any]:
         if meta["privacy"] == "public":
             comment_result = post_first_comment(youtube, video_id, comment_text)
         else:
+            pin_note = "Pinning takes 1 click in YouTube Studio (YouTube Data API v3 does not expose comment pinning)."
             comment_result = {
                 "status": "deferred_not_public",
                 "reason": "YouTube only accepts comments once video privacyStatus is public. Run --comment-only --video-id " + video_id + " after publish.",
+                "pin_note": pin_note,
                 "text": comment_text,
             }
-            print(f"Note: deferred --post-comment because video is '{meta['privacy']}'. Run --comment-only --video-id {video_id} once public.", flush=True)
+            print(
+                f"Note: deferred --post-comment because video is '{meta['privacy']}'. "
+                f"Run --comment-only --video-id {video_id} once public. ({pin_note})",
+                flush=True,
+            )
 
     verification = verify_uploaded_video(youtube, video_id, expect_scheduled=bool(schedule_info))
     cleanup_result: dict[str, Any] | str = "skipped"
@@ -879,6 +1092,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--thumbnail", type=Path, help="Explicit path to PNG thumbnail")
     parser.add_argument("--captions", type=Path, help="Explicit path to SRT captions")
     parser.add_argument("--package", type=Path, help="Explicit path to _package.md")
+    parser.add_argument("--metadata", type=Path, help="Explicit path to projects/<slug>/metadata.json")
     parser.add_argument("--title", help="Override video title")
     parser.add_argument("--description", help="Override description")
     parser.add_argument("--tags", help="Comma-separated override tags")
@@ -944,9 +1158,13 @@ def main() -> None:
         if not args.video_id:
             parser.error("--comment-only requires --video-id <ID>.")
         pkg_path = args.package or (args.output_dir / f"{args.slug}_package.md" if args.slug else None)
+        meta_path = args.metadata or (args.output_dir.parent / "projects" / args.slug / "metadata.json" if args.slug else None)
+        cap_path = args.captions or (args.output_dir / f"{args.slug}_captions.srt" if args.slug else None)
         meta: dict[str, Any] = {"title": args.title or "", "first_comment": ""}
         if pkg_path and pkg_path.exists():
             meta.update({k: v for k, v in parse_package_markdown(pkg_path).items() if v})
+        if meta_path and meta_path.exists():
+            meta.update({k: v for k, v in load_project_metadata(meta_path, captions_path=cap_path).items() if v})
         txt = build_first_comment_text(args.comment, meta)
         youtube = get_authenticated_service(args.client_secrets, args.token, auth_mode=args.auth_mode)
         res = post_first_comment(youtube, args.video_id, txt)

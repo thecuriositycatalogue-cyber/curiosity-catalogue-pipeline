@@ -1,0 +1,86 @@
+{
+  "slug": "quietest-person-in-the-room",
+  "channel": "The Curiosity Catalogue",
+  "title": "Why 1 Silent Pause Commands Any Room",
+  "description_hook": "Why 1 silent pause commands any room: the psychology of the quietest person in the room and the power of silence in conversations.\nLearn why anxious over-talking loses status, why four seconds of silence triggers panic, and the 3-second calm protocol that earns immediate respect.",
+  "chapters": [
+    {
+      "timestamp": "00:00",
+      "title": "The 9 AM Meeting Paradox",
+      "match": "twenty airtight slides"
+    },
+    {
+      "timestamp": "02:45",
+      "title": "Why Rooms Follow Calm Restraint (Anderson & Kilduff)",
+      "match": "most career advice claimed the loudest"
+    },
+    {
+      "timestamp": "04:15",
+      "title": "Speech Scarcity & The Chameleon Effect",
+      "match": "Dr. Robert Cialdini popularized"
+    },
+    {
+      "timestamp": "05:45",
+      "title": "Why 4 Seconds of Silence Triggers Panic",
+      "match": "threat-detection circuit"
+    },
+    {
+      "timestamp": "08:30",
+      "title": "The 3-Second Calm Protocol (3 Practical Shifts)",
+      "match": "Shift number one is the three-second anchor"
+    },
+    {
+      "timestamp": "10:05",
+      "title": "Why Scarcity Commands the Room",
+      "match": "Put all three together and the paradox vanishes"
+    }
+  ],
+  "description_body": "In this episode of The Curiosity Catalogue, we cover:\n- Why defending an idea for 10 minutes at double speed signals stress instead of authority\n- Calm competence and status cues from UC Berkeley researchers Cameron Anderson and Gavin Kilduff\n- Dr. Robert Cialdini's scarcity principle applied to speech\n- Nonconscious mirroring and the Chameleon Effect (Tanya Chartrand & John Bargh, NYU, 1999)\n- Why a 4-second conversational silence feels threatening (Namkje Koudenburg and colleagues)\n- Daniel Kahneman's cognitive ease and the 3-second calm protocol for meetings and negotiations\n\nWho this is for: anyone who over-explains under pressure and wants to speak with calmer weight in high-stakes rooms.\nWhat it assumes: zero psychology background—clear examples and stickman visuals throughout.",
+  "tags": [
+    "why silent pause commands room",
+    "quietest person in the room psychology",
+    "power of silence in conversations",
+    "why quiet people command respect",
+    "psychology of composure",
+    "over talking anxiety",
+    "cameron anderson gavin kilduff",
+    "robert cialdini scarcity",
+    "chameleon effect chartrand bargh",
+    "namkje koudenburg silence",
+    "daniel kahneman cognitive ease",
+    "communication psychology",
+    "executive presence",
+    "stickman psychology",
+    "The Curiosity Catalogue"
+  ],
+  "target_queries": [
+    "why silent pause commands room",
+    "quietest person in the room psychology",
+    "power of silence in conversations"
+  ],
+  "category_id": "27",
+  "privacy": "private",
+  "language": "en-US",
+  "playlist": "Human Behavior",
+  "comment_hook": "Have you ever caught yourself talking twice as fast in a meeting or negotiation just to fill an awkward 3-second silence? What helped you slow down?",
+  "ab_variants": [
+    {
+      "variant": "A",
+      "title": "Why 1 Silent Pause Commands Any Room",
+      "thumbnail": "quietest-person-in-the-room_thumb_A.png",
+      "headline": "CALM WINS"
+    },
+    {
+      "variant": "B",
+      "title": "Why 3 Seconds of Silence Wins Any Room",
+      "thumbnail": "quietest-person-in-the-room_thumb_B.png",
+      "headline": "SAY LESS"
+    },
+    {
+      "variant": "C",
+      "title": "Why 1 Quiet Listener Commands the Room",
+      "thumbnail": "quietest-person-in-the-room_thumb_C.png",
+      "headline": "NO PANIC"
+    }
+  ]
+}
