@@ -163,13 +163,17 @@ class GenerateFramesTests(unittest.TestCase):
     def test_visual_bible_prefix_light_and_dark(self) -> None:
         light = generate_frames.build_visual_prompt("stickman at desk", bg_mode="light")
         dark = generate_frames.build_visual_prompt("stickman in bed", bg_mode="dark")
-        self.assertIn("flat 2D thick black outline stickman comic", light)
-        self.assertIn("solid flat muted colors", light)
-        self.assertIn("#FAF6EE", light)
+        self.assertIn("2D hand-drawn explainer comic illustration", light)
+        self.assertIn("clean thick black ink outlines", light)
+        self.assertIn("flat solid colors", light)
+        self.assertIn("expressive round-head stickman character", light)
+        self.assertIn("#FFFFFF", light)
+        self.assertNotIn("#FFFFFF", dark)
         self.assertIn("#152238", dark)
-        self.assertIn("no text", light)
-        self.assertIn("no text", dark)
-        self.assertEqual(light.count("no text"), 1)
+        self.assertIn("no text gibberish", light)
+        self.assertIn("no shadows, no gradients", light)
+        self.assertIn("no 3D, no shading, no watermark", light)
+        self.assertIn("no 3D, no shading, no watermark", dark)
 
     def test_deterministic_project_seed_and_non_16_9_rejection(self) -> None:
         p1 = Path("/tmp/demo-episode")
@@ -296,15 +300,32 @@ class GenerateFramesTests(unittest.TestCase):
             self.assertTrue(url.startswith("https://gen.pollinations.ai/image/"))
             self.assertEqual(req.get_header("Authorization"), "Bearer sk_test_123")
 
-        # 2. Cloudflare Workers AI JSON base64 payload decodes cleanly
+        # 2. Cloudflare Workers AI uses steps=4 schema, decodes base64, and center-crops square 1024x1024 to 16:9
         cf_env = {"CLOUDFLARE_ACCOUNT_ID": "acct_1", "CLOUDFLARE_API_TOKEN": "tok_1"}
         png_bytes = _make_png_bytes(1280, 720, (250, 246, 238))
+        square_bytes = _make_png_bytes(1024, 1024, (255, 255, 255))
         cf_json = json.dumps({"success": True, "result": {"image": base64.b64encode(png_bytes).decode()}}).encode()
+        cf_square_json = json.dumps({"success": True, "result": {"image": base64.b64encode(square_bytes).decode()}}).encode()
         with patch.dict(os.environ, cf_env, clear=True):
             prov = generate_frames.resolve_image_provider("auto")
             self.assertEqual(prov["name"], "cloudflare")
+            cf_req, _ = generate_frames.build_image_request("stickman", provider=prov, seed=42)
+            cf_body = json.loads(cf_req.data.decode("utf-8"))
+            self.assertEqual(cf_body, {"prompt": "stickman", "steps": 4})
             decoded = generate_frames._extract_image_bytes(cf_json, "cloudflare")
             self.assertEqual(decoded, png_bytes)
+            with tempfile.TemporaryDirectory() as tmp:
+                dest = Path(tmp) / "cf_scene.png"
+                res = generate_frames.download_frame_with_retry(
+                    "https://api.cloudflare.com/test",
+                    dest,
+                    provider_name="cloudflare",
+                    request_obj=cf_req,
+                    opener=lambda req, timeout=25.0: _FakeHTTPResponse(cf_square_json, status=200),
+                )
+                self.assertEqual(res["status"], "downloaded")
+                with Image.open(dest) as im:
+                    self.assertEqual(im.size, (1280, 720))
 
         # 3. Strict mode aborts immediately on HTTP 402
         with tempfile.TemporaryDirectory() as tmp:

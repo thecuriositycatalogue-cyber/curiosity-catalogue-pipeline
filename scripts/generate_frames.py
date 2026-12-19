@@ -48,12 +48,15 @@ DEFAULT_REQUEST_DELAY_SEC = 0.5
 STRICT_MAX_FAILURE_RATIO = 0.20
 
 VISUAL_BIBLE_BASE = (
-    "flat 2D thick black outline stickman comic, perfect white circle head, "
-    "no neck, solid flat muted colors, zero gradients/shading"
+    "2D hand-drawn explainer comic illustration, clean thick black ink outlines, "
+    "flat solid colors, expressive round-head stickman character with simple facial features, "
+    "bright pure white #FFFFFF background or simple flat pastel room/landscape background, "
+    "minimalist educational YouTube animation style, crisp vector-like look, "
+    "16:9 widescreen composition, no text gibberish, no shadows, no gradients"
 )
-VISUAL_BIBLE_LIGHT_BG = "clean warm off-white #FAF6EE background, no text"
-VISUAL_BIBLE_DARK_BG = "moody dark #152238 background, no text"
-VISUAL_BIBLE_SUFFIX = "editorial minimalist vector explainer style, no watermark"
+VISUAL_BIBLE_LIGHT_BG = "bright pure white #FFFFFF background or simple flat pastel room/landscape background"
+VISUAL_BIBLE_DARK_BG = "clean flat #152238 night background"
+VISUAL_BIBLE_SUFFIX = "no 3D, no shading, no watermark"
 TARGET_ASPECT_RATIO = 16.0 / 9.0
 MAX_ASPECT_DEVIATION = 0.25
 
@@ -61,13 +64,15 @@ RETRIABLE_HTTP_CODES = {408, 425, 429, 500, 502, 503, 504}
 
 
 def build_visual_prompt(scene_prompt: str, bg_mode: str = "light") -> str:
-    """Prepend the locked visual-bible prefix (light #FAF6EE or dark #152238 background)."""
+    """Prepend the locked visual-bible prefix (Ink Explainer bright 2D style)."""
     mode = bg_mode.strip().lower()
-    bg_phrase = VISUAL_BIBLE_DARK_BG if mode in {"dark", "navy", "night", "moody"} else VISUAL_BIBLE_LIGHT_BG
-    prefix = f"{VISUAL_BIBLE_BASE}, {bg_phrase}"
     cleaned = scene_prompt.strip()
     if cleaned.lower().startswith(VISUAL_BIBLE_BASE.lower()):
         return cleaned
+    if mode in {"dark", "navy", "night", "moody"}:
+        prefix = VISUAL_BIBLE_BASE.replace(VISUAL_BIBLE_LIGHT_BG, VISUAL_BIBLE_DARK_BG)
+    else:
+        prefix = VISUAL_BIBLE_BASE
     parts = [prefix]
     if cleaned:
         parts.append(cleaned)
@@ -144,10 +149,12 @@ def build_image_request(
         url = CLOUDFLARE_AI_URL_TEMPLATE.format(account_id=provider["account_id"])
         headers["Authorization"] = f"Bearer {provider['api_key']}"
         headers["Content-Type"] = "application/json"
+        # @cf/black-forest-labs/flux-1-schnell only accepts prompt and steps (max 8);
+        # width/height are not supported and outputs default to 1024x1024 (cropped to 16:9 on save).
         body = json.dumps(
             {
                 "prompt": full_prompt,
-                "num_steps": 4,
+                "steps": 4,
             }
         ).encode("utf-8")
         return urllib_request.Request(url, data=body, headers=headers, method="POST"), url
@@ -316,7 +323,14 @@ def derive_project_seed(project_dir: Path) -> int:
     return max(1, int(digest, 16) % 2_147_483_647)
 
 
-def _decode_and_save_png(image_bytes: bytes, dest_path: Path, width: int, height: int) -> None:
+def _decode_and_save_png(
+    image_bytes: bytes,
+    dest_path: Path,
+    width: int,
+    height: int,
+    *,
+    allow_center_crop: bool = False,
+) -> None:
     """Verify bytes are a non-corrupt 16:9 image, save atomically as PNG, and validate output."""
     with Image.open(BytesIO(image_bytes)) as probe:
         probe.verify()
@@ -327,12 +341,21 @@ def _decode_and_save_png(image_bytes: bytes, dest_path: Path, width: int, height
             src_w, src_h = img.size
             if src_w < 64 or src_h < 64:
                 raise ValueError(f"Image dimensions too small: {src_w}x{src_h}")
+            rgb = img.convert("RGB")
             aspect = src_w / float(src_h)
             if abs(aspect - TARGET_ASPECT_RATIO) > MAX_ASPECT_DEVIATION:
-                raise ValueError(
-                    f"Image aspect ratio {aspect:.2f} ({src_w}x{src_h}) is not 16:9"
-                )
-            rgb = img.convert("RGB")
+                if not allow_center_crop:
+                    raise ValueError(
+                        f"Image aspect ratio {aspect:.2f} ({src_w}x{src_h}) is not 16:9"
+                    )
+                if aspect < TARGET_ASPECT_RATIO:
+                    crop_h = max(1, round(src_w / TARGET_ASPECT_RATIO))
+                    top = (src_h - crop_h) // 2
+                    rgb = rgb.crop((0, top, src_w, top + crop_h))
+                else:
+                    crop_w = max(1, round(src_h * TARGET_ASPECT_RATIO))
+                    left = (src_w - crop_w) // 2
+                    rgb = rgb.crop((left, 0, left + crop_w, src_h))
             if rgb.size != (width, height):
                 rgb = rgb.resize((width, height), Image.Resampling.LANCZOS)
             rgb.save(tmp_path, format="PNG")
@@ -395,7 +418,13 @@ def download_frame_with_retry(
             data = _extract_image_bytes(raw_data, provider_name)
             if not data or len(data) < 256:
                 raise ValueError(f"Downloaded payload too small ({len(data)} bytes)")
-            _decode_and_save_png(data, dest_path, width=width, height=height)
+            _decode_and_save_png(
+                data,
+                dest_path,
+                width=width,
+                height=height,
+                allow_center_crop=(provider_name == "cloudflare"),
+            )
             return {
                 "status": "downloaded",
                 "path": str(dest_path),
