@@ -89,30 +89,39 @@ class HandDrawnAndRendererTests(unittest.TestCase):
 class ThumbnailBuilderTests(unittest.TestCase):
     def test_headline_word_limit_enforced(self) -> None:
         self.assertEqual(thumbnail_builder.validate_headline_word_count("  WHY   CRY? "), "WHY CRY?")
+        self.assertEqual(thumbnail_builder.validate_headline_word_count("BRAIN = MOUTH?"), "BRAIN = MOUTH?")
+        self.assertEqual(thumbnail_builder.validate_headline_word_count("ONE TWO THREE FOUR"), "ONE TWO THREE FOUR")
         self.assertEqual(thumbnail_builder.validate_headline_word_count(""), "")
         with self.assertRaises(ValueError):
-            thumbnail_builder.validate_headline_word_count("FOUR WORDS IS INVALID")
+            thumbnail_builder.validate_headline_word_count("FIVE WORDS IS INVALID HERE")
 
-    def test_project_thumbnails_render_1280x720_with_clean_bottom_right_safe_zone(self) -> None:
+    def test_project_thumbnails_render_1280x720_ink_explainer_bright_style(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp) / "out"
-            for slug in ("why-small-things-make-you-cry", "5-pm-brain-freeze"):
+            for slug in ("why-you-sound-smarter-in-your-head", "why-small-things-make-you-cry", "5-pm-brain-freeze"):
                 proj_dir = Path(tmp) / slug
                 pngs = thumbnail_builder.render_thumbnails_for_slug(
                     slug,
                     output_dir=out_dir,
                     project_dir=proj_dir,
+                    use_ai=False,
                 )
                 self.assertEqual(len(pngs), 3)
                 for p in pngs:
                     with Image.open(p) as im:
                         self.assertEqual(im.size, (1280, 720))
-                        # Bottom-right safe zone (x>=980, y>=560) should contain only background/glow,
-                        # with no crisp text/ink strokes (verify low pixel variance in the badge box).
-                        badge_crop = im.crop((1040, 600, 1265, 708)).convert("RGB")
-                        extrema = badge_crop.getextrema()
-                        max_channel_span = max(hi - lo for lo, hi in extrema)
-                        self.assertLess(max_channel_span, 45, f"Unexpected foreground element in bottom-right safe zone of {p.name}")
+                        # Confirm bright full-bleed comic scene (NOT dark blue void)
+                        mean_rgb = [
+                            sum(ch) / float(len(ch))
+                            for ch in zip(*im.resize((64, 36)).convert("RGB").getdata())
+                        ]
+                        overall_luma = 0.299 * mean_rgb[0] + 0.587 * mean_rgb[1] + 0.114 * mean_rgb[2]
+                        self.assertGreater(overall_luma, 140.0, f"Thumbnail {p.name} looks too dark ({overall_luma:.1f})")
+                        # Top-center band must contain strong contrast from bold outlined hook text
+                        top_crop = im.crop((240, 20, 1040, 210)).convert("RGB")
+                        extrema = top_crop.getextrema()
+                        max_span = max(hi - lo for lo, hi in extrema)
+                        self.assertGreater(max_span, 200, f"Top-center hook text lacks contrast in {p.name}")
 
 
 class AudioPacingAndSfxTests(unittest.TestCase):

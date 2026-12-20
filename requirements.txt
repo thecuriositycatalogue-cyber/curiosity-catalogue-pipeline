@@ -1,5 +1,6 @@
 cairosvg>=2.7.1
 edge-tts>=6.1.12
+faster-whisper>=1.0.3
 google-api-python-client>=2.140.0
 google-auth>=2.30.0
 google-auth-httplib2>=0.2.0

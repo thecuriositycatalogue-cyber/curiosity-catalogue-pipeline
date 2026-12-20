@@ -1,0 +1,104 @@
+{
+  "channel": "The Curiosity Catalogue",
+  "topics": [
+    {
+      "slug": "why-you-sound-smarter-in-your-head",
+      "title": "Why You Sound Smarter in Your Head",
+      "hook": "Why do your thoughts sound brilliant inside your head but turn messy the second you speak out loud?",
+      "thumbnail_hook": "BRAIN = MOUTH?",
+      "status": "done",
+      "completed_at": "2026-12-18",
+      "video_id": null
+    },
+    {
+      "slug": "why-you-cringe-at-old-memories",
+      "title": "Why You Suddenly Cringe at 5-Year-Old Memories",
+      "hook": "Why does your brain ambush you with an embarrassing memory from five years ago right when you try to sleep?",
+      "thumbnail_hook": "WHY CRINGE?",
+      "status": "pending",
+      "completed_at": null,
+      "video_id": null
+    },
+    {
+      "slug": "why-waiting-feels-worse-than-bad-news",
+      "title": "Why Waiting for Bad News Hurts More Than Getting It",
+      "hook": "Studies show people actually prefer getting shocked now over waiting 60 seconds—here is the evolutionary reason uncertainty breaks your nervous system.",
+      "thumbnail_hook": "WAIT = PAIN?",
+      "status": "pending",
+      "completed_at": null,
+      "video_id": null
+    },
+    {
+      "slug": "why-time-speeds-up-as-you-age",
+      "title": "Why Every Year Feels Faster Than the Last",
+      "hook": "Summer felt endless when you were eight, yet this year vanished in a blink—your brain measures time in novelty, not clocks.",
+      "thumbnail_hook": "TIME GLITCH?",
+      "status": "pending",
+      "completed_at": null,
+      "video_id": null
+    },
+    {
+      "slug": "why-you-hate-the-sound-of-your-voice",
+      "title": "Why Your Own Voice Sounds So Weird on Audio",
+      "hook": "Everyone else hears your real voice every day—so why does hearing a 5-second voice note of yourself feel physically unbearable?",
+      "thumbnail_hook": "NOT MY VOICE",
+      "status": "pending",
+      "completed_at": null,
+      "video_id": null
+    },
+    {
+      "slug": "why-music-gives-you-chills",
+      "title": "Why Certain Songs Literally Give You Goosebumps",
+      "hook": "A single chord change can hijack the exact same dopamine survival circuit as food and danger—here is why music gives your brain chills.",
+      "thumbnail_hook": "SOUND = CHILLS",
+      "status": "pending",
+      "completed_at": null,
+      "video_id": null
+    },
+    {
+      "slug": "why-you-cant-remember-names",
+      "title": "Why You Forget Someone's Name 3 Seconds After Hearing It",
+      "hook": "Your brain can recognize thousands of faces effortlessly, yet instantly deletes a stranger's name while you are still shaking their hand.",
+      "thumbnail_hook": "NAME DELETED",
+      "status": "pending",
+      "completed_at": null,
+      "video_id": null
+    },
+    {
+      "slug": "why-yawning-is-contagious",
+      "title": "Why Watching Someone Yawn Makes You Yawn Too",
+      "hook": "Just reading the word yawn almost triggered one—turns out contagious yawning is an ancient tribal radar wired into your mirror neurons.",
+      "thumbnail_hook": "BRAIN COPYCAT",
+      "status": "pending",
+      "completed_at": null,
+      "video_id": null
+    },
+    {
+      "slug": "why-you-feel-watched-when-alone",
+      "title": "Why Your Brain Thinks Someone Is Watching You",
+      "hook": "That eerie feeling of eyes on the back of your neck in an empty room is an evolutionary false-alarm feature that kept your ancestors alive.",
+      "thumbnail_hook": "BEING WATCHED?",
+      "status": "pending",
+      "completed_at": null,
+      "video_id": null
+    },
+    {
+      "slug": "why-compliments-feel-so-awkward",
+      "title": "Why Getting a Compliment Makes You Want to Run Away",
+      "hook": "You crave validation in theory, yet the moment someone genuinely praises you, your brain scrambles to deflect it—here is why.",
+      "thumbnail_hook": "PRAISE PANIC",
+      "status": "pending",
+      "completed_at": null,
+      "video_id": null
+    },
+    {
+      "slug": "why-you-procrastinate-things-you-love",
+      "title": "Why You Avoid Doing Things You Actually Enjoy",
+      "hook": "It makes no sense to put off your own hobbies, yet your brain treats even fun tasks like threats when perfectionism hijacks dopamine.",
+      "thumbnail_hook": "FAKE LAZY?",
+      "status": "pending",
+      "completed_at": null,
+      "video_id": null
+    }
+  ]
+}

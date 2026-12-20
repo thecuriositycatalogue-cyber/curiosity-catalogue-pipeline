@@ -27,6 +27,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import generate_captions as gc  # noqa: E402
 import hand_drawn as hd  # noqa: E402
 
 BASE_DIR = SCRIPT_DIR.parent
@@ -1484,7 +1485,17 @@ def render_segments(project_dir: Path, enriched_beats: list[dict[str, Any]], wor
     return seg_paths
 
 
-def mux_final_video(project_dir: Path, slug: str, seg_paths: list[Path], out_dir: Path) -> Path:
+def mux_final_video(
+    project_dir: Path,
+    slug: str,
+    seg_paths: list[Path],
+    out_dir: Path,
+    *,
+    burn_captions: bool = True,
+    ass_path: Path | None = None,
+    whisper_model: str = gc.DEFAULT_WHISPER_MODEL,
+    require_captions: bool = False,
+) -> Path:
     concat_list = project_dir / "segments/all_segments.txt"
     concat_list.write_text("".join(f"file '{p}'\n" for p in seg_paths), encoding="utf-8")
     video_only = project_dir / "video_only.mp4"
@@ -1496,13 +1507,55 @@ def mux_final_video(project_dir: Path, slug: str, seg_paths: list[Path], out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     final_mp4 = out_dir / f"{slug}_final.mp4"
     master_wav = project_dir / "master_audio.wav"
-    subprocess.run([
-        "ffmpeg", "-y", "-threads", "0",
-        "-i", str(video_only),
-        "-i", str(master_wav),
-        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
-        str(final_mp4),
-    ], check=True, capture_output=True, text=True)
+    if not master_wav.exists() and (project_dir / "audio" / "master.wav").exists():
+        master_wav = project_dir / "audio" / "master.wav"
+
+    active_ass: Path | None = None
+    if burn_captions:
+        candidate_ass = ass_path or (out_dir / f"{slug}_captions.ass")
+        if candidate_ass.exists() and candidate_ass.stat().st_size > 0:
+            active_ass = candidate_ass
+            print(f"Using existing ASS captions: {active_ass}", flush=True)
+        elif master_wav.exists():
+            try:
+                active_ass = gc.generate_ass_captions(
+                    master_wav,
+                    candidate_ass,
+                    model_name=whisper_model,
+                )
+            except Exception as exc:
+                if require_captions:
+                    raise
+                print(
+                    f"Warning: faster-whisper ASS caption generation skipped ({exc}); muxing without burned-in captions.",
+                    file=sys.stderr,
+                    flush=True,
+                )
+        elif require_captions:
+            raise FileNotFoundError(f"Master audio missing for required captions: {master_wav}")
+
+    if active_ass is not None and "Dialogue:" in active_ass.read_text(encoding="utf-8", errors="ignore"):
+        escaped_ass = gc.escape_ffmpeg_ass_path(active_ass)
+        print(f"Burning word-level ASS captions into {final_mp4.name} using -vf ass=...", flush=True)
+        cmd = [
+            "ffmpeg", "-y", "-threads", "0",
+            "-i", str(video_only),
+            "-i", str(master_wav),
+            "-vf", f"ass={escaped_ass}",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest",
+            str(final_mp4),
+        ]
+    else:
+        cmd = [
+            "ffmpeg", "-y", "-threads", "0",
+            "-i", str(video_only),
+            "-i", str(master_wav),
+            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
+            str(final_mp4),
+        ]
+
+    subprocess.run(cmd, check=True, capture_output=True, text=True)
     print(f"Muxed final video: {final_mp4}", flush=True)
     return final_mp4
 
@@ -1515,6 +1568,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--workers", type=int, help="Override multiprocessing worker count (default: os.cpu_count())")
     parser.add_argument("--assets-only", action="store_true", help="Prepare stage/layout PNGs & RMS envelopes without FFmpeg encode")
     parser.add_argument("--force-segments", action="store_true", help="Clear existing segments before rendering")
+    parser.add_argument("--no-captions", action="store_true", help="Disable burned-in faster-whisper ASS captions")
+    parser.add_argument("--ass-file", type=Path, default=None, help="Use an existing .ass subtitle file instead of running faster-whisper")
+    parser.add_argument("--whisper-model", default=gc.DEFAULT_WHISPER_MODEL, help=f"faster-whisper model for word captions (default: {gc.DEFAULT_WHISPER_MODEL})")
+    parser.add_argument("--require-captions", action="store_true", help="Abort if word-level ASS caption generation fails")
     return parser
 
 
@@ -1538,7 +1595,16 @@ def main() -> None:
         shutil.rmtree(project_dir / "segments", ignore_errors=True)
 
     seg_paths = render_segments(project_dir, enriched, workers=args.workers)
-    final_mp4 = mux_final_video(project_dir, args.slug, seg_paths, args.output_dir)
+    final_mp4 = mux_final_video(
+        project_dir,
+        args.slug,
+        seg_paths,
+        args.output_dir,
+        burn_captions=not args.no_captions,
+        ass_path=args.ass_file,
+        whisper_model=args.whisper_model,
+        require_captions=args.require_captions,
+    )
 
     grid_path = args.output_dir / f"{args.slug}_qa_grid.png"
     subprocess.run([

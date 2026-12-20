@@ -1,40 +1,48 @@
 name: Cloud Render & YouTube Upload
 
 on:
+  schedule:
+    # 10:00 AM UTC / 3:30 PM IST daily hands-free run
+    - cron: '0 10 * * *'
   workflow_dispatch:
     inputs:
       slug:
-        description: "Project slug inside projects/<slug>/"
-        required: true
-        default: "why-small-things-make-you-cry"
+        description: "Project slug inside projects/<slug>/ (leave blank to auto-pick from topics.json)"
+        required: false
+        default: ""
         type: string
       schedule:
-        description: "Schedule publishAt (Friday Dec 18, 2026 12:00 PM EST / 10:30 PM IST)"
+        description: "Schedule publishAt automatically for peak US window"
         required: true
         default: true
         type: boolean
       use_pollinations:
-        description: "Generate missing body illustration frames via Pollinations.ai (uncheck for SVG-only fallback)"
+        description: "Generate AI comic frames & thumbnail backgrounds via Cloudflare FLUX / Pollinations (uncheck for SVG-only fallback)"
         required: false
         default: true
         type: boolean
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: cloud-render-${{ inputs.slug }}
+  group: cloud-render-${{ inputs.slug || github.event_name }}
   cancel-in-progress: true
 
 jobs:
   render-and-upload:
-    name: Render 30fps & Upload (${{ inputs.slug }})
+    name: Render 30fps & Upload (${{ inputs.slug || 'auto-queue' }})
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: Link workspace to ~/youtube-channel
         run: |
@@ -47,7 +55,7 @@ jobs:
           cache: "pip"
           cache-dependency-path: requirements.txt
 
-      - name: Install system dependencies (ffmpeg, libcairo2, resvg)
+      - name: Install system dependencies (ffmpeg, libcairo2, fonts, resvg)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -57,6 +65,7 @@ jobs:
             libpangocairo-1.0-0 \
             libgdk-pixbuf-2.0-0 \
             fonts-dejavu-core \
+            fonts-liberation \
             curl \
             ca-certificates
           if ! command -v resvg >/dev/null 2>&1; then
@@ -123,47 +132,91 @@ jobs:
           print("Validated and wrote client_secrets.json and token.json.")
           PY
 
+      - name: Resolve target topic & cross-check YouTube channel for duplicates
+        id: target
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_SLUG: ${{ inputs.slug }}
+          INPUT_SCHEDULE: ${{ inputs.schedule }}
+          INPUT_USE_POLLINATIONS: ${{ inputs.use_pollinations }}
+        run: |
+          if [ "${EVENT_NAME}" = "schedule" ] || [ -z "${INPUT_SLUG}" ]; then
+            echo "Auto-picking next unique topic from topics.json (cross-checking live YouTube channel)..."
+            python scripts/pick_next_topic.py pick \
+              --topics-file topics.json \
+              --client-secrets client_secrets.json \
+              --token token.json \
+              --github-output "${GITHUB_OUTPUT}"
+            echo "schedule=true" >> "${GITHUB_OUTPUT}"
+            echo "use_pollinations=true" >> "${GITHUB_OUTPUT}"
+            echo "from_queue=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "slug=${INPUT_SLUG}" >> "${GITHUB_OUTPUT}"
+            echo "schedule=${INPUT_SCHEDULE:-true}" >> "${GITHUB_OUTPUT}"
+            if [ "${INPUT_USE_POLLINATIONS}" = "false" ]; then
+              echo "use_pollinations=false" >> "${GITHUB_OUTPUT}"
+            else
+              echo "use_pollinations=true" >> "${GITHUB_OUTPUT}"
+            fi
+            echo "from_queue=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Verify project script exists before rendering
+        run: |
+          SLUG="${{ steps.target.outputs.slug }}"
+          if [ ! -f "projects/${SLUG}/script.json" ]; then
+            echo "Error: projects/${SLUG}/script.json not found. Author the episode script before rendering '${SLUG}'." >&2
+            exit 1
+          fi
+
       - name: Synthesize multi-voice Kokoro-ONNX audio
         run: |
-          SLUG="${{ inputs.slug }}"
+          SLUG="${{ steps.target.outputs.slug }}"
           python scripts/build_audio.py \
             --slug "${SLUG}" \
             --tts-engine kokoro \
             --threads "$(nproc)"
 
-      - name: Render thumbnails (if generator script exists)
-        run: |
-          SLUG="${{ inputs.slug }}"
-          if [ -f "projects/${SLUG}/render_thumbnails.py" ]; then
-            python "projects/${SLUG}/render_thumbnails.py"
-          fi
-
       - name: Generate Pollinations.ai body frames (default enabled; set use_pollinations=false for SVG-only)
-        if: ${{ inputs.use_pollinations != false }}
+        if: ${{ steps.target.outputs.use_pollinations != 'false' }}
         env:
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          SLUG="${{ inputs.slug }}"
+          SLUG="${{ steps.target.outputs.slug }}"
           python scripts/generate_frames.py --slug "${SLUG}" --strict --timeout 25 --max-retries 2
 
-      - name: Render 30fps stickman video
+      - name: Generate Ink Explainer-style thumbnails (Cloudflare FLUX + Pillow hook text)
+        env:
+          POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          USE_POLLINATIONS: ${{ steps.target.outputs.use_pollinations }}
         run: |
-          SLUG="${{ inputs.slug }}"
-          python scripts/render_video.py --slug "${SLUG}" --workers "$(nproc)"
+          SLUG="${{ steps.target.outputs.slug }}"
+          if [ "${USE_POLLINATIONS}" = "false" ]; then
+            python scripts/thumbnail_builder.py --slug "${SLUG}" --no-ai
+          else
+            python scripts/thumbnail_builder.py --slug "${SLUG}" --strict
+          fi
+
+      - name: Render 30fps stickman video with burned-in faster-whisper ASS captions
+        run: |
+          SLUG="${{ steps.target.outputs.slug }}"
+          python scripts/render_video.py --slug "${SLUG}" --workers "$(nproc)" --require-captions
 
       - name: Upload, schedule, link playlist, comment hook & verify
+        id: upload
         env:
-          INPUT_SLUG: ${{ inputs.slug }}
-          INPUT_SCHEDULE: ${{ inputs.schedule }}
+          INPUT_SLUG: ${{ steps.target.outputs.slug }}
+          INPUT_SCHEDULE: ${{ steps.target.outputs.schedule }}
         run: |
           python - <<'PY'
           import json
           import os
           import subprocess
           import sys
-          from datetime import datetime, timezone
           from pathlib import Path
 
           slug = os.environ["INPUT_SLUG"]
@@ -180,10 +233,7 @@ jobs:
           ]
 
           if want_schedule:
-              target_utc = datetime(2026, 12, 18, 17, 0, 0, tzinfo=timezone.utc)  # 2026-12-18 12:00 PM EST / 10:30 PM IST
-              now_utc = datetime.now(timezone.utc)
-              schedule_val = "2026-12-18T12:00:00-05:00" if (target_utc - now_utc).total_seconds() > 1800 else "auto"
-              cmd.extend(["--schedule", schedule_val])
+              cmd.extend(["--schedule", "auto"])
           else:
               cmd.extend(["--privacy", "private"])
 
@@ -208,6 +258,11 @@ jobs:
           if want_schedule and not verification.get("publishAt"):
               raise RuntimeError(f"Expected scheduled publishAt missing in verification: {verification}")
 
+          gh_output = os.environ.get("GITHUB_OUTPUT")
+          if gh_output:
+              with open(gh_output, "a", encoding="utf-8") as fh:
+                  fh.write(f"video_id={video_id}\n")
+
           sched = result.get("schedule") or {}
           summary_lines = [
               f"## YouTube Cloud Render & Upload Complete (`{slug}`)",
@@ -226,19 +281,41 @@ jobs:
                   fh.write("\n".join(summary_lines) + "\n")
           PY
 
+      - name: Mark topic done and push updated topics.json to main
+        if: success()
+        env:
+          SLUG: ${{ steps.target.outputs.slug }}
+          VIDEO_ID: ${{ steps.upload.outputs.video_id }}
+        run: |
+          python scripts/pick_next_topic.py mark-done \
+            --slug "${SLUG}" \
+            --video-id "${VIDEO_ID}" \
+            --topics-file topics.json
+          if git diff --quiet -- topics.json; then
+            echo "No changes to topics.json; skipping commit/push."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add topics.json
+          git commit -m "chore(queue): mark ${SLUG} done (${VIDEO_ID}) [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
       - name: Upload render deliverables & upload report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: render-deliverables-${{ inputs.slug }}
+          name: render-deliverables-${{ steps.target.outputs.slug || inputs.slug || 'run' }}
           if-no-files-found: ignore
           path: |
-            output/${{ inputs.slug }}_final.mp4
-            output/${{ inputs.slug }}_qa_grid.png
-            output/${{ inputs.slug }}_package.md
-            output/${{ inputs.slug }}_captions.srt
-            output/${{ inputs.slug }}_thumb_*.png
-            output/${{ inputs.slug }}_upload_result.json
+            output/${{ steps.target.outputs.slug }}_final.mp4
+            output/${{ steps.target.outputs.slug }}_qa_grid.png
+            output/${{ steps.target.outputs.slug }}_package.md
+            output/${{ steps.target.outputs.slug }}_captions.srt
+            output/${{ steps.target.outputs.slug }}_captions.ass
+            output/${{ steps.target.outputs.slug }}_thumb_*.png
+            output/${{ steps.target.outputs.slug }}_upload_result.json
 
       - name: Remove temporary credential files
         if: always()
