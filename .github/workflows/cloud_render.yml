@@ -209,6 +209,7 @@ jobs:
         run: |
           SLUG="${{ steps.target.outputs.slug }}"
           python scripts/generate_frames.py --slug "${SLUG}" --strict --timeout 25 --max-retries 2
+          python scripts/upscale_and_resize.py "projects/${SLUG}/frames" 1280 720
 
       - name: Generate Ink Explainer-style thumbnails (Cloudflare FLUX + Pillow hook text)
         env:
