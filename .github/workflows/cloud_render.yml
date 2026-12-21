@@ -132,6 +132,15 @@ jobs:
           print("Validated and wrote client_secrets.json and token.json.")
           PY
 
+      - name: Post deferred first comments on newly public videos
+        continue-on-error: true
+        run: |
+          python scripts/post_pending_comments.py \
+            --client-secrets client_secrets.json \
+            --token token.json \
+            --projects-dir projects \
+            --topics-file topics.json
+
       - name: Auto-refill topics queue & episode scripts via Gemini API
         if: ${{ github.event_name == 'schedule' || inputs.slug == '' }}
         env:
