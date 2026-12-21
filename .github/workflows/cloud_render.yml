@@ -132,6 +132,19 @@ jobs:
           print("Validated and wrote client_secrets.json and token.json.")
           PY
 
+      - name: Auto-refill topics queue & episode scripts via Gemini API
+        if: ${{ github.event_name == 'schedule' || inputs.slug == '' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python scripts/refill_queue.py \
+            --topics-file topics.json \
+            --projects-dir projects \
+            --client-secrets client_secrets.json \
+            --token token.json \
+            --min-pending 2 \
+            --count 5
+
       - name: Resolve target topic & cross-check YouTube channel for duplicates
         id: target
         env:
@@ -281,7 +294,7 @@ jobs:
                   fh.write("\n".join(summary_lines) + "\n")
           PY
 
-      - name: Mark topic done and push updated topics.json to main
+      - name: Mark topic done and push updated topics.json and new episodes to main
         if: success()
         env:
           SLUG: ${{ steps.target.outputs.slug }}
@@ -291,14 +304,14 @@ jobs:
             --slug "${SLUG}" \
             --video-id "${VIDEO_ID}" \
             --topics-file topics.json
-          if git diff --quiet -- topics.json; then
-            echo "No changes to topics.json; skipping commit/push."
+          git add topics.json projects/
+          if git diff --cached --quiet; then
+            echo "No changes to topics.json or projects/; skipping commit/push."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add topics.json
-          git commit -m "chore(queue): mark ${SLUG} done (${VIDEO_ID}) [skip ci]"
+          git commit -m "chore(queue): mark ${SLUG} done (${VIDEO_ID}) and sync refilled episodes [skip ci]"
           git pull --rebase origin main
           git push origin HEAD:main
 
