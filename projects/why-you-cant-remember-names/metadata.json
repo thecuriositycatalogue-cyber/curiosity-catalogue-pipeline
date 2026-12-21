@@ -1,0 +1,81 @@
+{
+  "slug": "why-you-cant-remember-names",
+  "channel": "The Curiosity Catalogue",
+  "title": "Why You Forget Someone's Name 3 Seconds After Hearing It",
+  "description_hook": "Why you forget someone's name 3 seconds after hearing it comes down to real memory psychology\u2014here is how to remember names without feeling awkward.\nLearn why the Baker/baker paradox, Nelson Cowan's four-chunk working memory limit, and shallow encoding erase introductions\u2014plus three simple fixes that work instantly.",
+  "chapters": [
+    {
+      "timestamp": "00:00",
+      "title": "The 3-Second Whiteboard Wipe",
+      "match": "brain wipes it cleaner"
+    },
+    {
+      "timestamp": "01:53",
+      "title": "Face-First Evolution & The Baker Paradox",
+      "match": "Start with evolution"
+    },
+    {
+      "timestamp": "04:21",
+      "title": "Cowan's 4-Seat Booth & Shallow Processing",
+      "match": "Nelson Cowan reviewed"
+    },
+    {
+      "timestamp": "07:19",
+      "title": "3 Everyday Traps & Instant Name Fixes",
+      "match": "quit the three sneaky conversation habits"
+    },
+    {
+      "timestamp": "10:46",
+      "title": "Watch Next: Why Songs Give You Goosebumps",
+      "match": "why certain songs literally give you goosebumps"
+    }
+  ],
+  "description_body": "In this episode of The Curiosity Catalogue, we cover:\n- Why your brain remembers a stranger's dog and hometown while deleting their actual name\n- Evolutionary face-first survival bias and the fusiform face area\n- Gillian Cohen's 1990 memory research linked to the famous Baker/baker paradox (arbitrary labels vs meaningful networks)\n- Nelson Cowan's 2001 working-memory limit (~4 chunks) and the next-in-line attention trap\n- Fergus Craik & Robert Lockhart's 1972 levels-of-processing framework (shallow sound vs deep meaning)\n- Three fast upgrades: the Three-Second Echo, the Baker Hook, and the Five-Second Mulligan\n\nWho this is for: anyone who has smiled warmly through a conversation desperately praying someone else says the person's name.\nWhat it assumes: zero psychology background\u2014every concept comes alive through crisp stickman storytelling.",
+  "tags": [
+    "forget someone's name",
+    "how to remember names",
+    "why i forget names fast",
+    "baker baker paradox",
+    "gillian cohen 1990",
+    "nelson cowan working memory",
+    "craik and lockhart 1972",
+    "levels of processing",
+    "fusiform face area",
+    "next in line effect",
+    "social anxiety memory",
+    "communication psychology",
+    "human behavior",
+    "stickman psychology",
+    "The Curiosity Catalogue"
+  ],
+  "target_queries": [
+    "why you forget someone's name 3 seconds",
+    "how to remember names",
+    "memory psychology"
+  ],
+  "category_id": "27",
+  "privacy": "private",
+  "language": "en-US",
+  "playlist": "Human Behavior",
+  "comment_hook": "Be honest: what is the most awkward moment you have ever survived after forgetting someone's name three seconds after shaking their hand?",
+  "ab_variants": [
+    {
+      "variant": "A",
+      "title": "Why You Forget Someone's Name 3 Seconds After Hearing It",
+      "thumbnail": "why-you-cant-remember-names_thumb_A.png",
+      "headline": "NAME DELETED"
+    },
+    {
+      "variant": "B",
+      "title": "Why Your Brain Deletes Names Instantly",
+      "thumbnail": "why-you-cant-remember-names_thumb_B.png",
+      "headline": "4-SEAT LIMIT"
+    },
+    {
+      "variant": "C",
+      "title": "The Baker Paradox: Why You Blank at Hello",
+      "thumbnail": "why-you-cant-remember-names_thumb_C.png",
+      "headline": "ZERO HOOKS"
+    }
+  ]
+}

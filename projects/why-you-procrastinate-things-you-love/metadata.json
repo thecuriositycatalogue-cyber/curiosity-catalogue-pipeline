@@ -1,0 +1,80 @@
+{
+  "slug": "why-you-procrastinate-things-you-love",
+  "channel": "The Curiosity Catalogue",
+  "title": "Why You Avoid Doing Things You Actually Enjoy",
+  "description_hook": "Why you procrastinate things you love\u2014and why you avoid doing things you actually enjoy\u2014has nothing to do with being lazy.\nExplore Timothy Pychyl and Fuschia Sirois's emotion-regulation research, Self-Determination Theory, the Stanford magic-marker study, loss aversion, and three low-stakes resets that bring joy back.",
+  "chapters": [
+    {
+      "timestamp": "00:00",
+      "title": "Why Free Saturdays Turn Into Chore Marathons",
+      "match": "organizing a drawer instead of touching"
+    },
+    {
+      "timestamp": "02:20",
+      "title": "Emotion Regulation, Autonomy & The Magic-Marker Study",
+      "match": "Fuschia Sirois and Timothy Pychyl"
+    },
+    {
+      "timestamp": "05:35",
+      "title": "The Hidden Grader & Bubble-Wrapped Dreams",
+      "match": "invisible strict grader sneaking behind"
+    },
+    {
+      "timestamp": "08:30",
+      "title": "3 Practical Resets to Start Without Pressure",
+      "match": "three simple, practical resets"
+    },
+    {
+      "timestamp": "11:00",
+      "title": "Watch Next: Why Compliments Make You Run Away",
+      "match": "getting a compliment makes you want to run away"
+    }
+  ],
+  "description_body": "In this episode of The Curiosity Catalogue, we cover:\n- Why you can crush 60-hour workweeks yet freeze before touching a beloved hobby or passion project\n- Fuschia Sirois & Timothy Pychyl's 2013 research showing procrastination is emotion regulation, not laziness\n- Edward Deci & Richard Ryan's 1985 Self-Determination Theory (intrinsic vs extrinsic pressure)\n- Mark Lepper, David Greene & Richard Nisbett's 1973 Stanford magic-marker overjustification study\n- Daniel Kahneman & Amos Tversky's 1979 loss aversion & ego protection\n- Three practical resets: the Ugly First Draft Contract, Shrink the Doorway, and Restore Autonomy\n\nWho this is for: anyone who cares deeply about a creative project, hobby, or personal dream\u2014and keeps cleaning the kitchen instead of starting it.\nWhat it assumes: zero psychology background\u2014every study is explained with plain-English stickman visuals.",
+  "tags": [
+    "why you avoid doing things you enjoy",
+    "why you procrastinate things you love",
+    "procrastination psychology",
+    "emotion regulation procrastination",
+    "timothy pychyl fuschia sirois",
+    "self determination theory",
+    "overjustification effect",
+    "magic marker experiment",
+    "loss aversion ego protection",
+    "fake lazy",
+    "hobby burnout",
+    "brain and focus",
+    "stickman psychology",
+    "The Curiosity Catalogue"
+  ],
+  "target_queries": [
+    "avoid doing things you enjoy",
+    "procrastinate things you love",
+    "why you avoid things"
+  ],
+  "category_id": "27",
+  "privacy": "private",
+  "language": "en-US",
+  "playlist": "Brain & Focus",
+  "comment_hook": "What is one hobby or passion project you genuinely love that has been sitting untouched\u2014and what tiny ugly first step are you willing to give it tonight?",
+  "ab_variants": [
+    {
+      "variant": "A",
+      "title": "Why You Avoid Doing Things You Actually Enjoy",
+      "thumbnail": "why-you-procrastinate-things-you-love_thumb_A.png",
+      "headline": "FAKE LAZY?"
+    },
+    {
+      "variant": "B",
+      "title": "Why You Procrastinate on Your Favorite Hobbies",
+      "thumbnail": "why-you-procrastinate-things-you-love_thumb_B.png",
+      "headline": "EGO SHIELD"
+    },
+    {
+      "variant": "C",
+      "title": "The Weird Reason Passion Projects Feel Heavy",
+      "thumbnail": "why-you-procrastinate-things-you-love_thumb_C.png",
+      "headline": "NOT LAZY"
+    }
+  ]
+}

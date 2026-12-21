@@ -1,0 +1,81 @@
+{
+  "title": "Why Every Year Feels Faster Than the Last",
+  "description_hook": "Why every year feels faster than the last comes down to a real memory-compression glitch\u2014here is why time speeds up as you age and how to slow down your perception of time.\nExplore Paul Janet's proportional theory, William James's holiday paradox, David Eagleman's free-fall experiment, and Adrian Bejan's visual frame-rate hypothesis\u2014plus three zero-budget resets.",
+  "chapters": [
+    {
+      "timestamp": "00:00",
+      "title": "The Two-Clock Glitch",
+      "match": "When you were nine"
+    },
+    {
+      "timestamp": "01:55",
+      "title": "Paul Janet, William James & Eagleman's Free-Fall Test",
+      "match": "French philosopher Paul Janet"
+    },
+    {
+      "timestamp": "04:18",
+      "title": "The Brain's Video Compressor",
+      "match": "smart video compression app"
+    },
+    {
+      "timestamp": "07:08",
+      "title": "3 Zero-Budget Resets to Stretch Your Year",
+      "match": "three practical, zero-budget resets"
+    },
+    {
+      "timestamp": "09:50",
+      "title": "Watch Next: The Doorway Effect",
+      "match": "why you forget why you walked into a room"
+    }
+  ],
+  "description_body": "In this episode of The Curiosity Catalogue, we break down:\n- Why a single waiting-room hour still drags while entire years vanish in hindsight\n- Paul Janet's 1877 proportional theory (20% of your life at age 5 vs. 2% at age 50)\n- William James's 1890 Principles of Psychology and the holiday paradox of routine vs. novelty\n- David Eagleman's free-fall chronostasis and oddball experiments on memory density\n- Adrian Bejan's 2019 Duke University hypothesis on slower visual neural processing\n- Three practical resets: micro-novelty, the weekly first, and the two-line evening anchor log\n\nWho this is for: anyone who blinked and suddenly wondered where the last five years went.\nWhat it assumes: zero neuroscience background\u2014every idea is explained with clean stickman visuals.",
+  "tags": [
+    "why every year feels faster",
+    "why time speeds up as you age",
+    "how to slow down time",
+    "time perception psychology",
+    "holiday paradox",
+    "william james time perception",
+    "david eagleman free fall",
+    "adrian bejan time perception",
+    "paul janet proportional theory",
+    "memory compression brain",
+    "oddball effect psychology",
+    "brain and focus",
+    "stickman psychology",
+    "why years fly by",
+    "The Curiosity Catalogue"
+  ],
+  "target_queries": [
+    "why every year feels faster",
+    "why time speeds up as you age",
+    "how to slow down perception of time"
+  ],
+  "category_id": "27",
+  "privacy": "private",
+  "language": "en-US",
+  "playlist": "Brain & Focus",
+  "comment_hook": "Which single year of your life flew by the absolute fastest\u2014and what's one tiny 'first' you want to try before this week ends so your brain actually bookmarks it?",
+  "ab_variants": [
+    {
+      "variant": "A",
+      "title": "Why Every Year Feels Faster Than the Last",
+      "thumbnail": "why-time-speeds-up-as-you-age_thumb_A.png",
+      "headline": "TIME GLITCH?"
+    },
+    {
+      "variant": "B",
+      "title": "Why Time Speeds Up After Childhood",
+      "thumbnail": "why-time-speeds-up-as-you-age_thumb_B.png",
+      "headline": "VANISHING YEARS"
+    },
+    {
+      "variant": "C",
+      "title": "The Brain Shortcut Stealing Your Years",
+      "thumbnail": "why-time-speeds-up-as-you-age_thumb_C.png",
+      "headline": "MEMORY COMPRESSED"
+    }
+  ],
+  "slug": "why-time-speeds-up-as-you-age",
+  "channel": "The Curiosity Catalogue"
+}

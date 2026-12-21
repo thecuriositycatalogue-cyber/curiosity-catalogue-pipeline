@@ -1,0 +1,81 @@
+{
+  "slug": "why-you-feel-watched-when-alone",
+  "channel": "The Curiosity Catalogue",
+  "title": "Why Your Brain Thinks Someone Is Watching You",
+  "description_hook": "Why your brain thinks someone is watching you comes down to an evolved survival alarm—explaining why you feel watched when alone in a completely quiet room.\nExplore Error Management Theory, the smoke detector principle, white sclera eye tracking, and how to stop feeling watched at night in three fast resets.",
+  "chapters": [
+    {
+      "timestamp": "00:00",
+      "title": "The Empty-Room Stare Reflex",
+      "match": "dead-quiet kitchen"
+    },
+    {
+      "timestamp": "02:15",
+      "title": "Error Management & The Smoke Detector Principle",
+      "match": "Martie Haselton and David Buss"
+    },
+    {
+      "timestamp": "05:00",
+      "title": "White Sclera, Eye Detection & Dim-Light Glitches",
+      "match": "cooperative-eye hypothesis"
+    },
+    {
+      "timestamp": "07:45",
+      "title": "3 Everyday Traps & Fast Calm-Down Resets",
+      "match": "three fast resets"
+    },
+    {
+      "timestamp": "10:15",
+      "title": "Why Your Jumpy Radar Kept Ancestors Alive",
+      "match": "slightly jumpy survival radar"
+    }
+  ],
+  "description_body": "In this episode of The Curiosity Catalogue, we cover:\n- Why an empty hallway, dark doorway, or pile of laundry suddenly triggers the sensation of eyes on your back\n- Martie Haselton & David Buss's 2000 Error Management Theory and asymmetric survival bets\n- Randolph Nesse's 2005 Smoke Detector Principle explaining why harmless false alarms beat fatal misses\n- Justin Barrett's 2000 Hyperactive Agency Detection Device (HADD)\n- How the cooperative-eye hypothesis (stark white sclera) and superior temporal sulcus make gaze impossible to ignore\n- Three fast resets to quiet the alarm at night without spiraling into re-checking loops\n\nWho this is for: anyone who has turned around fast in an empty house, stared at a jacket silhouette in the dark, or felt a sudden chill on the back of their neck.\nWhat it assumes: zero psychology background—every concept is broken down clearly with flat 2D stickman comics.",
+  "tags": [
+    "why you feel watched when alone",
+    "why your brain thinks someone is watching you",
+    "how to stop feeling watched",
+    "smoke detector principle",
+    "error management theory",
+    "hyperactive agency detection",
+    "feeling of being stared at",
+    "cooperative eye hypothesis",
+    "superior temporal sulcus",
+    "randolph nesse 2005",
+    "haselton and buss 2000",
+    "justin barrett hadd",
+    "evolutionary psychology",
+    "stickman psychology",
+    "The Curiosity Catalogue"
+  ],
+  "target_queries": [
+    "why you feel watched when alone",
+    "why your brain thinks someone is watching you",
+    "how to stop feeling watched"
+  ],
+  "category_id": "27",
+  "privacy": "private",
+  "language": "en-US",
+  "playlist": "Evolutionary Psychology",
+  "comment_hook": "Tell me your funniest false-alarm moment: what totally harmless object in a dark room convinced your brain it was a mysterious person staring straight at you?",
+  "ab_variants": [
+    {
+      "variant": "A",
+      "title": "Why Your Brain Thinks Someone Is Watching You",
+      "thumbnail": "why-you-feel-watched-when-alone_thumb_A.png",
+      "headline": "BEING WATCHED?"
+    },
+    {
+      "variant": "B",
+      "title": "Why You Feel Eyes on You When Alone",
+      "thumbnail": "why-you-feel-watched-when-alone_thumb_B.png",
+      "headline": "FALSE ALARM"
+    },
+    {
+      "variant": "C",
+      "title": "Why Empty Rooms Feel Crowded at Night",
+      "thumbnail": "why-you-feel-watched-when-alone_thumb_C.png",
+      "headline": "ALONE... RIGHT?"
+    }
+  ]
+}

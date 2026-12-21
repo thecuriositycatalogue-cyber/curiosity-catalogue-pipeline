@@ -1,0 +1,81 @@
+{
+  "slug": "why-you-cringe-at-old-memories",
+  "channel": "The Curiosity Catalogue",
+  "title": "Why You Suddenly Cringe at 5-Year-Old Memories",
+  "description_hook": "Why you suddenly cringe at 5-year-old memories comes down to a real brain glitch\u2014here is why embarrassing memories come back at night and how to stop cringing at your past self.\nDiscover the spotlight effect, Bluma Zeigarnik's open-loop memory rule, memory reconsolidation, and Kristin Neff's self-compassion reset that turns the volume down fast.",
+  "chapters": [
+    {
+      "timestamp": "00:00",
+      "title": "The 2:14 AM Cringe Replay",
+      "match": "It is 2:14 AM, your room is pitch black"
+    },
+    {
+      "timestamp": "01:50",
+      "title": "The Spotlight Effect & Open Memory Loops",
+      "match": "Cornell researchers Thomas Gilovich"
+    },
+    {
+      "timestamp": "04:55",
+      "title": "Why Your Amygdala Re-Tags Old Blunders",
+      "match": "emotional memory reconsolidation"
+    },
+    {
+      "timestamp": "07:20",
+      "title": "3 Everyday Traps & 3 Fast Resets",
+      "match": "Psychologist Kristin Neff at the University of Texas"
+    },
+    {
+      "timestamp": "10:20",
+      "title": "Watch Next: Why Waiting Hurts More Than Bad News",
+      "match": "waiting for bad news can hurt even more"
+    }
+  ],
+  "description_body": "In this episode of The Curiosity Catalogue, we unpack:\n- Thomas Gilovich, Victoria Medvec & Kenneth Savitsky's 2000 Cornell Spotlight Effect study (~23% noticed vs ~50% guessed)\n- Bluma Zeigarnik's 1927 cafe observation and why unresolved social moments stay open like browser tabs\n- Evolutionary ostracism fear and why small-tribe reputation once meant survival\n- Emotional memory reconsolidation and the hippocampus-amygdala threat-tagging loop\n- Kristin Neff's self-compassion research at UT Austin vs. harsh inner criticism\n- Three 30-second resets to stop feeding old cringe replays at 2 AM\n\nWho this is for: anyone whose brain randomly pulls up awkward waves, jokes, or slips from years ago right when the lights go out.\nWhat it assumes: zero psychology background\u2014every concept is explained visually with minimalist 2D stickman comics.",
+  "tags": [
+    "why you cringe at old memories",
+    "why embarrassing memories come back",
+    "stop cringing at past self",
+    "spotlight effect psychology",
+    "zeigarnik effect memory",
+    "memory reconsolidation",
+    "kristin neff self compassion",
+    "2am thoughts psychology",
+    "overthinking at night",
+    "amygdala social anxiety",
+    "how to let go of embarrassment",
+    "why do i cringe at myself",
+    "psychology explainer",
+    "stickman psychology",
+    "The Curiosity Catalogue"
+  ],
+  "target_queries": [
+    "why you cringe at old memories",
+    "embarrassing memories come back at night",
+    "stop cringing at your past self"
+  ],
+  "category_id": "27",
+  "privacy": "private",
+  "language": "en-US",
+  "playlist": "Brain & Focus",
+  "comment_hook": "Be honest\u2014what is the most harmless, ridiculous old memory your brain still refuses to delete at 2 AM? Drop it below so we can all laugh in relief together.",
+  "ab_variants": [
+    {
+      "variant": "A",
+      "title": "Why You Suddenly Cringe at 5-Year-Old Memories",
+      "thumbnail": "why-you-cringe-at-old-memories_thumb_A.png",
+      "headline": "WHY CRINGE?"
+    },
+    {
+      "variant": "B",
+      "title": "Why Your Brain Replays Old Awkward Moments",
+      "thumbnail": "why-you-cringe-at-old-memories_thumb_B.png",
+      "headline": "2 AM REPLAY"
+    },
+    {
+      "variant": "C",
+      "title": "The Real Reason Old Memories Still Hurt",
+      "thumbnail": "why-you-cringe-at-old-memories_thumb_C.png",
+      "headline": "OPEN LOOP"
+    }
+  ]
+}

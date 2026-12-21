@@ -1,0 +1,80 @@
+{
+  "slug": "why-compliments-feel-so-awkward",
+  "channel": "The Curiosity Catalogue",
+  "title": "Why Getting a Compliment Makes You Want to Run Away",
+  "description_hook": "Why compliments feel awkward\u2014and how to accept a compliment without deflecting\u2014comes down to three hidden defense alarms wired into your identity.\nDiscover Leon Festinger's cognitive dissonance, William Swann's Self-Verification Theory, Cornell research on the compliment gap, and three calm resets that turn praise panic into real warmth.",
+  "chapters": [
+    {
+      "timestamp": "00:00",
+      "title": "Why Praise Triggers a Fire Alarm",
+      "match": "reacts like somebody pulled a fire alarm"
+    },
+    {
+      "timestamp": "02:20",
+      "title": "Festinger, Swann & The Cornell Compliment Gap",
+      "match": "Leon Festinger introduced cognitive dissonance"
+    },
+    {
+      "timestamp": "05:30",
+      "title": "The Inner Bouncer & Hot Potato Praise",
+      "match": "overly strict identity bouncer"
+    },
+    {
+      "timestamp": "08:25",
+      "title": "3 Practical Resets to Accept Praise Calmly",
+      "match": "three tiny, practical resets"
+    },
+    {
+      "timestamp": "10:55",
+      "title": "Watch Next: Why You Avoid Things You Love",
+      "match": "procrastinate on things you actually enjoy"
+    }
+  ],
+  "description_body": "In this episode of The Curiosity Catalogue, we cover:\n- Why genuine praise triggers sudden deflection, shrinking, and awkward counter-compliments\n- Leon Festinger's 1957 cognitive dissonance theory and your internal impostor script\n- William Swann's 1983 Self-Verification Theory (UT Austin): why consistent feedback feels safer than flattering surprises\n- Vanessa Bohns & Xuan Zhao's 2019 Cornell research (PSPB) on why givers underestimate how good compliments feel and overestimate awkwardness\n- Evolutionary status and coalition risks in small foraging groups\n- Three calm, practical resets: the Two-Word Stop, the Specificity Mirror, and the Delayed Warm Return\n\nWho this is for: anyone who blurts out \"oh, this old thing?\" or gives away all the credit the second someone tries to say something kind.\nWhat it assumes: zero psychology background\u2014every study is unpacked with plain-English stickman visuals.",
+  "tags": [
+    "why compliments feel awkward",
+    "how to accept a compliment",
+    "why getting a compliment makes you run away",
+    "self verification theory",
+    "william swann 1983",
+    "cognitive dissonance compliments",
+    "cornell compliment study",
+    "impostor syndrome praise",
+    "social awkwardness psychology",
+    "why do i deflect compliments",
+    "evolutionary psychology status",
+    "human behavior",
+    "stickman psychology",
+    "The Curiosity Catalogue"
+  ],
+  "target_queries": [
+    "getting a compliment",
+    "why compliments feel awkward",
+    "how to accept a compliment"
+  ],
+  "category_id": "27",
+  "privacy": "private",
+  "language": "en-US",
+  "playlist": "Human Behavior",
+  "comment_hook": "Be honest: what is the weirdest automatic deflection you always blurt out whenever somebody gives you a compliment? Drop your go-to line below!",
+  "ab_variants": [
+    {
+      "variant": "A",
+      "title": "Why Getting a Compliment Makes You Want to Run Away",
+      "thumbnail": "why-compliments-feel-so-awkward_thumb_A.png",
+      "headline": "PRAISE PANIC"
+    },
+    {
+      "variant": "B",
+      "title": "Why Your Brain Rejects Good Compliments",
+      "thumbnail": "why-compliments-feel-so-awkward_thumb_B.png",
+      "headline": "NOT ON LIST"
+    },
+    {
+      "variant": "C",
+      "title": "The Weird Psychology Behind Deflecting Praise",
+      "thumbnail": "why-compliments-feel-so-awkward_thumb_C.png",
+      "headline": "HOT POTATO"
+    }
+  ]
+}

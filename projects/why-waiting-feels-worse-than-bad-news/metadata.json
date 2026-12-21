@@ -1,0 +1,81 @@
+{
+  "slug": "why-waiting-feels-worse-than-bad-news",
+  "channel": "The Curiosity Catalogue",
+  "title": "Why Waiting for Bad News Hurts More Than Getting It",
+  "description_hook": "Why waiting for bad news hurts more than getting it comes down to real dread and uncertainty psychology\u2014here is why waiting causes anxiety and why 50 percent uncertainty feels worse than bad news.\nDiscover Gregory Berns's Emory electric shock study, Archy de Berker's UCL cortisol experiment, and three practical resets to quiet your brain's worst-case prediction engine.",
+  "chapters": [
+    {
+      "timestamp": "00:00",
+      "title": "The Four-Word Message Panic",
+      "match": "Got a quick minute?"
+    },
+    {
+      "timestamp": "01:40",
+      "title": "Berns's Shock Study & UCL's 50% Uncertainty Spike",
+      "match": "neuroscientist Gregory Berns decided"
+    },
+    {
+      "timestamp": "04:25",
+      "title": "The 5 Anxiety Switches of Waiting",
+      "match": "Dan Grupe and Jack Nitschke mapped out"
+    },
+    {
+      "timestamp": "07:35",
+      "title": "3 Everyday Traps & 3 Fast Resets",
+      "match": "shrink the window of uncertainty"
+    },
+    {
+      "timestamp": "10:45",
+      "title": "Watch Next: Why You Cringe at 5-Year-Old Memories",
+      "match": "suddenly cringe at five-year-old memories"
+    }
+  ],
+  "description_body": "In this episode of The Curiosity Catalogue, we unpack:\n- Gregory Berns et al. (2006, Emory University, Science): why participants chose a stronger shock NOW over waiting 27 seconds\n- Archy de Berker et al. (2016, UCL, Nature Communications): why 50% uncertainty spiked cortisol & stress higher than 100% certain shock\n- Dan Grupe & Jack Nitschke (2013, UW-Madison): the Uncertainty and Anticipation Model of Anxiety (UAMA)\n- Evolutionary tall-grass vigilance and why your brain burns energy simulating worst-case branches\n- Three practical resets to calm suspense loops without refreshing your inbox 40 times\n\nWho this is for: anyone spiraling while waiting on a text reply, lab result, job decision, or 'we need to talk' message.\nWhat it assumes: zero neuroscience background\u2014every study is explained visually with minimalist 2D stickman comics.",
+  "tags": [
+    "why waiting hurts more",
+    "waiting for bad news anxiety",
+    "uncertainty anxiety psychology",
+    "gregory berns dread study",
+    "electric shock wait study",
+    "ucl uncertainty cortisol study",
+    "grupe and nitschke 2013",
+    "fear of the unknown",
+    "evolutionary psychology",
+    "how to stop catastrophizing",
+    "overthinking while waiting",
+    "anticipation anxiety",
+    "psychology explainer",
+    "stickman psychology",
+    "The Curiosity Catalogue"
+  ],
+  "target_queries": [
+    "why waiting for bad news hurts more",
+    "why waiting causes anxiety",
+    "uncertainty feels worse than bad news"
+  ],
+  "category_id": "27",
+  "privacy": "private",
+  "language": "en-US",
+  "playlist": "Evolutionary Psychology",
+  "comment_hook": "Which wait tests your nerves the hardest\u2014a 'we need to talk' text, a doctor's call, or waiting for test scores? Drop your answer below.",
+  "ab_variants": [
+    {
+      "variant": "A",
+      "title": "Why Waiting for Bad News Hurts More Than Getting It",
+      "thumbnail": "why-waiting-feels-worse-than-bad-news_thumb_A.png",
+      "headline": "WAIT = PAIN?"
+    },
+    {
+      "variant": "B",
+      "title": "Why Your Brain Prefers Bad News to Waiting",
+      "thumbnail": "why-waiting-feels-worse-than-bad-news_thumb_B.png",
+      "headline": "50% STRESS"
+    },
+    {
+      "variant": "C",
+      "title": "Why Suspense Hurts More Than Bad News",
+      "thumbnail": "why-waiting-feels-worse-than-bad-news_thumb_C.png",
+      "headline": "END THE WAIT"
+    }
+  ]
+}

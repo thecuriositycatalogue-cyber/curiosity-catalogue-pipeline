@@ -1,0 +1,81 @@
+{
+  "title": "Why Your Own Voice Sounds So Weird on Audio",
+  "description_hook": "Why your own voice sounds so weird on audio comes down to skull acoustics and familiarity bias\u2014here is why you hate the sound of your voice and how bone conduction vs air conduction changes what you hear.\nExplore Georg von B\u00e9k\u00e9sy's cochlear vibration mechanics, Robert Zajonc's Mere Exposure Effect, Philip Holzman & Clyde Rousey's voice confrontation study, and three simple resets to stop cringing.",
+  "chapters": [
+    {
+      "timestamp": "00:00",
+      "title": "The Voice Memo Cringe",
+      "match": "accidentally hitting play on a voice memo"
+    },
+    {
+      "timestamp": "02:25",
+      "title": "Bone Conduction, Zajonc & Voice Confrontation",
+      "match": "Georg von"
+    },
+    {
+      "timestamp": "04:34",
+      "title": "The 3-Layer Alarm Behind the Cringe",
+      "match": "rapid three-layer alarm system"
+    },
+    {
+      "timestamp": "07:30",
+      "title": "3 Science-Backed Resets to Own Your Voice",
+      "match": "three quick, science-backed resets"
+    },
+    {
+      "timestamp": "10:16",
+      "title": "Watch Next: Why You Sound Smarter in Your Head",
+      "match": "why you sound smarter in your head"
+    }
+  ],
+  "description_body": "In this episode of The Curiosity Catalogue, we unpack:\n- Why your voice travels through two highways (air conduction and bone conduction) at once\n- Georg von B\u00e9k\u00e9sy's cochlear mechanics and why your skull works like a warm bass booster\n- Robert Zajonc's 1968 Mere Exposure Effect (and why you also prefer mirror-flipped photos)\n- Philip Holzman & Clyde Rousey's 1966 voice confrontation study on hidden emotional cues\n- Evolutionary vocal signaling: why pitch and prosody feel tied to social safety\n- Three practical fixes: the 5-day micro-dose, the friend-swap listen, and the hands-around-the-ears test\n\nWho this is for: anyone who instantly deletes voice notes, dodges cameras, or winces every time a recording plays back.\nWhat it assumes: zero acoustics or psychology background\u2014every concept is illustrated with plain-English stickman visuals.",
+  "tags": [
+    "why your own voice sounds weird",
+    "why do i hate my voice",
+    "bone conduction vs air conduction",
+    "voice confrontation psychology",
+    "mere exposure effect",
+    "robert zajonc 1968",
+    "georg von bekesy",
+    "holzman and rousey",
+    "why my recorded voice sounds weird",
+    "human behavior psychology",
+    "vocal signaling evolution",
+    "how to like your own voice",
+    "psychology of voice recordings",
+    "stickman psychology",
+    "The Curiosity Catalogue"
+  ],
+  "target_queries": [
+    "why your own voice sounds weird",
+    "why you hate the sound of your voice",
+    "bone conduction vs air conduction"
+  ],
+  "category_id": "27",
+  "privacy": "private",
+  "language": "en-US",
+  "playlist": "Human Behavior",
+  "comment_hook": "Be honest: do you immediately delete your own voice notes before anyone hears them? And what surprised you most about how your skull filters your real voice?",
+  "ab_variants": [
+    {
+      "variant": "A",
+      "title": "Why Your Own Voice Sounds So Weird on Audio",
+      "thumbnail": "why-you-hate-the-sound-of-your-voice_thumb_A.png",
+      "headline": "NOT MY VOICE"
+    },
+    {
+      "variant": "B",
+      "title": "Why You Cringe at Your Own Recorded Voice",
+      "thumbnail": "why-you-hate-the-sound-of-your-voice_thumb_B.png",
+      "headline": "SKULL BASS"
+    },
+    {
+      "variant": "C",
+      "title": "The Acoustic Trick Behind Voice Cringe",
+      "thumbnail": "why-you-hate-the-sound-of-your-voice_thumb_C.png",
+      "headline": "VOICE CLASH"
+    }
+  ],
+  "slug": "why-you-hate-the-sound-of-your-voice",
+  "channel": "The Curiosity Catalogue"
+}

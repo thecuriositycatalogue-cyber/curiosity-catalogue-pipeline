@@ -1,0 +1,81 @@
+{
+  "slug": "why-yawning-is-contagious",
+  "channel": "The Curiosity Catalogue",
+  "title": "Why Watching Someone Yawn Makes You Yawn Too",
+  "description_hook": "Why watching someone yawn makes you yawn too comes down to a contagious yawning brain loop—and why yawning is contagious has less to do with boredom than empathy.\nHere is the real science of contagious yawning, mirror neurons, brain cooling, and three quick ways to stop catching yawns in awkward meetings.",
+  "chapters": [
+    {
+      "timestamp": "00:00",
+      "title": "The Chain-Reaction Yawn",
+      "match": "barely opened your laptop"
+    },
+    {
+      "timestamp": "02:15",
+      "title": "Empathy, Eye Gaze & Brain Cooling Studies",
+      "match": "Ivan Norscia and Elisabetta Palagi"
+    },
+    {
+      "timestamp": "05:05",
+      "title": "Mirror Neurons & The Radiator Effect",
+      "match": "Giacomo Rizzolatti and Laila Craighero"
+    },
+    {
+      "timestamp": "07:45",
+      "title": "3 Everyday Traps & Quick Resets",
+      "match": "three quick resets"
+    },
+    {
+      "timestamp": "10:10",
+      "title": "What a Caught Yawn Really Means",
+      "match": "quiet proof of social wiring"
+    }
+  ],
+  "description_body": "In this episode of The Curiosity Catalogue, we cover:\n- Why even reading, hearing, or glancing at a yawn can hijack your jaw in under a second\n- Ivan Norscia & Elisabetta Palagi's 2011 University of Pisa study showing contagious yawning tracks emotional closeness\n- Atsushi Senju et al.'s 2007 eye-gaze research linking social cues to caught yawns\n- Andrew Gallup's thermoregulatory brain-cooling hypothesis and group vigilance synchronization\n- Giacomo Rizzolatti & Laila Craighero's 2004 review of mirror neurons and motor resonance\n- Three practical resets to keep from chain-yawning in meetings, interviews, or serious conversations\n\nWho this is for: anyone who has fought back a huge yawn during a dead-serious meeting and wondered why their brain turned into a copycat.\nWhat it assumes: zero neuroscience background—every mechanism is shown in plain English with flat 2D stickman comics.",
+  "tags": [
+    "why is yawning contagious",
+    "why watching someone yawn makes you yawn",
+    "science of contagious yawning",
+    "contagious yawning psychology",
+    "mirror neurons yawning",
+    "yawning brain cooling",
+    "andrew gallup yawning",
+    "norscia palagi 2011",
+    "atsushi senju yawning",
+    "empathy and yawning",
+    "why do we yawn",
+    "how to stop yawning",
+    "evolutionary psychology",
+    "stickman psychology",
+    "The Curiosity Catalogue"
+  ],
+  "target_queries": [
+    "why is yawning contagious",
+    "why watching someone yawn makes you yawn",
+    "science of contagious yawning"
+  ],
+  "category_id": "27",
+  "privacy": "private",
+  "language": "en-US",
+  "playlist": "Evolutionary Psychology",
+  "comment_hook": "Honest question: did you yawn at least once while watching this video—and if you did, who in your life always sets off the biggest chain reaction?",
+  "ab_variants": [
+    {
+      "variant": "A",
+      "title": "Why Watching Someone Yawn Makes You Yawn Too",
+      "thumbnail": "why-yawning-is-contagious_thumb_A.png",
+      "headline": "BRAIN COPYCAT"
+    },
+    {
+      "variant": "B",
+      "title": "Why 1 Yawn Hijacks an Entire Room",
+      "thumbnail": "why-yawning-is-contagious_thumb_B.png",
+      "headline": "YAWN VIRUS"
+    },
+    {
+      "variant": "C",
+      "title": "Why Even Reading About Yawning Works",
+      "thumbnail": "why-yawning-is-contagious_thumb_C.png",
+      "headline": "DON'T YAWN"
+    }
+  ]
+}

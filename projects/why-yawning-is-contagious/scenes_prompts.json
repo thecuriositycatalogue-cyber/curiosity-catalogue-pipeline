@@ -1,0 +1,911 @@
+{
+  "style_lock": "2D hand-drawn explainer comic illustration, clean thick black ink outlines, flat solid colors, expressive round-head stickman character with simple facial features, bright pure white #FFFFFF background or simple flat pastel room/landscape background, minimalist educational YouTube animation style, crisp vector-like look, 16:9 widescreen composition, no text gibberish, no shadows, no gradients",
+  "light_background": "bright pure white #FFFFFF background or simple flat pastel room/landscape background",
+  "dark_background": "clean flat #152238 night background",
+  "seed": 20261201,
+  "scenes": [
+    {
+      "scene_id": 1,
+      "beat_id": 1,
+      "filename": "scene_01.png",
+      "bg": "light",
+      "prompt": "Two round-head stickmen sit across a flat pastel teal conference table with open gray laptops while the left stickman leans back stretching arms wide in a giant yawn, bold ink lines, flat bright colors"
+    },
+    {
+      "scene_id": 2,
+      "beat_id": 2,
+      "filename": "scene_02.png",
+      "bg": "light",
+      "prompt": "Close-up of the right round-head stickman with wide panicked dot eyes and hands clapping gently around its own involuntarily stretching jaw, tiny coral motion arcs radiating around the face"
+    },
+    {
+      "scene_id": 3,
+      "beat_id": 3,
+      "filename": "scene_03.png",
+      "bg": "light",
+      "prompt": "Overhead flat comic metaphor of yellow wooden domino tiles toppling in a smooth curving wave toward a tiny stickman waiting at the end, bold black outlines on pure white backdrop"
+    },
+    {
+      "scene_id": 4,
+      "beat_id": 4,
+      "filename": "scene_04.png",
+      "bg": "light",
+      "prompt": "Round-head stickman scratching its head beside a giant bright green fully charged vertical battery icon on a clean pure white wall, simple bold outlines"
+    },
+    {
+      "scene_id": 5,
+      "beat_id": 5,
+      "filename": "scene_05.png",
+      "bg": "light",
+      "prompt": "Split comic panel showing a cheerful wide-awake stickman with sparkling yellow stars on the left and the same stickman mid-yawn with tiny blue tear droplets on the right"
+    },
+    {
+      "scene_id": 6,
+      "beat_id": 6,
+      "filename": "scene_06.png",
+      "bg": "light",
+      "prompt": "Four minimalist round-head stickmen lined up on colorful pastel office chairs passing a glowing golden relay baton down the line while each mouth opens in sequence"
+    },
+    {
+      "scene_id": 7,
+      "beat_id": 7,
+      "filename": "scene_07.png",
+      "bg": "light",
+      "prompt": "Stickman pointing a wooden stick at a giant rising cobalt-blue wavy ribbon sweeping across a clean easel board showing four connected peaks, flat vector shapes, zero markings"
+    },
+    {
+      "scene_id": 8,
+      "beat_id": 8,
+      "filename": "scene_08.png",
+      "bg": "light",
+      "prompt": "Giant floating turquoise smartphone tilted toward a tiny stunned stickman whose jaw pops open just from staring at a cartoon stickman silhouette yawning on the bright glass screen"
+    },
+    {
+      "scene_id": 9,
+      "beat_id": 9,
+      "filename": "scene_09.png",
+      "bg": "light",
+      "prompt": "Round-head stickman squinting sideways with raised arched eyebrows as a small coral lightning zigzag jumps from a distant tablet straight toward its temple"
+    },
+    {
+      "scene_id": 10,
+      "beat_id": 10,
+      "filename": "scene_10.png",
+      "bg": "light",
+      "prompt": "Stickman wearing chunky mint-green over-ear headphones sitting on a flat tan sofa as chunky black sound ripples bounce straight from the earcups into its wide-open mouth"
+    },
+    {
+      "scene_id": 11,
+      "beat_id": 11,
+      "filename": "scene_11.png",
+      "bg": "light",
+      "prompt": "Side view of a round-head stickman gazing down at an open mustard-yellow hardcover book while a wispy cloud bubble above its head shows a tiny yawning face"
+    },
+    {
+      "scene_id": 12,
+      "beat_id": 12,
+      "filename": "scene_12.png",
+      "bg": "dark",
+      "prompt": "Stickman in the dark flat night room clamping both hands tight over its own mouth in comical alarm, tiny white sweat drops popping off the sides of its round head"
+    },
+    {
+      "scene_id": 13,
+      "beat_id": 13,
+      "filename": "scene_13.png",
+      "bg": "dark",
+      "prompt": "Simple flat diagram of a smiling pink cartoon brain flipping a bright amber toggle switch on its side while the stickman below helplessly stretches both arms upward"
+    },
+    {
+      "scene_id": 14,
+      "beat_id": 14,
+      "filename": "scene_14.png",
+      "bg": "dark",
+      "prompt": "Pink cartoon brain hovering above a stickman gently tugging a neat coral ribbon tied beneath the stickman's chin against the deep flat midnight background"
+    },
+    {
+      "scene_id": 15,
+      "beat_id": 15,
+      "filename": "scene_15.png",
+      "bg": "dark",
+      "prompt": "Round-head stickman holding a tiny yellow satellite dish above its head catching a glowing teal floating wave drifting across the flat dark sky"
+    },
+    {
+      "scene_id": 16,
+      "beat_id": 16,
+      "filename": "scene_16.png",
+      "bg": "light",
+      "prompt": "Stickman slumped over a beige desk next to a giant round analog wall clock and a crossed-out flat red circle icon hovering above a drooping coffee mug"
+    },
+    {
+      "scene_id": 17,
+      "beat_id": 17,
+      "filename": "scene_17.png",
+      "bg": "light",
+      "prompt": "Two floating pale blue gas bubbles inside a dashed coral ring being pushed aside by a cheerful stickman waving a small yellow broom"
+    },
+    {
+      "scene_id": 18,
+      "beat_id": 18,
+      "filename": "scene_18.png",
+      "bg": "light",
+      "prompt": "Flat cartoon glass sphere shattering cleanly into bright pastel shards as a confident stickman points toward a gleaming emerald door opening behind it"
+    },
+    {
+      "scene_id": 19,
+      "beat_id": 19,
+      "filename": "scene_19.png",
+      "bg": "light",
+      "prompt": "Close-up of a curious round-head stickman squinting playfully through a giant oversized brass magnifying glass with a crisp sky-blue lens"
+    },
+    {
+      "scene_id": 20,
+      "beat_id": 20,
+      "filename": "scene_20.png",
+      "bg": "dark",
+      "prompt": "Two interlocking chunky flat gears—one warm coral and one bright ice-blue—spinning together above a stickman explaining on the flat dark navy canvas"
+    },
+    {
+      "scene_id": 21,
+      "beat_id": 21,
+      "filename": "scene_21.png",
+      "bg": "dark",
+      "prompt": "Two stickmen standing on opposite pastel islands linked by a glowing arched teal bridge carrying little pulsing heart and snowflake icons across the night backdrop"
+    },
+    {
+      "scene_id": 22,
+      "beat_id": 22,
+      "filename": "scene_22.png",
+      "bg": "light",
+      "prompt": "Stickman shining a neat yellow cone beam onto a floating minimalist round face outline while a tiny coral spark lights up behind its own eye"
+    },
+    {
+      "scene_id": 23,
+      "beat_id": 23,
+      "filename": "scene_23.png",
+      "bg": "light",
+      "prompt": "Large flat vintage thermostat dial with a cooling cyan arc next to a cheerful pink brain being gently fanned by miniature spinning propeller blades"
+    },
+    {
+      "scene_id": 24,
+      "beat_id": 24,
+      "filename": "scene_24.png",
+      "bg": "light",
+      "prompt": "Four neatly stacked pastel research folders—mint, mustard, coral, and sky blue—floating vertically beside a smiling stickman gesturing with open palms"
+    },
+    {
+      "scene_id": 25,
+      "beat_id": 25,
+      "filename": "scene_25.png",
+      "bg": "light",
+      "prompt": "Two stickman friends sitting side by side on a cream park bench sharing a goofy amused grin with simple curving ink smile lines"
+    },
+    {
+      "scene_id": 26,
+      "beat_id": 26,
+      "filename": "scene_26.png",
+      "bg": "light",
+      "prompt": "Two tiny researcher stickmen wearing crisp white lab coats carrying wooden clipboards and binoculars stepping out beneath a sunny flat pastel archway"
+    },
+    {
+      "scene_id": 27,
+      "beat_id": 27,
+      "filename": "scene_27.png",
+      "bg": "light",
+      "prompt": "Flat wall calendar with colorful orange and teal square days flipping past in a tidy breeze while a stickman marks checkmarks with a chunky pencil"
+    },
+    {
+      "scene_id": 28,
+      "beat_id": 28,
+      "filename": "scene_28.png",
+      "bg": "light",
+      "prompt": "Cross-section of a flat pastel commuter train car with minimalist round-head stickmen sitting on benches while one observer in the corner discreetly takes notes"
+    },
+    {
+      "scene_id": 29,
+      "beat_id": 29,
+      "filename": "scene_29.png",
+      "bg": "light",
+      "prompt": "Split comic comparison showing a stiff metallic scanner box with a red slash bar on the left and a cozy warm dinner table with laughing stickmen on the right"
+    },
+    {
+      "scene_id": 30,
+      "beat_id": 30,
+      "filename": "scene_30.png",
+      "bg": "light",
+      "prompt": "Four colorful flat sorting buckets lined up beneath hovering geometric tokens—a tiny clock, a globe, a desk chair, and a heart icon"
+    },
+    {
+      "scene_id": 31,
+      "beat_id": 31,
+      "filename": "scene_31.png",
+      "bg": "light",
+      "prompt": "Curious stickman tapping its chin beneath three wobbling floating puzzle pieces colored coral, yellow, and teal against a clean tan stage"
+    },
+    {
+      "scene_id": 32,
+      "beat_id": 32,
+      "filename": "scene_32.png",
+      "bg": "dark",
+      "prompt": "Four flat ascending horizontal bars climbing smoothly from short pale gray at the bottom to a tall glowing golden coral bar at the top on a dark flat canvas"
+    },
+    {
+      "scene_id": 33,
+      "beat_id": 33,
+      "filename": "scene_33.png",
+      "bg": "dark",
+      "prompt": "Two stickman figures connected by a thick glowing warm-amber heart ribbon pulsing softly across the crisp flat midnight background"
+    },
+    {
+      "scene_id": 34,
+      "beat_id": 34,
+      "filename": "scene_34.png",
+      "bg": "light",
+      "prompt": "Concentric flat pastel rings radiating outward around a stickman—warm coral ring with family stickmen, amber ring with friends, blue ring with coworkers, pale edge with a distant stranger"
+    },
+    {
+      "scene_id": 35,
+      "beat_id": 35,
+      "filename": "scene_35.png",
+      "bg": "light",
+      "prompt": "Stickman comparing a tiny speedy coral stopwatch beside two hugging stickmen against a sluggish turtle silhouette next to two strangers standing far apart"
+    },
+    {
+      "scene_id": 36,
+      "beat_id": 36,
+      "filename": "scene_36.png",
+      "bg": "light",
+      "prompt": "Oversized playful curved gauge dial painted from cool blue to glowing warm coral with the needle swinging happily to the bright right edge beside a smiling stickman"
+    },
+    {
+      "scene_id": 37,
+      "beat_id": 37,
+      "filename": "scene_37.png",
+      "bg": "light",
+      "prompt": "Two stickmen balancing tight golden wires linking their smiling heads while a stranger's faint dashed thread drifts loosely in the distance"
+    },
+    {
+      "scene_id": 38,
+      "beat_id": 38,
+      "filename": "scene_38.png",
+      "bg": "light",
+      "prompt": "Researcher stickman pointing to a clean easel displaying a minimalist stickman face with two bright sky-blue sightlines beaming directly out from the eyes"
+    },
+    {
+      "scene_id": 39,
+      "beat_id": 39,
+      "filename": "scene_39.png",
+      "bg": "light",
+      "prompt": "Ultra-clean close-up of two simple black dot eyes surrounded by crisp white sclera locked forward as golden concentric target rings bloom gently around them"
+    },
+    {
+      "scene_id": 40,
+      "beat_id": 40,
+      "filename": "scene_40.png",
+      "bg": "light",
+      "prompt": "Flat coral television frame showing a yawning silhouette beside a cheerful stickman giving a simple thumbs-up gesture next to a bright green checkmark icon"
+    },
+    {
+      "scene_id": 41,
+      "beat_id": 41,
+      "filename": "scene_41.png",
+      "bg": "light",
+      "prompt": "Two thick side-by-side rounded bar icons—a tall steady mint-green bar next to a shorter cobalt-blue bar—displayed on a clean light easel board"
+    },
+    {
+      "scene_id": 42,
+      "beat_id": 42,
+      "filename": "scene_42.png",
+      "bg": "light",
+      "prompt": "Playful stickman aiming a slim golden spotlight circle directly onto the upper eye area of a giant simple stickman portrait on a cream wall"
+    },
+    {
+      "scene_id": 43,
+      "beat_id": 43,
+      "filename": "scene_43.png",
+      "bg": "light",
+      "prompt": "Oversized brass key shaped like a tiny minimalist eye turning smoothly inside a clean sky-blue lock floating in front of an attentive stickman"
+    },
+    {
+      "scene_id": 44,
+      "beat_id": 44,
+      "filename": "scene_44.png",
+      "bg": "dark",
+      "prompt": "Tiny stickman leaning back while gazing up at a towering warm-yellow question silhouette standing on a flat rocky ridge under a dark calm navy sky"
+    },
+    {
+      "scene_id": 45,
+      "beat_id": 45,
+      "filename": "scene_45.png",
+      "bg": "dark",
+      "prompt": "Four tiny minimalist prehistoric stickmen wearing flat tan tunics gathered around a crackling bright orange geometric campfire under flat night stars"
+    },
+    {
+      "scene_id": 46,
+      "beat_id": 46,
+      "filename": "scene_46.png",
+      "bg": "dark",
+      "prompt": "Researcher stickman holding a clipboard beside a pink cartoon brain wrapped in neat sky-blue cooling pipes and a chunky spinning pastel propeller fan"
+    },
+    {
+      "scene_id": 47,
+      "beat_id": 47,
+      "filename": "scene_47.png",
+      "bg": "dark",
+      "prompt": "Tall minimalist flat glass thermometer dropping smoothly from glowing warm coral down to refreshing bright turquoise beside a relieved smiling stickman"
+    },
+    {
+      "scene_id": 48,
+      "beat_id": 48,
+      "filename": "scene_48.png",
+      "bg": "light",
+      "prompt": "Clean side profile of a round-head stickman stretching wide as bright cyan swirling breeze arrows enter the nose and mouth and loop up toward a cool pink brain"
+    },
+    {
+      "scene_id": 49,
+      "beat_id": 49,
+      "filename": "scene_49.png",
+      "bg": "light",
+      "prompt": "Stickman fanning itself beneath a blazing coral radiator coil on the left versus a perky cool stickman glowing with crisp mint breeze lines on the right"
+    },
+    {
+      "scene_id": 50,
+      "beat_id": 50,
+      "filename": "scene_50.png",
+      "bg": "light",
+      "prompt": "Giant flat lavender bed pillow crossed by a clean crimson slash on the left next to a bright glowing yellow spark bulb beaming over a stickman on the right"
+    },
+    {
+      "scene_id": 51,
+      "beat_id": 51,
+      "filename": "scene_51.png",
+      "bg": "light",
+      "prompt": "Happy round-head stickman blinking crisp alert eyes as gentle sky-blue mint leaves and tiny breeze curls drift past its smiling head"
+    },
+    {
+      "scene_id": 52,
+      "beat_id": 52,
+      "filename": "scene_52.png",
+      "bg": "dark",
+      "prompt": "Three minimalist stickman sentinels perched on a flat rocky ridge under a dark navy sky, all perking up with bright yellow alert sparks after the lead lookout yawns"
+    },
+    {
+      "scene_id": 53,
+      "beat_id": 53,
+      "filename": "scene_53.png",
+      "bg": "dark",
+      "prompt": "Row of four matching round teal analog wall clocks ticking in exact identical alignment above a row of attentive wide-eyed stickmen"
+    },
+    {
+      "scene_id": 54,
+      "beat_id": 54,
+      "filename": "scene_54.png",
+      "bg": "light",
+      "prompt": "Two stickmen standing three steps apart with a glowing arched magenta dotted signal leaping effortlessly through empty white space from one head to the other"
+    },
+    {
+      "scene_id": 55,
+      "beat_id": 55,
+      "filename": "scene_55.png",
+      "bg": "light",
+      "prompt": "Side-by-side close-up of two simple pink brains exchanging a tiny beaming paper airplane folded from pastel yellow paper"
+    },
+    {
+      "scene_id": 56,
+      "beat_id": 56,
+      "filename": "scene_56.png",
+      "bg": "light",
+      "prompt": "Two researcher stickmen framing a giant vibrant flat pink brain split by a shimmering vertical mirror pane reflecting bright coral nerve pathways identically"
+    },
+    {
+      "scene_id": 57,
+      "beat_id": 57,
+      "filename": "scene_57.png",
+      "bg": "light",
+      "prompt": "Clean circular loop of curved sky-blue and warm-amber arrows bouncing between an eyeball icon, a glowing brain hub, and a cheerful jaw hinge icon"
+    },
+    {
+      "scene_id": 58,
+      "beat_id": 58,
+      "filename": "scene_58.png",
+      "bg": "light",
+      "prompt": "Stickman sitting blankly with popcorn beside a flat old film camera crossed with a bright red line on the left versus an energetic echoing shadow stickman mimicking jumps on the right"
+    },
+    {
+      "scene_id": 59,
+      "beat_id": 59,
+      "filename": "scene_59.png",
+      "bg": "light",
+      "prompt": "Transparent pale-blue outline twin standing directly behind a coral-shirted stickman copying the exact same raised arm stretch inside a spotlight ring"
+    },
+    {
+      "scene_id": 60,
+      "beat_id": 60,
+      "filename": "scene_60.png",
+      "bg": "light",
+      "prompt": "Left stickman happily lifting a steaming coral ceramic mug while the watching right stickman feels a gentle glowing yellow outline arm hovering upward beside it"
+    },
+    {
+      "scene_id": 61,
+      "beat_id": 61,
+      "filename": "scene_61.png",
+      "bg": "light",
+      "prompt": "Cute cartoon pink brain wearing tiny blue running shoes warming up on a starting line inside a clean flat cream thought cloud"
+    },
+    {
+      "scene_id": 62,
+      "beat_id": 62,
+      "filename": "scene_62.png",
+      "bg": "dark",
+      "prompt": "Tiny frantic stickman intern wearing a bright mustard necktie juggling a clipboard and furiously pressing a giant green copy button inside a dark control room"
+    },
+    {
+      "scene_id": 63,
+      "beat_id": 63,
+      "filename": "scene_63.png",
+      "bg": "dark",
+      "prompt": "Chunky cartoon flat teal office copier machine ejecting flying sheets showing little curved smiling jaw shapes into the flat midnight air"
+    },
+    {
+      "scene_id": 64,
+      "beat_id": 64,
+      "filename": "scene_64.png",
+      "bg": "dark",
+      "prompt": "Calm tall stickman wearing a flat navy visor cap standing firmly behind a crisp wooden barrier holding one flat glove outward to stop a bouncing yawn wave"
+    },
+    {
+      "scene_id": 65,
+      "beat_id": 65,
+      "filename": "scene_65.png",
+      "bg": "dark",
+      "prompt": "Sturdy golden semicircular shield blocking fluttering blue paper icons on the left while keeping the stickman's mouth politely zipped shut on the right"
+    },
+    {
+      "scene_id": 66,
+      "beat_id": 66,
+      "filename": "scene_66.png",
+      "bg": "light",
+      "prompt": "Stickman peacefully watching another stickman munch a colorful layered flat sandwich on a park bench with a neat green lock badge floating calmly over its own mouth"
+    },
+    {
+      "scene_id": 67,
+      "beat_id": 67,
+      "filename": "scene_67.png",
+      "bg": "light",
+      "prompt": "Chunky foot pressing down smoothly on a sturdy gray metal brake pedal keeping a zooming bright coral arrow comfortably stopped inside a rounded circle"
+    },
+    {
+      "scene_id": 68,
+      "beat_id": 68,
+      "filename": "scene_68.png",
+      "bg": "light",
+      "prompt": "Three glowing translucent flat circles—coral, teal, and mustard yellow—overlapping tightly in the middle where a tiny bright white star bursts outward"
+    },
+    {
+      "scene_id": 69,
+      "beat_id": 69,
+      "filename": "scene_69.png",
+      "bg": "light",
+      "prompt": "Three separate cartoon surf waves stacked vertically crashing cheerfully together into one big splash right beneath a surprised tiny stickman"
+    },
+    {
+      "scene_id": 70,
+      "beat_id": 70,
+      "filename": "scene_70.png",
+      "bg": "light",
+      "prompt": "Minimalist cartoon stereo dial cranked smoothly toward a bright coral peak by a tiny pink brain clutching a glowing heart icon"
+    },
+    {
+      "scene_id": 71,
+      "beat_id": 71,
+      "filename": "scene_71.png",
+      "bg": "light",
+      "prompt": "Two chunky pastel trays—one tidy low gray tray far away, one overflowing golden tray right beneath a grinning stickman's chin"
+    },
+    {
+      "scene_id": 72,
+      "beat_id": 72,
+      "filename": "scene_72.png",
+      "bg": "light",
+      "prompt": "Sleepy security guard stickman leaning sideways against a warm radiator coil while the glossy amber brake bar gently tilts downward"
+    },
+    {
+      "scene_id": 73,
+      "beat_id": 73,
+      "filename": "scene_73.png",
+      "bg": "light",
+      "prompt": "Playful bright coral bottle cork popping cleanly skyward with tiny bubbly aqua circles escaping past a stunned stickman's raised eyebrows"
+    },
+    {
+      "scene_id": 74,
+      "beat_id": 74,
+      "filename": "scene_74.png",
+      "bg": "dark",
+      "prompt": "Cute pastel cartoon rocket launching skyward from a stickman's wide open yawn cloud while startled little yellow stars burst neatly across the dark navy background"
+    },
+    {
+      "scene_id": 75,
+      "beat_id": 75,
+      "filename": "scene_75.png",
+      "bg": "dark",
+      "prompt": "Minimalist sleek racing stopwatch with a bright coral sweep hand jumping just one tick as a surprised stickman blinks behind it"
+    },
+    {
+      "scene_id": 76,
+      "beat_id": 76,
+      "filename": "scene_76.png",
+      "bg": "light",
+      "prompt": "Tiny stickman toddler sitting happily among bright primary-colored wooden toy blocks completely ignoring an adult stickman stretching wide in a giant yawn right beside it"
+    },
+    {
+      "scene_id": 77,
+      "beat_id": 77,
+      "filename": "scene_77.png",
+      "bg": "light",
+      "prompt": "Cute mustard-yellow miniature toy construction crane gently lifting a shiny blue connecting bridge tile onto a baby pink brain outline"
+    },
+    {
+      "scene_id": 78,
+      "beat_id": 78,
+      "filename": "scene_78.png",
+      "bg": "light",
+      "prompt": "Simple flat brown stick-style puppy sitting beside a smiling stickman owner as both tilt their heads back together in matching goofy wide yawns"
+    },
+    {
+      "scene_id": 79,
+      "beat_id": 79,
+      "filename": "scene_79.png",
+      "bg": "light",
+      "prompt": "Two cozy flat gray wolf silhouettes perched on a quiet pastel hill echoing a gentle crescent yawn toward each other beneath a pale golden sun"
+    },
+    {
+      "scene_id": 80,
+      "beat_id": 80,
+      "filename": "scene_80.png",
+      "bg": "dark",
+      "prompt": "Cozy flat teal sofa glowing softly in the night background with a stickman and a floppy-eared dog staring happily at each other across tiny floating teal sparkles"
+    },
+    {
+      "scene_id": 81,
+      "beat_id": 81,
+      "filename": "scene_81.png",
+      "bg": "dark",
+      "prompt": "Two cheerful glowing pastel hearts floating above a stickman and a sitting dog connected by playful curved white dotted sound arcs"
+    },
+    {
+      "scene_id": 82,
+      "beat_id": 82,
+      "filename": "scene_82.png",
+      "bg": "light",
+      "prompt": "Clean minimalist web of colorful flat pastel circles linking a human stickman, a puppy, and friendly groupmates with crisp connecting ink lines"
+    },
+    {
+      "scene_id": 83,
+      "beat_id": 83,
+      "filename": "scene_83.png",
+      "bg": "light",
+      "prompt": "Row of three smiling stickmen raising friendly hands beneath a warm sunlit pastel arch with tiny floating yellow confetti specks"
+    },
+    {
+      "scene_id": 84,
+      "beat_id": 84,
+      "filename": "scene_84.png",
+      "bg": "light",
+      "prompt": "Round-head stickman sitting stiffly in front of a glowing gray monitor showing four tiny staring stickman squares in a rigid grid while sweating comically"
+    },
+    {
+      "scene_id": 85,
+      "beat_id": 85,
+      "filename": "scene_85.png",
+      "bg": "light",
+      "prompt": "Close-up of a stickman forcing a rigid tight straight-line smile while its giant bulging cheeks swell behind cramped fists"
+    },
+    {
+      "scene_id": 86,
+      "beat_id": 86,
+      "filename": "scene_86.png",
+      "bg": "light",
+      "prompt": "Three bright orange flat cartoon traffic cones spaced evenly across a clean pale gray floor while a stickman tiptoes nervously between them"
+    },
+    {
+      "scene_id": 87,
+      "beat_id": 87,
+      "filename": "scene_87.png",
+      "bg": "light",
+      "prompt": "Tiny white cartoon snowball rolling down a smooth beige hill swelling rapidly into a giant comical boulder chasing a sprinting stickman"
+    },
+    {
+      "scene_id": 88,
+      "beat_id": 88,
+      "filename": "scene_88.png",
+      "bg": "light",
+      "prompt": "Worried stickman holding a tiny wilted flower beneath a dark cartoon storm cloud while across the desk a colleague happily fans a warm yellow radiator"
+    },
+    {
+      "scene_id": 89,
+      "beat_id": 89,
+      "filename": "scene_89.png",
+      "bg": "light",
+      "prompt": "Minimalist flat pastel beige office radiator puffing wavy coral heat ribbons straight into the face of an innocent blinking stickman"
+    },
+    {
+      "scene_id": 90,
+      "beat_id": 90,
+      "filename": "scene_90.png",
+      "bg": "light",
+      "prompt": "Stickman with comically giant puffed-up squirrel cheeks squeezing its own jaw shut as tiny blue air puffs pop from its ears"
+    },
+    {
+      "scene_id": 91,
+      "beat_id": 91,
+      "filename": "scene_91.png",
+      "bg": "light",
+      "prompt": "Bright red accordion spring pressed flat beneath a tiny foot snapping loudly upward into a bouncing curved arc"
+    },
+    {
+      "scene_id": 92,
+      "beat_id": 92,
+      "filename": "scene_92.png",
+      "bg": "dark",
+      "prompt": "Two bold laser-like yellow sightlines shooting straight from a tense stickman's wide eyes into a distant yawning silhouette against the dark flat navy backdrop"
+    },
+    {
+      "scene_id": 93,
+      "beat_id": 93,
+      "filename": "scene_93.png",
+      "bg": "dark",
+      "prompt": "Bright glowing coral circular arrow speeding rapidly around a blinking eye icon pushing a rising amber gauge bar into the top zone"
+    },
+    {
+      "scene_id": 94,
+      "beat_id": 94,
+      "filename": "scene_94.png",
+      "bg": "light",
+      "prompt": "Three sleek flat rounded cards—mint green, sky blue, and bright gold—floating symmetrically beside an upbeat smiling stickman"
+    },
+    {
+      "scene_id": 95,
+      "beat_id": 95,
+      "filename": "scene_95.png",
+      "bg": "light",
+      "prompt": "Stickman popping open a cheerful bright teal handyman toolbox spilling neat cooling fan, nose-breeze, and water-drop icons"
+    },
+    {
+      "scene_id": 96,
+      "beat_id": 96,
+      "filename": "scene_96.png",
+      "bg": "light",
+      "prompt": "Clean side profile of a calm round-head stickman with closed smiling mouth drawing three sleek curling sky-blue air ribbons smoothly through its nose"
+    },
+    {
+      "scene_id": 97,
+      "beat_id": 97,
+      "filename": "scene_97.png",
+      "bg": "light",
+      "prompt": "Flat curved thermometer graph plunging steadily from warm peach down to crisp ice-blue beside three gentle floating breeze swirls"
+    },
+    {
+      "scene_id": 98,
+      "beat_id": 98,
+      "filename": "scene_98.png",
+      "bg": "light",
+      "prompt": "Simplified flat head cross-section showing neat aqua breeze lines curving smoothly beneath a glowing pale-pink cartoon brain cooling it from amber to mint"
+    },
+    {
+      "scene_id": 99,
+      "beat_id": 99,
+      "filename": "scene_99.png",
+      "bg": "light",
+      "prompt": "Cool collected stickman wearing subtle tiny dark sunglasses sitting calmly at a meeting desk while a tiny green checkmark hovers overhead"
+    },
+    {
+      "scene_id": 100,
+      "beat_id": 100,
+      "filename": "scene_100.png",
+      "bg": "light",
+      "prompt": "Stickman happily sipping from a tall crisp cyan glass filled with rounded geometric ice cubes and tiny mint frost sparkles"
+    },
+    {
+      "scene_id": 101,
+      "beat_id": 101,
+      "filename": "scene_101.png",
+      "bg": "light",
+      "prompt": "Stickman lifting open a clean cream window pane inviting cheerful swooshing sky-blue breeze ribbons straight into a warm pastel room"
+    },
+    {
+      "scene_id": 102,
+      "beat_id": 102,
+      "filename": "scene_102.png",
+      "bg": "light",
+      "prompt": "Relieved stickman resting a neat rounded pale-blue chilled pack gently against its forehead while tiny yellow spark icons float away peacefully"
+    },
+    {
+      "scene_id": 103,
+      "beat_id": 103,
+      "filename": "scene_103.png",
+      "bg": "light",
+      "prompt": "Simple flat highway fork where a cruising coral marble smoothly takes a glowing cool turquoise exit ramp avoiding a giant bumpy jaw-stretch speedbump"
+    },
+    {
+      "scene_id": 104,
+      "beat_id": 104,
+      "filename": "scene_104.png",
+      "bg": "dark",
+      "prompt": "Stickman calmly tilting its round head slightly down toward a bright yellow spiral notebook on the flat desk while curved dashed sightlines safely steer away"
+    },
+    {
+      "scene_id": 105,
+      "beat_id": 105,
+      "filename": "scene_105.png",
+      "bg": "dark",
+      "prompt": "Split comic card showing rigid laser eye-lock turning amber on the left versus a soft relaxed downward gaze turning peaceful mint green on the right"
+    },
+    {
+      "scene_id": 106,
+      "beat_id": 106,
+      "filename": "scene_106.png",
+      "bg": "dark",
+      "prompt": "Minimalist soft teal velvet theater curtain gently swinging halfway across a bright spotlight circle to dim the glare smoothly"
+    },
+    {
+      "scene_id": 107,
+      "beat_id": 107,
+      "filename": "scene_107.png",
+      "bg": "dark",
+      "prompt": "Polite attentive stickman resting a pencil on its notebook with a calm warm nod while soft acoustic waves float gently toward its ear"
+    },
+    {
+      "scene_id": 108,
+      "beat_id": 108,
+      "filename": "scene_108.png",
+      "bg": "light",
+      "prompt": "Three tidy rounded stepping stones climbing smoothly upward—eye icon, nose breeze icon, and calm smile icon—beside a triumphant stickman"
+    },
+    {
+      "scene_id": 109,
+      "beat_id": 109,
+      "filename": "scene_109.png",
+      "bg": "light",
+      "prompt": "Big curved turquoise ocean wave quietly dissolving into tiny harmless shimmering soap bubbles floating upward into bright pure white space"
+    },
+    {
+      "scene_id": 110,
+      "beat_id": 110,
+      "filename": "scene_110.png",
+      "bg": "light",
+      "prompt": "Two stickmen at a cozy round desk sharing a lighthearted grin after one gives a casual waving apology while pointing toward a tiny blue fan"
+    },
+    {
+      "scene_id": 111,
+      "beat_id": 111,
+      "filename": "scene_111.png",
+      "bg": "light",
+      "prompt": "Cheerful stickman shrugging gracefully with curved rosy cheeks and a tiny golden star twinkling beside its round head"
+    },
+    {
+      "scene_id": 112,
+      "beat_id": 112,
+      "filename": "scene_112.png",
+      "bg": "light",
+      "prompt": "Giant cracked coral stamp icon brushed off smoothly by a gentle stickman holding a bright emerald olive branch inside a clean white frame"
+    },
+    {
+      "scene_id": 113,
+      "beat_id": 113,
+      "filename": "scene_113.png",
+      "bg": "light",
+      "prompt": "Warm round-head stickman hugging its chest softly with peaceful closed smiling eyes and subtle glowing pale-gold rings radiating outward"
+    },
+    {
+      "scene_id": 114,
+      "beat_id": 114,
+      "filename": "scene_114.png",
+      "bg": "light",
+      "prompt": "Colorful flat pastel yarn threads—coral, gold, teal, and mint—weaving tightly into a strong cozy heart tapestry held aloft by two happy stickmen"
+    },
+    {
+      "scene_id": 115,
+      "beat_id": 115,
+      "filename": "scene_115.png",
+      "bg": "light",
+      "prompt": "Group of four diverse-colored minimalist stickmen walking together across a bright curved rainbow arch in crisp flat hand-drawn lines"
+    },
+    {
+      "scene_id": 116,
+      "beat_id": 116,
+      "filename": "scene_116.png",
+      "bg": "dark",
+      "prompt": "Two round-head stickmen snuggled peacefully on a flat mustard-yellow sofa beneath a warm glowing floor lamp in a dark calm midnight living room"
+    },
+    {
+      "scene_id": 117,
+      "beat_id": 117,
+      "filename": "scene_117.png",
+      "bg": "dark",
+      "prompt": "Clean retro flat cream radio glowing with bright matching cyan wavelength lines rising steadily against the flat deep navy sky"
+    },
+    {
+      "scene_id": 118,
+      "beat_id": 118,
+      "filename": "scene_118.png",
+      "bg": "dark",
+      "prompt": "Three isolated tiny stickmen staring into cold pale-gray rectangular phones on the left transforming into three warm smiling stickmen chatting under bright amber lantern glow on the right"
+    },
+    {
+      "scene_id": 119,
+      "beat_id": 119,
+      "filename": "scene_119.png",
+      "bg": "dark",
+      "prompt": "Warm golden paper lantern hanging cleanly above two peaceful smiling silhouettes waving gently in the dark calm night"
+    },
+    {
+      "scene_id": 120,
+      "beat_id": 120,
+      "filename": "scene_120.png",
+      "bg": "light",
+      "prompt": "Four tidy flat rounded tiles lined horizontally displaying an eye, a twin mirror icon, a warm coral heart, and a spinning cyan cooling fan"
+    },
+    {
+      "scene_id": 121,
+      "beat_id": 121,
+      "filename": "scene_121.png",
+      "bg": "light",
+      "prompt": "Delighted stickman snapping its fingers beneath a crisp bright golden glowing bulb popping gently above its round head"
+    },
+    {
+      "scene_id": 122,
+      "beat_id": 122,
+      "filename": "scene_122.png",
+      "bg": "light",
+      "prompt": "Curious stickman peeking eagerly around a gleaming sky-blue doorway opening into a misty pastel starry hallway"
+    },
+    {
+      "scene_id": 123,
+      "beat_id": 123,
+      "filename": "scene_123.png",
+      "bg": "light",
+      "prompt": "Glowing circular retro teal radar sweep dish gently rotating over a small round stickman head spotting tiny floating yellow eye sparks"
+    },
+    {
+      "scene_id": 124,
+      "beat_id": 124,
+      "filename": "scene_124.png",
+      "bg": "dark",
+      "prompt": "Stickman pausing nervously in the center of a clean flat midnight hallway glancing sideways over its shoulder toward a harmless draped coat on a wooden stand"
+    },
+    {
+      "scene_id": 125,
+      "beat_id": 125,
+      "filename": "scene_125.png",
+      "bg": "dark",
+      "prompt": "Close-up of a stickman with wide darting pupils glancing sharply left while two sneaky glowing white crescent shapes float faintly in the dark corner"
+    },
+    {
+      "scene_id": 126,
+      "beat_id": 126,
+      "filename": "scene_126.png",
+      "bg": "light",
+      "prompt": "Clean round white ceiling smoke alarm emitting cheeky bright coral zigzag chime ripples above a curious smiling stickman pointing forward"
+    },
+    {
+      "scene_id": 127,
+      "beat_id": 127,
+      "filename": "scene_127.png",
+      "bg": "light",
+      "prompt": "Bold sleek bright teal play triangle resting smoothly beside a smiling welcoming stickman on a bright pure white background"
+    },
+    {
+      "scene_id": 128,
+      "beat_id": 128,
+      "filename": "scene_128.png",
+      "bg": "light",
+      "prompt": "Cheerful stickman pointing upward toward a big chunky sky-blue rounded speech bubble bursting with tiny pastel heart and spark confetti"
+    },
+    {
+      "scene_id": 129,
+      "beat_id": 129,
+      "filename": "scene_129.png",
+      "bg": "light",
+      "prompt": "Warm happy round-head stickman waving goodbye enthusiastically with one hand on a clean pastel cream stage"
+    }
+  ]
+}

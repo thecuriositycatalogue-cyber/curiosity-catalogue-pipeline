@@ -1,0 +1,81 @@
+{
+  "slug": "why-music-gives-you-chills",
+  "channel": "The Curiosity Catalogue",
+  "title": "Why Certain Songs Literally Give You Goosebumps",
+  "description_hook": "Why certain songs literally give you goosebumps\u2014and what music chills psychology reveals about frisson in the human brain.\nFrom McGill dopamine scans to evolutionary separation calls, here is the real neuroscience of why a single vocal note sends shivers down your spine and how to bring those chills back.",
+  "chapters": [
+    {
+      "timestamp": "00:00",
+      "title": "The Weird Biology of Musical Chills",
+      "match": "one lone vocal note drops"
+    },
+    {
+      "timestamp": "02:04",
+      "title": "Blood, Zatorre & Panksepp's Bonding Clue",
+      "match": "Anne Blood and Robert Zatorre"
+    },
+    {
+      "timestamp": "04:16",
+      "title": "Salimpoor's Two-Wave Dopamine & Huron's ITPRA",
+      "match": "Valorie Salimpoor and her team"
+    },
+    {
+      "timestamp": "07:15",
+      "title": "3 Everyday Traps & How to Restore Chills",
+      "match": "three everyday habits that quietly murder"
+    },
+    {
+      "timestamp": "10:33",
+      "title": "Watch Next: Why You Forget Names in 3 Seconds",
+      "match": "forget someone's name in three seconds"
+    }
+  ],
+  "description_body": "In this episode of The Curiosity Catalogue, we cover:\n- Why goosebumps evolved for cold and threats yet fire over vibrating air (frisson)\n- Anne Blood & Robert Zatorre's 2001 McGill University PNAS brain-scan study (nucleus accumbens, midbrain, and quieted amygdala)\n- Jaak Panksepp's 1995 evolutionary separation-call and social bonding hypothesis\n- Valorie Salimpoor's 2011 Nature Neuroscience discovery of two-stage dopamine release (caudate anticipation vs nucleus accumbens peak)\n- David Huron's 2006 Sweet Anticipation book, the ITPRA loop, and contrastive valence\n- Three simple resets to bring goosebumps back: the Song Ration, the Eyes-Closed Full-Listen Rule, and the Contrast Hunt\n\nWho this is for: music lovers, curious thinkers, and anyone who has ever wondered why one chorus stops time.\nWhat it assumes: zero neuroscience or music theory background\u2014every study is explained with crisp stickman visuals.",
+  "tags": [
+    "why music gives you chills",
+    "why songs give goosebumps",
+    "music chills psychology",
+    "frisson music brain",
+    "blood and zatorre 2001",
+    "salimpoor dopamine music",
+    "david huron sweet anticipation",
+    "itpra theory music",
+    "jaak panksepp frisson",
+    "nucleus accumbens music",
+    "caudate anticipation dopamine",
+    "why music feels emotional",
+    "neuroscience of music",
+    "stickman psychology",
+    "The Curiosity Catalogue"
+  ],
+  "target_queries": [
+    "certain songs literally give you goosebumps",
+    "music chills psychology",
+    "frisson in the human brain"
+  ],
+  "category_id": "27",
+  "privacy": "private",
+  "language": "en-US",
+  "playlist": "Brain & Focus",
+  "comment_hook": "What is the ONE exact song or movie score that gives you guaranteed goosebumps every single time you hear it?",
+  "ab_variants": [
+    {
+      "variant": "A",
+      "title": "Why Certain Songs Literally Give You Goosebumps",
+      "thumbnail": "why-music-gives-you-chills_thumb_A.png",
+      "headline": "SOUND = CHILLS"
+    },
+    {
+      "variant": "B",
+      "title": "How 1 Note Hijacks Your Brain's Reward System",
+      "thumbnail": "why-music-gives-you-chills_thumb_B.png",
+      "headline": "DOPAMINE DROP"
+    },
+    {
+      "variant": "C",
+      "title": "The Real Brain Science Behind Musical Shivers",
+      "thumbnail": "why-music-gives-you-chills_thumb_C.png",
+      "headline": "WHY WE SHIVER"
+    }
+  ]
+}
