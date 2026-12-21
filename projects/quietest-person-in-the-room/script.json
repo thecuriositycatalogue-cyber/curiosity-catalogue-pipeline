@@ -4,7 +4,7 @@
   "title": "Why 1 Silent Pause Commands Any Room",
   "sentence_count": 72,
   "visual_beat_count": 165,
-  "total_words": 1474,
+  "total_words": 1484,
   "uk_spelling_hits": [],
   "sentences": [
     {
@@ -13,7 +13,7 @@
       "stage": "stage_white_grey",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Why do you lose respect in 10 minutes while 1 quiet person steals your room with 6 words?",
+      "text": "Why do you lose respect in ten minutes while one quiet person steals your room with six words?",
       "word_count": 18,
       "beat_ids": [
         1,
@@ -27,8 +27,8 @@
       "stage": "stage_white_grey",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "It is 9:00 AM on a Monday, and you spent all Sunday night preparing twenty airtight slides for this meeting.",
-      "word_count": 20,
+      "text": "It is nine in the morning on a Monday, and you spent all Sunday night preparing twenty airtight slides for this meeting.",
+      "word_count": 22,
       "beat_ids": [
         4,
         5
@@ -120,7 +120,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "First comes the nervous disclaimer: sorry to interrupt, I just wanted to quickly add one tiny thing if that makes sense.",
+      "text": "First comes the nervous disclaimer, sorry to interrupt, I just wanted to quickly add one tiny thing if that makes sense.",
       "word_count": 21,
       "beat_ids": [
         20,
@@ -148,7 +148,7 @@
       "stage": "stage_white_grey",
       "sfx": "scratch",
       "speaker": "narrator",
-      "text": "Here is the painful catch: the harder you try to sound convincing by adding more words, the less certain you actually look.",
+      "text": "Here is the painful catch, the harder you try to sound convincing by adding more words, the less certain you actually look.",
       "word_count": 22,
       "beat_ids": [
         26,
@@ -266,8 +266,8 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "In 2009, psychologists Cameron Anderson and Gavin Kilduff at UC Berkeley studied how individuals actually gain influence inside collaborative groups.",
-      "word_count": 20,
+      "text": "In two thousand and nine, psychologists Cameron Anderson and Gavin Kilduff at UC Berkeley studied how individuals actually gain influence inside collaborative groups.",
+      "word_count": 23,
       "beat_ids": [
         45,
         46
@@ -331,7 +331,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Psychologist Dr. Robert Cialdini popularized a related trigger in persuasion science: the scarcity principle.",
+      "text": "Psychologist Doctor Robert Cialdini popularized a related trigger in persuasion science, the scarcity principle.",
       "word_count": 14,
       "beat_ids": [
         55,
@@ -384,7 +384,7 @@
       "stage": "stage_sky",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Notice how the same effect shows up in text messages: a frantic five-paragraph wall triggers fatigue, while two calm lines command immediate focus.",
+      "text": "Notice how the same effect shows up in text messages, a frantic five-paragraph wall triggers fatigue, while two calm lines command immediate focus.",
       "word_count": 23,
       "beat_ids": [
         64,
@@ -397,8 +397,8 @@
       "stage": "stage_sky",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Add a second force documented in 1999 by NYU psychologists Tanya Chartrand and John Bargh: nonconscious mimicry, or the Chameleon Effect.",
-      "word_count": 21,
+      "text": "Add a second force documented in nineteen ninety-nine by NYU psychologists Tanya Chartrand and John Bargh, nonconscious mimicry, or the Chameleon Effect.",
+      "word_count": 22,
       "beat_ids": [
         66,
         67,
@@ -479,7 +479,7 @@
       "stage": "stage_white_grey",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "The answer starts inside your threat-detection circuit: your brain did not evolve to enjoy awkward silence.",
+      "text": "The answer starts inside your threat-detection circuit, your brain did not evolve to enjoy awkward silence.",
       "word_count": 16,
       "beat_ids": [
         82,
@@ -531,7 +531,7 @@
       "stage": "stage_white_grey",
       "sfx": "scratch",
       "speaker": "narrator",
-      "text": "To shut off that uncomfortable silence, people do the worst thing possible: they negotiate against themselves before anyone even objects.",
+      "text": "To shut off that uncomfortable silence, people do the worst thing possible, they negotiate against themselves before anyone even objects.",
       "word_count": 20,
       "beat_ids": [
         90,
@@ -557,7 +557,7 @@
       "stage": "stage_space_navy",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Look at what happened there: the buyer had not even said no, yet the speaker's discomfort with three quiet seconds gave away half their leverage.",
+      "text": "Look at what happened there, the buyer had not even said no, yet the speaker's discomfort with three quiet seconds gave away half their leverage.",
       "word_count": 25,
       "beat_ids": [
         94,
@@ -730,7 +730,7 @@
       "stage": "stage_white_green",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Shift number one is the three-second anchor: wait two to three silent beats after someone finishes speaking before you reply.",
+      "text": "Shift number one is the three-second anchor, wait two to three silent beats after someone finishes speaking before you reply.",
       "word_count": 20,
       "beat_ids": [
         124,
@@ -744,7 +744,7 @@
       "stage": "stage_white_green",
       "sfx": null,
       "speaker": "narrator",
-      "text": "That short pause does three things at once: it slows your breath, signals you actually weighed their words, and kills defensive blurting.",
+      "text": "That short pause does three things at once, it slows your breath, signals you actually weighed their words, and kills defensive blurting.",
       "word_count": 22,
       "beat_ids": [
         127,
@@ -772,7 +772,7 @@
       "stage": "stage_white_green",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Shift number two is landing the plane: cut the trailing justification and let your main sentence stand on its own.",
+      "text": "Shift number two is landing the plane, cut the trailing justification and let your main sentence stand on its own.",
       "word_count": 20,
       "beat_ids": [
         133,
@@ -851,7 +851,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Instead of explaining twenty reasons why your timeline works, ask one calm question: which piece feels riskiest from your side?",
+      "text": "Instead of explaining twenty reasons why your timeline works, ask one calm question, which piece feels riskiest from your side?",
       "word_count": 20,
       "beat_ids": [
         146,
@@ -917,7 +917,7 @@
       "stage": "stage_space_navy",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Put all three together and the paradox vanishes: the quietest person commands the room because scarcity, emotional steadiness, and clear framing beat nervous noise every time.",
+      "text": "Put all three together and the paradox vanishes, the quietest person commands the room because scarcity, emotional steadiness, and clear framing beat nervous noise every time.",
       "word_count": 26,
       "beat_ids": [
         157,
@@ -944,8 +944,8 @@
       "stage": "stage_space_navy",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Of course, staying that calm in high-stakes rooms takes real prefrontal energy—and if your mental battery is already fried by 5 PM, even one small task feels impossible.",
-      "word_count": 28,
+      "text": "Of course, staying that calm in high-stakes rooms takes real prefrontal energy—and if your mental battery is already fried by five in the evening, even one small task feels impossible.",
+      "word_count": 30,
       "beat_ids": [
         162,
         163
@@ -957,8 +957,8 @@
       "stage": "stage_space_navy",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Watch this next video on The Curiosity Catalogue to see why tiny tasks paralyze a tired brain at 5 PM—and the sixty-second reset that breaks the freeze.",
-      "word_count": 27,
+      "text": "Watch this next video on The Curiosity Catalogue to see why tiny tasks paralyze a tired brain at five in the evening—and the sixty-second reset that breaks the freeze.",
+      "word_count": 29,
       "beat_ids": [
         164,
         165
@@ -979,7 +979,7 @@
       "framing": "left",
       "prop_type": "office_desk",
       "label": "10 MINUTES",
-      "text": "Why do you lose respect in 10 minutes while 1 quiet person steals your room with 6 words?",
+      "text": "Why do you lose respect in ten minutes while one quiet person steals your room with six words?",
       "scene_svg": "scenes/beat_0001_f1.svg",
       "sfx": "thud"
     },
@@ -996,7 +996,7 @@
       "framing": "closeup",
       "prop_type": "alarm",
       "label": "6 WORDS",
-      "text": "Why do you lose respect in 10 minutes while 1 quiet person steals your room with 6 words?",
+      "text": "Why do you lose respect in ten minutes while one quiet person steals your room with six words?",
       "scene_svg": "scenes/beat_0002_f1.svg",
       "sfx": null
     },
@@ -1013,7 +1013,7 @@
       "framing": "left",
       "prop_type": "shadow_room",
       "label": "STOLEN ROOM",
-      "text": "Why do you lose respect in 10 minutes while 1 quiet person steals your room with 6 words?",
+      "text": "Why do you lose respect in ten minutes while one quiet person steals your room with six words?",
       "scene_svg": "scenes/beat_0003_f1.svg",
       "sfx": null
     },
@@ -1030,7 +1030,7 @@
       "framing": "left",
       "prop_type": "office_desk",
       "label": "9:00 AM MONDAY",
-      "text": "It is 9:00 AM on a Monday, and you spent all Sunday night preparing twenty airtight slides for this meeting.",
+      "text": "It is nine in the morning on a Monday, and you spent all Sunday night preparing twenty airtight slides for this meeting.",
       "scene_svg": "scenes/beat_0004_f1.svg",
       "sfx": "whoosh"
     },
@@ -1047,7 +1047,7 @@
       "framing": "left",
       "prop_type": "slides",
       "label": "20 SLIDES",
-      "text": "It is 9:00 AM on a Monday, and you spent all Sunday night preparing twenty airtight slides for this meeting.",
+      "text": "It is nine in the morning on a Monday, and you spent all Sunday night preparing twenty airtight slides for this meeting.",
       "scene_svg": "scenes/beat_0005_f1.svg",
       "sfx": null
     },
@@ -1302,7 +1302,7 @@
       "framing": "center",
       "prop_type": "if_then",
       "label": "WEAK OPENER",
-      "text": "First comes the nervous disclaimer: sorry to interrupt, I just wanted to quickly add one tiny thing if that makes sense.",
+      "text": "First comes the nervous disclaimer, sorry to interrupt, I just wanted to quickly add one tiny thing if that makes sense.",
       "scene_svg": "scenes/beat_0020_f1.svg",
       "sfx": null
     },
@@ -1319,7 +1319,7 @@
       "framing": "left",
       "prop_type": "inbox",
       "label": "OVER-APOLOGY",
-      "text": "First comes the nervous disclaimer: sorry to interrupt, I just wanted to quickly add one tiny thing if that makes sense.",
+      "text": "First comes the nervous disclaimer, sorry to interrupt, I just wanted to quickly add one tiny thing if that makes sense.",
       "scene_svg": "scenes/beat_0021_f1.svg",
       "sfx": null
     },
@@ -1336,7 +1336,7 @@
       "framing": "left",
       "prop_type": "stop",
       "label": "JUST SORRY",
-      "text": "First comes the nervous disclaimer: sorry to interrupt, I just wanted to quickly add one tiny thing if that makes sense.",
+      "text": "First comes the nervous disclaimer, sorry to interrupt, I just wanted to quickly add one tiny thing if that makes sense.",
       "scene_svg": "scenes/beat_0022_f1.svg",
       "sfx": null
     },
@@ -1404,7 +1404,7 @@
       "framing": "closeup",
       "prop_type": "brain",
       "label": "LESS TRUST",
-      "text": "Here is the painful catch: the harder you try to sound convincing by adding more words, the less certain you actually look.",
+      "text": "Here is the painful catch, the harder you try to sound convincing by adding more words, the less certain you actually look.",
       "scene_svg": "scenes/beat_0026_f1.svg",
       "sfx": "scratch"
     },
@@ -1421,7 +1421,7 @@
       "framing": "left",
       "prop_type": "inverse_curve",
       "label": "MORE WORDS",
-      "text": "Here is the painful catch: the harder you try to sound convincing by adding more words, the less certain you actually look.",
+      "text": "Here is the painful catch, the harder you try to sound convincing by adding more words, the less certain you actually look.",
       "scene_svg": "scenes/beat_0027_f1.svg",
       "sfx": null
     },
@@ -1438,7 +1438,7 @@
       "framing": "center",
       "prop_type": "myth_vs_fix",
       "label": "THE CATCH",
-      "text": "Here is the painful catch: the harder you try to sound convincing by adding more words, the less certain you actually look.",
+      "text": "Here is the painful catch, the harder you try to sound convincing by adding more words, the less certain you actually look.",
       "scene_svg": "scenes/beat_0028_f1.svg",
       "sfx": null
     },
@@ -1727,7 +1727,7 @@
       "framing": "left",
       "prop_type": "desk",
       "label": "UC BERKELEY",
-      "text": "In 2009, psychologists Cameron Anderson and Gavin Kilduff at UC Berkeley studied how individuals actually gain influence inside collaborative groups.",
+      "text": "In two thousand and nine, psychologists Cameron Anderson and Gavin Kilduff at UC Berkeley studied how individuals actually gain influence inside collaborative groups.",
       "scene_svg": "scenes/beat_0045_f1.svg",
       "sfx": null
     },
@@ -1744,7 +1744,7 @@
       "framing": "closeup",
       "prop_type": "study",
       "label": "2009 STUDY",
-      "text": "In 2009, psychologists Cameron Anderson and Gavin Kilduff at UC Berkeley studied how individuals actually gain influence inside collaborative groups.",
+      "text": "In two thousand and nine, psychologists Cameron Anderson and Gavin Kilduff at UC Berkeley studied how individuals actually gain influence inside collaborative groups.",
       "scene_svg": "scenes/beat_0046_f1.svg",
       "sfx": null
     },
@@ -1897,7 +1897,7 @@
       "framing": "left",
       "prop_type": "diamond",
       "label": "SCARCITY",
-      "text": "Psychologist Dr. Robert Cialdini popularized a related trigger in persuasion science: the scarcity principle.",
+      "text": "Psychologist Doctor Robert Cialdini popularized a related trigger in persuasion science, the scarcity principle.",
       "scene_svg": "scenes/beat_0055_f1.svg",
       "sfx": "ding"
     },
@@ -1914,7 +1914,7 @@
       "framing": "left",
       "prop_type": "scarcity_curve",
       "label": "LESS = HIGHER VALUE",
-      "text": "Psychologist Dr. Robert Cialdini popularized a related trigger in persuasion science: the scarcity principle.",
+      "text": "Psychologist Doctor Robert Cialdini popularized a related trigger in persuasion science, the scarcity principle.",
       "scene_svg": "scenes/beat_0056_f1.svg",
       "sfx": null
     },
@@ -2050,7 +2050,7 @@
       "framing": "center",
       "prop_type": "if_then",
       "label": "WALL VS 2 LINES",
-      "text": "Notice how the same effect shows up in text messages: a frantic five-paragraph wall triggers fatigue, while two calm lines command immediate focus.",
+      "text": "Notice how the same effect shows up in text messages, a frantic five-paragraph wall triggers fatigue, while two calm lines command immediate focus.",
       "scene_svg": "scenes/beat_0064_f1.svg",
       "sfx": null
     },
@@ -2067,7 +2067,7 @@
       "framing": "left",
       "prop_type": "email",
       "label": "TEXT NOISE",
-      "text": "Notice how the same effect shows up in text messages: a frantic five-paragraph wall triggers fatigue, while two calm lines command immediate focus.",
+      "text": "Notice how the same effect shows up in text messages, a frantic five-paragraph wall triggers fatigue, while two calm lines command immediate focus.",
       "scene_svg": "scenes/beat_0065_f1.svg",
       "sfx": null
     },
@@ -2084,7 +2084,7 @@
       "framing": "left",
       "prop_type": "brain",
       "label": "NYU 1999",
-      "text": "Add a second force documented in 1999 by NYU psychologists Tanya Chartrand and John Bargh: nonconscious mimicry, or the Chameleon Effect.",
+      "text": "Add a second force documented in nineteen ninety-nine by NYU psychologists Tanya Chartrand and John Bargh, nonconscious mimicry, or the Chameleon Effect.",
       "scene_svg": "scenes/beat_0066_f1.svg",
       "sfx": "whoosh"
     },
@@ -2101,7 +2101,7 @@
       "framing": "closeup",
       "prop_type": "mirror",
       "label": "CHAMELEON EFFECT",
-      "text": "Add a second force documented in 1999 by NYU psychologists Tanya Chartrand and John Bargh: nonconscious mimicry, or the Chameleon Effect.",
+      "text": "Add a second force documented in nineteen ninety-nine by NYU psychologists Tanya Chartrand and John Bargh, nonconscious mimicry, or the Chameleon Effect.",
       "scene_svg": "scenes/beat_0067_f1.svg",
       "sfx": null
     },
@@ -2118,7 +2118,7 @@
       "framing": "left",
       "prop_type": "sync_curve",
       "label": "MIMICRY",
-      "text": "Add a second force documented in 1999 by NYU psychologists Tanya Chartrand and John Bargh: nonconscious mimicry, or the Chameleon Effect.",
+      "text": "Add a second force documented in nineteen ninety-nine by NYU psychologists Tanya Chartrand and John Bargh, nonconscious mimicry, or the Chameleon Effect.",
       "scene_svg": "scenes/beat_0068_f1.svg",
       "sfx": null
     },
@@ -2356,7 +2356,7 @@
       "framing": "closeup",
       "prop_type": "brain",
       "label": "THREAT ALARM",
-      "text": "The answer starts inside your threat-detection circuit: your brain did not evolve to enjoy awkward silence.",
+      "text": "The answer starts inside your threat-detection circuit, your brain did not evolve to enjoy awkward silence.",
       "scene_svg": "scenes/beat_0082_f1.svg",
       "sfx": "whoosh"
     },
@@ -2373,7 +2373,7 @@
       "framing": "left",
       "prop_type": "spike_curve",
       "label": "REJECTION FEAR",
-      "text": "The answer starts inside your threat-detection circuit: your brain did not evolve to enjoy awkward silence.",
+      "text": "The answer starts inside your threat-detection circuit, your brain did not evolve to enjoy awkward silence.",
       "scene_svg": "scenes/beat_0083_f1.svg",
       "sfx": null
     },
@@ -2492,7 +2492,7 @@
       "framing": "center",
       "prop_type": "myth_vs_fix",
       "label": "SELF-SABOTAGE",
-      "text": "To shut off that uncomfortable silence, people do the worst thing possible: they negotiate against themselves before anyone even objects.",
+      "text": "To shut off that uncomfortable silence, people do the worst thing possible, they negotiate against themselves before anyone even objects.",
       "scene_svg": "scenes/beat_0090_f1.svg",
       "sfx": "scratch"
     },
@@ -2509,7 +2509,7 @@
       "framing": "left",
       "prop_type": "bucket",
       "label": "GIVE IT AWAY",
-      "text": "To shut off that uncomfortable silence, people do the worst thing possible: they negotiate against themselves before anyone even objects.",
+      "text": "To shut off that uncomfortable silence, people do the worst thing possible, they negotiate against themselves before anyone even objects.",
       "scene_svg": "scenes/beat_0091_f1.svg",
       "sfx": null
     },
@@ -2560,7 +2560,7 @@
       "framing": "left",
       "prop_type": "bar_drop",
       "label": "LEVERAGE LOST",
-      "text": "Look at what happened there: the buyer had not even said no, yet the speaker's discomfort with three quiet seconds gave away half their leverage.",
+      "text": "Look at what happened there, the buyer had not even said no, yet the speaker's discomfort with three quiet seconds gave away half their leverage.",
       "scene_svg": "scenes/beat_0094_f1.svg",
       "sfx": "ding"
     },
@@ -2577,7 +2577,7 @@
       "framing": "left",
       "prop_type": "desk",
       "label": "ZERO OBJECTION",
-      "text": "Look at what happened there: the buyer had not even said no, yet the speaker's discomfort with three quiet seconds gave away half their leverage.",
+      "text": "Look at what happened there, the buyer had not even said no, yet the speaker's discomfort with three quiet seconds gave away half their leverage.",
       "scene_svg": "scenes/beat_0095_f1.svg",
       "sfx": null
     },
@@ -2594,7 +2594,7 @@
       "framing": "left",
       "prop_type": "bucket",
       "label": "HALF GONE",
-      "text": "Look at what happened there: the buyer had not even said no, yet the speaker's discomfort with three quiet seconds gave away half their leverage.",
+      "text": "Look at what happened there, the buyer had not even said no, yet the speaker's discomfort with three quiet seconds gave away half their leverage.",
       "scene_svg": "scenes/beat_0096_f1.svg",
       "sfx": null
     },
@@ -3070,7 +3070,7 @@
       "framing": "left",
       "prop_type": "clock",
       "label": "WAIT 3 BEATS",
-      "text": "Shift number one is the three-second anchor: wait two to three silent beats after someone finishes speaking before you reply.",
+      "text": "Shift number one is the three-second anchor, wait two to three silent beats after someone finishes speaking before you reply.",
       "scene_svg": "scenes/beat_0124_f1.svg",
       "sfx": "whoosh"
     },
@@ -3087,7 +3087,7 @@
       "framing": "left",
       "prop_type": "desk",
       "label": "PAUSE FIRST",
-      "text": "Shift number one is the three-second anchor: wait two to three silent beats after someone finishes speaking before you reply.",
+      "text": "Shift number one is the three-second anchor, wait two to three silent beats after someone finishes speaking before you reply.",
       "scene_svg": "scenes/beat_0125_f1.svg",
       "sfx": null
     },
@@ -3104,7 +3104,7 @@
       "framing": "closeup",
       "prop_type": "clock",
       "label": "COUNT THREE",
-      "text": "Shift number one is the three-second anchor: wait two to three silent beats after someone finishes speaking before you reply.",
+      "text": "Shift number one is the three-second anchor, wait two to three silent beats after someone finishes speaking before you reply.",
       "scene_svg": "scenes/beat_0126_f1.svg",
       "sfx": null
     },
@@ -3121,7 +3121,7 @@
       "framing": "left",
       "prop_type": "drop_curve",
       "label": "LOWER PULSE",
-      "text": "That short pause does three things at once: it slows your breath, signals you actually weighed their words, and kills defensive blurting.",
+      "text": "That short pause does three things at once, it slows your breath, signals you actually weighed their words, and kills defensive blurting.",
       "scene_svg": "scenes/beat_0127_f1.svg",
       "sfx": null
     },
@@ -3138,7 +3138,7 @@
       "framing": "closeup",
       "prop_type": "brain",
       "label": "NO BLURTING",
-      "text": "That short pause does three things at once: it slows your breath, signals you actually weighed their words, and kills defensive blurting.",
+      "text": "That short pause does three things at once, it slows your breath, signals you actually weighed their words, and kills defensive blurting.",
       "scene_svg": "scenes/beat_0128_f1.svg",
       "sfx": null
     },
@@ -3155,7 +3155,7 @@
       "framing": "left",
       "prop_type": "check",
       "label": "3 BENEFITS",
-      "text": "That short pause does three things at once: it slows your breath, signals you actually weighed their words, and kills defensive blurting.",
+      "text": "That short pause does three things at once, it slows your breath, signals you actually weighed their words, and kills defensive blurting.",
       "scene_svg": "scenes/beat_0129_f1.svg",
       "sfx": null
     },
@@ -3223,7 +3223,7 @@
       "framing": "left",
       "prop_type": "stop",
       "label": "STOP EARLY",
-      "text": "Shift number two is landing the plane: cut the trailing justification and let your main sentence stand on its own.",
+      "text": "Shift number two is landing the plane, cut the trailing justification and let your main sentence stand on its own.",
       "scene_svg": "scenes/beat_0133_f1.svg",
       "sfx": "ding"
     },
@@ -3240,7 +3240,7 @@
       "framing": "left",
       "prop_type": "laptop",
       "label": "LAND THE PLANE",
-      "text": "Shift number two is landing the plane: cut the trailing justification and let your main sentence stand on its own.",
+      "text": "Shift number two is landing the plane, cut the trailing justification and let your main sentence stand on its own.",
       "scene_svg": "scenes/beat_0134_f1.svg",
       "sfx": null
     },
@@ -3257,7 +3257,7 @@
       "framing": "left",
       "prop_type": "bar_compare",
       "label": "SHARP POINT",
-      "text": "Shift number two is landing the plane: cut the trailing justification and let your main sentence stand on its own.",
+      "text": "Shift number two is landing the plane, cut the trailing justification and let your main sentence stand on its own.",
       "scene_svg": "scenes/beat_0135_f1.svg",
       "sfx": null
     },
@@ -3444,7 +3444,7 @@
       "framing": "left",
       "prop_type": "desk",
       "label": "ASK THE ROOM",
-      "text": "Instead of explaining twenty reasons why your timeline works, ask one calm question: which piece feels riskiest from your side?",
+      "text": "Instead of explaining twenty reasons why your timeline works, ask one calm question, which piece feels riskiest from your side?",
       "scene_svg": "scenes/beat_0146_f1.svg",
       "sfx": null
     },
@@ -3461,7 +3461,7 @@
       "framing": "closeup",
       "prop_type": "mirror",
       "label": "SHIFT FOCUS",
-      "text": "Instead of explaining twenty reasons why your timeline works, ask one calm question: which piece feels riskiest from your side?",
+      "text": "Instead of explaining twenty reasons why your timeline works, ask one calm question, which piece feels riskiest from your side?",
       "scene_svg": "scenes/beat_0147_f1.svg",
       "sfx": null
     },
@@ -3631,7 +3631,7 @@
       "framing": "left",
       "prop_type": "check",
       "label": "RESTRAINT WINS",
-      "text": "Put all three together and the paradox vanishes: the quietest person commands the room because scarcity, emotional steadiness, and clear framing beat nervous noise every time.",
+      "text": "Put all three together and the paradox vanishes, the quietest person commands the room because scarcity, emotional steadiness, and clear framing beat nervous noise every time.",
       "scene_svg": "scenes/beat_0157_f1.svg",
       "sfx": "thud"
     },
@@ -3648,7 +3648,7 @@
       "framing": "center",
       "prop_type": "if_then",
       "label": "NOISE VS POWER",
-      "text": "Put all three together and the paradox vanishes: the quietest person commands the room because scarcity, emotional steadiness, and clear framing beat nervous noise every time.",
+      "text": "Put all three together and the paradox vanishes, the quietest person commands the room because scarcity, emotional steadiness, and clear framing beat nervous noise every time.",
       "scene_svg": "scenes/beat_0158_f1.svg",
       "sfx": null
     },
@@ -3665,7 +3665,7 @@
       "framing": "left",
       "prop_type": "spotlight",
       "label": "CALM AUTHORITY",
-      "text": "Put all three together and the paradox vanishes: the quietest person commands the room because scarcity, emotional steadiness, and clear framing beat nervous noise every time.",
+      "text": "Put all three together and the paradox vanishes, the quietest person commands the room because scarcity, emotional steadiness, and clear framing beat nervous noise every time.",
       "scene_svg": "scenes/beat_0159_f1.svg",
       "sfx": null
     },
@@ -3716,7 +3716,7 @@
       "framing": "left",
       "prop_type": "battery",
       "label": "PREFRONTAL FUEL",
-      "text": "Of course, staying that calm in high-stakes rooms takes real prefrontal energy—and if your mental battery is already fried by 5 PM, even one small task feels impossible.",
+      "text": "Of course, staying that calm in high-stakes rooms takes real prefrontal energy—and if your mental battery is already fried by five in the evening, even one small task feels impossible.",
       "scene_svg": "scenes/beat_0162_f1.svg",
       "sfx": "whoosh"
     },
@@ -3733,7 +3733,7 @@
       "framing": "left",
       "prop_type": "clock_5pm",
       "label": "5 PM FREEZE",
-      "text": "Of course, staying that calm in high-stakes rooms takes real prefrontal energy—and if your mental battery is already fried by 5 PM, even one small task feels impossible.",
+      "text": "Of course, staying that calm in high-stakes rooms takes real prefrontal energy—and if your mental battery is already fried by five in the evening, even one small task feels impossible.",
       "scene_svg": "scenes/beat_0163_f1.svg",
       "sfx": null
     },
@@ -3750,7 +3750,7 @@
       "framing": "left",
       "prop_type": "clock",
       "label": "60-SEC RESET",
-      "text": "Watch this next video on The Curiosity Catalogue to see why tiny tasks paralyze a tired brain at 5 PM—and the sixty-second reset that breaks the freeze.",
+      "text": "Watch this next video on The Curiosity Catalogue to see why tiny tasks paralyze a tired brain at five in the evening—and the sixty-second reset that breaks the freeze.",
       "scene_svg": "scenes/beat_0164_f1.svg",
       "sfx": "ding"
     },
@@ -3767,7 +3767,7 @@
       "framing": "center",
       "prop_type": "if_then",
       "label": "WATCH NEXT",
-      "text": "Watch this next video on The Curiosity Catalogue to see why tiny tasks paralyze a tired brain at 5 PM—and the sixty-second reset that breaks the freeze.",
+      "text": "Watch this next video on The Curiosity Catalogue to see why tiny tasks paralyze a tired brain at five in the evening—and the sixty-second reset that breaks the freeze.",
       "scene_svg": "scenes/beat_0165_f1.svg",
       "sfx": null
     }

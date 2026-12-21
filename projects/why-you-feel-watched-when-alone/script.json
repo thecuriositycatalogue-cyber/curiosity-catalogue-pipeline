@@ -4,7 +4,7 @@
   "title": "Why Your Brain Thinks Someone Is Watching You",
   "sentence_count": 64,
   "visual_beat_count": 129,
-  "total_words": 1454,
+  "total_words": 1459,
   "uk_spelling_hits": [],
   "sentences": [
     {
@@ -118,7 +118,7 @@
       "stage": "stage_space_navy",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Yet the feeling itself is astonishingly real—because your brain was never built to be a fair detective; it was built to be a survivor.",
+      "text": "Yet the feeling itself is astonishingly real—because your brain was never built to be a fair detective. It was built to be a survivor.",
       "word_count": 24,
       "beat_ids": [
         18,
@@ -131,7 +131,7 @@
       "stage": "stage_space_navy",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Here is what is actually going on: your brain thinks someone is watching you because evolution rigged your alarm to fire cheaply and often.",
+      "text": "Here is what is actually going on, your brain thinks someone is watching you because evolution rigged your alarm to fire cheaply and often.",
       "word_count": 24,
       "beat_ids": [
         20,
@@ -170,8 +170,8 @@
       "stage": "stage_white_grey",
       "sfx": "whoosh",
       "speaker": "researcher",
-      "text": "In 2000, evolutionary psychologists Martie Haselton and David Buss proposed a brilliantly simple idea called Error Management Theory.",
-      "word_count": 18,
+      "text": "In two thousand, evolutionary psychologists Martie Haselton and David Buss proposed a brilliantly simple idea called Error Management Theory.",
+      "word_count": 19,
       "beat_ids": [
         26,
         27
@@ -183,7 +183,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Their insight was straightforward: when two types of mistakes carry wildly different costs, evolution does not build an accurate judge—it builds a biased one.",
+      "text": "Their insight was straightforward, when two types of mistakes carry wildly different costs, evolution does not build an accurate judge—it builds a biased one.",
       "word_count": 24,
       "beat_ids": [
         28,
@@ -248,8 +248,8 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "researcher",
-      "text": "In 2005, physician and evolutionary theorist Randolph Nesse summed up that exact cost math as the Smoke Detector Principle.",
-      "word_count": 19,
+      "text": "In two thousand and five, physician and evolutionary theorist Randolph Nesse summed up that exact cost math as the Smoke Detector Principle.",
+      "word_count": 22,
       "beat_ids": [
         38,
         39
@@ -300,8 +300,8 @@
       "stage": "stage_white_tan",
       "sfx": "ding",
       "speaker": "researcher",
-      "text": "Then cognitive scientist Justin Barrett gave this hair-trigger tendency an unforgettable name in 2000: the Hyperactive Agency Detection Device.",
-      "word_count": 19,
+      "text": "Then cognitive scientist Justin Barrett gave this hair-trigger tendency an unforgettable name in two thousand, the Hyperactive Agency Detection Device.",
+      "word_count": 20,
       "beat_ids": [
         46,
         47
@@ -326,7 +326,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "That is why empty houses feel strangely louder at midnight: your agency scanner hates blank ambiguity, so it fills the gap with an imaginary watcher.",
+      "text": "That is why empty houses feel strangely louder at midnight, your agency scanner hates blank ambiguity, so it fills the gap with an imaginary watcher.",
       "word_count": 25,
       "beat_ids": [
         50,
@@ -339,7 +339,7 @@
       "stage": "stage_space_navy",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Yet that still leaves the creepiest detail of all: why does the alarm specifically feel like eyes watching you, rather than just a weird noise?",
+      "text": "Yet that still leaves the creepiest detail of all, why does the alarm specifically feel like eyes watching you, rather than just a weird noise?",
       "word_count": 25,
       "beat_ids": [
         52,
@@ -391,7 +391,7 @@
       "stage": "stage_white_tan",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "That social superpower came with a permanent wiring upgrade: a specialized region called the superior temporal sulcus lights up like a neon beacon for eyes.",
+      "text": "That social superpower came with a permanent wiring upgrade, a specialized region called the superior temporal sulcus lights up like a neon beacon for eyes.",
       "word_count": 25,
       "beat_ids": [
         60,
@@ -495,7 +495,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Add one more twist: when you turn around sharply in a public café, movement catches other people's peripheral vision—so they glance up right as you look at them.",
+      "text": "Add one more twist, when you turn around sharply in a public café, movement catches other people's peripheral vision—so they glance up right as you look at them.",
       "word_count": 28,
       "beat_ids": [
         76,
@@ -573,7 +573,7 @@
       "stage": "stage_white_tan",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Trap one is emotional reasoning: assuming that because your chest feels tight and jumpy, actual danger must be standing right behind you.",
+      "text": "Trap one is emotional reasoning, assuming that because your chest feels tight and jumpy, actual danger must be standing right behind you.",
       "word_count": 22,
       "beat_ids": [
         88,
@@ -599,7 +599,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Trap three is the midnight re-checking loop: peeking down the hall three extra times gives a brief drop of relief that trains HADD to scream louder tomorrow.",
+      "text": "Trap three is the midnight re-checking loop, peeking down the hall three extra times gives a brief drop of relief that trains HADD to scream louder tomorrow.",
       "word_count": 27,
       "beat_ids": [
         92,
@@ -625,7 +625,7 @@
       "stage": "stage_white_grey",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Reset one is naming the alarm out loud: quietly tell yourself, that is just my smoke detector running a burnt-toast test.",
+      "text": "Reset one is naming the alarm out loud, quietly tell yourself, that is just my smoke detector running a burnt-toast test.",
       "word_count": 21,
       "beat_ids": [
         96,
@@ -651,7 +651,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Reset two is the direct-light foveal scan: skip sideways squinting, flip on a soft lamp, and look straight at the shadowy spot with your sharp center vision.",
+      "text": "Reset two is the direct-light foveal scan, skip sideways squinting, flip on a soft lamp, and look straight at the shadowy spot with your sharp center vision.",
       "word_count": 27,
       "beat_ids": [
         100,
@@ -677,7 +677,7 @@
       "stage": "stage_space_navy",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Reset three is the exhale-longer break: pair that one quick scan with a steady four-second inhale, a six-second exhale, and walk away without re-checking.",
+      "text": "Reset three is the exhale-longer break, pair that one quick scan with a steady four-second inhale, a six-second exhale, and walk away without re-checking.",
       "word_count": 24,
       "beat_ids": [
         104,
@@ -794,7 +794,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "And here is a wild bonus twist: that exact same social eye-tracking circuitry creates another hilarious everyday reflex when you are not alone.",
+      "text": "And here is a wild bonus twist, that exact same social eye-tracking circuitry creates another hilarious everyday reflex when you are not alone.",
       "word_count": 23,
       "beat_ids": [
         122,
@@ -833,7 +833,7 @@
       "stage": "stage_white_tan",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Before you head out, drop your funniest false-alarm story below: what harmless object in a dark room fooled your brain into thinking someone was staring at you?",
+      "text": "Before you head out, drop your funniest false-alarm story below, what harmless object in a dark room fooled your brain into thinking someone was staring at you?",
       "word_count": 27,
       "beat_ids": [
         128,
@@ -1144,7 +1144,7 @@
       "framing": "left",
       "prop_type": "shield radar",
       "label": "BUILT TO SURVIVE",
-      "text": "Yet the feeling itself is astonishingly real—because your brain was never built to be a fair detective; it was built to be a survivor.",
+      "text": "Yet the feeling itself is astonishingly real—because your brain was never built to be a fair detective. It was built to be a survivor.",
       "scene_svg": "scenes/beat_0018_f1.svg",
       "sfx": "whoosh"
     },
@@ -1161,7 +1161,7 @@
       "framing": "right",
       "prop_type": "ancient lookout",
       "label": "SURVIVOR BRAIN",
-      "text": "Yet the feeling itself is astonishingly real—because your brain was never built to be a fair detective; it was built to be a survivor.",
+      "text": "Yet the feeling itself is astonishingly real—because your brain was never built to be a fair detective. It was built to be a survivor.",
       "scene_svg": "scenes/beat_0019_f1.svg",
       "sfx": null
     },
@@ -1178,7 +1178,7 @@
       "framing": "left",
       "prop_type": "alarm bell",
       "label": "CHEAP ALARM",
-      "text": "Here is what is actually going on: your brain thinks someone is watching you because evolution rigged your alarm to fire cheaply and often.",
+      "text": "Here is what is actually going on, your brain thinks someone is watching you because evolution rigged your alarm to fire cheaply and often.",
       "scene_svg": "scenes/beat_0020_f1.svg",
       "sfx": "thud"
     },
@@ -1195,7 +1195,7 @@
       "framing": "closeup",
       "prop_type": "hair trigger",
       "label": "HAIR TRIGGER",
-      "text": "Here is what is actually going on: your brain thinks someone is watching you because evolution rigged your alarm to fire cheaply and often.",
+      "text": "Here is what is actually going on, your brain thinks someone is watching you because evolution rigged your alarm to fire cheaply and often.",
       "scene_svg": "scenes/beat_0021_f1.svg",
       "sfx": null
     },
@@ -1280,7 +1280,7 @@
       "framing": "left",
       "prop_type": "chalkboard scale",
       "label": "HASELTON & BUSS",
-      "text": "In 2000, evolutionary psychologists Martie Haselton and David Buss proposed a brilliantly simple idea called Error Management Theory.",
+      "text": "In two thousand, evolutionary psychologists Martie Haselton and David Buss proposed a brilliantly simple idea called Error Management Theory.",
       "scene_svg": "scenes/beat_0026_f1.svg",
       "sfx": "whoosh"
     },
@@ -1297,7 +1297,7 @@
       "framing": "right",
       "prop_type": "tilted balance",
       "label": "ASYMMETRIC BET",
-      "text": "In 2000, evolutionary psychologists Martie Haselton and David Buss proposed a brilliantly simple idea called Error Management Theory.",
+      "text": "In two thousand, evolutionary psychologists Martie Haselton and David Buss proposed a brilliantly simple idea called Error Management Theory.",
       "scene_svg": "scenes/beat_0027_f1.svg",
       "sfx": null
     },
@@ -1314,7 +1314,7 @@
       "framing": "left",
       "prop_type": "fair vs safe",
       "label": "SAFETY BEATS FAIR",
-      "text": "Their insight was straightforward: when two types of mistakes carry wildly different costs, evolution does not build an accurate judge—it builds a biased one.",
+      "text": "Their insight was straightforward, when two types of mistakes carry wildly different costs, evolution does not build an accurate judge—it builds a biased one.",
       "scene_svg": "scenes/beat_0028_f1.svg",
       "sfx": null
     },
@@ -1331,7 +1331,7 @@
       "framing": "right",
       "prop_type": "tilted dial",
       "label": "SMART BIAS",
-      "text": "Their insight was straightforward: when two types of mistakes carry wildly different costs, evolution does not build an accurate judge—it builds a biased one.",
+      "text": "Their insight was straightforward, when two types of mistakes carry wildly different costs, evolution does not build an accurate judge—it builds a biased one.",
       "scene_svg": "scenes/beat_0029_f1.svg",
       "sfx": null
     },
@@ -1484,7 +1484,7 @@
       "framing": "left",
       "prop_type": "ceiling detector",
       "label": "NESSE 2005",
-      "text": "In 2005, physician and evolutionary theorist Randolph Nesse summed up that exact cost math as the Smoke Detector Principle.",
+      "text": "In two thousand and five, physician and evolutionary theorist Randolph Nesse summed up that exact cost math as the Smoke Detector Principle.",
       "scene_svg": "scenes/beat_0038_f1.svg",
       "sfx": "ding"
     },
@@ -1501,7 +1501,7 @@
       "framing": "right",
       "prop_type": "burnt toast",
       "label": "BURNT TOAST ALARM",
-      "text": "In 2005, physician and evolutionary theorist Randolph Nesse summed up that exact cost math as the Smoke Detector Principle.",
+      "text": "In two thousand and five, physician and evolutionary theorist Randolph Nesse summed up that exact cost math as the Smoke Detector Principle.",
       "scene_svg": "scenes/beat_0039_f1.svg",
       "sfx": null
     },
@@ -1620,7 +1620,7 @@
       "framing": "left",
       "prop_type": "scanner gadget",
       "label": "BARRETT 2000",
-      "text": "Then cognitive scientist Justin Barrett gave this hair-trigger tendency an unforgettable name in 2000: the Hyperactive Agency Detection Device.",
+      "text": "Then cognitive scientist Justin Barrett gave this hair-trigger tendency an unforgettable name in two thousand, the Hyperactive Agency Detection Device.",
       "scene_svg": "scenes/beat_0046_f1.svg",
       "sfx": "ding"
     },
@@ -1637,7 +1637,7 @@
       "framing": "right",
       "prop_type": "radar blip",
       "label": "AGENCY SCANNER",
-      "text": "Then cognitive scientist Justin Barrett gave this hair-trigger tendency an unforgettable name in 2000: the Hyperactive Agency Detection Device.",
+      "text": "Then cognitive scientist Justin Barrett gave this hair-trigger tendency an unforgettable name in two thousand, the Hyperactive Agency Detection Device.",
       "scene_svg": "scenes/beat_0047_f1.svg",
       "sfx": null
     },
@@ -1688,7 +1688,7 @@
       "framing": "left",
       "prop_type": "loud drop",
       "label": "LOUD SILENCE",
-      "text": "That is why empty houses feel strangely louder at midnight: your agency scanner hates blank ambiguity, so it fills the gap with an imaginary watcher.",
+      "text": "That is why empty houses feel strangely louder at midnight, your agency scanner hates blank ambiguity, so it fills the gap with an imaginary watcher.",
       "scene_svg": "scenes/beat_0050_f1.svg",
       "sfx": null
     },
@@ -1705,7 +1705,7 @@
       "framing": "closeup",
       "prop_type": "doodled eyes",
       "label": "GAP FILLER",
-      "text": "That is why empty houses feel strangely louder at midnight: your agency scanner hates blank ambiguity, so it fills the gap with an imaginary watcher.",
+      "text": "That is why empty houses feel strangely louder at midnight, your agency scanner hates blank ambiguity, so it fills the gap with an imaginary watcher.",
       "scene_svg": "scenes/beat_0051_f1.svg",
       "sfx": null
     },
@@ -1722,7 +1722,7 @@
       "framing": "left",
       "prop_type": "giant eye",
       "label": "WHY EYES?",
-      "text": "Yet that still leaves the creepiest detail of all: why does the alarm specifically feel like eyes watching you, rather than just a weird noise?",
+      "text": "Yet that still leaves the creepiest detail of all, why does the alarm specifically feel like eyes watching you, rather than just a weird noise?",
       "scene_svg": "scenes/beat_0052_f1.svg",
       "sfx": "whoosh"
     },
@@ -1739,7 +1739,7 @@
       "framing": "right",
       "prop_type": "spotlight gaze",
       "label": "SPECIAL SIGNAL",
-      "text": "Yet that still leaves the creepiest detail of all: why does the alarm specifically feel like eyes watching you, rather than just a weird noise?",
+      "text": "Yet that still leaves the creepiest detail of all, why does the alarm specifically feel like eyes watching you, rather than just a weird noise?",
       "scene_svg": "scenes/beat_0053_f1.svg",
       "sfx": null
     },
@@ -1858,7 +1858,7 @@
       "framing": "left",
       "prop_type": "brain beacon",
       "label": "EYE REGION",
-      "text": "That social superpower came with a permanent wiring upgrade: a specialized region called the superior temporal sulcus lights up like a neon beacon for eyes.",
+      "text": "That social superpower came with a permanent wiring upgrade, a specialized region called the superior temporal sulcus lights up like a neon beacon for eyes.",
       "scene_svg": "scenes/beat_0060_f1.svg",
       "sfx": "whoosh"
     },
@@ -1875,7 +1875,7 @@
       "framing": "right",
       "prop_type": "alert desk",
       "label": "ALWAYS SCANNING",
-      "text": "That social superpower came with a permanent wiring upgrade: a specialized region called the superior temporal sulcus lights up like a neon beacon for eyes.",
+      "text": "That social superpower came with a permanent wiring upgrade, a specialized region called the superior temporal sulcus lights up like a neon beacon for eyes.",
       "scene_svg": "scenes/beat_0061_f1.svg",
       "sfx": null
     },
@@ -2130,7 +2130,7 @@
       "framing": "left",
       "prop_type": "cafe turn",
       "label": "CAFE PARADOX",
-      "text": "Add one more twist: when you turn around sharply in a public café, movement catches other people's peripheral vision—so they glance up right as you look at them.",
+      "text": "Add one more twist, when you turn around sharply in a public café, movement catches other people's peripheral vision—so they glance up right as you look at them.",
       "scene_svg": "scenes/beat_0076_f1.svg",
       "sfx": null
     },
@@ -2147,7 +2147,7 @@
       "framing": "right",
       "prop_type": "loop arrow",
       "label": "SELF-FULFILLING LOOP",
-      "text": "Add one more twist: when you turn around sharply in a public café, movement catches other people's peripheral vision—so they glance up right as you look at them.",
+      "text": "Add one more twist, when you turn around sharply in a public café, movement catches other people's peripheral vision—so they glance up right as you look at them.",
       "scene_svg": "scenes/beat_0077_f1.svg",
       "sfx": null
     },
@@ -2334,7 +2334,7 @@
       "framing": "left",
       "prop_type": "tight chest",
       "label": "FEELING != FACT",
-      "text": "Trap one is emotional reasoning: assuming that because your chest feels tight and jumpy, actual danger must be standing right behind you.",
+      "text": "Trap one is emotional reasoning, assuming that because your chest feels tight and jumpy, actual danger must be standing right behind you.",
       "scene_svg": "scenes/beat_0088_f1.svg",
       "sfx": "thud"
     },
@@ -2351,7 +2351,7 @@
       "framing": "right",
       "prop_type": "rainy umbrella",
       "label": "WRONG SIGNAL",
-      "text": "Trap one is emotional reasoning: assuming that because your chest feels tight and jumpy, actual danger must be standing right behind you.",
+      "text": "Trap one is emotional reasoning, assuming that because your chest feels tight and jumpy, actual danger must be standing right behind you.",
       "scene_svg": "scenes/beat_0089_f1.svg",
       "sfx": null
     },
@@ -2402,7 +2402,7 @@
       "framing": "left",
       "prop_type": "door peek loop",
       "label": "CHECKING LOOP",
-      "text": "Trap three is the midnight re-checking loop: peeking down the hall three extra times gives a brief drop of relief that trains HADD to scream louder tomorrow.",
+      "text": "Trap three is the midnight re-checking loop, peeking down the hall three extra times gives a brief drop of relief that trains HADD to scream louder tomorrow.",
       "scene_svg": "scenes/beat_0092_f1.svg",
       "sfx": null
     },
@@ -2419,7 +2419,7 @@
       "framing": "right",
       "prop_type": "rising spike",
       "label": "ALARM GROWS",
-      "text": "Trap three is the midnight re-checking loop: peeking down the hall three extra times gives a brief drop of relief that trains HADD to scream louder tomorrow.",
+      "text": "Trap three is the midnight re-checking loop, peeking down the hall three extra times gives a brief drop of relief that trains HADD to scream louder tomorrow.",
       "scene_svg": "scenes/beat_0093_f1.svg",
       "sfx": null
     },
@@ -2470,7 +2470,7 @@
       "framing": "left",
       "prop_type": "name tag",
       "label": "RESET 1: LABEL",
-      "text": "Reset one is naming the alarm out loud: quietly tell yourself, that is just my smoke detector running a burnt-toast test.",
+      "text": "Reset one is naming the alarm out loud, quietly tell yourself, that is just my smoke detector running a burnt-toast test.",
       "scene_svg": "scenes/beat_0096_f1.svg",
       "sfx": "whoosh"
     },
@@ -2487,7 +2487,7 @@
       "framing": "right",
       "prop_type": "cool shift",
       "label": "LOGIC ONLINE",
-      "text": "Reset one is naming the alarm out loud: quietly tell yourself, that is just my smoke detector running a burnt-toast test.",
+      "text": "Reset one is naming the alarm out loud, quietly tell yourself, that is just my smoke detector running a burnt-toast test.",
       "scene_svg": "scenes/beat_0097_f1.svg",
       "sfx": null
     },
@@ -2538,7 +2538,7 @@
       "framing": "left",
       "prop_type": "warm lamp",
       "label": "RESET 2: LIGHT",
-      "text": "Reset two is the direct-light foveal scan: skip sideways squinting, flip on a soft lamp, and look straight at the shadowy spot with your sharp center vision.",
+      "text": "Reset two is the direct-light foveal scan, skip sideways squinting, flip on a soft lamp, and look straight at the shadowy spot with your sharp center vision.",
       "scene_svg": "scenes/beat_0100_f1.svg",
       "sfx": "ding"
     },
@@ -2555,7 +2555,7 @@
       "framing": "right",
       "prop_type": "coat revealed",
       "label": "SHARP CENTER VIEW",
-      "text": "Reset two is the direct-light foveal scan: skip sideways squinting, flip on a soft lamp, and look straight at the shadowy spot with your sharp center vision.",
+      "text": "Reset two is the direct-light foveal scan, skip sideways squinting, flip on a soft lamp, and look straight at the shadowy spot with your sharp center vision.",
       "scene_svg": "scenes/beat_0101_f1.svg",
       "sfx": null
     },
@@ -2606,7 +2606,7 @@
       "framing": "left",
       "prop_type": "breath wave",
       "label": "RESET 3: EXHALE",
-      "text": "Reset three is the exhale-longer break: pair that one quick scan with a steady four-second inhale, a six-second exhale, and walk away without re-checking.",
+      "text": "Reset three is the exhale-longer break, pair that one quick scan with a steady four-second inhale, a six-second exhale, and walk away without re-checking.",
       "scene_svg": "scenes/beat_0104_f1.svg",
       "sfx": "whoosh"
     },
@@ -2623,7 +2623,7 @@
       "framing": "right",
       "prop_type": "walk away",
       "label": "NO RE-CHECK",
-      "text": "Reset three is the exhale-longer break: pair that one quick scan with a steady four-second inhale, a six-second exhale, and walk away without re-checking.",
+      "text": "Reset three is the exhale-longer break, pair that one quick scan with a steady four-second inhale, a six-second exhale, and walk away without re-checking.",
       "scene_svg": "scenes/beat_0105_f1.svg",
       "sfx": null
     },
@@ -2912,7 +2912,7 @@
       "framing": "left",
       "prop_type": "two stickmen",
       "label": "BONUS TWIST",
-      "text": "And here is a wild bonus twist: that exact same social eye-tracking circuitry creates another hilarious everyday reflex when you are not alone.",
+      "text": "And here is a wild bonus twist, that exact same social eye-tracking circuitry creates another hilarious everyday reflex when you are not alone.",
       "scene_svg": "scenes/beat_0122_f1.svg",
       "sfx": null
     },
@@ -2929,7 +2929,7 @@
       "framing": "right",
       "prop_type": "split path",
       "label": "SAME CIRCUITS",
-      "text": "And here is a wild bonus twist: that exact same social eye-tracking circuitry creates another hilarious everyday reflex when you are not alone.",
+      "text": "And here is a wild bonus twist, that exact same social eye-tracking circuitry creates another hilarious everyday reflex when you are not alone.",
       "scene_svg": "scenes/beat_0123_f1.svg",
       "sfx": null
     },
@@ -3014,7 +3014,7 @@
       "framing": "left",
       "prop_type": "comment bubble",
       "label": "SHARE BELOW",
-      "text": "Before you head out, drop your funniest false-alarm story below: what harmless object in a dark room fooled your brain into thinking someone was staring at you?",
+      "text": "Before you head out, drop your funniest false-alarm story below, what harmless object in a dark room fooled your brain into thinking someone was staring at you?",
       "scene_svg": "scenes/beat_0128_f1.svg",
       "sfx": "ding"
     },
@@ -3031,7 +3031,7 @@
       "framing": "closeup",
       "prop_type": "friendly wave",
       "label": "THANKS FOR WATCHING",
-      "text": "Before you head out, drop your funniest false-alarm story below: what harmless object in a dark room fooled your brain into thinking someone was staring at you?",
+      "text": "Before you head out, drop your funniest false-alarm story below, what harmless object in a dark room fooled your brain into thinking someone was staring at you?",
       "scene_svg": "scenes/beat_0129_f1.svg",
       "sfx": null
     }

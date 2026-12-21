@@ -4,7 +4,7 @@
   "title": "Why Getting a Compliment Makes You Want to Run Away",
   "sentence_count": 64,
   "visual_beat_count": 129,
-  "total_words": 1627,
+  "total_words": 1632,
   "uk_spelling_hits": [],
   "sentences": [
     {
@@ -27,7 +27,7 @@
       "stage": "stage_white_grey",
       "sfx": "whoosh",
       "speaker": "quote",
-      "text": "Oh, this old jacket? I grabbed it on clearance years ago\u2014and honestly I barely even contributed to that project, Sarah did everything.",
+      "text": "Oh, this old jacket? I grabbed it on clearance years ago—and honestly I barely even contributed to that project, Sarah did everything.",
       "word_count": 22,
       "beat_ids": [
         4,
@@ -79,7 +79,7 @@
       "stage": "stage_space_navy",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Here is the surprise: squirming at compliments does not automatically mean you are broken, ungrateful, or hopelessly fishing for more attention.",
+      "text": "Here is the surprise, squirming at compliments does not automatically mean you are broken, ungrateful, or hopelessly fishing for more attention.",
       "word_count": 21,
       "beat_ids": [
         12,
@@ -118,7 +118,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Think about the difference between hearing you look tired and hearing you look genuinely amazing today\u2014oddly enough, only one of those stops conversation cold.",
+      "text": "Think about the difference between hearing you look tired and hearing you look genuinely amazing today—oddly enough, only one of those stops conversation cold.",
       "word_count": 24,
       "beat_ids": [
         18,
@@ -131,7 +131,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Psychologists call this one of everyday life's funniest paradoxes: we quietly starve for appreciation, then slam the door whenever it actually arrives.",
+      "text": "Psychologists call this one of everyday life's funniest paradoxes, we quietly starve for appreciation, then slam the door whenever it actually arrives.",
       "word_count": 22,
       "beat_ids": [
         20,
@@ -170,8 +170,8 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "researcher",
-      "text": "Back in 1957, social psychologist Leon Festinger introduced cognitive dissonance\u2014the sharp mental friction that flares up whenever two clashing beliefs occupy the same head.",
-      "word_count": 24,
+      "text": "Back in nineteen fifty-seven, social psychologist Leon Festinger introduced cognitive dissonance—the sharp mental friction that flares up whenever two clashing beliefs occupy the same head.",
+      "word_count": 25,
       "beat_ids": [
         26,
         27
@@ -183,7 +183,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "If your internal narrator quietly insists you barely pulled things together, warm praise does not glide right in\u2014it collides straight against that impostor script.",
+      "text": "If your internal narrator quietly insists you barely pulled things together, warm praise does not glide right in—it collides straight against that impostor script.",
       "word_count": 24,
       "beat_ids": [
         28,
@@ -196,7 +196,7 @@
       "stage": "stage_white_tan",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Your brain hates holding that contradiction open, so it grabs the fastest escape hatch available: downgrade the compliment until it matches your story again.",
+      "text": "Your brain hates holding that contradiction open, so it grabs the fastest escape hatch available, downgrade the compliment until it matches your story again.",
       "word_count": 24,
       "beat_ids": [
         30,
@@ -209,8 +209,8 @@
       "stage": "stage_white_tan",
       "sfx": "ding",
       "speaker": "researcher",
-      "text": "Then in 1983, psychologist William Swann at the University of Texas at Austin formalized an even stranger twist called Self-Verification Theory.",
-      "word_count": 21,
+      "text": "Then in nineteen eighty-three, psychologist William Swann at the University of Texas at Austin formalized an even stranger twist called Self-Verification Theory.",
+      "word_count": 22,
       "beat_ids": [
         32,
         33
@@ -222,7 +222,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Swann's research showed that humans do not only chase flattering praise; we deeply crave feedback that confirms how we already see ourselves, even when our view is harsh.",
+      "text": "Swann's research showed that humans do not only chase flattering praise. We deeply crave feedback that confirms how we already see ourselves, even when our view is harsh.",
       "word_count": 28,
       "beat_ids": [
         34,
@@ -235,7 +235,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "To your predicting mind, familiar feels safe\u2014if you secretly think you are just average, being called extraordinary suddenly makes the ground wobble beneath your feet.",
+      "text": "To your predicting mind, familiar feels safe—if you secretly think you are just average, being called extraordinary suddenly makes the ground wobble beneath your feet.",
       "word_count": 25,
       "beat_ids": [
         36,
@@ -261,8 +261,8 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "researcher",
-      "text": "It gets even funnier when you look at the giver: in 2019 research at Cornell published in Personality and Social Psychology Bulletin, Vanessa Bohns and Xuan Zhao explored how compliments misfire.",
-      "word_count": 31,
+      "text": "It gets even funnier when you look at the giver, in two thousand and nineteen research at Cornell published in Personality and Social Psychology Bulletin, Vanessa Bohns and Xuan Zhao explored how compliments misfire.",
+      "word_count": 34,
       "beat_ids": [
         40,
         41
@@ -274,7 +274,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Their work highlights a painful social blind spot: people consistently underestimate how genuinely good a compliment makes someone feel\u2014and wildly overestimate how awkward the moment will be.",
+      "text": "Their work highlights a painful social blind spot, people consistently underestimate how genuinely good a compliment makes someone feel—and wildly overestimate how awkward the moment will be.",
       "word_count": 27,
       "beat_ids": [
         42,
@@ -313,7 +313,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "In a foraging tribe where sharing food kept everybody alive, standing too tall above the crowd was rarely free\u2014sudden status could spark envy, gossip, or quiet pushback.",
+      "text": "In a foraging tribe where sharing food kept everybody alive, standing too tall above the crowd was rarely free—sudden status could spark envy, gossip, or quiet pushback.",
       "word_count": 27,
       "beat_ids": [
         48,
@@ -339,7 +339,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "And standing out carried a second danger: once people decide you are the reliable star, expectations snap upward, and falling short tomorrow suddenly costs your reputation.",
+      "text": "And standing out carried a second danger, once people decide you are the reliable star, expectations snap upward, and falling short tomorrow suddenly costs your reputation.",
       "word_count": 26,
       "beat_ids": [
         52,
@@ -352,7 +352,7 @@
       "stage": "stage_white_grey",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "So your prehistoric radar treats praise less like candy and more like a sudden spotlight\u2014check for danger, flatten the bump, and blend safely back into the room.",
+      "text": "So your prehistoric radar treats praise less like candy and more like a sudden spotlight—check for danger, flatten the bump, and blend safely back into the room.",
       "word_count": 27,
       "beat_ids": [
         54,
@@ -430,7 +430,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Right beneath that hot-potato toss sits a second quiet trap: the expectation ladder that springs up whenever somebody calls you talented or dependable.",
+      "text": "Right beneath that hot-potato toss sits a second quiet trap, the expectation ladder that springs up whenever somebody calls you talented or dependable.",
       "word_count": 23,
       "beat_ids": [
         66,
@@ -456,7 +456,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "To lower that terrifying bar right away, you deliberately undersell yourself\u2014if everyone thinks you got lucky once, nobody holds you hostage to perfection next time.",
+      "text": "To lower that terrifying bar right away, you deliberately undersell yourself—if everyone thinks you got lucky once, nobody holds you hostage to perfection next time.",
       "word_count": 25,
       "beat_ids": [
         70,
@@ -469,7 +469,7 @@
       "stage": "stage_white_tan",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Meanwhile, social reciprocity kicks in like a stubborn checkout counter: someone handed you an emotional gift, and your brain insists the balance sheet must return to zero immediately.",
+      "text": "Meanwhile, social reciprocity kicks in like a stubborn checkout counter, someone handed you an emotional gift, and your brain insists the balance sheet must return to zero immediately.",
       "word_count": 28,
       "beat_ids": [
         72,
@@ -482,7 +482,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "quote",
-      "text": "You did great! No, YOU did great! Actually your sweater is amazing! Oh no, your shoes are amazing!\u2014until two grown adults are basically wrestling politely in a hallway.",
+      "text": "You did great! No, YOU did great! Actually your sweater is amazing! Oh no, your shoes are amazing!—until two grown adults are basically wrestling politely in a hallway.",
       "word_count": 28,
       "beat_ids": [
         74,
@@ -508,7 +508,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "And notice what happens in your own chest when someone accepts your gift smoothly\u2014it feels genuinely cozy, not cocky, which proves the alarm inside you is miscalibrated.",
+      "text": "And notice what happens in your own chest when someone accepts your gift smoothly—it feels genuinely cozy, not cocky, which proves the alarm inside you is miscalibrated.",
       "word_count": 27,
       "beat_ids": [
         78,
@@ -534,7 +534,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Even worse, a chronic habit of rejecting praise slowly teaches your brain that positive data belongs in the trash\u2014reinforcing the exact self-doubt you wish would disappear.",
+      "text": "Even worse, a chronic habit of rejecting praise slowly teaches your brain that positive data belongs in the trash—reinforcing the exact self-doubt you wish would disappear.",
       "word_count": 26,
       "beat_ids": [
         82,
@@ -547,7 +547,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "The good news is you do not have to turn into a loud braggart to break that cycle\u2014you just need to stop slamming the door on harmless gifts.",
+      "text": "The good news is you do not have to turn into a loud braggart to break that cycle—you just need to stop slamming the door on harmless gifts.",
       "word_count": 28,
       "beat_ids": [
         84,
@@ -573,7 +573,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Trap one is the instant discount: blurting out how cheap it was, how lucky you got, or how flawed it really is\u2014quietly rejecting the giver's taste along the way.",
+      "text": "Trap one is the instant discount, blurting out how cheap it was, how lucky you got, or how flawed it really is—quietly rejecting the giver's taste along the way.",
       "word_count": 29,
       "beat_ids": [
         88,
@@ -586,7 +586,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Trap two is the credit boomerang: flinging praise off yourself so forcefully that you accidentally erase your own hours of effort and leave nobody holding the win.",
+      "text": "Trap two is the credit boomerang, flinging praise off yourself so forcefully that you accidentally erase your own hours of effort and leave nobody holding the win.",
       "word_count": 27,
       "beat_ids": [
         90,
@@ -599,7 +599,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Trap three is the suspicion scan: squinting sideways and asking yourself whether the compliment was sarcastic, exaggerated, or setting up an awkward favor ten minutes later.",
+      "text": "Trap three is the suspicion scan, squinting sideways and asking yourself whether the compliment was sarcastic, exaggerated, or setting up an awkward favor ten minutes later.",
       "word_count": 26,
       "beat_ids": [
         92,
@@ -612,7 +612,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Now here are three tiny, practical resets that calm your inner bouncer and make receiving praise feel human again\u2014zero fake confidence required.",
+      "text": "Now here are three tiny, practical resets that calm your inner bouncer and make receiving praise feel human again—zero fake confidence required.",
       "word_count": 22,
       "beat_ids": [
         94,
@@ -625,7 +625,7 @@
       "stage": "stage_white_grey",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Reset one is the Two-Word Stop: say thank you, gently close your mouth, and let one calm breath pass before adding any explanation or coupon story.",
+      "text": "Reset one is the Two-Word Stop, say thank you, gently close your mouth, and let one calm breath pass before adding any explanation or coupon story.",
       "word_count": 26,
       "beat_ids": [
         96,
@@ -651,7 +651,7 @@
       "stage": "stage_white_tan",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Reset two is the Specificity Mirror: if plain thank you still trips your impostor alarm, tie the compliment to one honest piece of effort you actually know is true.",
+      "text": "Reset two is the Specificity Mirror, if plain thank you still trips your impostor alarm, tie the compliment to one honest piece of effort you actually know is true.",
       "word_count": 29,
       "beat_ids": [
         100,
@@ -664,7 +664,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "quote",
-      "text": "Instead of brushing off a presentation, try: thank you, I spent extra time tightening that opening story, so I am really glad it landed clearly.",
+      "text": "Instead of brushing off a presentation, try, thank you, I spent extra time tightening that opening story, so I am really glad it landed clearly.",
       "word_count": 25,
       "beat_ids": [
         102,
@@ -677,7 +677,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Notice the magic of that reply: your inner bouncer nods because it matches reality, and the person who praised you feels truly heard instead of brushed off.",
+      "text": "Notice the magic of that reply, your inner bouncer nods because it matches reality, and the person who praised you feels truly heard instead of brushed off.",
       "word_count": 27,
       "beat_ids": [
         104,
@@ -690,7 +690,7 @@
       "stage": "stage_space_navy",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Reset three is the Delayed Warm Return: accept the compliment fully first, then reward the giver's courage by acknowledging what their words meant to you.",
+      "text": "Reset three is the Delayed Warm Return, accept the compliment fully first, then reward the giver's courage by acknowledging what their words meant to you.",
       "word_count": 25,
       "beat_ids": [
         106,
@@ -703,7 +703,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "quote",
-      "text": "A simple line like that really means a lot coming from you\u2014thanks for taking a second to say it\u2014turns an awkward ping-pong match into real connection.",
+      "text": "A simple line like that really means a lot coming from you—thanks for taking a second to say it—turns an awkward ping-pong match into real connection.",
       "word_count": 26,
       "beat_ids": [
         108,
@@ -716,7 +716,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Practice these three moves on ridiculously low-stakes moments first\u2014a compliment about your shoes, your playlist, or a tidy slide\u2014before trying them during a big review.",
+      "text": "Practice these three moves on ridiculously low-stakes moments first—a compliment about your shoes, your playlist, or a tidy slide—before trying them during a big review.",
       "word_count": 25,
       "beat_ids": [
         110,
@@ -742,7 +742,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "And whenever you catch yourself slipping back into an old joke or shrug, smile privately\u2014you are just noticing a protective reflex that no longer needs to drive.",
+      "text": "And whenever you catch yourself slipping back into an old joke or shrug, smile privately—you are just noticing a protective reflex that no longer needs to drive.",
       "word_count": 27,
       "beat_ids": [
         114,
@@ -755,7 +755,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Here is the gentle truth to take home: accepting a compliment is not arrogance\u2014it is simply letting someone who stepped out on a limb succeed at handing you a gift.",
+      "text": "Here is the gentle truth to take home, accepting a compliment is not arrogance—it is simply letting someone who stepped out on a limb succeed at handing you a gift.",
       "word_count": 30,
       "beat_ids": [
         116,
@@ -768,7 +768,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Remember Bohns and Zhao's finding: the person praising you probably felt a flash of vulnerability before opening their mouth, and a calm thank you is the nicest ending they could hope for.",
+      "text": "Remember Bohns and Zhao's finding, the person praising you probably felt a flash of vulnerability before opening their mouth, and a calm thank you is the nicest ending they could hope for.",
       "word_count": 32,
       "beat_ids": [
         118,
@@ -781,7 +781,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "You never have to agree with every shiny word someone says to let their kindness count; you only need to pause long enough not to throw it on the floor.",
+      "text": "You never have to agree with every shiny word someone says to let their kindness count. You only need to pause long enough not to throw it on the floor.",
       "word_count": 30,
       "beat_ids": [
         120,
@@ -794,7 +794,7 @@
       "stage": "stage_space_navy",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Once you start keeping praise smoothly, you may spot that same fragile spotlight hiding somewhere stranger\u2014right next to the hobbies and passion projects you keep putting off.",
+      "text": "Once you start keeping praise smoothly, you may spot that same fragile spotlight hiding somewhere stranger—right next to the hobbies and passion projects you keep putting off.",
       "word_count": 27,
       "beat_ids": [
         122,
@@ -833,7 +833,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Before you head out, tell us in the comments: what is the weirdest automatic deflection you always blurt out whenever somebody gives you a compliment?",
+      "text": "Before you head out, tell us in the comments, what is the weirdest automatic deflection you always blurt out whenever somebody gives you a compliment?",
       "word_count": 25,
       "beat_ids": [
         128,
@@ -906,7 +906,7 @@
       "framing": "left",
       "prop_type": "denim jacket",
       "label": "FAST DEFLECT",
-      "text": "Oh, this old jacket? I grabbed it on clearance years ago\u2014and honestly I barely even contributed to that project, Sarah did everything.",
+      "text": "Oh, this old jacket? I grabbed it on clearance years ago—and honestly I barely even contributed to that project, Sarah did everything.",
       "scene_svg": "scenes/beat_0004_f1.svg",
       "sfx": "whoosh"
     },
@@ -923,7 +923,7 @@
       "framing": "right",
       "prop_type": "giant arrow",
       "label": "PASS CREDIT",
-      "text": "Oh, this old jacket? I grabbed it on clearance years ago\u2014and honestly I barely even contributed to that project, Sarah did everything.",
+      "text": "Oh, this old jacket? I grabbed it on clearance years ago—and honestly I barely even contributed to that project, Sarah did everything.",
       "scene_svg": "scenes/beat_0005_f1.svg",
       "sfx": null
     },
@@ -1042,7 +1042,7 @@
       "framing": "left",
       "prop_type": "magnifying glass",
       "label": "NOT BROKEN",
-      "text": "Here is the surprise: squirming at compliments does not automatically mean you are broken, ungrateful, or hopelessly fishing for more attention.",
+      "text": "Here is the surprise, squirming at compliments does not automatically mean you are broken, ungrateful, or hopelessly fishing for more attention.",
       "scene_svg": "scenes/beat_0012_f1.svg",
       "sfx": "ding"
     },
@@ -1059,7 +1059,7 @@
       "framing": "right",
       "prop_type": "broken heart myth",
       "label": "REAL REASON",
-      "text": "Here is the surprise: squirming at compliments does not automatically mean you are broken, ungrateful, or hopelessly fishing for more attention.",
+      "text": "Here is the surprise, squirming at compliments does not automatically mean you are broken, ungrateful, or hopelessly fishing for more attention.",
       "scene_svg": "scenes/beat_0013_f1.svg",
       "sfx": null
     },
@@ -1144,7 +1144,7 @@
       "framing": "left",
       "prop_type": "tired cloud",
       "label": "EASY NOD",
-      "text": "Think about the difference between hearing you look tired and hearing you look genuinely amazing today\u2014oddly enough, only one of those stops conversation cold.",
+      "text": "Think about the difference between hearing you look tired and hearing you look genuinely amazing today—oddly enough, only one of those stops conversation cold.",
       "scene_svg": "scenes/beat_0018_f1.svg",
       "sfx": null
     },
@@ -1161,7 +1161,7 @@
       "framing": "right",
       "prop_type": "spotlight cone",
       "label": "CONVERSATION STOP",
-      "text": "Think about the difference between hearing you look tired and hearing you look genuinely amazing today\u2014oddly enough, only one of those stops conversation cold.",
+      "text": "Think about the difference between hearing you look tired and hearing you look genuinely amazing today—oddly enough, only one of those stops conversation cold.",
       "scene_svg": "scenes/beat_0019_f1.svg",
       "sfx": null
     },
@@ -1178,7 +1178,7 @@
       "framing": "left",
       "prop_type": "empty bowl",
       "label": "CRAVES WARMTH",
-      "text": "Psychologists call this one of everyday life's funniest paradoxes: we quietly starve for appreciation, then slam the door whenever it actually arrives.",
+      "text": "Psychologists call this one of everyday life's funniest paradoxes, we quietly starve for appreciation, then slam the door whenever it actually arrives.",
       "scene_svg": "scenes/beat_0020_f1.svg",
       "sfx": null
     },
@@ -1195,7 +1195,7 @@
       "framing": "right",
       "prop_type": "wooden door",
       "label": "DOOR SLAM",
-      "text": "Psychologists call this one of everyday life's funniest paradoxes: we quietly starve for appreciation, then slam the door whenever it actually arrives.",
+      "text": "Psychologists call this one of everyday life's funniest paradoxes, we quietly starve for appreciation, then slam the door whenever it actually arrives.",
       "scene_svg": "scenes/beat_0021_f1.svg",
       "sfx": null
     },
@@ -1280,7 +1280,7 @@
       "framing": "left",
       "prop_type": "two magnets",
       "label": "FESTINGER 1957",
-      "text": "Back in 1957, social psychologist Leon Festinger introduced cognitive dissonance\u2014the sharp mental friction that flares up whenever two clashing beliefs occupy the same head.",
+      "text": "Back in nineteen fifty-seven, social psychologist Leon Festinger introduced cognitive dissonance—the sharp mental friction that flares up whenever two clashing beliefs occupy the same head.",
       "scene_svg": "scenes/beat_0026_f1.svg",
       "sfx": "ding"
     },
@@ -1297,7 +1297,7 @@
       "framing": "right",
       "prop_type": "puzzle pieces",
       "label": "BELIEF CLASH",
-      "text": "Back in 1957, social psychologist Leon Festinger introduced cognitive dissonance\u2014the sharp mental friction that flares up whenever two clashing beliefs occupy the same head.",
+      "text": "Back in nineteen fifty-seven, social psychologist Leon Festinger introduced cognitive dissonance—the sharp mental friction that flares up whenever two clashing beliefs occupy the same head.",
       "scene_svg": "scenes/beat_0027_f1.svg",
       "sfx": null
     },
@@ -1314,7 +1314,7 @@
       "framing": "left",
       "prop_type": "paper crown",
       "label": "IMPOSTOR SCRIPT",
-      "text": "If your internal narrator quietly insists you barely pulled things together, warm praise does not glide right in\u2014it collides straight against that impostor script.",
+      "text": "If your internal narrator quietly insists you barely pulled things together, warm praise does not glide right in—it collides straight against that impostor script.",
       "scene_svg": "scenes/beat_0028_f1.svg",
       "sfx": null
     },
@@ -1331,7 +1331,7 @@
       "framing": "right",
       "prop_type": "bumper cars",
       "label": "HEAD COLLISION",
-      "text": "If your internal narrator quietly insists you barely pulled things together, warm praise does not glide right in\u2014it collides straight against that impostor script.",
+      "text": "If your internal narrator quietly insists you barely pulled things together, warm praise does not glide right in—it collides straight against that impostor script.",
       "scene_svg": "scenes/beat_0029_f1.svg",
       "sfx": null
     },
@@ -1348,7 +1348,7 @@
       "framing": "left",
       "prop_type": "escape lever",
       "label": "FAST EXIT",
-      "text": "Your brain hates holding that contradiction open, so it grabs the fastest escape hatch available: downgrade the compliment until it matches your story again.",
+      "text": "Your brain hates holding that contradiction open, so it grabs the fastest escape hatch available, downgrade the compliment until it matches your story again.",
       "scene_svg": "scenes/beat_0030_f1.svg",
       "sfx": "whoosh"
     },
@@ -1365,7 +1365,7 @@
       "framing": "right",
       "prop_type": "scissors snip",
       "label": "SHRINK PRAISE",
-      "text": "Your brain hates holding that contradiction open, so it grabs the fastest escape hatch available: downgrade the compliment until it matches your story again.",
+      "text": "Your brain hates holding that contradiction open, so it grabs the fastest escape hatch available, downgrade the compliment until it matches your story again.",
       "scene_svg": "scenes/beat_0031_f1.svg",
       "sfx": null
     },
@@ -1382,7 +1382,7 @@
       "framing": "left",
       "prop_type": "clipboard",
       "label": "SWANN 1983",
-      "text": "Then in 1983, psychologist William Swann at the University of Texas at Austin formalized an even stranger twist called Self-Verification Theory.",
+      "text": "Then in nineteen eighty-three, psychologist William Swann at the University of Texas at Austin formalized an even stranger twist called Self-Verification Theory.",
       "scene_svg": "scenes/beat_0032_f1.svg",
       "sfx": "ding"
     },
@@ -1399,7 +1399,7 @@
       "framing": "right",
       "prop_type": "scale icon",
       "label": "CONSISTENCY RULE",
-      "text": "Then in 1983, psychologist William Swann at the University of Texas at Austin formalized an even stranger twist called Self-Verification Theory.",
+      "text": "Then in nineteen eighty-three, psychologist William Swann at the University of Texas at Austin formalized an even stranger twist called Self-Verification Theory.",
       "scene_svg": "scenes/beat_0033_f1.svg",
       "sfx": null
     },
@@ -1416,7 +1416,7 @@
       "framing": "left",
       "prop_type": "mirror reflection",
       "label": "FAMILIAR MIRROR",
-      "text": "Swann's research showed that humans do not only chase flattering praise; we deeply crave feedback that confirms how we already see ourselves, even when our view is harsh.",
+      "text": "Swann's research showed that humans do not only chase flattering praise. We deeply crave feedback that confirms how we already see ourselves, even when our view is harsh.",
       "scene_svg": "scenes/beat_0034_f1.svg",
       "sfx": null
     },
@@ -1433,7 +1433,7 @@
       "framing": "right",
       "prop_type": "two trays",
       "label": "TRUE OVER SHINY",
-      "text": "Swann's research showed that humans do not only chase flattering praise; we deeply crave feedback that confirms how we already see ourselves, even when our view is harsh.",
+      "text": "Swann's research showed that humans do not only chase flattering praise. We deeply crave feedback that confirms how we already see ourselves, even when our view is harsh.",
       "scene_svg": "scenes/beat_0035_f1.svg",
       "sfx": null
     },
@@ -1450,7 +1450,7 @@
       "framing": "left",
       "prop_type": "flat sidewalk",
       "label": "SAFE GROUND",
-      "text": "To your predicting mind, familiar feels safe\u2014if you secretly think you are just average, being called extraordinary suddenly makes the ground wobble beneath your feet.",
+      "text": "To your predicting mind, familiar feels safe—if you secretly think you are just average, being called extraordinary suddenly makes the ground wobble beneath your feet.",
       "scene_svg": "scenes/beat_0036_f1.svg",
       "sfx": null
     },
@@ -1467,7 +1467,7 @@
       "framing": "right",
       "prop_type": "wobbly plank",
       "label": "WOBBLY PRAISE",
-      "text": "To your predicting mind, familiar feels safe\u2014if you secretly think you are just average, being called extraordinary suddenly makes the ground wobble beneath your feet.",
+      "text": "To your predicting mind, familiar feels safe—if you secretly think you are just average, being called extraordinary suddenly makes the ground wobble beneath your feet.",
       "scene_svg": "scenes/beat_0037_f1.svg",
       "sfx": null
     },
@@ -1518,7 +1518,7 @@
       "framing": "left",
       "prop_type": "two chairs",
       "label": "CORNELL 2019",
-      "text": "It gets even funnier when you look at the giver: in 2019 research at Cornell published in Personality and Social Psychology Bulletin, Vanessa Bohns and Xuan Zhao explored how compliments misfire.",
+      "text": "It gets even funnier when you look at the giver, in two thousand and nineteen research at Cornell published in Personality and Social Psychology Bulletin, Vanessa Bohns and Xuan Zhao explored how compliments misfire.",
       "scene_svg": "scenes/beat_0040_f1.svg",
       "sfx": "ding"
     },
@@ -1535,7 +1535,7 @@
       "framing": "right",
       "prop_type": "bar comparison",
       "label": "ESTIMATE GAP",
-      "text": "It gets even funnier when you look at the giver: in 2019 research at Cornell published in Personality and Social Psychology Bulletin, Vanessa Bohns and Xuan Zhao explored how compliments misfire.",
+      "text": "It gets even funnier when you look at the giver, in two thousand and nineteen research at Cornell published in Personality and Social Psychology Bulletin, Vanessa Bohns and Xuan Zhao explored how compliments misfire.",
       "scene_svg": "scenes/beat_0041_f1.svg",
       "sfx": null
     },
@@ -1552,7 +1552,7 @@
       "framing": "left",
       "prop_type": "cloud vs sun",
       "label": "THOUGHT VS REAL",
-      "text": "Their work highlights a painful social blind spot: people consistently underestimate how genuinely good a compliment makes someone feel\u2014and wildly overestimate how awkward the moment will be.",
+      "text": "Their work highlights a painful social blind spot, people consistently underestimate how genuinely good a compliment makes someone feel—and wildly overestimate how awkward the moment will be.",
       "scene_svg": "scenes/beat_0042_f1.svg",
       "sfx": null
     },
@@ -1569,7 +1569,7 @@
       "framing": "closeup",
       "prop_type": "warm heart",
       "label": "REAL WARMTH",
-      "text": "Their work highlights a painful social blind spot: people consistently underestimate how genuinely good a compliment makes someone feel\u2014and wildly overestimate how awkward the moment will be.",
+      "text": "Their work highlights a painful social blind spot, people consistently underestimate how genuinely good a compliment makes someone feel—and wildly overestimate how awkward the moment will be.",
       "scene_svg": "scenes/beat_0043_f1.svg",
       "sfx": null
     },
@@ -1654,7 +1654,7 @@
       "framing": "left",
       "prop_type": "tall pedestal",
       "label": "TOO TALL",
-      "text": "In a foraging tribe where sharing food kept everybody alive, standing too tall above the crowd was rarely free\u2014sudden status could spark envy, gossip, or quiet pushback.",
+      "text": "In a foraging tribe where sharing food kept everybody alive, standing too tall above the crowd was rarely free—sudden status could spark envy, gossip, or quiet pushback.",
       "scene_svg": "scenes/beat_0048_f1.svg",
       "sfx": null
     },
@@ -1671,7 +1671,7 @@
       "framing": "right",
       "prop_type": "heavy crown",
       "label": "ENVY RISK",
-      "text": "In a foraging tribe where sharing food kept everybody alive, standing too tall above the crowd was rarely free\u2014sudden status could spark envy, gossip, or quiet pushback.",
+      "text": "In a foraging tribe where sharing food kept everybody alive, standing too tall above the crowd was rarely free—sudden status could spark envy, gossip, or quiet pushback.",
       "scene_svg": "scenes/beat_0049_f1.svg",
       "sfx": null
     },
@@ -1722,7 +1722,7 @@
       "framing": "left",
       "prop_type": "rising ladder",
       "label": "STAKES RISE",
-      "text": "And standing out carried a second danger: once people decide you are the reliable star, expectations snap upward, and falling short tomorrow suddenly costs your reputation.",
+      "text": "And standing out carried a second danger, once people decide you are the reliable star, expectations snap upward, and falling short tomorrow suddenly costs your reputation.",
       "scene_svg": "scenes/beat_0052_f1.svg",
       "sfx": null
     },
@@ -1739,7 +1739,7 @@
       "framing": "right",
       "prop_type": "balancing plates",
       "label": "HIGH BAR",
-      "text": "And standing out carried a second danger: once people decide you are the reliable star, expectations snap upward, and falling short tomorrow suddenly costs your reputation.",
+      "text": "And standing out carried a second danger, once people decide you are the reliable star, expectations snap upward, and falling short tomorrow suddenly costs your reputation.",
       "scene_svg": "scenes/beat_0053_f1.svg",
       "sfx": null
     },
@@ -1756,7 +1756,7 @@
       "framing": "left",
       "prop_type": "stage spotlight",
       "label": "SPOTLIGHT ALARM",
-      "text": "So your prehistoric radar treats praise less like candy and more like a sudden spotlight\u2014check for danger, flatten the bump, and blend safely back into the room.",
+      "text": "So your prehistoric radar treats praise less like candy and more like a sudden spotlight—check for danger, flatten the bump, and blend safely back into the room.",
       "scene_svg": "scenes/beat_0054_f1.svg",
       "sfx": "thud"
     },
@@ -1773,7 +1773,7 @@
       "framing": "right",
       "prop_type": "camouflage bush",
       "label": "BLEND BACK",
-      "text": "So your prehistoric radar treats praise less like candy and more like a sudden spotlight\u2014check for danger, flatten the bump, and blend safely back into the room.",
+      "text": "So your prehistoric radar treats praise less like candy and more like a sudden spotlight—check for danger, flatten the bump, and blend safely back into the room.",
       "scene_svg": "scenes/beat_0055_f1.svg",
       "sfx": null
     },
@@ -1960,7 +1960,7 @@
       "framing": "left",
       "prop_type": "tall ladder",
       "label": "NEW RUNG",
-      "text": "Right beneath that hot-potato toss sits a second quiet trap: the expectation ladder that springs up whenever somebody calls you talented or dependable.",
+      "text": "Right beneath that hot-potato toss sits a second quiet trap, the expectation ladder that springs up whenever somebody calls you talented or dependable.",
       "scene_svg": "scenes/beat_0066_f1.svg",
       "sfx": "ding"
     },
@@ -1977,7 +1977,7 @@
       "framing": "right",
       "prop_type": "steep climb",
       "label": "TOO HIGH",
-      "text": "Right beneath that hot-potato toss sits a second quiet trap: the expectation ladder that springs up whenever somebody calls you talented or dependable.",
+      "text": "Right beneath that hot-potato toss sits a second quiet trap, the expectation ladder that springs up whenever somebody calls you talented or dependable.",
       "scene_svg": "scenes/beat_0067_f1.svg",
       "sfx": null
     },
@@ -2028,7 +2028,7 @@
       "framing": "left",
       "prop_type": "limbo bar",
       "label": "LOWER BAR",
-      "text": "To lower that terrifying bar right away, you deliberately undersell yourself\u2014if everyone thinks you got lucky once, nobody holds you hostage to perfection next time.",
+      "text": "To lower that terrifying bar right away, you deliberately undersell yourself—if everyone thinks you got lucky once, nobody holds you hostage to perfection next time.",
       "scene_svg": "scenes/beat_0070_f1.svg",
       "sfx": null
     },
@@ -2045,7 +2045,7 @@
       "framing": "right",
       "prop_type": "lucky clover",
       "label": "JUST LUCK",
-      "text": "To lower that terrifying bar right away, you deliberately undersell yourself\u2014if everyone thinks you got lucky once, nobody holds you hostage to perfection next time.",
+      "text": "To lower that terrifying bar right away, you deliberately undersell yourself—if everyone thinks you got lucky once, nobody holds you hostage to perfection next time.",
       "scene_svg": "scenes/beat_0071_f1.svg",
       "sfx": null
     },
@@ -2062,7 +2062,7 @@
       "framing": "left",
       "prop_type": "cash register",
       "label": "DEBT ALARM",
-      "text": "Meanwhile, social reciprocity kicks in like a stubborn checkout counter: someone handed you an emotional gift, and your brain insists the balance sheet must return to zero immediately.",
+      "text": "Meanwhile, social reciprocity kicks in like a stubborn checkout counter, someone handed you an emotional gift, and your brain insists the balance sheet must return to zero immediately.",
       "scene_svg": "scenes/beat_0072_f1.svg",
       "sfx": "whoosh"
     },
@@ -2079,7 +2079,7 @@
       "framing": "right",
       "prop_type": "scale balance",
       "label": "EVEN SCORE",
-      "text": "Meanwhile, social reciprocity kicks in like a stubborn checkout counter: someone handed you an emotional gift, and your brain insists the balance sheet must return to zero immediately.",
+      "text": "Meanwhile, social reciprocity kicks in like a stubborn checkout counter, someone handed you an emotional gift, and your brain insists the balance sheet must return to zero immediately.",
       "scene_svg": "scenes/beat_0073_f1.svg",
       "sfx": null
     },
@@ -2096,7 +2096,7 @@
       "framing": "left",
       "prop_type": "gift volley",
       "label": "COMPLIMENT DUEL",
-      "text": "You did great! No, YOU did great! Actually your sweater is amazing! Oh no, your shoes are amazing!\u2014until two grown adults are basically wrestling politely in a hallway.",
+      "text": "You did great! No, YOU did great! Actually your sweater is amazing! Oh no, your shoes are amazing!—until two grown adults are basically wrestling politely in a hallway.",
       "scene_svg": "scenes/beat_0074_f1.svg",
       "sfx": null
     },
@@ -2113,7 +2113,7 @@
       "framing": "closeup",
       "prop_type": "sweaty smile",
       "label": "POLITE CHAOS",
-      "text": "You did great! No, YOU did great! Actually your sweater is amazing! Oh no, your shoes are amazing!\u2014until two grown adults are basically wrestling politely in a hallway.",
+      "text": "You did great! No, YOU did great! Actually your sweater is amazing! Oh no, your shoes are amazing!—until two grown adults are basically wrestling politely in a hallway.",
       "scene_svg": "scenes/beat_0075_f1.svg",
       "sfx": null
     },
@@ -2164,7 +2164,7 @@
       "framing": "left",
       "prop_type": "warm bouquet",
       "label": "SMOOTH CATCH",
-      "text": "And notice what happens in your own chest when someone accepts your gift smoothly\u2014it feels genuinely cozy, not cocky, which proves the alarm inside you is miscalibrated.",
+      "text": "And notice what happens in your own chest when someone accepts your gift smoothly—it feels genuinely cozy, not cocky, which proves the alarm inside you is miscalibrated.",
       "scene_svg": "scenes/beat_0078_f1.svg",
       "sfx": null
     },
@@ -2181,7 +2181,7 @@
       "framing": "closeup",
       "prop_type": "happy nod",
       "label": "COZY MOMENT",
-      "text": "And notice what happens in your own chest when someone accepts your gift smoothly\u2014it feels genuinely cozy, not cocky, which proves the alarm inside you is miscalibrated.",
+      "text": "And notice what happens in your own chest when someone accepts your gift smoothly—it feels genuinely cozy, not cocky, which proves the alarm inside you is miscalibrated.",
       "scene_svg": "scenes/beat_0079_f1.svg",
       "sfx": null
     },
@@ -2232,7 +2232,7 @@
       "framing": "left",
       "prop_type": "trash bin",
       "label": "DATA TRASHED",
-      "text": "Even worse, a chronic habit of rejecting praise slowly teaches your brain that positive data belongs in the trash\u2014reinforcing the exact self-doubt you wish would disappear.",
+      "text": "Even worse, a chronic habit of rejecting praise slowly teaches your brain that positive data belongs in the trash—reinforcing the exact self-doubt you wish would disappear.",
       "scene_svg": "scenes/beat_0082_f1.svg",
       "sfx": null
     },
@@ -2249,7 +2249,7 @@
       "framing": "right",
       "prop_type": "looping arrow",
       "label": "DOUBT LOOP",
-      "text": "Even worse, a chronic habit of rejecting praise slowly teaches your brain that positive data belongs in the trash\u2014reinforcing the exact self-doubt you wish would disappear.",
+      "text": "Even worse, a chronic habit of rejecting praise slowly teaches your brain that positive data belongs in the trash—reinforcing the exact self-doubt you wish would disappear.",
       "scene_svg": "scenes/beat_0083_f1.svg",
       "sfx": null
     },
@@ -2266,7 +2266,7 @@
       "framing": "left",
       "prop_type": "open doorway",
       "label": "KEEP DOOR OPEN",
-      "text": "The good news is you do not have to turn into a loud braggart to break that cycle\u2014you just need to stop slamming the door on harmless gifts.",
+      "text": "The good news is you do not have to turn into a loud braggart to break that cycle—you just need to stop slamming the door on harmless gifts.",
       "scene_svg": "scenes/beat_0084_f1.svg",
       "sfx": null
     },
@@ -2283,7 +2283,7 @@
       "framing": "right",
       "prop_type": "small ribbon",
       "label": "SIMPLE GRACE",
-      "text": "The good news is you do not have to turn into a loud braggart to break that cycle\u2014you just need to stop slamming the door on harmless gifts.",
+      "text": "The good news is you do not have to turn into a loud braggart to break that cycle—you just need to stop slamming the door on harmless gifts.",
       "scene_svg": "scenes/beat_0085_f1.svg",
       "sfx": null
     },
@@ -2334,7 +2334,7 @@
       "framing": "left",
       "prop_type": "red slash tag",
       "label": "INSTANT DISCOUNT",
-      "text": "Trap one is the instant discount: blurting out how cheap it was, how lucky you got, or how flawed it really is\u2014quietly rejecting the giver's taste along the way.",
+      "text": "Trap one is the instant discount, blurting out how cheap it was, how lucky you got, or how flawed it really is—quietly rejecting the giver's taste along the way.",
       "scene_svg": "scenes/beat_0088_f1.svg",
       "sfx": null
     },
@@ -2351,7 +2351,7 @@
       "framing": "right",
       "prop_type": "wilted bouquet",
       "label": "GIVER STING",
-      "text": "Trap one is the instant discount: blurting out how cheap it was, how lucky you got, or how flawed it really is\u2014quietly rejecting the giver's taste along the way.",
+      "text": "Trap one is the instant discount, blurting out how cheap it was, how lucky you got, or how flawed it really is—quietly rejecting the giver's taste along the way.",
       "scene_svg": "scenes/beat_0089_f1.svg",
       "sfx": null
     },
@@ -2368,7 +2368,7 @@
       "framing": "left",
       "prop_type": "boomerang",
       "label": "CREDIT BOOMERANG",
-      "text": "Trap two is the credit boomerang: flinging praise off yourself so forcefully that you accidentally erase your own hours of effort and leave nobody holding the win.",
+      "text": "Trap two is the credit boomerang, flinging praise off yourself so forcefully that you accidentally erase your own hours of effort and leave nobody holding the win.",
       "scene_svg": "scenes/beat_0090_f1.svg",
       "sfx": null
     },
@@ -2385,7 +2385,7 @@
       "framing": "right",
       "prop_type": "empty podium",
       "label": "NOBODY WINS",
-      "text": "Trap two is the credit boomerang: flinging praise off yourself so forcefully that you accidentally erase your own hours of effort and leave nobody holding the win.",
+      "text": "Trap two is the credit boomerang, flinging praise off yourself so forcefully that you accidentally erase your own hours of effort and leave nobody holding the win.",
       "scene_svg": "scenes/beat_0091_f1.svg",
       "sfx": null
     },
@@ -2402,7 +2402,7 @@
       "framing": "left",
       "prop_type": "magnifying glass",
       "label": "HIDDEN CATCH",
-      "text": "Trap three is the suspicion scan: squinting sideways and asking yourself whether the compliment was sarcastic, exaggerated, or setting up an awkward favor ten minutes later.",
+      "text": "Trap three is the suspicion scan, squinting sideways and asking yourself whether the compliment was sarcastic, exaggerated, or setting up an awkward favor ten minutes later.",
       "scene_svg": "scenes/beat_0092_f1.svg",
       "sfx": null
     },
@@ -2419,7 +2419,7 @@
       "framing": "right",
       "prop_type": "fishing hook",
       "label": "IMAGINED TRAP",
-      "text": "Trap three is the suspicion scan: squinting sideways and asking yourself whether the compliment was sarcastic, exaggerated, or setting up an awkward favor ten minutes later.",
+      "text": "Trap three is the suspicion scan, squinting sideways and asking yourself whether the compliment was sarcastic, exaggerated, or setting up an awkward favor ten minutes later.",
       "scene_svg": "scenes/beat_0093_f1.svg",
       "sfx": null
     },
@@ -2436,7 +2436,7 @@
       "framing": "left",
       "prop_type": "three keys",
       "label": "THREE RESETS",
-      "text": "Now here are three tiny, practical resets that calm your inner bouncer and make receiving praise feel human again\u2014zero fake confidence required.",
+      "text": "Now here are three tiny, practical resets that calm your inner bouncer and make receiving praise feel human again—zero fake confidence required.",
       "scene_svg": "scenes/beat_0094_f1.svg",
       "sfx": "ding"
     },
@@ -2453,7 +2453,7 @@
       "framing": "right",
       "prop_type": "tool belt",
       "label": "EASY TOOLS",
-      "text": "Now here are three tiny, practical resets that calm your inner bouncer and make receiving praise feel human again\u2014zero fake confidence required.",
+      "text": "Now here are three tiny, practical resets that calm your inner bouncer and make receiving praise feel human again—zero fake confidence required.",
       "scene_svg": "scenes/beat_0095_f1.svg",
       "sfx": null
     },
@@ -2470,7 +2470,7 @@
       "framing": "closeup",
       "prop_type": "stop hand",
       "label": "TWO WORD STOP",
-      "text": "Reset one is the Two-Word Stop: say thank you, gently close your mouth, and let one calm breath pass before adding any explanation or coupon story.",
+      "text": "Reset one is the Two-Word Stop, say thank you, gently close your mouth, and let one calm breath pass before adding any explanation or coupon story.",
       "scene_svg": "scenes/beat_0096_f1.svg",
       "sfx": "whoosh"
     },
@@ -2487,7 +2487,7 @@
       "framing": "right",
       "prop_type": "coffee table",
       "label": "LET IT SIT",
-      "text": "Reset one is the Two-Word Stop: say thank you, gently close your mouth, and let one calm breath pass before adding any explanation or coupon story.",
+      "text": "Reset one is the Two-Word Stop, say thank you, gently close your mouth, and let one calm breath pass before adding any explanation or coupon story.",
       "scene_svg": "scenes/beat_0097_f1.svg",
       "sfx": null
     },
@@ -2538,7 +2538,7 @@
       "framing": "left",
       "prop_type": "clean mirror",
       "label": "ANCHOR EFFORT",
-      "text": "Reset two is the Specificity Mirror: if plain thank you still trips your impostor alarm, tie the compliment to one honest piece of effort you actually know is true.",
+      "text": "Reset two is the Specificity Mirror, if plain thank you still trips your impostor alarm, tie the compliment to one honest piece of effort you actually know is true.",
       "scene_svg": "scenes/beat_0100_f1.svg",
       "sfx": "ding"
     },
@@ -2555,7 +2555,7 @@
       "framing": "right",
       "prop_type": "gear wheel",
       "label": "HONEST LINK",
-      "text": "Reset two is the Specificity Mirror: if plain thank you still trips your impostor alarm, tie the compliment to one honest piece of effort you actually know is true.",
+      "text": "Reset two is the Specificity Mirror, if plain thank you still trips your impostor alarm, tie the compliment to one honest piece of effort you actually know is true.",
       "scene_svg": "scenes/beat_0101_f1.svg",
       "sfx": null
     },
@@ -2572,7 +2572,7 @@
       "framing": "left",
       "prop_type": "story cards",
       "label": "CLEAR STORY",
-      "text": "Instead of brushing off a presentation, try: thank you, I spent extra time tightening that opening story, so I am really glad it landed clearly.",
+      "text": "Instead of brushing off a presentation, try, thank you, I spent extra time tightening that opening story, so I am really glad it landed clearly.",
       "scene_svg": "scenes/beat_0102_f1.svg",
       "sfx": null
     },
@@ -2589,7 +2589,7 @@
       "framing": "closeup",
       "prop_type": "thumbs up",
       "label": "REAL WIN",
-      "text": "Instead of brushing off a presentation, try: thank you, I spent extra time tightening that opening story, so I am really glad it landed clearly.",
+      "text": "Instead of brushing off a presentation, try, thank you, I spent extra time tightening that opening story, so I am really glad it landed clearly.",
       "scene_svg": "scenes/beat_0103_f1.svg",
       "sfx": null
     },
@@ -2606,7 +2606,7 @@
       "framing": "left",
       "prop_type": "happy bouncer",
       "label": "BOUNCER NODS",
-      "text": "Notice the magic of that reply: your inner bouncer nods because it matches reality, and the person who praised you feels truly heard instead of brushed off.",
+      "text": "Notice the magic of that reply, your inner bouncer nods because it matches reality, and the person who praised you feels truly heard instead of brushed off.",
       "scene_svg": "scenes/beat_0104_f1.svg",
       "sfx": null
     },
@@ -2623,7 +2623,7 @@
       "framing": "right",
       "prop_type": "warm handshake",
       "label": "BOTH HAPPY",
-      "text": "Notice the magic of that reply: your inner bouncer nods because it matches reality, and the person who praised you feels truly heard instead of brushed off.",
+      "text": "Notice the magic of that reply, your inner bouncer nods because it matches reality, and the person who praised you feels truly heard instead of brushed off.",
       "scene_svg": "scenes/beat_0105_f1.svg",
       "sfx": null
     },
@@ -2640,7 +2640,7 @@
       "framing": "left",
       "prop_type": "gift cradle",
       "label": "KEEP FIRST",
-      "text": "Reset three is the Delayed Warm Return: accept the compliment fully first, then reward the giver's courage by acknowledging what their words meant to you.",
+      "text": "Reset three is the Delayed Warm Return, accept the compliment fully first, then reward the giver's courage by acknowledging what their words meant to you.",
       "scene_svg": "scenes/beat_0106_f1.svg",
       "sfx": "whoosh"
     },
@@ -2657,7 +2657,7 @@
       "framing": "right",
       "prop_type": "warm lantern",
       "label": "THANK GIVER",
-      "text": "Reset three is the Delayed Warm Return: accept the compliment fully first, then reward the giver's courage by acknowledging what their words meant to you.",
+      "text": "Reset three is the Delayed Warm Return, accept the compliment fully first, then reward the giver's courage by acknowledging what their words meant to you.",
       "scene_svg": "scenes/beat_0107_f1.svg",
       "sfx": null
     },
@@ -2674,7 +2674,7 @@
       "framing": "closeup",
       "prop_type": "linked ribbons",
       "label": "REAL BOND",
-      "text": "A simple line like that really means a lot coming from you\u2014thanks for taking a second to say it\u2014turns an awkward ping-pong match into real connection.",
+      "text": "A simple line like that really means a lot coming from you—thanks for taking a second to say it—turns an awkward ping-pong match into real connection.",
       "scene_svg": "scenes/beat_0108_f1.svg",
       "sfx": null
     },
@@ -2691,7 +2691,7 @@
       "framing": "right",
       "prop_type": "ping pong dropped",
       "label": "NO PING PONG",
-      "text": "A simple line like that really means a lot coming from you\u2014thanks for taking a second to say it\u2014turns an awkward ping-pong match into real connection.",
+      "text": "A simple line like that really means a lot coming from you—thanks for taking a second to say it—turns an awkward ping-pong match into real connection.",
       "scene_svg": "scenes/beat_0109_f1.svg",
       "sfx": null
     },
@@ -2708,7 +2708,7 @@
       "framing": "left",
       "prop_type": "sneakers",
       "label": "TINY REPS",
-      "text": "Practice these three moves on ridiculously low-stakes moments first\u2014a compliment about your shoes, your playlist, or a tidy slide\u2014before trying them during a big review.",
+      "text": "Practice these three moves on ridiculously low-stakes moments first—a compliment about your shoes, your playlist, or a tidy slide—before trying them during a big review.",
       "scene_svg": "scenes/beat_0110_f1.svg",
       "sfx": null
     },
@@ -2725,7 +2725,7 @@
       "framing": "right",
       "prop_type": "rising stairs",
       "label": "BUILD MUSCLE",
-      "text": "Practice these three moves on ridiculously low-stakes moments first\u2014a compliment about your shoes, your playlist, or a tidy slide\u2014before trying them during a big review.",
+      "text": "Practice these three moves on ridiculously low-stakes moments first—a compliment about your shoes, your playlist, or a tidy slide—before trying them during a big review.",
       "scene_svg": "scenes/beat_0111_f1.svg",
       "sfx": null
     },
@@ -2776,7 +2776,7 @@
       "framing": "closeup",
       "prop_type": "gentle wink",
       "label": "KIND CATCH",
-      "text": "And whenever you catch yourself slipping back into an old joke or shrug, smile privately\u2014you are just noticing a protective reflex that no longer needs to drive.",
+      "text": "And whenever you catch yourself slipping back into an old joke or shrug, smile privately—you are just noticing a protective reflex that no longer needs to drive.",
       "scene_svg": "scenes/beat_0114_f1.svg",
       "sfx": "ding"
     },
@@ -2793,7 +2793,7 @@
       "framing": "right",
       "prop_type": "driver seat",
       "label": "TAKE WHEEL",
-      "text": "And whenever you catch yourself slipping back into an old joke or shrug, smile privately\u2014you are just noticing a protective reflex that no longer needs to drive.",
+      "text": "And whenever you catch yourself slipping back into an old joke or shrug, smile privately—you are just noticing a protective reflex that no longer needs to drive.",
       "scene_svg": "scenes/beat_0115_f1.svg",
       "sfx": null
     },
@@ -2810,7 +2810,7 @@
       "framing": "left",
       "prop_type": "extended gift",
       "label": "NOT ARROGANCE",
-      "text": "Here is the gentle truth to take home: accepting a compliment is not arrogance\u2014it is simply letting someone who stepped out on a limb succeed at handing you a gift.",
+      "text": "Here is the gentle truth to take home, accepting a compliment is not arrogance—it is simply letting someone who stepped out on a limb succeed at handing you a gift.",
       "scene_svg": "scenes/beat_0116_f1.svg",
       "sfx": null
     },
@@ -2827,7 +2827,7 @@
       "framing": "closeup",
       "prop_type": "peaceful smile",
       "label": "LET IT LAND",
-      "text": "Here is the gentle truth to take home: accepting a compliment is not arrogance\u2014it is simply letting someone who stepped out on a limb succeed at handing you a gift.",
+      "text": "Here is the gentle truth to take home, accepting a compliment is not arrogance—it is simply letting someone who stepped out on a limb succeed at handing you a gift.",
       "scene_svg": "scenes/beat_0117_f1.svg",
       "sfx": null
     },
@@ -2844,7 +2844,7 @@
       "framing": "left",
       "prop_type": "brave step",
       "label": "SMALL BRAVERY",
-      "text": "Remember Bohns and Zhao's finding: the person praising you probably felt a flash of vulnerability before opening their mouth, and a calm thank you is the nicest ending they could hope for.",
+      "text": "Remember Bohns and Zhao's finding, the person praising you probably felt a flash of vulnerability before opening their mouth, and a calm thank you is the nicest ending they could hope for.",
       "scene_svg": "scenes/beat_0118_f1.svg",
       "sfx": null
     },
@@ -2861,7 +2861,7 @@
       "framing": "right",
       "prop_type": "warm glow",
       "label": "HAPPY ENDING",
-      "text": "Remember Bohns and Zhao's finding: the person praising you probably felt a flash of vulnerability before opening their mouth, and a calm thank you is the nicest ending they could hope for.",
+      "text": "Remember Bohns and Zhao's finding, the person praising you probably felt a flash of vulnerability before opening their mouth, and a calm thank you is the nicest ending they could hope for.",
       "scene_svg": "scenes/beat_0119_f1.svg",
       "sfx": null
     },
@@ -2878,7 +2878,7 @@
       "framing": "left",
       "prop_type": "soft shelf",
       "label": "SAFE SHELF",
-      "text": "You never have to agree with every shiny word someone says to let their kindness count; you only need to pause long enough not to throw it on the floor.",
+      "text": "You never have to agree with every shiny word someone says to let their kindness count. You only need to pause long enough not to throw it on the floor.",
       "scene_svg": "scenes/beat_0120_f1.svg",
       "sfx": null
     },
@@ -2895,7 +2895,7 @@
       "framing": "right",
       "prop_type": "balanced heart",
       "label": "KEEP WARMTH",
-      "text": "You never have to agree with every shiny word someone says to let their kindness count; you only need to pause long enough not to throw it on the floor.",
+      "text": "You never have to agree with every shiny word someone says to let their kindness count. You only need to pause long enough not to throw it on the floor.",
       "scene_svg": "scenes/beat_0121_f1.svg",
       "sfx": null
     },
@@ -2912,7 +2912,7 @@
       "framing": "left",
       "prop_type": "spotlight trail",
       "label": "HIDDEN LINK",
-      "text": "Once you start keeping praise smoothly, you may spot that same fragile spotlight hiding somewhere stranger\u2014right next to the hobbies and passion projects you keep putting off.",
+      "text": "Once you start keeping praise smoothly, you may spot that same fragile spotlight hiding somewhere stranger—right next to the hobbies and passion projects you keep putting off.",
       "scene_svg": "scenes/beat_0122_f1.svg",
       "sfx": "whoosh"
     },
@@ -2929,7 +2929,7 @@
       "framing": "right",
       "prop_type": "dusty canvas",
       "label": "NEXT PUZZLE",
-      "text": "Once you start keeping praise smoothly, you may spot that same fragile spotlight hiding somewhere stranger\u2014right next to the hobbies and passion projects you keep putting off.",
+      "text": "Once you start keeping praise smoothly, you may spot that same fragile spotlight hiding somewhere stranger—right next to the hobbies and passion projects you keep putting off.",
       "scene_svg": "scenes/beat_0123_f1.svg",
       "sfx": null
     },
@@ -3014,7 +3014,7 @@
       "framing": "left",
       "prop_type": "speech bubble",
       "label": "COMMENT HOOK",
-      "text": "Before you head out, tell us in the comments: what is the weirdest automatic deflection you always blurt out whenever somebody gives you a compliment?",
+      "text": "Before you head out, tell us in the comments, what is the weirdest automatic deflection you always blurt out whenever somebody gives you a compliment?",
       "scene_svg": "scenes/beat_0128_f1.svg",
       "sfx": "ding"
     },
@@ -3031,7 +3031,7 @@
       "framing": "closeup",
       "prop_type": "laughing shrug",
       "label": "YOUR DEFLECT",
-      "text": "Before you head out, tell us in the comments: what is the weirdest automatic deflection you always blurt out whenever somebody gives you a compliment?",
+      "text": "Before you head out, tell us in the comments, what is the weirdest automatic deflection you always blurt out whenever somebody gives you a compliment?",
       "scene_svg": "scenes/beat_0129_f1.svg",
       "sfx": null
     }

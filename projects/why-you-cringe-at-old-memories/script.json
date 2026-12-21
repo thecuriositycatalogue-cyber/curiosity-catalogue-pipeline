@@ -4,7 +4,7 @@
   "title": "Why You Suddenly Cringe at 5-Year-Old Memories",
   "sentence_count": 66,
   "visual_beat_count": 133,
-  "total_words": 1534,
+  "total_words": 1544,
   "uk_spelling_hits": [],
   "sentences": [
     {
@@ -13,8 +13,8 @@
       "stage": "stage_space_navy",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "It is 2:14 AM, your room is pitch black, and your brain suddenly replays an awkward wave from five years ago in crisp high definition.",
-      "word_count": 25,
+      "text": "It is two fourteen in the morning, your room is pitch black, and your brain suddenly replays an awkward wave from five years ago in crisp high definition.",
+      "word_count": 28,
       "beat_ids": [
         1,
         2,
@@ -27,7 +27,7 @@
       "stage": "stage_space_navy",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "You did not go looking for it\u2014you were just brushing your teeth, stepping into the shower, or turning off the bedside lamp.",
+      "text": "You did not go looking for it—you were just brushing your teeth, stepping into the shower, or turning off the bedside lamp.",
       "word_count": 22,
       "beat_ids": [
         4,
@@ -40,7 +40,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Then a tiny memory pops up: a mispronounced name, a joke that landed dead flat, or replying 'you too' when the waiter said enjoy your meal.",
+      "text": "Then a tiny memory pops up, a mispronounced name, a joke that landed dead flat, or replying 'you too' when the waiter said enjoy your meal.",
       "word_count": 26,
       "beat_ids": [
         6,
@@ -66,7 +66,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Wait a second\u2014nobody in that room is even thinking about you right now, and you have probably changed a dozen times since that afternoon.",
+      "text": "Wait a second—nobody in that room is even thinking about you right now, and you have probably changed a dozen times since that afternoon.",
       "word_count": 24,
       "beat_ids": [
         10,
@@ -118,7 +118,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "That sudden body-jerk feeling you get years later has a real neurological chain behind it\u2014and every link makes surprising evolutionary sense.",
+      "text": "That sudden body-jerk feeling you get years later has a real neurological chain behind it—and every link makes surprising evolutionary sense.",
       "word_count": 21,
       "beat_ids": [
         18,
@@ -131,7 +131,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Once you see how that embarrassing highlight reel gets built, you can finally take away its volume button\u2014starting tonight.",
+      "text": "Once you see how that embarrassing highlight reel gets built, you can finally take away its volume button—starting tonight.",
       "word_count": 19,
       "beat_ids": [
         20,
@@ -157,8 +157,8 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "researcher",
-      "text": "In the year 2000, Cornell researchers Thomas Gilovich, Victoria Medvec, and Kenneth Savitsky ran a wonderfully awkward college experiment to measure it.",
-      "word_count": 22,
+      "text": "In the year two thousand, Cornell researchers Thomas Gilovich, Victoria Medvec, and Kenneth Savitsky ran a wonderfully awkward college experiment to measure it.",
+      "word_count": 23,
       "beat_ids": [
         24,
         25
@@ -196,7 +196,7 @@
       "stage": "stage_white_tan",
       "sfx": "thud",
       "speaker": "researcher",
-      "text": "The actual number was closer to one in four\u2014roughly 23 percent\u2014meaning three out of four people barely glanced up from their own work.",
+      "text": "The actual number was closer to one in four—roughly twenty-three percent—meaning three out of four people barely glanced up from their own work.",
       "word_count": 23,
       "beat_ids": [
         30,
@@ -235,8 +235,8 @@
       "stage": "stage_space_navy",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Still, knowing nobody noticed does not explain why your brain drags an old blunder back onstage at 2 AM like an unpaid bill.",
-      "word_count": 23,
+      "text": "Still, knowing nobody noticed does not explain why your brain drags an old blunder back onstage at two in the morning like an unpaid bill.",
+      "word_count": 25,
       "beat_ids": [
         36,
         37
@@ -248,8 +248,8 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "researcher",
-      "text": "For that puzzle, rewind almost a century to 1927 and a sharp psychologist named Bluma Zeigarnik sitting inside a busy Berlin cafe.",
-      "word_count": 22,
+      "text": "For that puzzle, rewind almost a century to nineteen twenty-seven and a sharp psychologist named Bluma Zeigarnik sitting inside a busy Berlin cafe.",
+      "word_count": 23,
       "beat_ids": [
         38,
         39
@@ -261,7 +261,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "researcher",
-      "text": "Zeigarnik noticed something quirky: waiters remembered complicated, unpaid table orders effortlessly\u2014until the second the check was settled.",
+      "text": "Zeigarnik noticed something quirky, waiters remembered complicated, unpaid table orders effortlessly—until the second the check was settled.",
       "word_count": 17,
       "beat_ids": [
         40,
@@ -274,7 +274,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "researcher",
-      "text": "In controlled lab tests afterward, she confirmed the Zeigarnik effect: unfinished tasks stay sharply lit in memory, while finished ones quietly fade away.",
+      "text": "In controlled lab tests afterward, she confirmed the Zeigarnik effect, unfinished tasks stay sharply lit in memory, while finished ones quietly fade away.",
       "word_count": 23,
       "beat_ids": [
         42,
@@ -300,7 +300,7 @@
       "stage": "stage_space_navy",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "And there is one deeper reason that open tab stings so hard: for most of human history, social laughter was not just annoying\u2014it was dangerous.",
+      "text": "And there is one deeper reason that open tab stings so hard, for most of human history, social laughter was not just annoying—it was dangerous.",
       "word_count": 25,
       "beat_ids": [
         46,
@@ -339,7 +339,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "That is why modern awkwardness feels absurdly physical: your stone-age survival wiring cannot always tell the difference between a bad joke and exile from the tribe.",
+      "text": "That is why modern awkwardness feels absurdly physical, your stone-age survival wiring cannot always tell the difference between a bad joke and exile from the tribe.",
       "word_count": 26,
       "beat_ids": [
         52,
@@ -365,7 +365,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "First, your hippocampus\u2014your brain's sensory librarian\u2014pulls a sharp snapshot of the scene: the lighting, the exact chair, even the tone of someone's laugh.",
+      "text": "First, your hippocampus—your brain's sensory librarian—pulls a sharp snapshot of the scene, the lighting, the exact chair, even the tone of someone's laugh.",
       "word_count": 23,
       "beat_ids": [
         56,
@@ -378,7 +378,7 @@
       "stage": "stage_space_navy",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "A split second later, your amygdala\u2014your built-in smoke detector\u2014scans that snapshot and slams the red button marked social danger.",
+      "text": "A split second later, your amygdala—your built-in smoke detector—scans that snapshot and slams the red button marked social danger.",
       "word_count": 19,
       "beat_ids": [
         58,
@@ -391,7 +391,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Even though your chair is safe and the room is empty, your body obeys the siren\u2014tightening your jaw, flushing your cheeks, and nudging up your stress pulse.",
+      "text": "Even though your chair is safe and the room is empty, your body obeys the siren—tightening your jaw, flushing your cheeks, and nudging up your stress pulse.",
       "word_count": 27,
       "beat_ids": [
         60,
@@ -430,7 +430,7 @@
       "stage": "stage_white_tan",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Neuroscience reveals it behaves much more like a living document: whenever you open a memory, it turns soft and editable before your brain saves it again.",
+      "text": "Neuroscience reveals it behaves much more like a living document, whenever you open a memory, it turns soft and editable before your brain saves it again.",
       "word_count": 26,
       "beat_ids": [
         66,
@@ -495,7 +495,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "And notice one more surprising clue: if you cringe sharply at who you were five years ago, it usually means your social instincts have grown since then.",
+      "text": "And notice one more surprising clue, if you cringe sharply at who you were five years ago, it usually means your social instincts have grown since then.",
       "word_count": 27,
       "beat_ids": [
         76,
@@ -521,7 +521,7 @@
       "stage": "stage_white_tan",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "So cringing does not prove you are broken\u2014it proves your brain upgraded its software and kept flagging an old beta file by mistake.",
+      "text": "So cringing does not prove you are broken—it proves your brain upgraded its software and kept flagging an old beta file by mistake.",
       "word_count": 23,
       "beat_ids": [
         80,
@@ -547,7 +547,7 @@
       "stage": "stage_space_navy",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Trap one is late-night fatigue: when your day winds down and outside distractions fade to silence, your executive brakes run low while emotional memory stays wide awake.",
+      "text": "Trap one is late-night fatigue, when your day winds down and outside distractions fade to silence, your executive brakes run low while emotional memory stays wide awake.",
       "word_count": 27,
       "beat_ids": [
         84,
@@ -560,7 +560,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Trap two is fighting the thought like a fire drill\u2014shouting 'stop thinking about it!' only teaches your amygdala that the memory truly is an emergency.",
+      "text": "Trap two is fighting the thought like a fire drill—shouting 'stop thinking about it!' only teaches your amygdala that the memory truly is an emergency.",
       "word_count": 25,
       "beat_ids": [
         86,
@@ -573,7 +573,7 @@
       "stage": "stage_white_tan",
       "sfx": "scratch",
       "speaker": "narrator",
-      "text": "Trap three is harsh inner narration: turning one clumsy five-second moment into a permanent verdict like 'I am always so awkward around people.'",
+      "text": "Trap three is harsh inner narration, turning one clumsy five-second moment into a permanent verdict like 'I am always so awkward around people.'",
       "word_count": 23,
       "beat_ids": [
         88,
@@ -586,7 +586,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "researcher",
-      "text": "Psychologist Kristin Neff at the University of Texas at Austin spent decades studying why attacking yourself backfires\u2014and what actually calms the alarm.",
+      "text": "Psychologist Kristin Neff at the University of Texas at Austin spent decades studying why attacking yourself backfires—and what actually calms the alarm.",
       "word_count": 22,
       "beat_ids": [
         90,
@@ -599,7 +599,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "researcher",
-      "text": "Her research on self-compassion shows that harsh inner criticism activates the same threat chemistry as getting scolded\u2014whereas warm perspective turns the threat dial down.",
+      "text": "Her research on self-compassion shows that harsh inner criticism activates the same threat chemistry as getting scolded—whereas warm perspective turns the threat dial down.",
       "word_count": 24,
       "beat_ids": [
         92,
@@ -625,7 +625,7 @@
       "stage": "stage_white_tan",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Reset one: name the spotlight effect and shrink the moment back to reality by asking, 'Wait\u2014do I even remember someone else's awkward slip from five years ago?'",
+      "text": "Reset one, name the spotlight effect and shrink the moment back to reality by asking, 'Wait—do I even remember someone else's awkward slip from five years ago?'",
       "word_count": 27,
       "beat_ids": [
         96,
@@ -638,8 +638,8 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "If you cannot recall your coworker's worst stumble from 2021, they definitely are not lying awake replaying yours tonight.",
-      "word_count": 19,
+      "text": "If you cannot recall your coworker's worst stumble from twenty twenty-one, they definitely are not lying awake replaying yours tonight.",
+      "word_count": 20,
       "beat_ids": [
         98,
         99
@@ -651,7 +651,7 @@
       "stage": "stage_white_tan",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Reset two: close the Zeigarnik loop out loud. Give the memory a calm one-sentence ending\u2014like 'Yep, that was clumsy, I survived, and that chapter is closed.'",
+      "text": "Reset two, close the Zeigarnik loop out loud. Give the memory a calm one-sentence ending—like 'Yep, that was clumsy, I survived, and that chapter is closed.'",
       "word_count": 26,
       "beat_ids": [
         100,
@@ -664,7 +664,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Even better, jot that one line in a bedside notebook instead of wrestling with it in the dark\u2014your memory releases loops faster when it sees them finished.",
+      "text": "Even better, jot that one line in a bedside notebook instead of wrestling with it in the dark—your memory releases loops faster when it sees them finished.",
       "word_count": 27,
       "beat_ids": [
         102,
@@ -677,7 +677,7 @@
       "stage": "stage_white_tan",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Reset three: use Kristin Neff's self-compassion switch\u2014talk to your five-years-ago self the exact way you would talk to a good friend who tripped in public.",
+      "text": "Reset three, use Kristin Neff's self-compassion switch—talk to your five-years-ago self the exact way you would talk to a good friend who tripped in public.",
       "word_count": 25,
       "beat_ids": [
         104,
@@ -703,7 +703,7 @@
       "stage": "stage_white_tan",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Do that three or four times and something remarkable happens: the hippocampus can still find the story, but the amygdala stops pulling the fire alarm.",
+      "text": "Do that three or four times and something remarkable happens, the hippocampus can still find the story, but the amygdala stops pulling the fire alarm.",
       "word_count": 25,
       "beat_ids": [
         108,
@@ -716,7 +716,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "The memory becomes just another goofy anecdote\u2014something you can grin about over coffee instead of groaning about alone under your blanket.",
+      "text": "The memory becomes just another goofy anecdote—something you can grin about over coffee instead of groaning about alone under your blanket.",
       "word_count": 21,
       "beat_ids": [
         110,
@@ -729,7 +729,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "And whenever you catch yourself replaying someone else's tiny slip, notice how fast you forgive them\u2014then borrow that exact same grace for yourself.",
+      "text": "And whenever you catch yourself replaying someone else's tiny slip, notice how fast you forgive them—then borrow that exact same grace for yourself.",
       "word_count": 23,
       "beat_ids": [
         112,
@@ -820,7 +820,7 @@
       "stage": "stage_white_tan",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "And notice a curious cousin of that same survival glitch: waiting for bad news can hurt even more than actually receiving it.",
+      "text": "And notice a curious cousin of that same survival glitch, waiting for bad news can hurt even more than actually receiving it.",
       "word_count": 22,
       "beat_ids": [
         126,
@@ -833,7 +833,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Next, we unpack why your brain sometimes prefers a guaranteed electric shock over twenty-seven seconds of silent waiting\u2014and how to calm uncertainty fast.",
+      "text": "Next, we unpack why your brain sometimes prefers a guaranteed electric shock over twenty-seven seconds of silent waiting—and how to calm uncertainty fast.",
       "word_count": 23,
       "beat_ids": [
         128,
@@ -846,8 +846,8 @@
       "stage": "stage_white_tan",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Before you click away, tell me in the comments: what is the most harmless, ridiculous old memory your brain still refuses to delete at 2 AM?",
-      "word_count": 26,
+      "text": "Before you click away, tell me in the comments, what is the most harmless, ridiculous old memory your brain still refuses to delete at two in the morning?",
+      "word_count": 28,
       "beat_ids": [
         130,
         131
@@ -859,7 +859,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Odds are, sharing it in daylight takes away half its power\u2014and makes someone else laugh in relief too.",
+      "text": "Odds are, sharing it in daylight takes away half its power—and makes someone else laugh in relief too.",
       "word_count": 18,
       "beat_ids": [
         132,
@@ -881,7 +881,7 @@
       "framing": "left",
       "prop_type": "bed and clock",
       "label": "2:14 AM REPLAY",
-      "text": "It is 2:14 AM, your room is pitch black, and your brain suddenly replays an awkward wave from five years ago in crisp high definition.",
+      "text": "It is two fourteen in the morning, your room is pitch black, and your brain suddenly replays an awkward wave from five years ago in crisp high definition.",
       "scene_svg": "scenes/beat_0001_f1.svg",
       "sfx": "thud"
     },
@@ -898,7 +898,7 @@
       "framing": "closeup",
       "prop_type": "wide eyes",
       "label": "INSTANT CRINGE",
-      "text": "It is 2:14 AM, your room is pitch black, and your brain suddenly replays an awkward wave from five years ago in crisp high definition.",
+      "text": "It is two fourteen in the morning, your room is pitch black, and your brain suddenly replays an awkward wave from five years ago in crisp high definition.",
       "scene_svg": "scenes/beat_0002_f1.svg",
       "sfx": null
     },
@@ -915,7 +915,7 @@
       "framing": "right",
       "prop_type": "film reel",
       "label": "5-YEAR ARCHIVE",
-      "text": "It is 2:14 AM, your room is pitch black, and your brain suddenly replays an awkward wave from five years ago in crisp high definition.",
+      "text": "It is two fourteen in the morning, your room is pitch black, and your brain suddenly replays an awkward wave from five years ago in crisp high definition.",
       "scene_svg": "scenes/beat_0003_f1.svg",
       "sfx": null
     },
@@ -932,7 +932,7 @@
       "framing": "left",
       "prop_type": "toothbrush and mirror",
       "label": "NORMAL MOMENT",
-      "text": "You did not go looking for it\u2014you were just brushing your teeth, stepping into the shower, or turning off the bedside lamp.",
+      "text": "You did not go looking for it—you were just brushing your teeth, stepping into the shower, or turning off the bedside lamp.",
       "scene_svg": "scenes/beat_0004_f1.svg",
       "sfx": "whoosh"
     },
@@ -949,7 +949,7 @@
       "framing": "right",
       "prop_type": "shower curtain",
       "label": "SURPRISE AMBUSH",
-      "text": "You did not go looking for it\u2014you were just brushing your teeth, stepping into the shower, or turning off the bedside lamp.",
+      "text": "You did not go looking for it—you were just brushing your teeth, stepping into the shower, or turning off the bedside lamp.",
       "scene_svg": "scenes/beat_0005_f1.svg",
       "sfx": null
     },
@@ -966,7 +966,7 @@
       "framing": "left",
       "prop_type": "restaurant table",
       "label": "AWKWARD SLIP",
-      "text": "Then a tiny memory pops up: a mispronounced name, a joke that landed dead flat, or replying 'you too' when the waiter said enjoy your meal.",
+      "text": "Then a tiny memory pops up, a mispronounced name, a joke that landed dead flat, or replying 'you too' when the waiter said enjoy your meal.",
       "scene_svg": "scenes/beat_0006_f1.svg",
       "sfx": null
     },
@@ -983,7 +983,7 @@
       "framing": "closeup",
       "prop_type": "melting face",
       "label": "DEAD SILENCE",
-      "text": "Then a tiny memory pops up: a mispronounced name, a joke that landed dead flat, or replying 'you too' when the waiter said enjoy your meal.",
+      "text": "Then a tiny memory pops up, a mispronounced name, a joke that landed dead flat, or replying 'you too' when the waiter said enjoy your meal.",
       "scene_svg": "scenes/beat_0007_f1.svg",
       "sfx": null
     },
@@ -1034,7 +1034,7 @@
       "framing": "left",
       "prop_type": "calendar stack",
       "label": "TIME MOVED ON",
-      "text": "Wait a second\u2014nobody in that room is even thinking about you right now, and you have probably changed a dozen times since that afternoon.",
+      "text": "Wait a second—nobody in that room is even thinking about you right now, and you have probably changed a dozen times since that afternoon.",
       "scene_svg": "scenes/beat_0010_f1.svg",
       "sfx": null
     },
@@ -1051,7 +1051,7 @@
       "framing": "right",
       "prop_type": "crowd hallway",
       "label": "OTHER LIVES",
-      "text": "Wait a second\u2014nobody in that room is even thinking about you right now, and you have probably changed a dozen times since that afternoon.",
+      "text": "Wait a second—nobody in that room is even thinking about you right now, and you have probably changed a dozen times since that afternoon.",
       "scene_svg": "scenes/beat_0011_f1.svg",
       "sfx": null
     },
@@ -1170,7 +1170,7 @@
       "framing": "left",
       "prop_type": "chain links",
       "label": "BRAIN CHAIN",
-      "text": "That sudden body-jerk feeling you get years later has a real neurological chain behind it\u2014and every link makes surprising evolutionary sense.",
+      "text": "That sudden body-jerk feeling you get years later has a real neurological chain behind it—and every link makes surprising evolutionary sense.",
       "scene_svg": "scenes/beat_0018_f1.svg",
       "sfx": null
     },
@@ -1187,7 +1187,7 @@
       "framing": "closeup",
       "prop_type": "lightbulb",
       "label": "HIDDEN LOGIC",
-      "text": "That sudden body-jerk feeling you get years later has a real neurological chain behind it\u2014and every link makes surprising evolutionary sense.",
+      "text": "That sudden body-jerk feeling you get years later has a real neurological chain behind it—and every link makes surprising evolutionary sense.",
       "scene_svg": "scenes/beat_0019_f1.svg",
       "sfx": null
     },
@@ -1204,7 +1204,7 @@
       "framing": "left",
       "prop_type": "volume dial",
       "label": "MUTE THE REEL",
-      "text": "Once you see how that embarrassing highlight reel gets built, you can finally take away its volume button\u2014starting tonight.",
+      "text": "Once you see how that embarrassing highlight reel gets built, you can finally take away its volume button—starting tonight.",
       "scene_svg": "scenes/beat_0020_f1.svg",
       "sfx": "ding"
     },
@@ -1221,7 +1221,7 @@
       "framing": "right",
       "prop_type": "peaceful bed",
       "label": "QUIET NIGHTS",
-      "text": "Once you see how that embarrassing highlight reel gets built, you can finally take away its volume button\u2014starting tonight.",
+      "text": "Once you see how that embarrassing highlight reel gets built, you can finally take away its volume button—starting tonight.",
       "scene_svg": "scenes/beat_0021_f1.svg",
       "sfx": null
     },
@@ -1272,7 +1272,7 @@
       "framing": "left",
       "prop_type": "campus lab",
       "label": "CORNELL 2000",
-      "text": "In the year 2000, Cornell researchers Thomas Gilovich, Victoria Medvec, and Kenneth Savitsky ran a wonderfully awkward college experiment to measure it.",
+      "text": "In the year two thousand, Cornell researchers Thomas Gilovich, Victoria Medvec, and Kenneth Savitsky ran a wonderfully awkward college experiment to measure it.",
       "scene_svg": "scenes/beat_0024_f1.svg",
       "sfx": null
     },
@@ -1289,7 +1289,7 @@
       "framing": "closeup",
       "prop_type": "stopwatch",
       "label": "SIMPLE TEST",
-      "text": "In the year 2000, Cornell researchers Thomas Gilovich, Victoria Medvec, and Kenneth Savitsky ran a wonderfully awkward college experiment to measure it.",
+      "text": "In the year two thousand, Cornell researchers Thomas Gilovich, Victoria Medvec, and Kenneth Savitsky ran a wonderfully awkward college experiment to measure it.",
       "scene_svg": "scenes/beat_0025_f1.svg",
       "sfx": null
     },
@@ -1374,7 +1374,7 @@
       "framing": "left",
       "prop_type": "quarter slice",
       "label": "ONLY ~23%",
-      "text": "The actual number was closer to one in four\u2014roughly 23 percent\u2014meaning three out of four people barely glanced up from their own work.",
+      "text": "The actual number was closer to one in four—roughly twenty-three percent—meaning three out of four people barely glanced up from their own work.",
       "scene_svg": "scenes/beat_0030_f1.svg",
       "sfx": "thud"
     },
@@ -1391,7 +1391,7 @@
       "framing": "right",
       "prop_type": "busy desks",
       "label": "NOBODY SAW",
-      "text": "The actual number was closer to one in four\u2014roughly 23 percent\u2014meaning three out of four people barely glanced up from their own work.",
+      "text": "The actual number was closer to one in four—roughly twenty-three percent—meaning three out of four people barely glanced up from their own work.",
       "scene_svg": "scenes/beat_0031_f1.svg",
       "sfx": null
     },
@@ -1476,7 +1476,7 @@
       "framing": "left",
       "prop_type": "stage curtain",
       "label": "BACK ONSTAGE",
-      "text": "Still, knowing nobody noticed does not explain why your brain drags an old blunder back onstage at 2 AM like an unpaid bill.",
+      "text": "Still, knowing nobody noticed does not explain why your brain drags an old blunder back onstage at two in the morning like an unpaid bill.",
       "scene_svg": "scenes/beat_0036_f1.svg",
       "sfx": "whoosh"
     },
@@ -1493,7 +1493,7 @@
       "framing": "right",
       "prop_type": "overdue envelope",
       "label": "UNPAID LOOP",
-      "text": "Still, knowing nobody noticed does not explain why your brain drags an old blunder back onstage at 2 AM like an unpaid bill.",
+      "text": "Still, knowing nobody noticed does not explain why your brain drags an old blunder back onstage at two in the morning like an unpaid bill.",
       "scene_svg": "scenes/beat_0037_f1.svg",
       "sfx": null
     },
@@ -1510,7 +1510,7 @@
       "framing": "left",
       "prop_type": "cafe notepad",
       "label": "BERLIN 1927",
-      "text": "For that puzzle, rewind almost a century to 1927 and a sharp psychologist named Bluma Zeigarnik sitting inside a busy Berlin cafe.",
+      "text": "For that puzzle, rewind almost a century to nineteen twenty-seven and a sharp psychologist named Bluma Zeigarnik sitting inside a busy Berlin cafe.",
       "scene_svg": "scenes/beat_0038_f1.svg",
       "sfx": "ding"
     },
@@ -1527,7 +1527,7 @@
       "framing": "closeup",
       "prop_type": "coffee cup",
       "label": "CAFE CLUE",
-      "text": "For that puzzle, rewind almost a century to 1927 and a sharp psychologist named Bluma Zeigarnik sitting inside a busy Berlin cafe.",
+      "text": "For that puzzle, rewind almost a century to nineteen twenty-seven and a sharp psychologist named Bluma Zeigarnik sitting inside a busy Berlin cafe.",
       "scene_svg": "scenes/beat_0039_f1.svg",
       "sfx": null
     },
@@ -1544,7 +1544,7 @@
       "framing": "left",
       "prop_type": "food tray",
       "label": "OPEN ORDER",
-      "text": "Zeigarnik noticed something quirky: waiters remembered complicated, unpaid table orders effortlessly\u2014until the second the check was settled.",
+      "text": "Zeigarnik noticed something quirky, waiters remembered complicated, unpaid table orders effortlessly—until the second the check was settled.",
       "scene_svg": "scenes/beat_0040_f1.svg",
       "sfx": null
     },
@@ -1561,7 +1561,7 @@
       "framing": "right",
       "prop_type": "blank tray",
       "label": "CHECK CLOSED",
-      "text": "Zeigarnik noticed something quirky: waiters remembered complicated, unpaid table orders effortlessly\u2014until the second the check was settled.",
+      "text": "Zeigarnik noticed something quirky, waiters remembered complicated, unpaid table orders effortlessly—until the second the check was settled.",
       "scene_svg": "scenes/beat_0041_f1.svg",
       "sfx": null
     },
@@ -1578,7 +1578,7 @@
       "framing": "left",
       "prop_type": "loop chart",
       "label": "ZEIGARNIK EFFECT",
-      "text": "In controlled lab tests afterward, she confirmed the Zeigarnik effect: unfinished tasks stay sharply lit in memory, while finished ones quietly fade away.",
+      "text": "In controlled lab tests afterward, she confirmed the Zeigarnik effect, unfinished tasks stay sharply lit in memory, while finished ones quietly fade away.",
       "scene_svg": "scenes/beat_0042_f1.svg",
       "sfx": null
     },
@@ -1595,7 +1595,7 @@
       "framing": "right",
       "prop_type": "open browser tabs",
       "label": "OPEN TABS",
-      "text": "In controlled lab tests afterward, she confirmed the Zeigarnik effect: unfinished tasks stay sharply lit in memory, while finished ones quietly fade away.",
+      "text": "In controlled lab tests afterward, she confirmed the Zeigarnik effect, unfinished tasks stay sharply lit in memory, while finished ones quietly fade away.",
       "scene_svg": "scenes/beat_0043_f1.svg",
       "sfx": null
     },
@@ -1646,7 +1646,7 @@
       "framing": "left",
       "prop_type": "campfire tribe",
       "label": "ANCIENT STAKES",
-      "text": "And there is one deeper reason that open tab stings so hard: for most of human history, social laughter was not just annoying\u2014it was dangerous.",
+      "text": "And there is one deeper reason that open tab stings so hard, for most of human history, social laughter was not just annoying—it was dangerous.",
       "scene_svg": "scenes/beat_0046_f1.svg",
       "sfx": "thud"
     },
@@ -1663,7 +1663,7 @@
       "framing": "closeup",
       "prop_type": "shadow eyes",
       "label": "OLD FEAR",
-      "text": "And there is one deeper reason that open tab stings so hard: for most of human history, social laughter was not just annoying\u2014it was dangerous.",
+      "text": "And there is one deeper reason that open tab stings so hard, for most of human history, social laughter was not just annoying—it was dangerous.",
       "scene_svg": "scenes/beat_0047_f1.svg",
       "sfx": null
     },
@@ -1748,7 +1748,7 @@
       "framing": "left",
       "prop_type": "brain radar",
       "label": "SAME ALARM",
-      "text": "That is why modern awkwardness feels absurdly physical: your stone-age survival wiring cannot always tell the difference between a bad joke and exile from the tribe.",
+      "text": "That is why modern awkwardness feels absurdly physical, your stone-age survival wiring cannot always tell the difference between a bad joke and exile from the tribe.",
       "scene_svg": "scenes/beat_0052_f1.svg",
       "sfx": "ding"
     },
@@ -1765,7 +1765,7 @@
       "framing": "right",
       "prop_type": "old wiring",
       "label": "ANCIENT CODE",
-      "text": "That is why modern awkwardness feels absurdly physical: your stone-age survival wiring cannot always tell the difference between a bad joke and exile from the tribe.",
+      "text": "That is why modern awkwardness feels absurdly physical, your stone-age survival wiring cannot always tell the difference between a bad joke and exile from the tribe.",
       "scene_svg": "scenes/beat_0053_f1.svg",
       "sfx": null
     },
@@ -1816,7 +1816,7 @@
       "framing": "left",
       "prop_type": "filing cabinet",
       "label": "HIPPOCAMPUS",
-      "text": "First, your hippocampus\u2014your brain's sensory librarian\u2014pulls a sharp snapshot of the scene: the lighting, the exact chair, even the tone of someone's laugh.",
+      "text": "First, your hippocampus—your brain's sensory librarian—pulls a sharp snapshot of the scene, the lighting, the exact chair, even the tone of someone's laugh.",
       "scene_svg": "scenes/beat_0056_f1.svg",
       "sfx": null
     },
@@ -1833,7 +1833,7 @@
       "framing": "right",
       "prop_type": "snapshot cards",
       "label": "SENSORY FILE",
-      "text": "First, your hippocampus\u2014your brain's sensory librarian\u2014pulls a sharp snapshot of the scene: the lighting, the exact chair, even the tone of someone's laugh.",
+      "text": "First, your hippocampus—your brain's sensory librarian—pulls a sharp snapshot of the scene, the lighting, the exact chair, even the tone of someone's laugh.",
       "scene_svg": "scenes/beat_0057_f1.svg",
       "sfx": null
     },
@@ -1850,7 +1850,7 @@
       "framing": "left",
       "prop_type": "smoke detector",
       "label": "AMYGDALA ALARM",
-      "text": "A split second later, your amygdala\u2014your built-in smoke detector\u2014scans that snapshot and slams the red button marked social danger.",
+      "text": "A split second later, your amygdala—your built-in smoke detector—scans that snapshot and slams the red button marked social danger.",
       "scene_svg": "scenes/beat_0058_f1.svg",
       "sfx": "thud"
     },
@@ -1867,7 +1867,7 @@
       "framing": "closeup",
       "prop_type": "red button",
       "label": "THREAT TAG",
-      "text": "A split second later, your amygdala\u2014your built-in smoke detector\u2014scans that snapshot and slams the red button marked social danger.",
+      "text": "A split second later, your amygdala—your built-in smoke detector—scans that snapshot and slams the red button marked social danger.",
       "scene_svg": "scenes/beat_0059_f1.svg",
       "sfx": null
     },
@@ -1884,7 +1884,7 @@
       "framing": "left",
       "prop_type": "pulse spike",
       "label": "BODY RESPONSE",
-      "text": "Even though your chair is safe and the room is empty, your body obeys the siren\u2014tightening your jaw, flushing your cheeks, and nudging up your stress pulse.",
+      "text": "Even though your chair is safe and the room is empty, your body obeys the siren—tightening your jaw, flushing your cheeks, and nudging up your stress pulse.",
       "scene_svg": "scenes/beat_0060_f1.svg",
       "sfx": null
     },
@@ -1901,7 +1901,7 @@
       "framing": "closeup",
       "prop_type": "tense shoulders",
       "label": "JAW CLENCH",
-      "text": "Even though your chair is safe and the room is empty, your body obeys the siren\u2014tightening your jaw, flushing your cheeks, and nudging up your stress pulse.",
+      "text": "Even though your chair is safe and the room is empty, your body obeys the siren—tightening your jaw, flushing your cheeks, and nudging up your stress pulse.",
       "scene_svg": "scenes/beat_0061_f1.svg",
       "sfx": null
     },
@@ -1986,7 +1986,7 @@
       "framing": "left",
       "prop_type": "open document",
       "label": "RE-SAVED LIVE",
-      "text": "Neuroscience reveals it behaves much more like a living document: whenever you open a memory, it turns soft and editable before your brain saves it again.",
+      "text": "Neuroscience reveals it behaves much more like a living document, whenever you open a memory, it turns soft and editable before your brain saves it again.",
       "scene_svg": "scenes/beat_0066_f1.svg",
       "sfx": "whoosh"
     },
@@ -2003,7 +2003,7 @@
       "framing": "right",
       "prop_type": "save cycle",
       "label": "OPEN AND SAVE",
-      "text": "Neuroscience reveals it behaves much more like a living document: whenever you open a memory, it turns soft and editable before your brain saves it again.",
+      "text": "Neuroscience reveals it behaves much more like a living document, whenever you open a memory, it turns soft and editable before your brain saves it again.",
       "scene_svg": "scenes/beat_0067_f1.svg",
       "sfx": null
     },
@@ -2156,7 +2156,7 @@
       "framing": "left",
       "prop_type": "growth stair",
       "label": "SIGNS OF GROWTH",
-      "text": "And notice one more surprising clue: if you cringe sharply at who you were five years ago, it usually means your social instincts have grown since then.",
+      "text": "And notice one more surprising clue, if you cringe sharply at who you were five years ago, it usually means your social instincts have grown since then.",
       "scene_svg": "scenes/beat_0076_f1.svg",
       "sfx": null
     },
@@ -2173,7 +2173,7 @@
       "framing": "closeup",
       "prop_type": "gentle smile",
       "label": "UPGRADED YOU",
-      "text": "And notice one more surprising clue: if you cringe sharply at who you were five years ago, it usually means your social instincts have grown since then.",
+      "text": "And notice one more surprising clue, if you cringe sharply at who you were five years ago, it usually means your social instincts have grown since then.",
       "scene_svg": "scenes/beat_0077_f1.svg",
       "sfx": null
     },
@@ -2224,7 +2224,7 @@
       "framing": "left",
       "prop_type": "old floppy disk",
       "label": "OLD BETA FILE",
-      "text": "So cringing does not prove you are broken\u2014it proves your brain upgraded its software and kept flagging an old beta file by mistake.",
+      "text": "So cringing does not prove you are broken—it proves your brain upgraded its software and kept flagging an old beta file by mistake.",
       "scene_svg": "scenes/beat_0080_f1.svg",
       "sfx": "whoosh"
     },
@@ -2241,7 +2241,7 @@
       "framing": "right",
       "prop_type": "green checkmark",
       "label": "NOT BROKEN",
-      "text": "So cringing does not prove you are broken\u2014it proves your brain upgraded its software and kept flagging an old beta file by mistake.",
+      "text": "So cringing does not prove you are broken—it proves your brain upgraded its software and kept flagging an old beta file by mistake.",
       "scene_svg": "scenes/beat_0081_f1.svg",
       "sfx": null
     },
@@ -2292,7 +2292,7 @@
       "framing": "left",
       "prop_type": "low battery",
       "label": "TIRED BRAKES",
-      "text": "Trap one is late-night fatigue: when your day winds down and outside distractions fade to silence, your executive brakes run low while emotional memory stays wide awake.",
+      "text": "Trap one is late-night fatigue, when your day winds down and outside distractions fade to silence, your executive brakes run low while emotional memory stays wide awake.",
       "scene_svg": "scenes/beat_0084_f1.svg",
       "sfx": "thud"
     },
@@ -2309,7 +2309,7 @@
       "framing": "right",
       "prop_type": "quiet room",
       "label": "NO NOISE SHIELD",
-      "text": "Trap one is late-night fatigue: when your day winds down and outside distractions fade to silence, your executive brakes run low while emotional memory stays wide awake.",
+      "text": "Trap one is late-night fatigue, when your day winds down and outside distractions fade to silence, your executive brakes run low while emotional memory stays wide awake.",
       "scene_svg": "scenes/beat_0085_f1.svg",
       "sfx": null
     },
@@ -2326,7 +2326,7 @@
       "framing": "left",
       "prop_type": "pushing wall",
       "label": "PUSHING BACK",
-      "text": "Trap two is fighting the thought like a fire drill\u2014shouting 'stop thinking about it!' only teaches your amygdala that the memory truly is an emergency.",
+      "text": "Trap two is fighting the thought like a fire drill—shouting 'stop thinking about it!' only teaches your amygdala that the memory truly is an emergency.",
       "scene_svg": "scenes/beat_0086_f1.svg",
       "sfx": null
     },
@@ -2343,7 +2343,7 @@
       "framing": "right",
       "prop_type": "pink elephant",
       "label": "IRONIC REBOUND",
-      "text": "Trap two is fighting the thought like a fire drill\u2014shouting 'stop thinking about it!' only teaches your amygdala that the memory truly is an emergency.",
+      "text": "Trap two is fighting the thought like a fire drill—shouting 'stop thinking about it!' only teaches your amygdala that the memory truly is an emergency.",
       "scene_svg": "scenes/beat_0087_f1.svg",
       "sfx": null
     },
@@ -2360,7 +2360,7 @@
       "framing": "left",
       "prop_type": "heavy gavel",
       "label": "HARSH VERDICT",
-      "text": "Trap three is harsh inner narration: turning one clumsy five-second moment into a permanent verdict like 'I am always so awkward around people.'",
+      "text": "Trap three is harsh inner narration, turning one clumsy five-second moment into a permanent verdict like 'I am always so awkward around people.'",
       "scene_svg": "scenes/beat_0088_f1.svg",
       "sfx": "scratch"
     },
@@ -2377,7 +2377,7 @@
       "framing": "closeup",
       "prop_type": "dark scribble",
       "label": "GLOBAL LABEL",
-      "text": "Trap three is harsh inner narration: turning one clumsy five-second moment into a permanent verdict like 'I am always so awkward around people.'",
+      "text": "Trap three is harsh inner narration, turning one clumsy five-second moment into a permanent verdict like 'I am always so awkward around people.'",
       "scene_svg": "scenes/beat_0089_f1.svg",
       "sfx": null
     },
@@ -2394,7 +2394,7 @@
       "framing": "left",
       "prop_type": "university hall",
       "label": "KRISTIN NEFF",
-      "text": "Psychologist Kristin Neff at the University of Texas at Austin spent decades studying why attacking yourself backfires\u2014and what actually calms the alarm.",
+      "text": "Psychologist Kristin Neff at the University of Texas at Austin spent decades studying why attacking yourself backfires—and what actually calms the alarm.",
       "scene_svg": "scenes/beat_0090_f1.svg",
       "sfx": "ding"
     },
@@ -2411,7 +2411,7 @@
       "framing": "right",
       "prop_type": "two pathways",
       "label": "CRITIC VS CALM",
-      "text": "Psychologist Kristin Neff at the University of Texas at Austin spent decades studying why attacking yourself backfires\u2014and what actually calms the alarm.",
+      "text": "Psychologist Kristin Neff at the University of Texas at Austin spent decades studying why attacking yourself backfires—and what actually calms the alarm.",
       "scene_svg": "scenes/beat_0091_f1.svg",
       "sfx": null
     },
@@ -2428,7 +2428,7 @@
       "framing": "left",
       "prop_type": "pointing finger",
       "label": "INNER CRITIC",
-      "text": "Her research on self-compassion shows that harsh inner criticism activates the same threat chemistry as getting scolded\u2014whereas warm perspective turns the threat dial down.",
+      "text": "Her research on self-compassion shows that harsh inner criticism activates the same threat chemistry as getting scolded—whereas warm perspective turns the threat dial down.",
       "scene_svg": "scenes/beat_0092_f1.svg",
       "sfx": null
     },
@@ -2445,7 +2445,7 @@
       "framing": "right",
       "prop_type": "cooling dial",
       "label": "CALMS THREAT",
-      "text": "Her research on self-compassion shows that harsh inner criticism activates the same threat chemistry as getting scolded\u2014whereas warm perspective turns the threat dial down.",
+      "text": "Her research on self-compassion shows that harsh inner criticism activates the same threat chemistry as getting scolded—whereas warm perspective turns the threat dial down.",
       "scene_svg": "scenes/beat_0093_f1.svg",
       "sfx": null
     },
@@ -2496,7 +2496,7 @@
       "framing": "left",
       "prop_type": "flip spotlight",
       "label": "RESET 1: REALITY",
-      "text": "Reset one: name the spotlight effect and shrink the moment back to reality by asking, 'Wait\u2014do I even remember someone else's awkward slip from five years ago?'",
+      "text": "Reset one, name the spotlight effect and shrink the moment back to reality by asking, 'Wait—do I even remember someone else's awkward slip from five years ago?'",
       "scene_svg": "scenes/beat_0096_f1.svg",
       "sfx": "ding"
     },
@@ -2513,7 +2513,7 @@
       "framing": "right",
       "prop_type": "blank memories",
       "label": "MEMORY TEST",
-      "text": "Reset one: name the spotlight effect and shrink the moment back to reality by asking, 'Wait\u2014do I even remember someone else's awkward slip from five years ago?'",
+      "text": "Reset one, name the spotlight effect and shrink the moment back to reality by asking, 'Wait—do I even remember someone else's awkward slip from five years ago?'",
       "scene_svg": "scenes/beat_0097_f1.svg",
       "sfx": null
     },
@@ -2530,7 +2530,7 @@
       "framing": "left",
       "prop_type": "sleeping neighbor",
       "label": "FAST ASLEEP",
-      "text": "If you cannot recall your coworker's worst stumble from 2021, they definitely are not lying awake replaying yours tonight.",
+      "text": "If you cannot recall your coworker's worst stumble from twenty twenty-one, they definitely are not lying awake replaying yours tonight.",
       "scene_svg": "scenes/beat_0098_f1.svg",
       "sfx": null
     },
@@ -2547,7 +2547,7 @@
       "framing": "closeup",
       "prop_type": "relief sigh",
       "label": "BIG RELIEF",
-      "text": "If you cannot recall your coworker's worst stumble from 2021, they definitely are not lying awake replaying yours tonight.",
+      "text": "If you cannot recall your coworker's worst stumble from twenty twenty-one, they definitely are not lying awake replaying yours tonight.",
       "scene_svg": "scenes/beat_0099_f1.svg",
       "sfx": null
     },
@@ -2564,7 +2564,7 @@
       "framing": "left",
       "prop_type": "closing folder",
       "label": "RESET 2: CLOSE IT",
-      "text": "Reset two: close the Zeigarnik loop out loud. Give the memory a calm one-sentence ending\u2014like 'Yep, that was clumsy, I survived, and that chapter is closed.'",
+      "text": "Reset two, close the Zeigarnik loop out loud. Give the memory a calm one-sentence ending—like 'Yep, that was clumsy, I survived, and that chapter is closed.'",
       "scene_svg": "scenes/beat_0100_f1.svg",
       "sfx": "ding"
     },
@@ -2581,7 +2581,7 @@
       "framing": "right",
       "prop_type": "stamp pad",
       "label": "CHAPTER DONE",
-      "text": "Reset two: close the Zeigarnik loop out loud. Give the memory a calm one-sentence ending\u2014like 'Yep, that was clumsy, I survived, and that chapter is closed.'",
+      "text": "Reset two, close the Zeigarnik loop out loud. Give the memory a calm one-sentence ending—like 'Yep, that was clumsy, I survived, and that chapter is closed.'",
       "scene_svg": "scenes/beat_0101_f1.svg",
       "sfx": null
     },
@@ -2598,7 +2598,7 @@
       "framing": "left",
       "prop_type": "bedside notebook",
       "label": "PARK IT DOWN",
-      "text": "Even better, jot that one line in a bedside notebook instead of wrestling with it in the dark\u2014your memory releases loops faster when it sees them finished.",
+      "text": "Even better, jot that one line in a bedside notebook instead of wrestling with it in the dark—your memory releases loops faster when it sees them finished.",
       "scene_svg": "scenes/beat_0102_f1.svg",
       "sfx": null
     },
@@ -2615,7 +2615,7 @@
       "framing": "right",
       "prop_type": "fading tab",
       "label": "TAB CLOSED",
-      "text": "Even better, jot that one line in a bedside notebook instead of wrestling with it in the dark\u2014your memory releases loops faster when it sees them finished.",
+      "text": "Even better, jot that one line in a bedside notebook instead of wrestling with it in the dark—your memory releases loops faster when it sees them finished.",
       "scene_svg": "scenes/beat_0103_f1.svg",
       "sfx": null
     },
@@ -2632,7 +2632,7 @@
       "framing": "left",
       "prop_type": "two friends",
       "label": "RESET 3: KINDNESS",
-      "text": "Reset three: use Kristin Neff's self-compassion switch\u2014talk to your five-years-ago self the exact way you would talk to a good friend who tripped in public.",
+      "text": "Reset three, use Kristin Neff's self-compassion switch—talk to your five-years-ago self the exact way you would talk to a good friend who tripped in public.",
       "scene_svg": "scenes/beat_0104_f1.svg",
       "sfx": "ding"
     },
@@ -2649,7 +2649,7 @@
       "framing": "closeup",
       "prop_type": "warm tea",
       "label": "FRIEND VOICE",
-      "text": "Reset three: use Kristin Neff's self-compassion switch\u2014talk to your five-years-ago self the exact way you would talk to a good friend who tripped in public.",
+      "text": "Reset three, use Kristin Neff's self-compassion switch—talk to your five-years-ago self the exact way you would talk to a good friend who tripped in public.",
       "scene_svg": "scenes/beat_0105_f1.svg",
       "sfx": null
     },
@@ -2700,7 +2700,7 @@
       "framing": "left",
       "prop_type": "declining curve",
       "label": "FADING STING",
-      "text": "Do that three or four times and something remarkable happens: the hippocampus can still find the story, but the amygdala stops pulling the fire alarm.",
+      "text": "Do that three or four times and something remarkable happens, the hippocampus can still find the story, but the amygdala stops pulling the fire alarm.",
       "scene_svg": "scenes/beat_0108_f1.svg",
       "sfx": "whoosh"
     },
@@ -2717,7 +2717,7 @@
       "framing": "right",
       "prop_type": "sleepy siren",
       "label": "QUIET ALARM",
-      "text": "Do that three or four times and something remarkable happens: the hippocampus can still find the story, but the amygdala stops pulling the fire alarm.",
+      "text": "Do that three or four times and something remarkable happens, the hippocampus can still find the story, but the amygdala stops pulling the fire alarm.",
       "scene_svg": "scenes/beat_0109_f1.svg",
       "sfx": null
     },
@@ -2734,7 +2734,7 @@
       "framing": "left",
       "prop_type": "bed vs cafe",
       "label": "SCARY TO FUNNY",
-      "text": "The memory becomes just another goofy anecdote\u2014something you can grin about over coffee instead of groaning about alone under your blanket.",
+      "text": "The memory becomes just another goofy anecdote—something you can grin about over coffee instead of groaning about alone under your blanket.",
       "scene_svg": "scenes/beat_0110_f1.svg",
       "sfx": null
     },
@@ -2751,7 +2751,7 @@
       "framing": "right",
       "prop_type": "light laugh",
       "label": "JUST A STORY",
-      "text": "The memory becomes just another goofy anecdote\u2014something you can grin about over coffee instead of groaning about alone under your blanket.",
+      "text": "The memory becomes just another goofy anecdote—something you can grin about over coffee instead of groaning about alone under your blanket.",
       "scene_svg": "scenes/beat_0111_f1.svg",
       "sfx": null
     },
@@ -2768,7 +2768,7 @@
       "framing": "left",
       "prop_type": "mirror reflection",
       "label": "SAME GRACE",
-      "text": "And whenever you catch yourself replaying someone else's tiny slip, notice how fast you forgive them\u2014then borrow that exact same grace for yourself.",
+      "text": "And whenever you catch yourself replaying someone else's tiny slip, notice how fast you forgive them—then borrow that exact same grace for yourself.",
       "scene_svg": "scenes/beat_0112_f1.svg",
       "sfx": null
     },
@@ -2785,7 +2785,7 @@
       "framing": "closeup",
       "prop_type": "peaceful eyes",
       "label": "KIND LENS",
-      "text": "And whenever you catch yourself replaying someone else's tiny slip, notice how fast you forgive them\u2014then borrow that exact same grace for yourself.",
+      "text": "And whenever you catch yourself replaying someone else's tiny slip, notice how fast you forgive them—then borrow that exact same grace for yourself.",
       "scene_svg": "scenes/beat_0113_f1.svg",
       "sfx": null
     },
@@ -3006,7 +3006,7 @@
       "framing": "left",
       "prop_type": "doorway shadow",
       "label": "WATCH NEXT",
-      "text": "And notice a curious cousin of that same survival glitch: waiting for bad news can hurt even more than actually receiving it.",
+      "text": "And notice a curious cousin of that same survival glitch, waiting for bad news can hurt even more than actually receiving it.",
       "scene_svg": "scenes/beat_0126_f1.svg",
       "sfx": "ding"
     },
@@ -3023,7 +3023,7 @@
       "framing": "right",
       "prop_type": "ticking clock",
       "label": "WAITING HURTS",
-      "text": "And notice a curious cousin of that same survival glitch: waiting for bad news can hurt even more than actually receiving it.",
+      "text": "And notice a curious cousin of that same survival glitch, waiting for bad news can hurt even more than actually receiving it.",
       "scene_svg": "scenes/beat_0127_f1.svg",
       "sfx": null
     },
@@ -3040,7 +3040,7 @@
       "framing": "left",
       "prop_type": "shock vs wait",
       "label": "DREAD STUDY",
-      "text": "Next, we unpack why your brain sometimes prefers a guaranteed electric shock over twenty-seven seconds of silent waiting\u2014and how to calm uncertainty fast.",
+      "text": "Next, we unpack why your brain sometimes prefers a guaranteed electric shock over twenty-seven seconds of silent waiting—and how to calm uncertainty fast.",
       "scene_svg": "scenes/beat_0128_f1.svg",
       "sfx": null
     },
@@ -3057,7 +3057,7 @@
       "framing": "right",
       "prop_type": "next preview",
       "label": "UP NEXT",
-      "text": "Next, we unpack why your brain sometimes prefers a guaranteed electric shock over twenty-seven seconds of silent waiting\u2014and how to calm uncertainty fast.",
+      "text": "Next, we unpack why your brain sometimes prefers a guaranteed electric shock over twenty-seven seconds of silent waiting—and how to calm uncertainty fast.",
       "scene_svg": "scenes/beat_0129_f1.svg",
       "sfx": null
     },
@@ -3074,7 +3074,7 @@
       "framing": "left",
       "prop_type": "speech bubble",
       "label": "YOUR TURN",
-      "text": "Before you click away, tell me in the comments: what is the most harmless, ridiculous old memory your brain still refuses to delete at 2 AM?",
+      "text": "Before you click away, tell me in the comments, what is the most harmless, ridiculous old memory your brain still refuses to delete at two in the morning?",
       "scene_svg": "scenes/beat_0130_f1.svg",
       "sfx": "whoosh"
     },
@@ -3091,7 +3091,7 @@
       "framing": "closeup",
       "prop_type": "grinning face",
       "label": "CONFESS IT",
-      "text": "Before you click away, tell me in the comments: what is the most harmless, ridiculous old memory your brain still refuses to delete at 2 AM?",
+      "text": "Before you click away, tell me in the comments, what is the most harmless, ridiculous old memory your brain still refuses to delete at two in the morning?",
       "scene_svg": "scenes/beat_0131_f1.svg",
       "sfx": null
     },
@@ -3108,7 +3108,7 @@
       "framing": "left",
       "prop_type": "sunny window",
       "label": "INTO DAYLIGHT",
-      "text": "Odds are, sharing it in daylight takes away half its power\u2014and makes someone else laugh in relief too.",
+      "text": "Odds are, sharing it in daylight takes away half its power—and makes someone else laugh in relief too.",
       "scene_svg": "scenes/beat_0132_f1.svg",
       "sfx": "ding"
     },
@@ -3125,7 +3125,7 @@
       "framing": "right",
       "prop_type": "shared laugh",
       "label": "SHARED RELIEF",
-      "text": "Odds are, sharing it in daylight takes away half its power\u2014and makes someone else laugh in relief too.",
+      "text": "Odds are, sharing it in daylight takes away half its power—and makes someone else laugh in relief too.",
       "scene_svg": "scenes/beat_0133_f1.svg",
       "sfx": null
     }

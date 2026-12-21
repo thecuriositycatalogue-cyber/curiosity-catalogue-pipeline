@@ -235,6 +235,7 @@ def build_episode_prompt(topic: dict[str, Any]) -> str:
         "- Structure: 5 Acts (1: relatable everyday hook & tension; 2: real, well-established psychology/evolutionary research; "
         "3: brain mechanism & clear metaphors; 4: 3 practical resets; 5: warm takeaway & watch-next question).\n"
         "- Voice: ONE locked consistent narrator ('narrator') across every sentence.\n"
+        "- Write for the Ear (Kokoro-ONNX): Write every sentence purely for spoken narration. Spell out all times, years, numbers, ranges, symbols, percentages, currencies, and abbreviations in natural spoken words (e.g., 'ten fifteen in the morning', 'nineteen fifty-six', 'seven plus or minus two', 'forty percent', 'for example'). Avoid colons, semicolons, slashes, parentheses, ampersands, and raw digits inside narration text so the voiceover flows naturally with zero robotic pauses.\n"
         "- Language: Pure US English spelling, universal global audience — ZERO mentions of America, Americans, American, United States, or US.\n"
         "- Visuals: For each sentence, provide 2 short clean visual beats (3 on sentence 1). Each beat needs:\n"
         "  * action: one of talking_explain, pointing_chart, thinking_scratch, shocked_recoil, slumped_exhausted, frantic_typing, walking_in\n"

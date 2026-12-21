@@ -4,7 +4,7 @@
   "title": "Why Your Own Voice Sounds So Weird on Audio",
   "sentence_count": 66,
   "visual_beat_count": 133,
-  "total_words": 1506,
+  "total_words": 1508,
   "uk_spelling_hits": [],
   "sentences": [
     {
@@ -40,7 +40,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "quote",
-      "text": "Hold on\u2014delete that right now, my microphone must be broken because I definitely do not sound like a cartoon duck.",
+      "text": "Hold on—delete that right now, my microphone must be broken because I definitely do not sound like a cartoon duck.",
       "word_count": 20,
       "beat_ids": [
         6,
@@ -53,7 +53,7 @@
       "stage": "stage_space_navy",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Here is the plot twist: your microphone is working just fine, and the weird stranger on that recording is literally what everyone else hears every day.",
+      "text": "Here is the plot twist, your microphone is working just fine, and the weird stranger on that recording is literally what everyone else hears every day.",
       "word_count": 26,
       "beat_ids": [
         8,
@@ -66,7 +66,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Even worse, almost every human being on earth feels that exact jolt\u2014radio hosts, singers, actors, and confident speakers cringe at their raw recordings too.",
+      "text": "Even worse, almost every human being on earth feels that exact jolt—radio hosts, singers, actors, and confident speakers cringe at their raw recordings too.",
       "word_count": 24,
       "beat_ids": [
         10,
@@ -131,7 +131,7 @@
       "stage": "stage_white_tan",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "The moment you hit play on a recording, that built-in subwoofer disappears\u2014and your brain reacts like someone secretly swapped out your face.",
+      "text": "The moment you hit play on a recording, that built-in subwoofer disappears—and your brain reacts like someone secretly swapped out your face.",
       "word_count": 22,
       "beat_ids": [
         20,
@@ -170,7 +170,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "So let us trace a single spoken word from your throat straight into your inner ear\u2014and meet the scientists who cracked this mystery.",
+      "text": "So let us trace a single spoken word from your throat straight into your inner ear—and meet the scientists who cracked this mystery.",
       "word_count": 23,
       "beat_ids": [
         26,
@@ -183,7 +183,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "researcher",
-      "text": "First comes pure physics: your voice actually arrives at your eardrums along two completely separate highways at the exact same millisecond.",
+      "text": "First comes pure physics, your voice actually arrives at your eardrums along two completely separate highways at the exact same millisecond.",
       "word_count": 21,
       "beat_ids": [
         28,
@@ -196,7 +196,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Highway one is air conduction: sound leaves your mouth, bounces off walls and tables, slips into your outer ear, and vibrates your eardrum.",
+      "text": "Highway one is air conduction, sound leaves your mouth, bounces off walls and tables, slips into your outer ear, and vibrates your eardrum.",
       "word_count": 23,
       "beat_ids": [
         30,
@@ -209,7 +209,7 @@
       "stage": "stage_space_navy",
       "sfx": "whoosh",
       "speaker": "researcher",
-      "text": "Highway two is bone conduction, whose deep cochlear vibration mechanics were famously mapped by Nobel Prize-winning biophysicist Georg von B\u00e9k\u00e9sy.",
+      "text": "Highway two is bone conduction, whose deep cochlear vibration mechanics were famously mapped by Nobel Prize-winning biophysicist Georg von Békésy.",
       "word_count": 20,
       "beat_ids": [
         32,
@@ -235,7 +235,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "You can literally feel that filter right now: gently plug both ears and hum\u2014your voice suddenly drops into a huge, booming radio announcer.",
+      "text": "You can literally feel that filter right now, gently plug both ears and hum—your voice suddenly drops into a huge, booming radio announcer.",
       "word_count": 23,
       "beat_ids": [
         36,
@@ -248,7 +248,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "A microphone skips that skull highway completely, capturing only the air-conducted sound\u2014so the playback sounds thinner, lighter, and slightly higher than you expect.",
+      "text": "A microphone skips that skull highway completely, capturing only the air-conducted sound—so the playback sounds thinner, lighter, and slightly higher than you expect.",
       "word_count": 23,
       "beat_ids": [
         38,
@@ -261,8 +261,8 @@
       "stage": "stage_white_tan",
       "sfx": "ding",
       "speaker": "researcher",
-      "text": "Yet physics alone does not explain why we hate that thinner clip\u2014for that, enter psychologist Robert Zajonc and his 1968 Mere Exposure Effect.",
-      "word_count": 23,
+      "text": "Yet physics alone does not explain why we hate that thinner clip—for that, enter psychologist Robert Zajonc and his nineteen sixty-eight Mere Exposure Effect.",
+      "word_count": 24,
       "beat_ids": [
         40,
         41
@@ -274,7 +274,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Zajonc showed a wonderfully stubborn human quirk: the more often you encounter something, the warmer, safer, and better you automatically assume it looks or sounds.",
+      "text": "Zajonc showed a wonderfully stubborn human quirk, the more often you encounter something, the warmer, safer, and better you automatically assume it looks or sounds.",
       "word_count": 25,
       "beat_ids": [
         42,
@@ -300,7 +300,7 @@
       "stage": "stage_space_navy",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "You have heard your warm skull-filtered voice millions of times since toddlerhood\u2014so the real air-conducted version feels like a counterfeit knockoff wearing your jacket.",
+      "text": "You have heard your warm skull-filtered voice millions of times since toddlerhood—so the real air-conducted version feels like a counterfeit knockoff wearing your jacket.",
       "word_count": 24,
       "beat_ids": [
         46,
@@ -313,8 +313,8 @@
       "stage": "stage_white_grey",
       "sfx": "thud",
       "speaker": "researcher",
-      "text": "Then in 1966, psychologists Philip Holzman and Clyde Rousey uncovered an even deeper layer when they studied what they called voice confrontation.",
-      "word_count": 22,
+      "text": "Then in nineteen sixty-six, psychologists Philip Holzman and Clyde Rousey uncovered an even deeper layer when they studied what they called voice confrontation.",
+      "word_count": 23,
       "beat_ids": [
         48,
         49
@@ -326,7 +326,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "When volunteers heard unexpected recordings of their own voices, their physical stress markers spiked sharply\u2014and their self-criticism came roaring out immediately.",
+      "text": "When volunteers heard unexpected recordings of their own voices, their physical stress markers spiked sharply—and their self-criticism came roaring out immediately.",
       "word_count": 21,
       "beat_ids": [
         50,
@@ -339,7 +339,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Holzman and Rousey noticed something revealing: hearing yourself from the outside leaks unintended emotion, nervousness, hesitation, and tone you never meant to broadcast.",
+      "text": "Holzman and Rousey noticed something revealing, hearing yourself from the outside leaks unintended emotion, nervousness, hesitation, and tone you never meant to broadcast.",
       "word_count": 23,
       "beat_ids": [
         52,
@@ -352,7 +352,7 @@
       "stage": "stage_space_navy",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "And evolutionary biology turns up the volume on that discomfort: vocal pitch, resonance, and prosody evolved as fast, honest social signals inside human tribes.",
+      "text": "And evolutionary biology turns up the volume on that discomfort, vocal pitch, resonance, and prosody evolved as fast, honest social signals inside human tribes.",
       "word_count": 24,
       "beat_ids": [
         54,
@@ -365,7 +365,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "To an ancestral ear, a warm steady low voice signaled safety, confidence, and stature\u2014while a tense, shaky, higher tone signaled stress or vulnerability.",
+      "text": "To an ancestral ear, a warm steady low voice signaled safety, confidence, and stature—while a tense, shaky, higher tone signaled stress or vulnerability.",
       "word_count": 23,
       "beat_ids": [
         56,
@@ -391,7 +391,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Layer one is the acoustic bait-and-switch: your brain expects a rich oak cello, and your phone speaker hands back a brisk little ukulele.",
+      "text": "Layer one is the acoustic bait-and-switch, your brain expects a rich oak cello, and your phone speaker hands back a brisk little ukulele.",
       "word_count": 23,
       "beat_ids": [
         60,
@@ -417,7 +417,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Layer two is the spotlight illusion: you think every awkward pause or nasal vowel sounds ten times louder to strangers than it actually does.",
+      "text": "Layer two is the spotlight illusion, you think every awkward pause or nasal vowel sounds ten times louder to strangers than it actually does.",
       "word_count": 24,
       "beat_ids": [
         64,
@@ -430,7 +430,7 @@
       "stage": "stage_space_navy",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Think about how rarely you dissect a friend's tiny vocal quirks\u2014you listen for their warmth, their humor, and the point of their story.",
+      "text": "Think about how rarely you dissect a friend's tiny vocal quirks—you listen for their warmth, their humor, and the point of their story.",
       "word_count": 23,
       "beat_ids": [
         66,
@@ -443,7 +443,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Yet when you play back your own clip, you switch into harsh forensic detective mode\u2014zooming straight in on every stumble, sigh, and slightly flat syllable.",
+      "text": "Yet when you play back your own clip, you switch into harsh forensic detective mode—zooming straight in on every stumble, sigh, and slightly flat syllable.",
       "word_count": 25,
       "beat_ids": [
         68,
@@ -456,7 +456,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Layer three is the self-concept clash Holzman and Rousey spotted: in your head, you picture yourself sounding calm, authoritative, and effortless.",
+      "text": "Layer three is the self-concept clash Holzman and Rousey spotted, in your head, you picture yourself sounding calm, authoritative, and effortless.",
       "word_count": 21,
       "beat_ids": [
         70,
@@ -469,7 +469,7 @@
       "stage": "stage_white_grey",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Then the honest recording hands back a human being\u2014slightly rushed when excited, slightly hesitant when thinking, and wonderfully imperfect.",
+      "text": "Then the honest recording hands back a human being—slightly rushed when excited, slightly hesitant when thinking, and wonderfully imperfect.",
       "word_count": 19,
       "beat_ids": [
         72,
@@ -495,7 +495,7 @@
       "stage": "stage_white_tan",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "And here is a sneaky modern kicker: tiny phone speakers cut out even more low bass than human ears, exaggerating the squeak even further.",
+      "text": "And here is a sneaky modern kicker, tiny phone speakers cut out even more low bass than human ears, exaggerating the squeak even further.",
       "word_count": 24,
       "beat_ids": [
         76,
@@ -508,7 +508,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Notice something funny about that: you do not actually sound bad on audio\u2014you just sound thinner than your skull promised, and way more unfamiliar.",
+      "text": "Notice something funny about that, you do not actually sound bad on audio—you just sound thinner than your skull promised, and way more unfamiliar.",
       "word_count": 24,
       "beat_ids": [
         78,
@@ -534,7 +534,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Think about that for a second: your sharpest critic is not your coworker, your audience, or your crush\u2014it is your own skull-spoiled eardrum.",
+      "text": "Think about that for a second, your sharpest critic is not your coworker, your audience, or your crush—it is your own skull-spoiled eardrum.",
       "word_count": 23,
       "beat_ids": [
         82,
@@ -560,7 +560,7 @@
       "stage": "stage_white_tan",
       "sfx": "scratch",
       "speaker": "narrator",
-      "text": "Most people react to voice cringe with a classic dodge: refusing to leave voice notes, dodging video calls, and instantly deleting every clip they record.",
+      "text": "Most people react to voice cringe with a classic dodge, refusing to leave voice notes, dodging video calls, and instantly deleting every clip they record.",
       "word_count": 25,
       "beat_ids": [
         86,
@@ -573,7 +573,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "That avoidance feels protective in the moment, yet it secretly feeds Robert Zajonc's Mere Exposure trap\u2014keeping your real voice a permanent stranger.",
+      "text": "That avoidance feels protective in the moment, yet it secretly feeds Robert Zajonc's Mere Exposure trap—keeping your real voice a permanent stranger.",
       "word_count": 22,
       "beat_ids": [
         88,
@@ -625,7 +625,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Reset one: hijack Zajonc's Mere Exposure Effect with a five-day micro-dose\u2014record one casual thirty-second recap each day and actually play it back once.",
+      "text": "Reset one, hijack Zajonc's Mere Exposure Effect with a five-day micro-dose—record one casual thirty-second recap each day and actually play it back once.",
       "word_count": 23,
       "beat_ids": [
         96,
@@ -638,7 +638,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "No judging, no retakes, no dramatic script\u2014simply letting your ears log familiar reps until that shock reaction quietly melts down to boring normalcy.",
+      "text": "No judging, no retakes, no dramatic script—simply letting your ears log familiar reps until that shock reaction quietly melts down to boring normalcy.",
       "word_count": 23,
       "beat_ids": [
         98,
@@ -651,7 +651,7 @@
       "stage": "stage_white_tan",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Reset two: use the friend-swap listen\u2014close your eyes during playback and pretend a trusted colleague or stranger is speaking those exact words.",
+      "text": "Reset two, use the friend-swap listen—close your eyes during playback and pretend a trusted colleague or stranger is speaking those exact words.",
       "word_count": 22,
       "beat_ids": [
         100,
@@ -677,7 +677,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "You immediately catch useful signals too\u2014like slowing down slightly or finishing a sentence cleanly\u2014without attacking your whole personality.",
+      "text": "You immediately catch useful signals too—like slowing down slightly or finishing a sentence cleanly—without attacking your whole personality.",
       "word_count": 18,
       "beat_ids": [
         104,
@@ -690,7 +690,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Reset three: try the hands-around-the-ears test\u2014cup one hand behind your ear while speaking a line, and listen using decent headphones instead of tiny phone speakers.",
+      "text": "Reset three, try the hands-around-the-ears test—cup one hand behind your ear while speaking a line, and listen using decent headphones instead of tiny phone speakers.",
       "word_count": 25,
       "beat_ids": [
         106,
@@ -755,7 +755,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Nothing is wrong with how you sound\u2014your skull simply gave you a lifetime VIP pass to a warmer bass mix nobody else gets to borrow.",
+      "text": "Nothing is wrong with how you sound—your skull simply gave you a lifetime VIP pass to a warmer bass mix nobody else gets to borrow.",
       "word_count": 25,
       "beat_ids": [
         116,
@@ -768,7 +768,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Meanwhile, everyone who loves you has already spent years happily listening to your real, unedited, air-conducted voice\u2014and liking it just fine.",
+      "text": "Meanwhile, everyone who loves you has already spent years happily listening to your real, unedited, air-conducted voice—and liking it just fine.",
       "word_count": 21,
       "beat_ids": [
         118,
@@ -781,7 +781,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Remember von B\u00e9k\u00e9sy's bone conduction, Zajonc's Mere Exposure Effect, and Holzman and Rousey's voice confrontation: unfamiliar does not mean broken.",
+      "text": "Remember von Békésy's bone conduction, Zajonc's Mere Exposure Effect, and Holzman and Rousey's voice confrontation, unfamiliar does not mean broken.",
       "word_count": 20,
       "beat_ids": [
         120,
@@ -859,7 +859,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Tell me honestly in the comments: do you immediately delete your own voice notes, and what surprised you most about hearing your real voice?",
+      "text": "Tell me honestly in the comments, do you immediately delete your own voice notes, and what surprised you most about hearing your real voice?",
       "word_count": 24,
       "beat_ids": [
         132,
@@ -966,7 +966,7 @@
       "framing": "left",
       "prop_type": "microphone",
       "label": "BLAME THE MIC",
-      "text": "Hold on\u2014delete that right now, my microphone must be broken because I definitely do not sound like a cartoon duck.",
+      "text": "Hold on—delete that right now, my microphone must be broken because I definitely do not sound like a cartoon duck.",
       "scene_svg": "scenes/beat_0006_f1.svg",
       "sfx": null
     },
@@ -983,7 +983,7 @@
       "framing": "right",
       "prop_type": "rubber duck",
       "label": "NOT MY VOICE",
-      "text": "Hold on\u2014delete that right now, my microphone must be broken because I definitely do not sound like a cartoon duck.",
+      "text": "Hold on—delete that right now, my microphone must be broken because I definitely do not sound like a cartoon duck.",
       "scene_svg": "scenes/beat_0007_f1.svg",
       "sfx": null
     },
@@ -1000,7 +1000,7 @@
       "framing": "left",
       "prop_type": "two headphones",
       "label": "PLOT TWIST",
-      "text": "Here is the plot twist: your microphone is working just fine, and the weird stranger on that recording is literally what everyone else hears every day.",
+      "text": "Here is the plot twist, your microphone is working just fine, and the weird stranger on that recording is literally what everyone else hears every day.",
       "scene_svg": "scenes/beat_0008_f1.svg",
       "sfx": "ding"
     },
@@ -1017,7 +1017,7 @@
       "framing": "right",
       "prop_type": "sound beam",
       "label": "THE REAL SOUND",
-      "text": "Here is the plot twist: your microphone is working just fine, and the weird stranger on that recording is literally what everyone else hears every day.",
+      "text": "Here is the plot twist, your microphone is working just fine, and the weird stranger on that recording is literally what everyone else hears every day.",
       "scene_svg": "scenes/beat_0009_f1.svg",
       "sfx": null
     },
@@ -1034,7 +1034,7 @@
       "framing": "left",
       "prop_type": "group cringe",
       "label": "EVERYONE HATES IT",
-      "text": "Even worse, almost every human being on earth feels that exact jolt\u2014radio hosts, singers, actors, and confident speakers cringe at their raw recordings too.",
+      "text": "Even worse, almost every human being on earth feels that exact jolt—radio hosts, singers, actors, and confident speakers cringe at their raw recordings too.",
       "scene_svg": "scenes/beat_0010_f1.svg",
       "sfx": null
     },
@@ -1051,7 +1051,7 @@
       "framing": "right",
       "prop_type": "studio booth",
       "label": "PROS TOO",
-      "text": "Even worse, almost every human being on earth feels that exact jolt\u2014radio hosts, singers, actors, and confident speakers cringe at their raw recordings too.",
+      "text": "Even worse, almost every human being on earth feels that exact jolt—radio hosts, singers, actors, and confident speakers cringe at their raw recordings too.",
       "scene_svg": "scenes/beat_0011_f1.svg",
       "sfx": null
     },
@@ -1204,7 +1204,7 @@
       "framing": "left",
       "prop_type": "unplugged cable",
       "label": "BASS UNPLUGGED",
-      "text": "The moment you hit play on a recording, that built-in subwoofer disappears\u2014and your brain reacts like someone secretly swapped out your face.",
+      "text": "The moment you hit play on a recording, that built-in subwoofer disappears—and your brain reacts like someone secretly swapped out your face.",
       "scene_svg": "scenes/beat_0020_f1.svg",
       "sfx": "whoosh"
     },
@@ -1221,7 +1221,7 @@
       "framing": "right",
       "prop_type": "mirror mask",
       "label": "STRANGER EFFECT",
-      "text": "The moment you hit play on a recording, that built-in subwoofer disappears\u2014and your brain reacts like someone secretly swapped out your face.",
+      "text": "The moment you hit play on a recording, that built-in subwoofer disappears—and your brain reacts like someone secretly swapped out your face.",
       "scene_svg": "scenes/beat_0021_f1.svg",
       "sfx": null
     },
@@ -1306,7 +1306,7 @@
       "framing": "left",
       "prop_type": "winding path",
       "label": "TRACE THE SOUND",
-      "text": "So let us trace a single spoken word from your throat straight into your inner ear\u2014and meet the scientists who cracked this mystery.",
+      "text": "So let us trace a single spoken word from your throat straight into your inner ear—and meet the scientists who cracked this mystery.",
       "scene_svg": "scenes/beat_0026_f1.svg",
       "sfx": "ding"
     },
@@ -1323,7 +1323,7 @@
       "framing": "right",
       "prop_type": "lab glasses",
       "label": "THE RESEARCH",
-      "text": "So let us trace a single spoken word from your throat straight into your inner ear\u2014and meet the scientists who cracked this mystery.",
+      "text": "So let us trace a single spoken word from your throat straight into your inner ear—and meet the scientists who cracked this mystery.",
       "scene_svg": "scenes/beat_0027_f1.svg",
       "sfx": null
     },
@@ -1340,7 +1340,7 @@
       "framing": "left",
       "prop_type": "dual highways",
       "label": "TWO HIGHWAYS",
-      "text": "First comes pure physics: your voice actually arrives at your eardrums along two completely separate highways at the exact same millisecond.",
+      "text": "First comes pure physics, your voice actually arrives at your eardrums along two completely separate highways at the exact same millisecond.",
       "scene_svg": "scenes/beat_0028_f1.svg",
       "sfx": null
     },
@@ -1357,7 +1357,7 @@
       "framing": "right",
       "prop_type": "traffic split",
       "label": "SAME MILLISECOND",
-      "text": "First comes pure physics: your voice actually arrives at your eardrums along two completely separate highways at the exact same millisecond.",
+      "text": "First comes pure physics, your voice actually arrives at your eardrums along two completely separate highways at the exact same millisecond.",
       "scene_svg": "scenes/beat_0029_f1.svg",
       "sfx": null
     },
@@ -1374,7 +1374,7 @@
       "framing": "left",
       "prop_type": "bouncing wave",
       "label": "AIR CONDUCTION",
-      "text": "Highway one is air conduction: sound leaves your mouth, bounces off walls and tables, slips into your outer ear, and vibrates your eardrum.",
+      "text": "Highway one is air conduction, sound leaves your mouth, bounces off walls and tables, slips into your outer ear, and vibrates your eardrum.",
       "scene_svg": "scenes/beat_0030_f1.svg",
       "sfx": null
     },
@@ -1391,7 +1391,7 @@
       "framing": "right",
       "prop_type": "outer ear",
       "label": "OUTSIDE PATH",
-      "text": "Highway one is air conduction: sound leaves your mouth, bounces off walls and tables, slips into your outer ear, and vibrates your eardrum.",
+      "text": "Highway one is air conduction, sound leaves your mouth, bounces off walls and tables, slips into your outer ear, and vibrates your eardrum.",
       "scene_svg": "scenes/beat_0031_f1.svg",
       "sfx": null
     },
@@ -1407,8 +1407,8 @@
       "action": "talking_explain",
       "framing": "left",
       "prop_type": "cochlea spiral",
-      "label": "GEORG VON B\u00c9K\u00c9SY",
-      "text": "Highway two is bone conduction, whose deep cochlear vibration mechanics were famously mapped by Nobel Prize-winning biophysicist Georg von B\u00e9k\u00e9sy.",
+      "label": "GEORG VON BÉKÉSY",
+      "text": "Highway two is bone conduction, whose deep cochlear vibration mechanics were famously mapped by Nobel Prize-winning biophysicist Georg von Békésy.",
       "scene_svg": "scenes/beat_0032_f1.svg",
       "sfx": "whoosh"
     },
@@ -1425,7 +1425,7 @@
       "framing": "right",
       "prop_type": "skull wave",
       "label": "BONE CONDUCTION",
-      "text": "Highway two is bone conduction, whose deep cochlear vibration mechanics were famously mapped by Nobel Prize-winning biophysicist Georg von B\u00e9k\u00e9sy.",
+      "text": "Highway two is bone conduction, whose deep cochlear vibration mechanics were famously mapped by Nobel Prize-winning biophysicist Georg von Békésy.",
       "scene_svg": "scenes/beat_0033_f1.svg",
       "sfx": null
     },
@@ -1476,7 +1476,7 @@
       "framing": "left",
       "prop_type": "plugged ears",
       "label": "TRY THIS NOW",
-      "text": "You can literally feel that filter right now: gently plug both ears and hum\u2014your voice suddenly drops into a huge, booming radio announcer.",
+      "text": "You can literally feel that filter right now, gently plug both ears and hum—your voice suddenly drops into a huge, booming radio announcer.",
       "scene_svg": "scenes/beat_0036_f1.svg",
       "sfx": null
     },
@@ -1493,7 +1493,7 @@
       "framing": "right",
       "prop_type": "vintage mic",
       "label": "RADIO BOOM",
-      "text": "You can literally feel that filter right now: gently plug both ears and hum\u2014your voice suddenly drops into a huge, booming radio announcer.",
+      "text": "You can literally feel that filter right now, gently plug both ears and hum—your voice suddenly drops into a huge, booming radio announcer.",
       "scene_svg": "scenes/beat_0037_f1.svg",
       "sfx": null
     },
@@ -1510,7 +1510,7 @@
       "framing": "left",
       "prop_type": "flat bars",
       "label": "AIR ONLY",
-      "text": "A microphone skips that skull highway completely, capturing only the air-conducted sound\u2014so the playback sounds thinner, lighter, and slightly higher than you expect.",
+      "text": "A microphone skips that skull highway completely, capturing only the air-conducted sound—so the playback sounds thinner, lighter, and slightly higher than you expect.",
       "scene_svg": "scenes/beat_0038_f1.svg",
       "sfx": null
     },
@@ -1527,7 +1527,7 @@
       "framing": "right",
       "prop_type": "light balloon",
       "label": "THINNER TONE",
-      "text": "A microphone skips that skull highway completely, capturing only the air-conducted sound\u2014so the playback sounds thinner, lighter, and slightly higher than you expect.",
+      "text": "A microphone skips that skull highway completely, capturing only the air-conducted sound—so the playback sounds thinner, lighter, and slightly higher than you expect.",
       "scene_svg": "scenes/beat_0039_f1.svg",
       "sfx": null
     },
@@ -1544,7 +1544,7 @@
       "framing": "left",
       "prop_type": "stack of cards",
       "label": "ROBERT ZAJONC 1968",
-      "text": "Yet physics alone does not explain why we hate that thinner clip\u2014for that, enter psychologist Robert Zajonc and his 1968 Mere Exposure Effect.",
+      "text": "Yet physics alone does not explain why we hate that thinner clip—for that, enter psychologist Robert Zajonc and his nineteen sixty-eight Mere Exposure Effect.",
       "scene_svg": "scenes/beat_0040_f1.svg",
       "sfx": "ding"
     },
@@ -1561,7 +1561,7 @@
       "framing": "right",
       "prop_type": "upward line",
       "label": "MERE EXPOSURE",
-      "text": "Yet physics alone does not explain why we hate that thinner clip\u2014for that, enter psychologist Robert Zajonc and his 1968 Mere Exposure Effect.",
+      "text": "Yet physics alone does not explain why we hate that thinner clip—for that, enter psychologist Robert Zajonc and his nineteen sixty-eight Mere Exposure Effect.",
       "scene_svg": "scenes/beat_0041_f1.svg",
       "sfx": null
     },
@@ -1578,7 +1578,7 @@
       "framing": "left",
       "prop_type": "cozy mug",
       "label": "FAMILIAR = GOOD",
-      "text": "Zajonc showed a wonderfully stubborn human quirk: the more often you encounter something, the warmer, safer, and better you automatically assume it looks or sounds.",
+      "text": "Zajonc showed a wonderfully stubborn human quirk, the more often you encounter something, the warmer, safer, and better you automatically assume it looks or sounds.",
       "scene_svg": "scenes/beat_0042_f1.svg",
       "sfx": null
     },
@@ -1595,7 +1595,7 @@
       "framing": "right",
       "prop_type": "heart meter",
       "label": "WARM BIAS",
-      "text": "Zajonc showed a wonderfully stubborn human quirk: the more often you encounter something, the warmer, safer, and better you automatically assume it looks or sounds.",
+      "text": "Zajonc showed a wonderfully stubborn human quirk, the more often you encounter something, the warmer, safer, and better you automatically assume it looks or sounds.",
       "scene_svg": "scenes/beat_0043_f1.svg",
       "sfx": null
     },
@@ -1646,7 +1646,7 @@
       "framing": "left",
       "prop_type": "giant tally",
       "label": "MILLIONS OF REPS",
-      "text": "You have heard your warm skull-filtered voice millions of times since toddlerhood\u2014so the real air-conducted version feels like a counterfeit knockoff wearing your jacket.",
+      "text": "You have heard your warm skull-filtered voice millions of times since toddlerhood—so the real air-conducted version feels like a counterfeit knockoff wearing your jacket.",
       "scene_svg": "scenes/beat_0046_f1.svg",
       "sfx": "whoosh"
     },
@@ -1663,7 +1663,7 @@
       "framing": "right",
       "prop_type": "same jacket",
       "label": "FAKE COPY",
-      "text": "You have heard your warm skull-filtered voice millions of times since toddlerhood\u2014so the real air-conducted version feels like a counterfeit knockoff wearing your jacket.",
+      "text": "You have heard your warm skull-filtered voice millions of times since toddlerhood—so the real air-conducted version feels like a counterfeit knockoff wearing your jacket.",
       "scene_svg": "scenes/beat_0047_f1.svg",
       "sfx": null
     },
@@ -1680,7 +1680,7 @@
       "framing": "left",
       "prop_type": "reel tape",
       "label": "HOLZMAN & ROUSEY",
-      "text": "Then in 1966, psychologists Philip Holzman and Clyde Rousey uncovered an even deeper layer when they studied what they called voice confrontation.",
+      "text": "Then in nineteen sixty-six, psychologists Philip Holzman and Clyde Rousey uncovered an even deeper layer when they studied what they called voice confrontation.",
       "scene_svg": "scenes/beat_0048_f1.svg",
       "sfx": "thud"
     },
@@ -1697,7 +1697,7 @@
       "framing": "right",
       "prop_type": "sweat drop",
       "label": "VOICE CONFRONTATION",
-      "text": "Then in 1966, psychologists Philip Holzman and Clyde Rousey uncovered an even deeper layer when they studied what they called voice confrontation.",
+      "text": "Then in nineteen sixty-six, psychologists Philip Holzman and Clyde Rousey uncovered an even deeper layer when they studied what they called voice confrontation.",
       "scene_svg": "scenes/beat_0049_f1.svg",
       "sfx": null
     },
@@ -1714,7 +1714,7 @@
       "framing": "left",
       "prop_type": "spike line",
       "label": "STRESS SPIKE",
-      "text": "When volunteers heard unexpected recordings of their own voices, their physical stress markers spiked sharply\u2014and their self-criticism came roaring out immediately.",
+      "text": "When volunteers heard unexpected recordings of their own voices, their physical stress markers spiked sharply—and their self-criticism came roaring out immediately.",
       "scene_svg": "scenes/beat_0050_f1.svg",
       "sfx": null
     },
@@ -1731,7 +1731,7 @@
       "framing": "right",
       "prop_type": "storm cloud",
       "label": "HARSH CRITIC",
-      "text": "When volunteers heard unexpected recordings of their own voices, their physical stress markers spiked sharply\u2014and their self-criticism came roaring out immediately.",
+      "text": "When volunteers heard unexpected recordings of their own voices, their physical stress markers spiked sharply—and their self-criticism came roaring out immediately.",
       "scene_svg": "scenes/beat_0051_f1.svg",
       "sfx": null
     },
@@ -1748,7 +1748,7 @@
       "framing": "left",
       "prop_type": "leaky bucket",
       "label": "EMOTIONAL LEAKS",
-      "text": "Holzman and Rousey noticed something revealing: hearing yourself from the outside leaks unintended emotion, nervousness, hesitation, and tone you never meant to broadcast.",
+      "text": "Holzman and Rousey noticed something revealing, hearing yourself from the outside leaks unintended emotion, nervousness, hesitation, and tone you never meant to broadcast.",
       "scene_svg": "scenes/beat_0052_f1.svg",
       "sfx": null
     },
@@ -1765,7 +1765,7 @@
       "framing": "closeup",
       "prop_type": "masked face",
       "label": "HIDDEN CUES",
-      "text": "Holzman and Rousey noticed something revealing: hearing yourself from the outside leaks unintended emotion, nervousness, hesitation, and tone you never meant to broadcast.",
+      "text": "Holzman and Rousey noticed something revealing, hearing yourself from the outside leaks unintended emotion, nervousness, hesitation, and tone you never meant to broadcast.",
       "scene_svg": "scenes/beat_0053_f1.svg",
       "sfx": null
     },
@@ -1782,7 +1782,7 @@
       "framing": "left",
       "prop_type": "campfire tribe",
       "label": "VOCAL SIGNALS",
-      "text": "And evolutionary biology turns up the volume on that discomfort: vocal pitch, resonance, and prosody evolved as fast, honest social signals inside human tribes.",
+      "text": "And evolutionary biology turns up the volume on that discomfort, vocal pitch, resonance, and prosody evolved as fast, honest social signals inside human tribes.",
       "scene_svg": "scenes/beat_0054_f1.svg",
       "sfx": "ding"
     },
@@ -1799,7 +1799,7 @@
       "framing": "right",
       "prop_type": "wave badge",
       "label": "SAFETY & STATUS",
-      "text": "And evolutionary biology turns up the volume on that discomfort: vocal pitch, resonance, and prosody evolved as fast, honest social signals inside human tribes.",
+      "text": "And evolutionary biology turns up the volume on that discomfort, vocal pitch, resonance, and prosody evolved as fast, honest social signals inside human tribes.",
       "scene_svg": "scenes/beat_0055_f1.svg",
       "sfx": null
     },
@@ -1816,7 +1816,7 @@
       "framing": "left",
       "prop_type": "steady mountain",
       "label": "WARM & STEADY",
-      "text": "To an ancestral ear, a warm steady low voice signaled safety, confidence, and stature\u2014while a tense, shaky, higher tone signaled stress or vulnerability.",
+      "text": "To an ancestral ear, a warm steady low voice signaled safety, confidence, and stature—while a tense, shaky, higher tone signaled stress or vulnerability.",
       "scene_svg": "scenes/beat_0056_f1.svg",
       "sfx": null
     },
@@ -1833,7 +1833,7 @@
       "framing": "right",
       "prop_type": "wobbly line",
       "label": "TENSE SIGNAL",
-      "text": "To an ancestral ear, a warm steady low voice signaled safety, confidence, and stature\u2014while a tense, shaky, higher tone signaled stress or vulnerability.",
+      "text": "To an ancestral ear, a warm steady low voice signaled safety, confidence, and stature—while a tense, shaky, higher tone signaled stress or vulnerability.",
       "scene_svg": "scenes/beat_0057_f1.svg",
       "sfx": null
     },
@@ -1884,7 +1884,7 @@
       "framing": "left",
       "prop_type": "cello vs uke",
       "label": "CELLO VS UKULELE",
-      "text": "Layer one is the acoustic bait-and-switch: your brain expects a rich oak cello, and your phone speaker hands back a brisk little ukulele.",
+      "text": "Layer one is the acoustic bait-and-switch, your brain expects a rich oak cello, and your phone speaker hands back a brisk little ukulele.",
       "scene_svg": "scenes/beat_0060_f1.svg",
       "sfx": null
     },
@@ -1901,7 +1901,7 @@
       "framing": "closeup",
       "prop_type": "wide eyes",
       "label": "ACOUSTIC MISMATCH",
-      "text": "Layer one is the acoustic bait-and-switch: your brain expects a rich oak cello, and your phone speaker hands back a brisk little ukulele.",
+      "text": "Layer one is the acoustic bait-and-switch, your brain expects a rich oak cello, and your phone speaker hands back a brisk little ukulele.",
       "scene_svg": "scenes/beat_0061_f1.svg",
       "sfx": null
     },
@@ -1952,7 +1952,7 @@
       "framing": "left",
       "prop_type": "giant spotlight",
       "label": "SPOTLIGHT ILLUSION",
-      "text": "Layer two is the spotlight illusion: you think every awkward pause or nasal vowel sounds ten times louder to strangers than it actually does.",
+      "text": "Layer two is the spotlight illusion, you think every awkward pause or nasal vowel sounds ten times louder to strangers than it actually does.",
       "scene_svg": "scenes/beat_0064_f1.svg",
       "sfx": null
     },
@@ -1969,7 +1969,7 @@
       "framing": "right",
       "prop_type": "tiny blip",
       "label": "TINY REALITY",
-      "text": "Layer two is the spotlight illusion: you think every awkward pause or nasal vowel sounds ten times louder to strangers than it actually does.",
+      "text": "Layer two is the spotlight illusion, you think every awkward pause or nasal vowel sounds ten times louder to strangers than it actually does.",
       "scene_svg": "scenes/beat_0065_f1.svg",
       "sfx": null
     },
@@ -1986,7 +1986,7 @@
       "framing": "left",
       "prop_type": "warm cafe",
       "label": "FRIENDS HEAR YOU",
-      "text": "Think about how rarely you dissect a friend's tiny vocal quirks\u2014you listen for their warmth, their humor, and the point of their story.",
+      "text": "Think about how rarely you dissect a friend's tiny vocal quirks—you listen for their warmth, their humor, and the point of their story.",
       "scene_svg": "scenes/beat_0066_f1.svg",
       "sfx": "whoosh"
     },
@@ -2003,7 +2003,7 @@
       "framing": "right",
       "prop_type": "filter funnel",
       "label": "BIG PICTURE",
-      "text": "Think about how rarely you dissect a friend's tiny vocal quirks\u2014you listen for their warmth, their humor, and the point of their story.",
+      "text": "Think about how rarely you dissect a friend's tiny vocal quirks—you listen for their warmth, their humor, and the point of their story.",
       "scene_svg": "scenes/beat_0067_f1.svg",
       "sfx": null
     },
@@ -2020,7 +2020,7 @@
       "framing": "left",
       "prop_type": "detective hat",
       "label": "HARSH DETECTIVE",
-      "text": "Yet when you play back your own clip, you switch into harsh forensic detective mode\u2014zooming straight in on every stumble, sigh, and slightly flat syllable.",
+      "text": "Yet when you play back your own clip, you switch into harsh forensic detective mode—zooming straight in on every stumble, sigh, and slightly flat syllable.",
       "scene_svg": "scenes/beat_0068_f1.svg",
       "sfx": null
     },
@@ -2037,7 +2037,7 @@
       "framing": "right",
       "prop_type": "red circles",
       "label": "NITPICKING MODE",
-      "text": "Yet when you play back your own clip, you switch into harsh forensic detective mode\u2014zooming straight in on every stumble, sigh, and slightly flat syllable.",
+      "text": "Yet when you play back your own clip, you switch into harsh forensic detective mode—zooming straight in on every stumble, sigh, and slightly flat syllable.",
       "scene_svg": "scenes/beat_0069_f1.svg",
       "sfx": null
     },
@@ -2054,7 +2054,7 @@
       "framing": "left",
       "prop_type": "hero cape",
       "label": "INTERNAL IMAGE",
-      "text": "Layer three is the self-concept clash Holzman and Rousey spotted: in your head, you picture yourself sounding calm, authoritative, and effortless.",
+      "text": "Layer three is the self-concept clash Holzman and Rousey spotted, in your head, you picture yourself sounding calm, authoritative, and effortless.",
       "scene_svg": "scenes/beat_0070_f1.svg",
       "sfx": null
     },
@@ -2071,7 +2071,7 @@
       "framing": "right",
       "prop_type": "calm statue",
       "label": "COOL SELF-IMAGE",
-      "text": "Layer three is the self-concept clash Holzman and Rousey spotted: in your head, you picture yourself sounding calm, authoritative, and effortless.",
+      "text": "Layer three is the self-concept clash Holzman and Rousey spotted, in your head, you picture yourself sounding calm, authoritative, and effortless.",
       "scene_svg": "scenes/beat_0071_f1.svg",
       "sfx": null
     },
@@ -2088,7 +2088,7 @@
       "framing": "left",
       "prop_type": "unmasked mirror",
       "label": "REAL HUMAN",
-      "text": "Then the honest recording hands back a human being\u2014slightly rushed when excited, slightly hesitant when thinking, and wonderfully imperfect.",
+      "text": "Then the honest recording hands back a human being—slightly rushed when excited, slightly hesitant when thinking, and wonderfully imperfect.",
       "scene_svg": "scenes/beat_0072_f1.svg",
       "sfx": "thud"
     },
@@ -2105,7 +2105,7 @@
       "framing": "right",
       "prop_type": "cracked cup",
       "label": "HUMAN QUIRKS",
-      "text": "Then the honest recording hands back a human being\u2014slightly rushed when excited, slightly hesitant when thinking, and wonderfully imperfect.",
+      "text": "Then the honest recording hands back a human being—slightly rushed when excited, slightly hesitant when thinking, and wonderfully imperfect.",
       "scene_svg": "scenes/beat_0073_f1.svg",
       "sfx": null
     },
@@ -2156,7 +2156,7 @@
       "framing": "left",
       "prop_type": "tiny phone",
       "label": "CHEAP SPEAKER",
-      "text": "And here is a sneaky modern kicker: tiny phone speakers cut out even more low bass than human ears, exaggerating the squeak even further.",
+      "text": "And here is a sneaky modern kicker, tiny phone speakers cut out even more low bass than human ears, exaggerating the squeak even further.",
       "scene_svg": "scenes/beat_0076_f1.svg",
       "sfx": "whoosh"
     },
@@ -2173,7 +2173,7 @@
       "framing": "right",
       "prop_type": "eq drop",
       "label": "BASS CUTOFF",
-      "text": "And here is a sneaky modern kicker: tiny phone speakers cut out even more low bass than human ears, exaggerating the squeak even further.",
+      "text": "And here is a sneaky modern kicker, tiny phone speakers cut out even more low bass than human ears, exaggerating the squeak even further.",
       "scene_svg": "scenes/beat_0077_f1.svg",
       "sfx": null
     },
@@ -2189,8 +2189,8 @@
       "action": "talking_explain",
       "framing": "left",
       "prop_type": "scale balance",
-      "label": "UNFAMILIAR \u2260 BAD",
-      "text": "Notice something funny about that: you do not actually sound bad on audio\u2014you just sound thinner than your skull promised, and way more unfamiliar.",
+      "label": "UNFAMILIAR ≠ BAD",
+      "text": "Notice something funny about that, you do not actually sound bad on audio—you just sound thinner than your skull promised, and way more unfamiliar.",
       "scene_svg": "scenes/beat_0078_f1.svg",
       "sfx": null
     },
@@ -2207,7 +2207,7 @@
       "framing": "right",
       "prop_type": "bright door",
       "label": "NORMAL VOICE",
-      "text": "Notice something funny about that: you do not actually sound bad on audio\u2014you just sound thinner than your skull promised, and way more unfamiliar.",
+      "text": "Notice something funny about that, you do not actually sound bad on audio—you just sound thinner than your skull promised, and way more unfamiliar.",
       "scene_svg": "scenes/beat_0079_f1.svg",
       "sfx": null
     },
@@ -2258,7 +2258,7 @@
       "framing": "left",
       "prop_type": "mirror critic",
       "label": "INNER CRITIC",
-      "text": "Think about that for a second: your sharpest critic is not your coworker, your audience, or your crush\u2014it is your own skull-spoiled eardrum.",
+      "text": "Think about that for a second, your sharpest critic is not your coworker, your audience, or your crush—it is your own skull-spoiled eardrum.",
       "scene_svg": "scenes/beat_0082_f1.svg",
       "sfx": null
     },
@@ -2275,7 +2275,7 @@
       "framing": "closeup",
       "prop_type": "spoiled ear",
       "label": "SKULL SPOILED",
-      "text": "Think about that for a second: your sharpest critic is not your coworker, your audience, or your crush\u2014it is your own skull-spoiled eardrum.",
+      "text": "Think about that for a second, your sharpest critic is not your coworker, your audience, or your crush—it is your own skull-spoiled eardrum.",
       "scene_svg": "scenes/beat_0083_f1.svg",
       "sfx": null
     },
@@ -2326,7 +2326,7 @@
       "framing": "left",
       "prop_type": "delete bin",
       "label": "DELETE LOOP",
-      "text": "Most people react to voice cringe with a classic dodge: refusing to leave voice notes, dodging video calls, and instantly deleting every clip they record.",
+      "text": "Most people react to voice cringe with a classic dodge, refusing to leave voice notes, dodging video calls, and instantly deleting every clip they record.",
       "scene_svg": "scenes/beat_0086_f1.svg",
       "sfx": "scratch"
     },
@@ -2343,7 +2343,7 @@
       "framing": "right",
       "prop_type": "avoid camera",
       "label": "DODGING MICS",
-      "text": "Most people react to voice cringe with a classic dodge: refusing to leave voice notes, dodging video calls, and instantly deleting every clip they record.",
+      "text": "Most people react to voice cringe with a classic dodge, refusing to leave voice notes, dodging video calls, and instantly deleting every clip they record.",
       "scene_svg": "scenes/beat_0087_f1.svg",
       "sfx": null
     },
@@ -2360,7 +2360,7 @@
       "framing": "left",
       "prop_type": "loop wall",
       "label": "AVOIDANCE TRAP",
-      "text": "That avoidance feels protective in the moment, yet it secretly feeds Robert Zajonc's Mere Exposure trap\u2014keeping your real voice a permanent stranger.",
+      "text": "That avoidance feels protective in the moment, yet it secretly feeds Robert Zajonc's Mere Exposure trap—keeping your real voice a permanent stranger.",
       "scene_svg": "scenes/beat_0088_f1.svg",
       "sfx": null
     },
@@ -2377,7 +2377,7 @@
       "framing": "right",
       "prop_type": "tall brick",
       "label": "STILL A STRANGER",
-      "text": "That avoidance feels protective in the moment, yet it secretly feeds Robert Zajonc's Mere Exposure trap\u2014keeping your real voice a permanent stranger.",
+      "text": "That avoidance feels protective in the moment, yet it secretly feeds Robert Zajonc's Mere Exposure trap—keeping your real voice a permanent stranger.",
       "scene_svg": "scenes/beat_0089_f1.svg",
       "sfx": null
     },
@@ -2496,7 +2496,7 @@
       "framing": "left",
       "prop_type": "five dots",
       "label": "5-DAY MICRO-DOSE",
-      "text": "Reset one: hijack Zajonc's Mere Exposure Effect with a five-day micro-dose\u2014record one casual thirty-second recap each day and actually play it back once.",
+      "text": "Reset one, hijack Zajonc's Mere Exposure Effect with a five-day micro-dose—record one casual thirty-second recap each day and actually play it back once.",
       "scene_svg": "scenes/beat_0096_f1.svg",
       "sfx": "ding"
     },
@@ -2513,7 +2513,7 @@
       "framing": "right",
       "prop_type": "casual coffee",
       "label": "30 SECONDS",
-      "text": "Reset one: hijack Zajonc's Mere Exposure Effect with a five-day micro-dose\u2014record one casual thirty-second recap each day and actually play it back once.",
+      "text": "Reset one, hijack Zajonc's Mere Exposure Effect with a five-day micro-dose—record one casual thirty-second recap each day and actually play it back once.",
       "scene_svg": "scenes/beat_0097_f1.svg",
       "sfx": null
     },
@@ -2530,7 +2530,7 @@
       "framing": "left",
       "prop_type": "shrinking spike",
       "label": "SHOCK FADES",
-      "text": "No judging, no retakes, no dramatic script\u2014simply letting your ears log familiar reps until that shock reaction quietly melts down to boring normalcy.",
+      "text": "No judging, no retakes, no dramatic script—simply letting your ears log familiar reps until that shock reaction quietly melts down to boring normalcy.",
       "scene_svg": "scenes/beat_0098_f1.svg",
       "sfx": null
     },
@@ -2547,7 +2547,7 @@
       "framing": "closeup",
       "prop_type": "relaxed brow",
       "label": "BORING IS GOOD",
-      "text": "No judging, no retakes, no dramatic script\u2014simply letting your ears log familiar reps until that shock reaction quietly melts down to boring normalcy.",
+      "text": "No judging, no retakes, no dramatic script—simply letting your ears log familiar reps until that shock reaction quietly melts down to boring normalcy.",
       "scene_svg": "scenes/beat_0099_f1.svg",
       "sfx": null
     },
@@ -2564,7 +2564,7 @@
       "framing": "left",
       "prop_type": "closed eyes",
       "label": "FRIEND-SWAP TRICK",
-      "text": "Reset two: use the friend-swap listen\u2014close your eyes during playback and pretend a trusted colleague or stranger is speaking those exact words.",
+      "text": "Reset two, use the friend-swap listen—close your eyes during playback and pretend a trusted colleague or stranger is speaking those exact words.",
       "scene_svg": "scenes/beat_0100_f1.svg",
       "sfx": "ding"
     },
@@ -2581,7 +2581,7 @@
       "framing": "right",
       "prop_type": "kind mirror",
       "label": "SOFTER LENS",
-      "text": "Reset two: use the friend-swap listen\u2014close your eyes during playback and pretend a trusted colleague or stranger is speaking those exact words.",
+      "text": "Reset two, use the friend-swap listen—close your eyes during playback and pretend a trusted colleague or stranger is speaking those exact words.",
       "scene_svg": "scenes/beat_0101_f1.svg",
       "sfx": null
     },
@@ -2632,7 +2632,7 @@
       "framing": "left",
       "prop_type": "pace dial",
       "label": "USEFUL FEEDBACK",
-      "text": "You immediately catch useful signals too\u2014like slowing down slightly or finishing a sentence cleanly\u2014without attacking your whole personality.",
+      "text": "You immediately catch useful signals too—like slowing down slightly or finishing a sentence cleanly—without attacking your whole personality.",
       "scene_svg": "scenes/beat_0104_f1.svg",
       "sfx": null
     },
@@ -2649,7 +2649,7 @@
       "framing": "right",
       "prop_type": "intact heart",
       "label": "PROTECT CONFIDENCE",
-      "text": "You immediately catch useful signals too\u2014like slowing down slightly or finishing a sentence cleanly\u2014without attacking your whole personality.",
+      "text": "You immediately catch useful signals too—like slowing down slightly or finishing a sentence cleanly—without attacking your whole personality.",
       "scene_svg": "scenes/beat_0105_f1.svg",
       "sfx": null
     },
@@ -2666,7 +2666,7 @@
       "framing": "left",
       "prop_type": "cupped ear",
       "label": "CUP YOUR EAR",
-      "text": "Reset three: try the hands-around-the-ears test\u2014cup one hand behind your ear while speaking a line, and listen using decent headphones instead of tiny phone speakers.",
+      "text": "Reset three, try the hands-around-the-ears test—cup one hand behind your ear while speaking a line, and listen using decent headphones instead of tiny phone speakers.",
       "scene_svg": "scenes/beat_0106_f1.svg",
       "sfx": "ding"
     },
@@ -2683,7 +2683,7 @@
       "framing": "right",
       "prop_type": "full headphones",
       "label": "BETTER PLAYBACK",
-      "text": "Reset three: try the hands-around-the-ears test\u2014cup one hand behind your ear while speaking a line, and listen using decent headphones instead of tiny phone speakers.",
+      "text": "Reset three, try the hands-around-the-ears test—cup one hand behind your ear while speaking a line, and listen using decent headphones instead of tiny phone speakers.",
       "scene_svg": "scenes/beat_0107_f1.svg",
       "sfx": null
     },
@@ -2836,7 +2836,7 @@
       "framing": "left",
       "prop_type": "vip ticket",
       "label": "VIP BASS PASS",
-      "text": "Nothing is wrong with how you sound\u2014your skull simply gave you a lifetime VIP pass to a warmer bass mix nobody else gets to borrow.",
+      "text": "Nothing is wrong with how you sound—your skull simply gave you a lifetime VIP pass to a warmer bass mix nobody else gets to borrow.",
       "scene_svg": "scenes/beat_0116_f1.svg",
       "sfx": null
     },
@@ -2853,7 +2853,7 @@
       "framing": "right",
       "prop_type": "cozy studio",
       "label": "WARM MIX",
-      "text": "Nothing is wrong with how you sound\u2014your skull simply gave you a lifetime VIP pass to a warmer bass mix nobody else gets to borrow.",
+      "text": "Nothing is wrong with how you sound—your skull simply gave you a lifetime VIP pass to a warmer bass mix nobody else gets to borrow.",
       "scene_svg": "scenes/beat_0117_f1.svg",
       "sfx": null
     },
@@ -2870,7 +2870,7 @@
       "framing": "left",
       "prop_type": "friendly crowd",
       "label": "ALREADY LOVED",
-      "text": "Meanwhile, everyone who loves you has already spent years happily listening to your real, unedited, air-conducted voice\u2014and liking it just fine.",
+      "text": "Meanwhile, everyone who loves you has already spent years happily listening to your real, unedited, air-conducted voice—and liking it just fine.",
       "scene_svg": "scenes/beat_0118_f1.svg",
       "sfx": "ding"
     },
@@ -2887,7 +2887,7 @@
       "framing": "right",
       "prop_type": "open arms",
       "label": "YOU SOUND FINE",
-      "text": "Meanwhile, everyone who loves you has already spent years happily listening to your real, unedited, air-conducted voice\u2014and liking it just fine.",
+      "text": "Meanwhile, everyone who loves you has already spent years happily listening to your real, unedited, air-conducted voice—and liking it just fine.",
       "scene_svg": "scenes/beat_0119_f1.svg",
       "sfx": null
     },
@@ -2904,7 +2904,7 @@
       "framing": "left",
       "prop_type": "three badges",
       "label": "REMEMBER THIS",
-      "text": "Remember von B\u00e9k\u00e9sy's bone conduction, Zajonc's Mere Exposure Effect, and Holzman and Rousey's voice confrontation: unfamiliar does not mean broken.",
+      "text": "Remember von Békésy's bone conduction, Zajonc's Mere Exposure Effect, and Holzman and Rousey's voice confrontation, unfamiliar does not mean broken.",
       "scene_svg": "scenes/beat_0120_f1.svg",
       "sfx": null
     },
@@ -2921,7 +2921,7 @@
       "framing": "right",
       "prop_type": "check emblem",
       "label": "JUST UNFAMILIAR",
-      "text": "Remember von B\u00e9k\u00e9sy's bone conduction, Zajonc's Mere Exposure Effect, and Holzman and Rousey's voice confrontation: unfamiliar does not mean broken.",
+      "text": "Remember von Békésy's bone conduction, Zajonc's Mere Exposure Effect, and Holzman and Rousey's voice confrontation, unfamiliar does not mean broken.",
       "scene_svg": "scenes/beat_0121_f1.svg",
       "sfx": null
     },
@@ -3108,7 +3108,7 @@
       "framing": "left",
       "prop_type": "chat bubbles",
       "label": "VOICE NOTE HABIT",
-      "text": "Tell me honestly in the comments: do you immediately delete your own voice notes, and what surprised you most about hearing your real voice?",
+      "text": "Tell me honestly in the comments, do you immediately delete your own voice notes, and what surprised you most about hearing your real voice?",
       "scene_svg": "scenes/beat_0132_f1.svg",
       "sfx": "ding"
     },
@@ -3125,7 +3125,7 @@
       "framing": "right",
       "prop_type": "final wave",
       "label": "SHARE BELOW",
-      "text": "Tell me honestly in the comments: do you immediately delete your own voice notes, and what surprised you most about hearing your real voice?",
+      "text": "Tell me honestly in the comments, do you immediately delete your own voice notes, and what surprised you most about hearing your real voice?",
       "scene_svg": "scenes/beat_0133_f1.svg",
       "sfx": null
     }

@@ -4,7 +4,7 @@
   "title": "Why 1 Tiny Moment Makes You Cry",
   "sentence_count": 78,
   "visual_beat_count": 179,
-  "total_words": 1507,
+  "total_words": 1519,
   "uk_spelling_hits": [],
   "sentences": [
     {
@@ -13,7 +13,7 @@
       "stage": "stage_white_grey",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "You never broke down during a 4-hour crisis, yet 1 dropped $6 coffee makes you cry—why does delayed relief cost tears?",
+      "text": "You never broke down during a four-hour crisis, yet one dropped six-dollar coffee makes you cry—why does delayed relief cost tears?",
       "word_count": 21,
       "beat_ids": [
         1,
@@ -27,7 +27,7 @@
       "stage": "stage_sky",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "You drove 35 miles through traffic, survived tough meetings, and kept a steady face.",
+      "text": "You drove thirty-five miles through traffic, survived tough meetings, and kept a steady face.",
       "word_count": 14,
       "beat_ids": [
         4,
@@ -106,8 +106,8 @@
       "stage": "stage_white_grey",
       "sfx": "typewriter_tick",
       "speaker": "narrator",
-      "text": "At 10 AM, your manager moves a deadline; at noon, you eat lunch over your keyboard while answering Slack messages.",
-      "word_count": 20,
+      "text": "At ten in the morning, your manager moves a deadline. At noon, you eat lunch over your keyboard while answering Slack messages.",
+      "word_count": 22,
       "beat_ids": [
         17,
         18
@@ -119,8 +119,8 @@
       "stage": "stage_sky",
       "sfx": "pop",
       "speaker": "narrator",
-      "text": "At 4:30 PM, someone cuts you off on the interstate without signaling, yet you grip the wheel and swallow the irritation.",
-      "word_count": 21,
+      "text": "At four thirty in the afternoon, someone cuts you off on the interstate without signaling, yet you grip the wheel and swallow the irritation.",
+      "word_count": 24,
       "beat_ids": [
         19,
         20
@@ -236,8 +236,8 @@
       "stage": "stage_space_navy",
       "sfx": "pop",
       "speaker": "quote",
-      "text": "Now that nobody is watching and nothing needs rescuing, every emotion I postponed since 9 AM hits at once.",
-      "word_count": 19,
+      "text": "Now that nobody is watching and nothing needs rescuing, every emotion I postponed since nine in the morning hits at once.",
+      "word_count": 21,
       "beat_ids": [
         37,
         38
@@ -249,8 +249,8 @@
       "stage": "stage_white_grey",
       "sfx": "typewriter_tick",
       "speaker": "narrator",
-      "text": "Notice the timing: you did not suddenly turn fragile at 6 PM—your brain simply waited until the danger flag cleared.",
-      "word_count": 20,
+      "text": "Notice the timing, you did not suddenly turn fragile at six in the evening—your brain simply waited until the danger flag cleared.",
+      "word_count": 22,
       "beat_ids": [
         39,
         40
@@ -314,8 +314,8 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Back in the 1980s, biochemist Dr. William Frey at St. Paul-Ramsey Medical Center in Minnesota put that assumption under a microscope.",
-      "word_count": 21,
+      "text": "Back in the nineteen eighties, biochemist Doctor William Frey at Saint Paul-Ramsey Medical Center in Minnesota put that assumption under a microscope.",
+      "word_count": 22,
       "beat_ids": [
         49,
         50
@@ -327,7 +327,7 @@
       "stage": "stage_white_grey",
       "sfx": "pop",
       "speaker": "narrator",
-      "text": "He sorted human tears into three distinct categories: baseline tears that protect your eyes, reflex tears from onions, and emotional tears.",
+      "text": "He sorted human tears into three distinct categories, baseline tears that protect your eyes, reflex tears from onions, and emotional tears.",
       "word_count": 21,
       "beat_ids": [
         51,
@@ -395,7 +395,7 @@
       "stage": "stage_space_navy",
       "sfx": "pop",
       "speaker": "narrator",
-      "text": "Frey proposed an excretory insight: just as your lungs exhale waste gas and sweat cools heat, emotional crying vents built-up strain.",
+      "text": "Frey proposed an excretory insight, just as your lungs exhale waste gas and sweat cools heat, emotional crying vents built-up strain.",
       "word_count": 21,
       "beat_ids": [
         64,
@@ -421,7 +421,7 @@
       "stage": "stage_white_grey",
       "sfx": "pop",
       "speaker": "narrator",
-      "text": "Yet Frey's lab work proved something crucial: emotional crying is wired into completely separate neural circuitry than physical eye irritation.",
+      "text": "Yet Frey's lab work proved something crucial, emotional crying is wired into completely separate neural circuitry than physical eye irritation.",
       "word_count": 20,
       "beat_ids": [
         68,
@@ -526,7 +526,7 @@
       "stage": "stage_space_navy",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Still, that leaves an even bigger puzzle: why do people feel strangely calm or sleepy ten minutes after a hard cry?",
+      "text": "Still, that leaves an even bigger puzzle, why do people feel strangely calm or sleepy ten minutes after a hard cry?",
       "word_count": 21,
       "beat_ids": [
         85,
@@ -580,7 +580,7 @@
       "stage": "stage_white_tan",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Stage one happens right as tears begin: your sympathetic nervous system spikes—raising arousal, breathing, and emotional intensity.",
+      "text": "Stage one happens right as tears begin, your sympathetic nervous system spikes—raising arousal, breathing, and emotional intensity.",
       "word_count": 17,
       "beat_ids": [
         95,
@@ -742,7 +742,7 @@
       "stage": "stage_white_grey",
       "sfx": "typewriter_tick",
       "speaker": "narrator",
-      "text": "Your biology always asks two rapid questions first: am I safe from threat, and will this release cost me social standing?",
+      "text": "Your biology always asks two rapid questions first, am I safe from threat, and will this release cost me social standing?",
       "word_count": 21,
       "beat_ids": [
         125,
@@ -823,7 +823,7 @@
       "stage": "stage_white_green",
       "sfx": "pop",
       "speaker": "quote",
-      "text": "Wait—I am not actually furious at this five-dollar parking receipt; my nervous system is simply running near capacity right now.",
+      "text": "Wait—I am not actually furious at this five-dollar parking receipt. My nervous system is simply running near capacity right now.",
       "word_count": 20,
       "beat_ids": [
         140,
@@ -1024,8 +1024,8 @@
       "stage": "stage_space_navy",
       "sfx": "pop",
       "speaker": "narrator",
-      "text": "Of course, that same late-day overload is also why a two-minute email at 5 PM can suddenly feel heavier than thirty miles of traffic.",
-      "word_count": 24,
+      "text": "Of course, that same late-day overload is also why a two-minute email at five in the evening can suddenly feel heavier than thirty miles of traffic.",
+      "word_count": 26,
       "beat_ids": [
         176,
         177
@@ -1037,7 +1037,7 @@
       "stage": "stage_space_navy",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "If you want to see how that exact amygdala-and-dopamine freeze hijacks your focus—and the 60-second fix—watch this episode next.",
+      "text": "If you want to see how that exact amygdala-and-dopamine freeze hijacks your focus—and the sixty-second fix—watch this episode next.",
       "word_count": 19,
       "beat_ids": [
         178,
@@ -1058,7 +1058,7 @@
       "framing": "closeup",
       "prop_type": "clock_5pm",
       "label": "4-HR CRISIS",
-      "text": "You never broke down during a 4-hour crisis, yet 1 dropped $6 coffee makes you cry—why does delayed relief cost tears?",
+      "text": "You never broke down during a four-hour crisis, yet one dropped six-dollar coffee makes you cry—why does delayed relief cost tears?",
       "scene_svg": "scenes/beat_0001_f1.svg",
       "sfx": "thud"
     },
@@ -1074,7 +1074,7 @@
       "framing": "left",
       "prop_type": "cold_coffee",
       "label": "1 DROPPED CUP",
-      "text": "You never broke down during a 4-hour crisis, yet 1 dropped $6 coffee makes you cry—why does delayed relief cost tears?",
+      "text": "You never broke down during a four-hour crisis, yet one dropped six-dollar coffee makes you cry—why does delayed relief cost tears?",
       "scene_svg": "scenes/beat_0002_f1.svg",
       "sfx": "pop"
     },
@@ -1090,7 +1090,7 @@
       "framing": "right",
       "prop_type": "tear_drop",
       "label": "WHY CRY?",
-      "text": "You never broke down during a 4-hour crisis, yet 1 dropped $6 coffee makes you cry—why does delayed relief cost tears?",
+      "text": "You never broke down during a four-hour crisis, yet one dropped six-dollar coffee makes you cry—why does delayed relief cost tears?",
       "scene_svg": "scenes/beat_0003_f1.svg",
       "sfx": "pop"
     },
@@ -1106,7 +1106,7 @@
       "framing": "wide",
       "prop_type": "highway_commute",
       "label": "35 MILES",
-      "text": "You drove 35 miles through traffic, survived tough meetings, and kept a steady face.",
+      "text": "You drove thirty-five miles through traffic, survived tough meetings, and kept a steady face.",
       "scene_svg": "scenes/beat_0004_f1.svg",
       "sfx": "whoosh"
     },
@@ -1122,7 +1122,7 @@
       "framing": "left",
       "prop_type": "meeting_stack",
       "label": "STEADY FACE",
-      "text": "You drove 35 miles through traffic, survived tough meetings, and kept a steady face.",
+      "text": "You drove thirty-five miles through traffic, survived tough meetings, and kept a steady face.",
       "scene_svg": "scenes/beat_0005_f1.svg",
       "sfx": "pop"
     },
@@ -1314,7 +1314,7 @@
       "framing": "left",
       "prop_type": "slack_pings",
       "label": "10 AM DEADLINE",
-      "text": "At 10 AM, your manager moves a deadline; at noon, you eat lunch over your keyboard while answering Slack messages.",
+      "text": "At ten in the morning, your manager moves a deadline. At noon, you eat lunch over your keyboard while answering Slack messages.",
       "scene_svg": "scenes/beat_0017_f1.svg",
       "sfx": "typewriter_tick"
     },
@@ -1330,7 +1330,7 @@
       "framing": "right",
       "prop_type": "inbox_100",
       "label": "WORKING LUNCH",
-      "text": "At 10 AM, your manager moves a deadline; at noon, you eat lunch over your keyboard while answering Slack messages.",
+      "text": "At ten in the morning, your manager moves a deadline. At noon, you eat lunch over your keyboard while answering Slack messages.",
       "scene_svg": "scenes/beat_0018_f1.svg",
       "sfx": "pop"
     },
@@ -1346,7 +1346,7 @@
       "framing": "wide",
       "prop_type": "traffic_cars",
       "label": "4:30 PM TRAFFIC",
-      "text": "At 4:30 PM, someone cuts you off on the interstate without signaling, yet you grip the wheel and swallow the irritation.",
+      "text": "At four thirty in the afternoon, someone cuts you off on the interstate without signaling, yet you grip the wheel and swallow the irritation.",
       "scene_svg": "scenes/beat_0019_f1.svg",
       "sfx": "pop"
     },
@@ -1362,7 +1362,7 @@
       "framing": "left",
       "prop_type": "highway_commute",
       "label": "GRIP WHEEL",
-      "text": "At 4:30 PM, someone cuts you off on the interstate without signaling, yet you grip the wheel and swallow the irritation.",
+      "text": "At four thirty in the afternoon, someone cuts you off on the interstate without signaling, yet you grip the wheel and swallow the irritation.",
       "scene_svg": "scenes/beat_0020_f1.svg",
       "sfx": "pop"
     },
@@ -1634,7 +1634,7 @@
       "framing": "closeup",
       "prop_type": "guilt_cloud",
       "label": "POSTPONED",
-      "text": "Now that nobody is watching and nothing needs rescuing, every emotion I postponed since 9 AM hits at once.",
+      "text": "Now that nobody is watching and nothing needs rescuing, every emotion I postponed since nine in the morning hits at once.",
       "scene_svg": "scenes/beat_0037_f1.svg",
       "sfx": "pop"
     },
@@ -1650,7 +1650,7 @@
       "framing": "right",
       "prop_type": "overflow_wave",
       "label": "ALL AT ONCE",
-      "text": "Now that nobody is watching and nothing needs rescuing, every emotion I postponed since 9 AM hits at once.",
+      "text": "Now that nobody is watching and nothing needs rescuing, every emotion I postponed since nine in the morning hits at once.",
       "scene_svg": "scenes/beat_0038_f1.svg",
       "sfx": "pop"
     },
@@ -1666,7 +1666,7 @@
       "framing": "left",
       "prop_type": "clock_5pm",
       "label": "6:00 PM SHIFT",
-      "text": "Notice the timing: you did not suddenly turn fragile at 6 PM—your brain simply waited until the danger flag cleared.",
+      "text": "Notice the timing, you did not suddenly turn fragile at six in the evening—your brain simply waited until the danger flag cleared.",
       "scene_svg": "scenes/beat_0039_f1.svg",
       "sfx": "typewriter_tick"
     },
@@ -1682,7 +1682,7 @@
       "framing": "right",
       "prop_type": "not_broken",
       "label": "NOT FRAGILE",
-      "text": "Notice the timing: you did not suddenly turn fragile at 6 PM—your brain simply waited until the danger flag cleared.",
+      "text": "Notice the timing, you did not suddenly turn fragile at six in the evening—your brain simply waited until the danger flag cleared.",
       "scene_svg": "scenes/beat_0040_f1.svg",
       "sfx": "pop"
     },
@@ -1826,7 +1826,7 @@
       "framing": "left",
       "prop_type": "study_card",
       "label": "WILLIAM FREY",
-      "text": "Back in the 1980s, biochemist Dr. William Frey at St. Paul-Ramsey Medical Center in Minnesota put that assumption under a microscope.",
+      "text": "Back in the nineteen eighties, biochemist Doctor William Frey at Saint Paul-Ramsey Medical Center in Minnesota put that assumption under a microscope.",
       "scene_svg": "scenes/beat_0049_f1.svg",
       "sfx": "ding"
     },
@@ -1842,7 +1842,7 @@
       "framing": "right",
       "prop_type": "minnesota_lab",
       "label": "1980S MINNESOTA",
-      "text": "Back in the 1980s, biochemist Dr. William Frey at St. Paul-Ramsey Medical Center in Minnesota put that assumption under a microscope.",
+      "text": "Back in the nineteen eighties, biochemist Doctor William Frey at Saint Paul-Ramsey Medical Center in Minnesota put that assumption under a microscope.",
       "scene_svg": "scenes/beat_0050_f1.svg",
       "sfx": "pop"
     },
@@ -1858,7 +1858,7 @@
       "framing": "left",
       "prop_type": "three_levers",
       "label": "3 TEAR TYPES",
-      "text": "He sorted human tears into three distinct categories: baseline tears that protect your eyes, reflex tears from onions, and emotional tears.",
+      "text": "He sorted human tears into three distinct categories, baseline tears that protect your eyes, reflex tears from onions, and emotional tears.",
       "scene_svg": "scenes/beat_0051_f1.svg",
       "sfx": "pop"
     },
@@ -1874,7 +1874,7 @@
       "framing": "right",
       "prop_type": "eye_shield",
       "label": "BASAL / REFLEX",
-      "text": "He sorted human tears into three distinct categories: baseline tears that protect your eyes, reflex tears from onions, and emotional tears.",
+      "text": "He sorted human tears into three distinct categories, baseline tears that protect your eyes, reflex tears from onions, and emotional tears.",
       "scene_svg": "scenes/beat_0052_f1.svg",
       "sfx": "pop"
     },
@@ -1890,7 +1890,7 @@
       "framing": "center",
       "prop_type": "chem_compare",
       "label": "EMOTIONAL",
-      "text": "He sorted human tears into three distinct categories: baseline tears that protect your eyes, reflex tears from onions, and emotional tears.",
+      "text": "He sorted human tears into three distinct categories, baseline tears that protect your eyes, reflex tears from onions, and emotional tears.",
       "scene_svg": "scenes/beat_0053_f1.svg",
       "sfx": "pop"
     },
@@ -2066,7 +2066,7 @@
       "framing": "left",
       "prop_type": "release_valve",
       "label": "EXCRETORY",
-      "text": "Frey proposed an excretory insight: just as your lungs exhale waste gas and sweat cools heat, emotional crying vents built-up strain.",
+      "text": "Frey proposed an excretory insight, just as your lungs exhale waste gas and sweat cools heat, emotional crying vents built-up strain.",
       "scene_svg": "scenes/beat_0064_f1.svg",
       "sfx": "pop"
     },
@@ -2082,7 +2082,7 @@
       "framing": "right",
       "prop_type": "clear_desk",
       "label": "STRESS VENT",
-      "text": "Frey proposed an excretory insight: just as your lungs exhale waste gas and sweat cools heat, emotional crying vents built-up strain.",
+      "text": "Frey proposed an excretory insight, just as your lungs exhale waste gas and sweat cools heat, emotional crying vents built-up strain.",
       "scene_svg": "scenes/beat_0065_f1.svg",
       "sfx": "pop"
     },
@@ -2130,7 +2130,7 @@
       "framing": "left",
       "prop_type": "brain_wire",
       "label": "SEPARATE WIRING",
-      "text": "Yet Frey's lab work proved something crucial: emotional crying is wired into completely separate neural circuitry than physical eye irritation.",
+      "text": "Yet Frey's lab work proved something crucial, emotional crying is wired into completely separate neural circuitry than physical eye irritation.",
       "scene_svg": "scenes/beat_0068_f1.svg",
       "sfx": "pop"
     },
@@ -2146,7 +2146,7 @@
       "framing": "right",
       "prop_type": "study_card",
       "label": "PROVEN CIRCUIT",
-      "text": "Yet Frey's lab work proved something crucial: emotional crying is wired into completely separate neural circuitry than physical eye irritation.",
+      "text": "Yet Frey's lab work proved something crucial, emotional crying is wired into completely separate neural circuitry than physical eye irritation.",
       "scene_svg": "scenes/beat_0069_f1.svg",
       "sfx": "pop"
     },
@@ -2402,7 +2402,7 @@
       "framing": "center",
       "prop_type": "calm_after",
       "label": "WHY SO CALM?",
-      "text": "Still, that leaves an even bigger puzzle: why do people feel strangely calm or sleepy ten minutes after a hard cry?",
+      "text": "Still, that leaves an even bigger puzzle, why do people feel strangely calm or sleepy ten minutes after a hard cry?",
       "scene_svg": "scenes/beat_0085_f1.svg",
       "sfx": "ding"
     },
@@ -2418,7 +2418,7 @@
       "framing": "right",
       "prop_type": "question_bolt",
       "label": "POST-CRY SHIFT",
-      "text": "Still, that leaves an even bigger puzzle: why do people feel strangely calm or sleepy ten minutes after a hard cry?",
+      "text": "Still, that leaves an even bigger puzzle, why do people feel strangely calm or sleepy ten minutes after a hard cry?",
       "scene_svg": "scenes/beat_0086_f1.svg",
       "sfx": "pop"
     },
@@ -2434,7 +2434,7 @@
       "framing": "left",
       "prop_type": "exhale_calm",
       "label": "10 MIN LATER",
-      "text": "Still, that leaves an even bigger puzzle: why do people feel strangely calm or sleepy ten minutes after a hard cry?",
+      "text": "Still, that leaves an even bigger puzzle, why do people feel strangely calm or sleepy ten minutes after a hard cry?",
       "scene_svg": "scenes/beat_0087_f1.svg",
       "sfx": "pop"
     },
@@ -2562,7 +2562,7 @@
       "framing": "left",
       "prop_type": "sympathetic_spike",
       "label": "STAGE 1: SPIKE",
-      "text": "Stage one happens right as tears begin: your sympathetic nervous system spikes—raising arousal, breathing, and emotional intensity.",
+      "text": "Stage one happens right as tears begin, your sympathetic nervous system spikes—raising arousal, breathing, and emotional intensity.",
       "scene_svg": "scenes/beat_0095_f1.svg",
       "sfx": "thud"
     },
@@ -2578,7 +2578,7 @@
       "framing": "right",
       "prop_type": "alarm_grow",
       "label": "FIGHT / FLIGHT",
-      "text": "Stage one happens right as tears begin: your sympathetic nervous system spikes—raising arousal, breathing, and emotional intensity.",
+      "text": "Stage one happens right as tears begin, your sympathetic nervous system spikes—raising arousal, breathing, and emotional intensity.",
       "scene_svg": "scenes/beat_0096_f1.svg",
       "sfx": "pop"
     },
@@ -2594,7 +2594,7 @@
       "framing": "center",
       "prop_type": "sympathetic_spike",
       "label": "HIGH AROUSAL",
-      "text": "Stage one happens right as tears begin: your sympathetic nervous system spikes—raising arousal, breathing, and emotional intensity.",
+      "text": "Stage one happens right as tears begin, your sympathetic nervous system spikes—raising arousal, breathing, and emotional intensity.",
       "scene_svg": "scenes/beat_0097_f1.svg",
       "sfx": "pop"
     },
@@ -3042,7 +3042,7 @@
       "framing": "left",
       "prop_type": "two_mysteries",
       "label": "2 QUESTIONS",
-      "text": "Your biology always asks two rapid questions first: am I safe from threat, and will this release cost me social standing?",
+      "text": "Your biology always asks two rapid questions first, am I safe from threat, and will this release cost me social standing?",
       "scene_svg": "scenes/beat_0125_f1.svg",
       "sfx": "typewriter_tick"
     },
@@ -3058,7 +3058,7 @@
       "framing": "right",
       "prop_type": "safe_room",
       "label": "SAFETY CHECK",
-      "text": "Your biology always asks two rapid questions first: am I safe from threat, and will this release cost me social standing?",
+      "text": "Your biology always asks two rapid questions first, am I safe from threat, and will this release cost me social standing?",
       "scene_svg": "scenes/beat_0126_f1.svg",
       "sfx": "pop"
     },
@@ -3282,7 +3282,7 @@
       "framing": "left",
       "prop_type": "notepad_line",
       "label": "NAME THE BUCKET",
-      "text": "Wait—I am not actually furious at this five-dollar parking receipt; my nervous system is simply running near capacity right now.",
+      "text": "Wait—I am not actually furious at this five-dollar parking receipt. My nervous system is simply running near capacity right now.",
       "scene_svg": "scenes/beat_0140_f1.svg",
       "sfx": "pop"
     },
@@ -3298,7 +3298,7 @@
       "framing": "right",
       "prop_type": "receipt_pile",
       "label": "$5 RECEIPT",
-      "text": "Wait—I am not actually furious at this five-dollar parking receipt; my nervous system is simply running near capacity right now.",
+      "text": "Wait—I am not actually furious at this five-dollar parking receipt. My nervous system is simply running near capacity right now.",
       "scene_svg": "scenes/beat_0141_f1.svg",
       "sfx": "pop"
     },
@@ -3858,7 +3858,7 @@
       "framing": "closeup",
       "prop_type": "clock_5pm",
       "label": "5:00 PM LINK",
-      "text": "Of course, that same late-day overload is also why a two-minute email at 5 PM can suddenly feel heavier than thirty miles of traffic.",
+      "text": "Of course, that same late-day overload is also why a two-minute email at five in the evening can suddenly feel heavier than thirty miles of traffic.",
       "scene_svg": "scenes/beat_0176_f1.svg",
       "sfx": "pop"
     },
@@ -3874,7 +3874,7 @@
       "framing": "right",
       "prop_type": "tiny_email",
       "label": "2-MIN FREEZE",
-      "text": "Of course, that same late-day overload is also why a two-minute email at 5 PM can suddenly feel heavier than thirty miles of traffic.",
+      "text": "Of course, that same late-day overload is also why a two-minute email at five in the evening can suddenly feel heavier than thirty miles of traffic.",
       "scene_svg": "scenes/beat_0177_f1.svg",
       "sfx": "pop"
     },
@@ -3890,7 +3890,7 @@
       "framing": "right",
       "prop_type": "next_video_card",
       "label": "WATCH NEXT",
-      "text": "If you want to see how that exact amygdala-and-dopamine freeze hijacks your focus—and the 60-second fix—watch this episode next.",
+      "text": "If you want to see how that exact amygdala-and-dopamine freeze hijacks your focus—and the sixty-second fix—watch this episode next.",
       "scene_svg": "scenes/beat_0178_f1.svg",
       "sfx": "ding"
     },
@@ -3906,7 +3906,7 @@
       "framing": "left",
       "prop_type": "end_arrow",
       "label": "CURIOSITY",
-      "text": "If you want to see how that exact amygdala-and-dopamine freeze hijacks your focus—and the 60-second fix—watch this episode next.",
+      "text": "If you want to see how that exact amygdala-and-dopamine freeze hijacks your focus—and the sixty-second fix—watch this episode next.",
       "scene_svg": "scenes/beat_0179_f1.svg",
       "sfx": "pop"
     }

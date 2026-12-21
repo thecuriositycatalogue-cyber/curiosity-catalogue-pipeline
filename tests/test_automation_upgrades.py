@@ -206,14 +206,24 @@ class GenerateFramesTests(unittest.TestCase):
         self.assertEqual(build_audio.resolve_voice_for_speaker("dialogue", "kokoro", "af_heart"), "af_bella")
         self.assertEqual(build_audio.resolve_voice_for_speaker("dialogue_quote", "kokoro", "af_heart"), "af_bella")
 
-        # Zero explicit America/Americans/American/US references across all project scripts.
+        # Zero explicit America/Americans/American/US references AND Write-for-the-Ear TTS hygiene across all scripts.
         pat = re.compile(r"\b(America|Americans|American|United States|USA|U\.S\.|US)\b")
+        tts_pat = re.compile(r"\d|[:;()/&+=±×$%#@\"\u201c\u201d]|\b(?:e\.g\.|i\.e\.|etc\.|vs\.?|dr\.|mr\.|mrs\.|ms\.|approx\.|a\.m\.|p\.m\.|AM|PM)\b")
         for script_path in sorted((REPO_ROOT / "projects").glob("*/script.json")):
             data = json.loads(script_path.read_text(encoding="utf-8"))
             for s in data.get("sentences", []):
-                self.assertIsNone(pat.search(str(s.get("text", ""))), f"Region hit in {script_path}: {s['text']}")
+                txt = str(s.get("text", ""))
+                self.assertIsNone(pat.search(txt), f"Region hit in {script_path}: {txt}")
+                self.assertIsNone(tts_pat.search(txt), f"Raw TTS trigger in {script_path} S{s['sentence_id']}: {txt}")
             for b in data.get("beats", []):
-                self.assertIsNone(pat.search(str(b.get("text", ""))), f"Region hit in {script_path}: {b['text']}")
+                txt = str(b.get("text", ""))
+                self.assertIsNone(pat.search(txt), f"Region hit in {script_path}: {txt}")
+                self.assertIsNone(tts_pat.search(txt), f"Raw TTS trigger in {script_path} B{b['beat_id']}: {txt}")
+
+        # Verify Write for the Ear rule is locked into Gemini's script-generation prompt.
+        refill_text = (REPO_ROOT / "scripts" / "refill_queue.py").read_text(encoding="utf-8")
+        self.assertIn("Write for the Ear (Kokoro-ONNX)", refill_text)
+        self.assertIn("ten fifteen in the morning", refill_text)
 
         # All scenes_prompts.json files must be locked to clean single-setting colored scenes with zero voids/bubbles/text cues.
         bad_prompt_pat = re.compile(

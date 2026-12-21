@@ -4,7 +4,7 @@
   "title": "Why Certain Songs Literally Give You Goosebumps",
   "sentence_count": 64,
   "visual_beat_count": 129,
-  "total_words": 1464,
+  "total_words": 1474,
   "uk_spelling_hits": [],
   "sentences": [
     {
@@ -13,7 +13,7 @@
       "stage": "stage_white_grey",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "You are halfway through a familiar song when one lone vocal note drops\u2014and every hair on your forearms snaps upright like tiny antennas.",
+      "text": "You are halfway through a familiar song when one lone vocal note drops—and every hair on your forearms snaps upright like tiny antennas.",
       "word_count": 23,
       "beat_ids": [
         1,
@@ -53,7 +53,7 @@
       "stage": "stage_space_navy",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Pause for a second and notice how completely ridiculous that physical reaction is\u2014your skin is reacting to music as if the temperature just plunged twenty degrees.",
+      "text": "Pause for a second and notice how completely ridiculous that physical reaction is—your skin is reacting to music as if the temperature just plunged twenty degrees.",
       "word_count": 26,
       "beat_ids": [
         8,
@@ -105,7 +105,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "quote",
-      "text": "Wait\u2014why can a three-minute piano track flip a physical switch under my skin when a bright red alarm clock only annoys me?",
+      "text": "Wait—why can a three-minute piano track flip a physical switch under my skin when a bright red alarm clock only annoys me?",
       "word_count": 22,
       "beat_ids": [
         16,
@@ -144,7 +144,7 @@
       "stage": "stage_space_navy",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Here is the real twist: music does not trigger chills by accident\u2014it hijacks your brain's oldest prediction engine and social bonding alarms at the exact same moment.",
+      "text": "Here is the real twist, music does not trigger chills by accident—it hijacks your brain's oldest prediction engine and social bonding alarms at the exact same moment.",
       "word_count": 27,
       "beat_ids": [
         22,
@@ -157,8 +157,8 @@
       "stage": "stage_white_grey",
       "sfx": "whoosh",
       "speaker": "researcher",
-      "text": "The first time neuroscientists caught this chill happening live inside a scanner was in 2001, at McGill University in Montreal.",
-      "word_count": 20,
+      "text": "The first time neuroscientists caught this chill happening live inside a scanner was in two thousand and one, at McGill University in Montreal.",
+      "word_count": 23,
       "beat_ids": [
         24,
         25
@@ -196,7 +196,7 @@
       "stage": "stage_space_navy",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "The brain scans lit up like a slot machine\u2014firing deep reward centers including the nucleus accumbens and midbrain, the exact circuitry driven by food and survival.",
+      "text": "The brain scans lit up like a slot machine—firing deep reward centers including the nucleus accumbens and midbrain, the exact circuitry driven by food and survival.",
       "word_count": 26,
       "beat_ids": [
         30,
@@ -209,7 +209,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Even stranger, activity in the amygdala\u2014your brain's built-in alarm bell for fear and danger\u2014actually quieted down during the peak chills.",
+      "text": "Even stranger, activity in the amygdala—your brain's built-in alarm bell for fear and danger—actually quieted down during the peak chills.",
       "word_count": 20,
       "beat_ids": [
         32,
@@ -222,7 +222,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "That pairing feels weird at first glance: maximum reward excitement alongside lowered fear, all triggered by nothing more physical than chords in the air.",
+      "text": "That pairing feels weird at first glance, maximum reward excitement alongside lowered fear, all triggered by nothing more physical than chords in the air.",
       "word_count": 24,
       "beat_ids": [
         34,
@@ -235,8 +235,8 @@
       "stage": "stage_space_navy",
       "sfx": "whoosh",
       "speaker": "researcher",
-      "text": "Years earlier, in 1995, affective neuroscientist Jaak Panksepp offered an evolutionary clue that makes this chill feel deeply human.",
-      "word_count": 19,
+      "text": "Years earlier, in nineteen ninety-five, affective neuroscientist Jaak Panksepp offered an evolutionary clue that makes this chill feel deeply human.",
+      "word_count": 20,
       "beat_ids": [
         36,
         37
@@ -287,7 +287,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Panksepp suggested our skin still reacts to those acoustic contours with a brief, involuntary cold shiver\u2014an echo of social longing wired into our nervous system.",
+      "text": "Panksepp suggested our skin still reacts to those acoustic contours with a brief, involuntary cold shiver—an echo of social longing wired into our nervous system.",
       "word_count": 25,
       "beat_ids": [
         44,
@@ -313,7 +313,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "quote",
-      "text": "Sure\u2014sad, soaring notes feel deep, wait, then why do I also get goosebumps right before a huge electronic bass drop?",
+      "text": "Sure—sad, soaring notes feel deep, wait, then why do I also get goosebumps right before a huge electronic bass drop?",
       "word_count": 20,
       "beat_ids": [
         48,
@@ -326,7 +326,7 @@
       "stage": "stage_space_navy",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Because emotional longing is only half the engine\u2014the other half is a lightning-fast game of guessing what happens next.",
+      "text": "Because emotional longing is only half the engine—the other half is a lightning-fast game of guessing what happens next.",
       "word_count": 19,
       "beat_ids": [
         50,
@@ -339,8 +339,8 @@
       "stage": "stage_white_grey",
       "sfx": "whoosh",
       "speaker": "researcher",
-      "text": "Ten years after that first brain scan, in 2011, McGill researcher Valorie Salimpoor and her team cracked the exact timing of musical dopamine.",
-      "word_count": 23,
+      "text": "Ten years after that first brain scan, in two thousand and eleven, McGill researcher Valorie Salimpoor and her team cracked the exact timing of musical dopamine.",
+      "word_count": 26,
       "beat_ids": [
         52,
         53
@@ -378,7 +378,7 @@
       "stage": "stage_space_navy",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Then, the instant the melody breaks open and the chill hits your spine, a second region\u2014the nucleus accumbens\u2014floods with peak dopamine.",
+      "text": "Then, the instant the melody breaks open and the chill hits your spine, a second region—the nucleus accumbens—floods with peak dopamine.",
       "word_count": 21,
       "beat_ids": [
         58,
@@ -417,8 +417,8 @@
       "stage": "stage_white_grey",
       "sfx": "whoosh",
       "speaker": "researcher",
-      "text": "Ohio State music theorist David Huron mapped out exactly how composers rig that rollercoaster inside his 2006 book Sweet Anticipation.",
-      "word_count": 20,
+      "text": "Ohio State music theorist David Huron mapped out exactly how composers rig that rollercoaster inside his two thousand and six book Sweet Anticipation.",
+      "word_count": 23,
       "beat_ids": [
         64,
         65
@@ -430,7 +430,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "researcher",
-      "text": "Huron introduced a five-step reaction sequence called ITPRA\u2014covering imagination, tension, prediction, fast reaction, and conscious appraisal.",
+      "text": "Huron introduced a five-step reaction sequence called ITPRA—covering imagination, tension, prediction, fast reaction, and conscious appraisal.",
       "word_count": 16,
       "beat_ids": [
         66,
@@ -456,7 +456,7 @@
       "stage": "stage_white_grey",
       "sfx": "scratch",
       "speaker": "narrator",
-      "text": "Then a sudden chord change, dropped beat, or unexpected key shift hits\u2014triggering a split-second survival startled reflex.",
+      "text": "Then a sudden chord change, dropped beat, or unexpected key shift hits—triggering a split-second survival startled reflex.",
       "word_count": 17,
       "beat_ids": [
         70,
@@ -482,7 +482,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Huron calls that snap from mini-alarm to relief contrastive valence\u2014the emotional version of stepping off a spooky ride laughing twice as hard.",
+      "text": "Huron calls that snap from mini-alarm to relief contrastive valence—the emotional version of stepping off a spooky ride laughing twice as hard.",
       "word_count": 22,
       "beat_ids": [
         74,
@@ -508,7 +508,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Put all three studies together and the goosebump recipe becomes weirdly simple: warm emotional voice plus rising anticipation plus a safe surprise.",
+      "text": "Put all three studies together and the goosebump recipe becomes weirdly simple, warm emotional voice plus rising anticipation plus a safe surprise.",
       "word_count": 22,
       "beat_ids": [
         78,
@@ -521,7 +521,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Whenever a track nails those three ingredients together\u2014a quiet verse stripping down to one voice, a tight harmonic delay, then a huge stereo bloom\u2014your skin pays attention.",
+      "text": "Whenever a track nails those three ingredients together—a quiet verse stripping down to one voice, a tight harmonic delay, then a huge stereo bloom—your skin pays attention.",
       "word_count": 27,
       "beat_ids": [
         80,
@@ -547,7 +547,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "quote",
-      "text": "Wait\u2014if my brain loves that trick so much, why does a song stop giving me goosebumps the fifteenth time I play it?",
+      "text": "Wait—if my brain loves that trick so much, why does a song stop giving me goosebumps the fifteenth time I play it?",
       "word_count": 22,
       "beat_ids": [
         84,
@@ -560,7 +560,7 @@
       "stage": "stage_space_navy",
       "sfx": "scratch",
       "speaker": "narrator",
-      "text": "Because your prediction engine is a fast learner\u2014the moment it knows every exact drum hit and vocal turn, tension shrinks and contrastive valence flattens out.",
+      "text": "Because your prediction engine is a fast learner—the moment it knows every exact drum hit and vocal turn, tension shrinks and contrastive valence flattens out.",
       "word_count": 25,
       "beat_ids": [
         86,
@@ -599,7 +599,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Trap two is background listening\u2014letting incredible arrangements leak out of tinny phone speakers while you answer emails and scroll three apps at once.",
+      "text": "Trap two is background listening—letting incredible arrangements leak out of tinny phone speakers while you answer emails and scroll three apps at once.",
       "word_count": 23,
       "beat_ids": [
         92,
@@ -612,7 +612,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "When your attention is shattered, your brain stops running tight predictions\u2014which means anticipation never builds and the surprise never pops.",
+      "text": "When your attention is shattered, your brain stops running tight predictions—which means anticipation never builds and the surprise never pops.",
       "word_count": 20,
       "beat_ids": [
         94,
@@ -625,7 +625,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "And trap three is algorithm comfort food\u2014letting streaming queues feed you safe, identical tempos that never surprise your nervous system.",
+      "text": "And trap three is algorithm comfort food—letting streaming queues feed you safe, identical tempos that never surprise your nervous system.",
       "word_count": 20,
       "beat_ids": [
         96,
@@ -638,7 +638,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "The good news is you do not have to accept dead music\u2014you can bring those electric goosebumps roaring back using three effortless resets backed straight by the science.",
+      "text": "The good news is you do not have to accept dead music—you can bring those electric goosebumps roaring back using three effortless resets backed straight by the science.",
       "word_count": 28,
       "beat_ids": [
         98,
@@ -651,7 +651,7 @@
       "stage": "stage_white_tan",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Reset one is the Song Ration: pick your three absolute biggest chill tracks today and refuse to play them more than once every two weeks.",
+      "text": "Reset one is the Song Ration, pick your three absolute biggest chill tracks today and refuse to play them more than once every two weeks.",
       "word_count": 25,
       "beat_ids": [
         100,
@@ -677,7 +677,7 @@
       "stage": "stage_space_navy",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Reset two is the Eyes-Closed Full-Listen Rule: once a day, sit still for four uninterrupted minutes with real headphones and zero screens.",
+      "text": "Reset two is the Eyes-Closed Full-Listen Rule, once a day, sit still for four uninterrupted minutes with real headphones and zero screens.",
       "word_count": 22,
       "beat_ids": [
         104,
@@ -703,7 +703,7 @@
       "stage": "stage_white_grey",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "And reset three is the Contrast Hunt: deliberately jump into live concert recordings, stripped-down acoustic versions, or genres outside your comfort bubble.",
+      "text": "And reset three is the Contrast Hunt, deliberately jump into live concert recordings, stripped-down acoustic versions, or genres outside your comfort bubble.",
       "word_count": 22,
       "beat_ids": [
         108,
@@ -716,7 +716,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Live performances naturally wobble in timing and volume\u2014breaking your algorithm's polished grid and waking Huron's surprise-to-relief spark right back up.",
+      "text": "Live performances naturally wobble in timing and volume—breaking your algorithm's polished grid and waking Huron's surprise-to-relief spark right back up.",
       "word_count": 20,
       "beat_ids": [
         110,
@@ -729,7 +729,7 @@
       "stage": "stage_space_navy",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Bonus tip: notice silence right before the hook\u2014when a song suddenly drops out for half a beat, lean into the empty space instead of rushing it.",
+      "text": "Bonus tip, notice silence right before the hook—when a song suddenly drops out for half a beat, lean into the empty space instead of rushing it.",
       "word_count": 26,
       "beat_ids": [
         112,
@@ -755,7 +755,7 @@
       "stage": "stage_space_navy",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "That three-second shiver is proof that your ancient brain is firing on all cylinders\u2014guessing, longing, relaxing, and feeling safe enough to let awe wash through.",
+      "text": "That three-second shiver is proof that your ancient brain is firing on all cylinders—guessing, longing, relaxing, and feeling safe enough to let awe wash through.",
       "word_count": 25,
       "beat_ids": [
         116,
@@ -781,7 +781,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Not everyone gets strong physical chills from sound, and that is completely fine too\u2014deep emotional appreciation simply works along different pathways in every nervous system.",
+      "text": "Not everyone gets strong physical chills from sound, and that is completely fine too—deep emotional appreciation simply works along different pathways in every nervous system.",
       "word_count": 25,
       "beat_ids": [
         120,
@@ -855,7 +855,7 @@
       "framing": "left",
       "prop_type": "headphones",
       "label": "ONE LONE NOTE",
-      "text": "You are halfway through a familiar song when one lone vocal note drops\u2014and every hair on your forearms snaps upright like tiny antennas.",
+      "text": "You are halfway through a familiar song when one lone vocal note drops—and every hair on your forearms snaps upright like tiny antennas.",
       "scene_svg": "scenes/beat_0001_f1.svg",
       "sfx": "thud"
     },
@@ -872,7 +872,7 @@
       "framing": "closeup",
       "prop_type": "forearm hairs",
       "label": "ARMS SNAP UP",
-      "text": "You are halfway through a familiar song when one lone vocal note drops\u2014and every hair on your forearms snaps upright like tiny antennas.",
+      "text": "You are halfway through a familiar song when one lone vocal note drops—and every hair on your forearms snaps upright like tiny antennas.",
       "scene_svg": "scenes/beat_0002_f1.svg",
       "sfx": null
     },
@@ -889,7 +889,7 @@
       "framing": "right",
       "prop_type": "radio antennas",
       "label": "TINY ANTENNAS",
-      "text": "You are halfway through a familiar song when one lone vocal note drops\u2014and every hair on your forearms snaps upright like tiny antennas.",
+      "text": "You are halfway through a familiar song when one lone vocal note drops—and every hair on your forearms snaps upright like tiny antennas.",
       "scene_svg": "scenes/beat_0003_f1.svg",
       "sfx": null
     },
@@ -974,7 +974,7 @@
       "framing": "left",
       "prop_type": "floating question",
       "label": "WAIT A SECOND",
-      "text": "Pause for a second and notice how completely ridiculous that physical reaction is\u2014your skin is reacting to music as if the temperature just plunged twenty degrees.",
+      "text": "Pause for a second and notice how completely ridiculous that physical reaction is—your skin is reacting to music as if the temperature just plunged twenty degrees.",
       "scene_svg": "scenes/beat_0008_f1.svg",
       "sfx": "ding"
     },
@@ -991,7 +991,7 @@
       "framing": "closeup",
       "prop_type": "eyebrow raise",
       "label": "STRANGE BIOLOGY",
-      "text": "Pause for a second and notice how completely ridiculous that physical reaction is\u2014your skin is reacting to music as if the temperature just plunged twenty degrees.",
+      "text": "Pause for a second and notice how completely ridiculous that physical reaction is—your skin is reacting to music as if the temperature just plunged twenty degrees.",
       "scene_svg": "scenes/beat_0009_f1.svg",
       "sfx": null
     },
@@ -1110,7 +1110,7 @@
       "framing": "closeup",
       "prop_type": "confused face",
       "label": "PHYSICAL SWITCH",
-      "text": "Wait\u2014why can a three-minute piano track flip a physical switch under my skin when a bright red alarm clock only annoys me?",
+      "text": "Wait—why can a three-minute piano track flip a physical switch under my skin when a bright red alarm clock only annoys me?",
       "scene_svg": "scenes/beat_0016_f1.svg",
       "sfx": null
     },
@@ -1127,7 +1127,7 @@
       "framing": "right",
       "prop_type": "piano vs alarm",
       "label": "MUSIC VS ALARM",
-      "text": "Wait\u2014why can a three-minute piano track flip a physical switch under my skin when a bright red alarm clock only annoys me?",
+      "text": "Wait—why can a three-minute piano track flip a physical switch under my skin when a bright red alarm clock only annoys me?",
       "scene_svg": "scenes/beat_0017_f1.svg",
       "sfx": null
     },
@@ -1212,7 +1212,7 @@
       "framing": "left",
       "prop_type": "control room",
       "label": "HIJACKED CIRCUIT",
-      "text": "Here is the real twist: music does not trigger chills by accident\u2014it hijacks your brain's oldest prediction engine and social bonding alarms at the exact same moment.",
+      "text": "Here is the real twist, music does not trigger chills by accident—it hijacks your brain's oldest prediction engine and social bonding alarms at the exact same moment.",
       "scene_svg": "scenes/beat_0022_f1.svg",
       "sfx": "thud"
     },
@@ -1229,7 +1229,7 @@
       "framing": "right",
       "prop_type": "two pathways",
       "label": "PREDICTION + BOND",
-      "text": "Here is the real twist: music does not trigger chills by accident\u2014it hijacks your brain's oldest prediction engine and social bonding alarms at the exact same moment.",
+      "text": "Here is the real twist, music does not trigger chills by accident—it hijacks your brain's oldest prediction engine and social bonding alarms at the exact same moment.",
       "scene_svg": "scenes/beat_0023_f1.svg",
       "sfx": null
     },
@@ -1246,7 +1246,7 @@
       "framing": "left",
       "prop_type": "mri scanner",
       "label": "MCGILL 2001",
-      "text": "The first time neuroscientists caught this chill happening live inside a scanner was in 2001, at McGill University in Montreal.",
+      "text": "The first time neuroscientists caught this chill happening live inside a scanner was in two thousand and one, at McGill University in Montreal.",
       "scene_svg": "scenes/beat_0024_f1.svg",
       "sfx": "whoosh"
     },
@@ -1263,7 +1263,7 @@
       "framing": "right",
       "prop_type": "calendar marker",
       "label": "BRAIN SCAN FIRST",
-      "text": "The first time neuroscientists caught this chill happening live inside a scanner was in 2001, at McGill University in Montreal.",
+      "text": "The first time neuroscientists caught this chill happening live inside a scanner was in two thousand and one, at McGill University in Montreal.",
       "scene_svg": "scenes/beat_0025_f1.svg",
       "sfx": null
     },
@@ -1348,7 +1348,7 @@
       "framing": "left",
       "prop_type": "slot machine",
       "label": "REWARD LIGHTS UP",
-      "text": "The brain scans lit up like a slot machine\u2014firing deep reward centers including the nucleus accumbens and midbrain, the exact circuitry driven by food and survival.",
+      "text": "The brain scans lit up like a slot machine—firing deep reward centers including the nucleus accumbens and midbrain, the exact circuitry driven by food and survival.",
       "scene_svg": "scenes/beat_0030_f1.svg",
       "sfx": "thud"
     },
@@ -1365,7 +1365,7 @@
       "framing": "right",
       "prop_type": "three icons",
       "label": "SAME AS FOOD",
-      "text": "The brain scans lit up like a slot machine\u2014firing deep reward centers including the nucleus accumbens and midbrain, the exact circuitry driven by food and survival.",
+      "text": "The brain scans lit up like a slot machine—firing deep reward centers including the nucleus accumbens and midbrain, the exact circuitry driven by food and survival.",
       "scene_svg": "scenes/beat_0031_f1.svg",
       "sfx": null
     },
@@ -1382,7 +1382,7 @@
       "framing": "left",
       "prop_type": "quieted alarm",
       "label": "ALARM QUIETS DOWN",
-      "text": "Even stranger, activity in the amygdala\u2014your brain's built-in alarm bell for fear and danger\u2014actually quieted down during the peak chills.",
+      "text": "Even stranger, activity in the amygdala—your brain's built-in alarm bell for fear and danger—actually quieted down during the peak chills.",
       "scene_svg": "scenes/beat_0032_f1.svg",
       "sfx": null
     },
@@ -1399,7 +1399,7 @@
       "framing": "closeup",
       "prop_type": "calm smile",
       "label": "ZERO DANGER",
-      "text": "Even stranger, activity in the amygdala\u2014your brain's built-in alarm bell for fear and danger\u2014actually quieted down during the peak chills.",
+      "text": "Even stranger, activity in the amygdala—your brain's built-in alarm bell for fear and danger—actually quieted down during the peak chills.",
       "scene_svg": "scenes/beat_0033_f1.svg",
       "sfx": null
     },
@@ -1416,7 +1416,7 @@
       "framing": "left",
       "prop_type": "two opposing bars",
       "label": "UP AND DOWN",
-      "text": "That pairing feels weird at first glance: maximum reward excitement alongside lowered fear, all triggered by nothing more physical than chords in the air.",
+      "text": "That pairing feels weird at first glance, maximum reward excitement alongside lowered fear, all triggered by nothing more physical than chords in the air.",
       "scene_svg": "scenes/beat_0034_f1.svg",
       "sfx": null
     },
@@ -1433,7 +1433,7 @@
       "framing": "right",
       "prop_type": "floating tightrope",
       "label": "SAFE THRILL",
-      "text": "That pairing feels weird at first glance: maximum reward excitement alongside lowered fear, all triggered by nothing more physical than chords in the air.",
+      "text": "That pairing feels weird at first glance, maximum reward excitement alongside lowered fear, all triggered by nothing more physical than chords in the air.",
       "scene_svg": "scenes/beat_0035_f1.svg",
       "sfx": null
     },
@@ -1450,7 +1450,7 @@
       "framing": "left",
       "prop_type": "ancient campfire",
       "label": "PANKSEPP 1995",
-      "text": "Years earlier, in 1995, affective neuroscientist Jaak Panksepp offered an evolutionary clue that makes this chill feel deeply human.",
+      "text": "Years earlier, in nineteen ninety-five, affective neuroscientist Jaak Panksepp offered an evolutionary clue that makes this chill feel deeply human.",
       "scene_svg": "scenes/beat_0036_f1.svg",
       "sfx": "whoosh"
     },
@@ -1467,7 +1467,7 @@
       "framing": "right",
       "prop_type": "voice echo",
       "label": "EVOLUTIONARY CLUE",
-      "text": "Years earlier, in 1995, affective neuroscientist Jaak Panksepp offered an evolutionary clue that makes this chill feel deeply human.",
+      "text": "Years earlier, in nineteen ninety-five, affective neuroscientist Jaak Panksepp offered an evolutionary clue that makes this chill feel deeply human.",
       "scene_svg": "scenes/beat_0037_f1.svg",
       "sfx": null
     },
@@ -1586,7 +1586,7 @@
       "framing": "closeup",
       "prop_type": "heart pulse",
       "label": "SOCIAL LONGING",
-      "text": "Panksepp suggested our skin still reacts to those acoustic contours with a brief, involuntary cold shiver\u2014an echo of social longing wired into our nervous system.",
+      "text": "Panksepp suggested our skin still reacts to those acoustic contours with a brief, involuntary cold shiver—an echo of social longing wired into our nervous system.",
       "scene_svg": "scenes/beat_0044_f1.svg",
       "sfx": null
     },
@@ -1603,7 +1603,7 @@
       "framing": "right",
       "prop_type": "violin bow",
       "label": "VOCAL ECHO",
-      "text": "Panksepp suggested our skin still reacts to those acoustic contours with a brief, involuntary cold shiver\u2014an echo of social longing wired into our nervous system.",
+      "text": "Panksepp suggested our skin still reacts to those acoustic contours with a brief, involuntary cold shiver—an echo of social longing wired into our nervous system.",
       "scene_svg": "scenes/beat_0045_f1.svg",
       "sfx": null
     },
@@ -1654,7 +1654,7 @@
       "framing": "closeup",
       "prop_type": "dj headphones",
       "label": "WHAT ABOUT DROPS?",
-      "text": "Sure\u2014sad, soaring notes feel deep, wait, then why do I also get goosebumps right before a huge electronic bass drop?",
+      "text": "Sure—sad, soaring notes feel deep, wait, then why do I also get goosebumps right before a huge electronic bass drop?",
       "scene_svg": "scenes/beat_0048_f1.svg",
       "sfx": null
     },
@@ -1671,7 +1671,7 @@
       "framing": "right",
       "prop_type": "bass speaker",
       "label": "BEFORE THE DROP",
-      "text": "Sure\u2014sad, soaring notes feel deep, wait, then why do I also get goosebumps right before a huge electronic bass drop?",
+      "text": "Sure—sad, soaring notes feel deep, wait, then why do I also get goosebumps right before a huge electronic bass drop?",
       "scene_svg": "scenes/beat_0049_f1.svg",
       "sfx": null
     },
@@ -1688,7 +1688,7 @@
       "framing": "left",
       "prop_type": "split engine",
       "label": "TWO HALF ENGINES",
-      "text": "Because emotional longing is only half the engine\u2014the other half is a lightning-fast game of guessing what happens next.",
+      "text": "Because emotional longing is only half the engine—the other half is a lightning-fast game of guessing what happens next.",
       "scene_svg": "scenes/beat_0050_f1.svg",
       "sfx": "ding"
     },
@@ -1705,7 +1705,7 @@
       "framing": "right",
       "prop_type": "guessing game",
       "label": "GUESS NEXT NOTE",
-      "text": "Because emotional longing is only half the engine\u2014the other half is a lightning-fast game of guessing what happens next.",
+      "text": "Because emotional longing is only half the engine—the other half is a lightning-fast game of guessing what happens next.",
       "scene_svg": "scenes/beat_0051_f1.svg",
       "sfx": null
     },
@@ -1722,7 +1722,7 @@
       "framing": "left",
       "prop_type": "salimpoor lab",
       "label": "SALIMPOOR 2011",
-      "text": "Ten years after that first brain scan, in 2011, McGill researcher Valorie Salimpoor and her team cracked the exact timing of musical dopamine.",
+      "text": "Ten years after that first brain scan, in two thousand and eleven, McGill researcher Valorie Salimpoor and her team cracked the exact timing of musical dopamine.",
       "scene_svg": "scenes/beat_0052_f1.svg",
       "sfx": "whoosh"
     },
@@ -1739,7 +1739,7 @@
       "framing": "right",
       "prop_type": "ten year gap",
       "label": "EXACT TIMING",
-      "text": "Ten years after that first brain scan, in 2011, McGill researcher Valorie Salimpoor and her team cracked the exact timing of musical dopamine.",
+      "text": "Ten years after that first brain scan, in two thousand and eleven, McGill researcher Valorie Salimpoor and her team cracked the exact timing of musical dopamine.",
       "scene_svg": "scenes/beat_0053_f1.svg",
       "sfx": null
     },
@@ -1824,7 +1824,7 @@
       "framing": "left",
       "prop_type": "rollercoaster plunge",
       "label": "PEAK DOPAMINE",
-      "text": "Then, the instant the melody breaks open and the chill hits your spine, a second region\u2014the nucleus accumbens\u2014floods with peak dopamine.",
+      "text": "Then, the instant the melody breaks open and the chill hits your spine, a second region—the nucleus accumbens—floods with peak dopamine.",
       "scene_svg": "scenes/beat_0058_f1.svg",
       "sfx": "thud"
     },
@@ -1841,7 +1841,7 @@
       "framing": "right",
       "prop_type": "glowing flood",
       "label": "SECOND WAVE",
-      "text": "Then, the instant the melody breaks open and the chill hits your spine, a second region\u2014the nucleus accumbens\u2014floods with peak dopamine.",
+      "text": "Then, the instant the melody breaks open and the chill hits your spine, a second region—the nucleus accumbens—floods with peak dopamine.",
       "scene_svg": "scenes/beat_0059_f1.svg",
       "sfx": null
     },
@@ -1926,7 +1926,7 @@
       "framing": "left",
       "prop_type": "composer desk",
       "label": "DAVID HURON 2006",
-      "text": "Ohio State music theorist David Huron mapped out exactly how composers rig that rollercoaster inside his 2006 book Sweet Anticipation.",
+      "text": "Ohio State music theorist David Huron mapped out exactly how composers rig that rollercoaster inside his two thousand and six book Sweet Anticipation.",
       "scene_svg": "scenes/beat_0064_f1.svg",
       "sfx": "whoosh"
     },
@@ -1943,7 +1943,7 @@
       "framing": "right",
       "prop_type": "blueprint gear",
       "label": "RIGGED SURPRISE",
-      "text": "Ohio State music theorist David Huron mapped out exactly how composers rig that rollercoaster inside his 2006 book Sweet Anticipation.",
+      "text": "Ohio State music theorist David Huron mapped out exactly how composers rig that rollercoaster inside his two thousand and six book Sweet Anticipation.",
       "scene_svg": "scenes/beat_0065_f1.svg",
       "sfx": null
     },
@@ -1960,7 +1960,7 @@
       "framing": "left",
       "prop_type": "five steps",
       "label": "FIVE-STEP LOOP",
-      "text": "Huron introduced a five-step reaction sequence called ITPRA\u2014covering imagination, tension, prediction, fast reaction, and conscious appraisal.",
+      "text": "Huron introduced a five-step reaction sequence called ITPRA—covering imagination, tension, prediction, fast reaction, and conscious appraisal.",
       "scene_svg": "scenes/beat_0066_f1.svg",
       "sfx": null
     },
@@ -1977,7 +1977,7 @@
       "framing": "right",
       "prop_type": "stepping stones",
       "label": "IN MILLISECONDS",
-      "text": "Huron introduced a five-step reaction sequence called ITPRA\u2014covering imagination, tension, prediction, fast reaction, and conscious appraisal.",
+      "text": "Huron introduced a five-step reaction sequence called ITPRA—covering imagination, tension, prediction, fast reaction, and conscious appraisal.",
       "scene_svg": "scenes/beat_0067_f1.svg",
       "sfx": null
     },
@@ -2028,7 +2028,7 @@
       "framing": "left",
       "prop_type": "snapped twig",
       "label": "SURPRISE REFLEX",
-      "text": "Then a sudden chord change, dropped beat, or unexpected key shift hits\u2014triggering a split-second survival startled reflex.",
+      "text": "Then a sudden chord change, dropped beat, or unexpected key shift hits—triggering a split-second survival startled reflex.",
       "scene_svg": "scenes/beat_0070_f1.svg",
       "sfx": "scratch"
     },
@@ -2045,7 +2045,7 @@
       "framing": "right",
       "prop_type": "surprise box",
       "label": "UNEXPECTED CHORD",
-      "text": "Then a sudden chord change, dropped beat, or unexpected key shift hits\u2014triggering a split-second survival startled reflex.",
+      "text": "Then a sudden chord change, dropped beat, or unexpected key shift hits—triggering a split-second survival startled reflex.",
       "scene_svg": "scenes/beat_0071_f1.svg",
       "sfx": null
     },
@@ -2096,7 +2096,7 @@
       "framing": "left",
       "prop_type": "spooky ride exit",
       "label": "CONTRASTIVE VALENCE",
-      "text": "Huron calls that snap from mini-alarm to relief contrastive valence\u2014the emotional version of stepping off a spooky ride laughing twice as hard.",
+      "text": "Huron calls that snap from mini-alarm to relief contrastive valence—the emotional version of stepping off a spooky ride laughing twice as hard.",
       "scene_svg": "scenes/beat_0074_f1.svg",
       "sfx": null
     },
@@ -2113,7 +2113,7 @@
       "framing": "right",
       "prop_type": "dip then spike",
       "label": "BIGGER BOUNCE",
-      "text": "Huron calls that snap from mini-alarm to relief contrastive valence\u2014the emotional version of stepping off a spooky ride laughing twice as hard.",
+      "text": "Huron calls that snap from mini-alarm to relief contrastive valence—the emotional version of stepping off a spooky ride laughing twice as hard.",
       "scene_svg": "scenes/beat_0075_f1.svg",
       "sfx": null
     },
@@ -2164,7 +2164,7 @@
       "framing": "left",
       "prop_type": "mixing bowl",
       "label": "THE CHILL RECIPE",
-      "text": "Put all three studies together and the goosebump recipe becomes weirdly simple: warm emotional voice plus rising anticipation plus a safe surprise.",
+      "text": "Put all three studies together and the goosebump recipe becomes weirdly simple, warm emotional voice plus rising anticipation plus a safe surprise.",
       "scene_svg": "scenes/beat_0078_f1.svg",
       "sfx": null
     },
@@ -2181,7 +2181,7 @@
       "framing": "right",
       "prop_type": "glowing result",
       "label": "PERFECT STORM",
-      "text": "Put all three studies together and the goosebump recipe becomes weirdly simple: warm emotional voice plus rising anticipation plus a safe surprise.",
+      "text": "Put all three studies together and the goosebump recipe becomes weirdly simple, warm emotional voice plus rising anticipation plus a safe surprise.",
       "scene_svg": "scenes/beat_0079_f1.svg",
       "sfx": null
     },
@@ -2198,7 +2198,7 @@
       "framing": "left",
       "prop_type": "three layers",
       "label": "THREE INGREDIENTS",
-      "text": "Whenever a track nails those three ingredients together\u2014a quiet verse stripping down to one voice, a tight harmonic delay, then a huge stereo bloom\u2014your skin pays attention.",
+      "text": "Whenever a track nails those three ingredients together—a quiet verse stripping down to one voice, a tight harmonic delay, then a huge stereo bloom—your skin pays attention.",
       "scene_svg": "scenes/beat_0080_f1.svg",
       "sfx": null
     },
@@ -2215,7 +2215,7 @@
       "framing": "right",
       "prop_type": "stereo bloom",
       "label": "SKIN PAYS ATTENTION",
-      "text": "Whenever a track nails those three ingredients together\u2014a quiet verse stripping down to one voice, a tight harmonic delay, then a huge stereo bloom\u2014your skin pays attention.",
+      "text": "Whenever a track nails those three ingredients together—a quiet verse stripping down to one voice, a tight harmonic delay, then a huge stereo bloom—your skin pays attention.",
       "scene_svg": "scenes/beat_0081_f1.svg",
       "sfx": null
     },
@@ -2266,7 +2266,7 @@
       "framing": "closeup",
       "prop_type": "faded spark",
       "label": "WHY IT FADES",
-      "text": "Wait\u2014if my brain loves that trick so much, why does a song stop giving me goosebumps the fifteenth time I play it?",
+      "text": "Wait—if my brain loves that trick so much, why does a song stop giving me goosebumps the fifteenth time I play it?",
       "scene_svg": "scenes/beat_0084_f1.svg",
       "sfx": null
     },
@@ -2283,7 +2283,7 @@
       "framing": "right",
       "prop_type": "declining bars",
       "label": "PLAY NUMBER 15",
-      "text": "Wait\u2014if my brain loves that trick so much, why does a song stop giving me goosebumps the fifteenth time I play it?",
+      "text": "Wait—if my brain loves that trick so much, why does a song stop giving me goosebumps the fifteenth time I play it?",
       "scene_svg": "scenes/beat_0085_f1.svg",
       "sfx": null
     },
@@ -2300,7 +2300,7 @@
       "framing": "left",
       "prop_type": "spoiled surprise",
       "label": "SPOILED ENDING",
-      "text": "Because your prediction engine is a fast learner\u2014the moment it knows every exact drum hit and vocal turn, tension shrinks and contrastive valence flattens out.",
+      "text": "Because your prediction engine is a fast learner—the moment it knows every exact drum hit and vocal turn, tension shrinks and contrastive valence flattens out.",
       "scene_svg": "scenes/beat_0086_f1.svg",
       "sfx": "scratch"
     },
@@ -2317,7 +2317,7 @@
       "framing": "right",
       "prop_type": "sharp vs flat",
       "label": "SURPRISE GONE",
-      "text": "Because your prediction engine is a fast learner\u2014the moment it knows every exact drum hit and vocal turn, tension shrinks and contrastive valence flattens out.",
+      "text": "Because your prediction engine is a fast learner—the moment it knows every exact drum hit and vocal turn, tension shrinks and contrastive valence flattens out.",
       "scene_svg": "scenes/beat_0087_f1.svg",
       "sfx": null
     },
@@ -2402,7 +2402,7 @@
       "framing": "left",
       "prop_type": "split desk",
       "label": "TINNY SPEAKERS",
-      "text": "Trap two is background listening\u2014letting incredible arrangements leak out of tinny phone speakers while you answer emails and scroll three apps at once.",
+      "text": "Trap two is background listening—letting incredible arrangements leak out of tinny phone speakers while you answer emails and scroll three apps at once.",
       "scene_svg": "scenes/beat_0092_f1.svg",
       "sfx": null
     },
@@ -2419,7 +2419,7 @@
       "framing": "right",
       "prop_type": "divided brain",
       "label": "NO ATTENTION LEFT",
-      "text": "Trap two is background listening\u2014letting incredible arrangements leak out of tinny phone speakers while you answer emails and scroll three apps at once.",
+      "text": "Trap two is background listening—letting incredible arrangements leak out of tinny phone speakers while you answer emails and scroll three apps at once.",
       "scene_svg": "scenes/beat_0093_f1.svg",
       "sfx": null
     },
@@ -2436,7 +2436,7 @@
       "framing": "left",
       "prop_type": "cracked lens",
       "label": "BROKEN PREDICTION",
-      "text": "When your attention is shattered, your brain stops running tight predictions\u2014which means anticipation never builds and the surprise never pops.",
+      "text": "When your attention is shattered, your brain stops running tight predictions—which means anticipation never builds and the surprise never pops.",
       "scene_svg": "scenes/beat_0094_f1.svg",
       "sfx": null
     },
@@ -2453,7 +2453,7 @@
       "framing": "right",
       "prop_type": "flat flatline",
       "label": "ZERO BUILD-UP",
-      "text": "When your attention is shattered, your brain stops running tight predictions\u2014which means anticipation never builds and the surprise never pops.",
+      "text": "When your attention is shattered, your brain stops running tight predictions—which means anticipation never builds and the surprise never pops.",
       "scene_svg": "scenes/beat_0095_f1.svg",
       "sfx": null
     },
@@ -2470,7 +2470,7 @@
       "framing": "left",
       "prop_type": "conveyor belt",
       "label": "ALGORITHM LOOP",
-      "text": "And trap three is algorithm comfort food\u2014letting streaming queues feed you safe, identical tempos that never surprise your nervous system.",
+      "text": "And trap three is algorithm comfort food—letting streaming queues feed you safe, identical tempos that never surprise your nervous system.",
       "scene_svg": "scenes/beat_0096_f1.svg",
       "sfx": null
     },
@@ -2487,7 +2487,7 @@
       "framing": "closeup",
       "prop_type": "beige world",
       "label": "SAFE & BLAND",
-      "text": "And trap three is algorithm comfort food\u2014letting streaming queues feed you safe, identical tempos that never surprise your nervous system.",
+      "text": "And trap three is algorithm comfort food—letting streaming queues feed you safe, identical tempos that never surprise your nervous system.",
       "scene_svg": "scenes/beat_0097_f1.svg",
       "sfx": null
     },
@@ -2504,7 +2504,7 @@
       "framing": "left",
       "prop_type": "three glowing keys",
       "label": "3 SCIENCE RESETS",
-      "text": "The good news is you do not have to accept dead music\u2014you can bring those electric goosebumps roaring back using three effortless resets backed straight by the science.",
+      "text": "The good news is you do not have to accept dead music—you can bring those electric goosebumps roaring back using three effortless resets backed straight by the science.",
       "scene_svg": "scenes/beat_0098_f1.svg",
       "sfx": "ding"
     },
@@ -2521,7 +2521,7 @@
       "framing": "right",
       "prop_type": "spark meter",
       "label": "CHILLS RESTORED",
-      "text": "The good news is you do not have to accept dead music\u2014you can bring those electric goosebumps roaring back using three effortless resets backed straight by the science.",
+      "text": "The good news is you do not have to accept dead music—you can bring those electric goosebumps roaring back using three effortless resets backed straight by the science.",
       "scene_svg": "scenes/beat_0099_f1.svg",
       "sfx": null
     },
@@ -2538,7 +2538,7 @@
       "framing": "left",
       "prop_type": "glass jar",
       "label": "THE SONG RATION",
-      "text": "Reset one is the Song Ration: pick your three absolute biggest chill tracks today and refuse to play them more than once every two weeks.",
+      "text": "Reset one is the Song Ration, pick your three absolute biggest chill tracks today and refuse to play them more than once every two weeks.",
       "scene_svg": "scenes/beat_0100_f1.svg",
       "sfx": "whoosh"
     },
@@ -2555,7 +2555,7 @@
       "framing": "right",
       "prop_type": "two week arc",
       "label": "KEEP IT RARE",
-      "text": "Reset one is the Song Ration: pick your three absolute biggest chill tracks today and refuse to play them more than once every two weeks.",
+      "text": "Reset one is the Song Ration, pick your three absolute biggest chill tracks today and refuse to play them more than once every two weeks.",
       "scene_svg": "scenes/beat_0101_f1.svg",
       "sfx": null
     },
@@ -2606,7 +2606,7 @@
       "framing": "left",
       "prop_type": "dark room listen",
       "label": "EYES-CLOSED RULE",
-      "text": "Reset two is the Eyes-Closed Full-Listen Rule: once a day, sit still for four uninterrupted minutes with real headphones and zero screens.",
+      "text": "Reset two is the Eyes-Closed Full-Listen Rule, once a day, sit still for four uninterrupted minutes with real headphones and zero screens.",
       "scene_svg": "scenes/beat_0104_f1.svg",
       "sfx": "whoosh"
     },
@@ -2623,7 +2623,7 @@
       "framing": "right",
       "prop_type": "four minute ring",
       "label": "4 FULL MINUTES",
-      "text": "Reset two is the Eyes-Closed Full-Listen Rule: once a day, sit still for four uninterrupted minutes with real headphones and zero screens.",
+      "text": "Reset two is the Eyes-Closed Full-Listen Rule, once a day, sit still for four uninterrupted minutes with real headphones and zero screens.",
       "scene_svg": "scenes/beat_0105_f1.svg",
       "sfx": null
     },
@@ -2674,7 +2674,7 @@
       "framing": "left",
       "prop_type": "three doors",
       "label": "CONTRAST HUNT",
-      "text": "And reset three is the Contrast Hunt: deliberately jump into live concert recordings, stripped-down acoustic versions, or genres outside your comfort bubble.",
+      "text": "And reset three is the Contrast Hunt, deliberately jump into live concert recordings, stripped-down acoustic versions, or genres outside your comfort bubble.",
       "scene_svg": "scenes/beat_0108_f1.svg",
       "sfx": "whoosh"
     },
@@ -2691,7 +2691,7 @@
       "framing": "right",
       "prop_type": "live stage",
       "label": "NEW SURPRISES",
-      "text": "And reset three is the Contrast Hunt: deliberately jump into live concert recordings, stripped-down acoustic versions, or genres outside your comfort bubble.",
+      "text": "And reset three is the Contrast Hunt, deliberately jump into live concert recordings, stripped-down acoustic versions, or genres outside your comfort bubble.",
       "scene_svg": "scenes/beat_0109_f1.svg",
       "sfx": null
     },
@@ -2708,7 +2708,7 @@
       "framing": "left",
       "prop_type": "rigid vs organic",
       "label": "HUMAN WOBBLE",
-      "text": "Live performances naturally wobble in timing and volume\u2014breaking your algorithm's polished grid and waking Huron's surprise-to-relief spark right back up.",
+      "text": "Live performances naturally wobble in timing and volume—breaking your algorithm's polished grid and waking Huron's surprise-to-relief spark right back up.",
       "scene_svg": "scenes/beat_0110_f1.svg",
       "sfx": null
     },
@@ -2725,7 +2725,7 @@
       "framing": "closeup",
       "prop_type": "electric spark",
       "label": "AWAKE AGAIN",
-      "text": "Live performances naturally wobble in timing and volume\u2014breaking your algorithm's polished grid and waking Huron's surprise-to-relief spark right back up.",
+      "text": "Live performances naturally wobble in timing and volume—breaking your algorithm's polished grid and waking Huron's surprise-to-relief spark right back up.",
       "scene_svg": "scenes/beat_0111_f1.svg",
       "sfx": null
     },
@@ -2742,7 +2742,7 @@
       "framing": "left",
       "prop_type": "empty frame",
       "label": "LEAN INTO SILENCE",
-      "text": "Bonus tip: notice silence right before the hook\u2014when a song suddenly drops out for half a beat, lean into the empty space instead of rushing it.",
+      "text": "Bonus tip, notice silence right before the hook—when a song suddenly drops out for half a beat, lean into the empty space instead of rushing it.",
       "scene_svg": "scenes/beat_0112_f1.svg",
       "sfx": "ding"
     },
@@ -2759,7 +2759,7 @@
       "framing": "right",
       "prop_type": "suspended beat",
       "label": "HALF-BEAT MAGIC",
-      "text": "Bonus tip: notice silence right before the hook\u2014when a song suddenly drops out for half a beat, lean into the empty space instead of rushing it.",
+      "text": "Bonus tip, notice silence right before the hook—when a song suddenly drops out for half a beat, lean into the empty space instead of rushing it.",
       "scene_svg": "scenes/beat_0113_f1.svg",
       "sfx": null
     },
@@ -2810,7 +2810,7 @@
       "framing": "left",
       "prop_type": "glowing galaxy",
       "label": "ANCIENT WONDER",
-      "text": "That three-second shiver is proof that your ancient brain is firing on all cylinders\u2014guessing, longing, relaxing, and feeling safe enough to let awe wash through.",
+      "text": "That three-second shiver is proof that your ancient brain is firing on all cylinders—guessing, longing, relaxing, and feeling safe enough to let awe wash through.",
       "scene_svg": "scenes/beat_0116_f1.svg",
       "sfx": "ding"
     },
@@ -2827,7 +2827,7 @@
       "framing": "right",
       "prop_type": "connected orbs",
       "label": "ALL CYLINDERS",
-      "text": "That three-second shiver is proof that your ancient brain is firing on all cylinders\u2014guessing, longing, relaxing, and feeling safe enough to let awe wash through.",
+      "text": "That three-second shiver is proof that your ancient brain is firing on all cylinders—guessing, longing, relaxing, and feeling safe enough to let awe wash through.",
       "scene_svg": "scenes/beat_0117_f1.svg",
       "sfx": null
     },
@@ -2878,7 +2878,7 @@
       "framing": "left",
       "prop_type": "diverse listeners",
       "label": "EVERY BRAIN DIFFERS",
-      "text": "Not everyone gets strong physical chills from sound, and that is completely fine too\u2014deep emotional appreciation simply works along different pathways in every nervous system.",
+      "text": "Not everyone gets strong physical chills from sound, and that is completely fine too—deep emotional appreciation simply works along different pathways in every nervous system.",
       "scene_svg": "scenes/beat_0120_f1.svg",
       "sfx": null
     },
@@ -2895,7 +2895,7 @@
       "framing": "closeup",
       "prop_type": "warm nod",
       "label": "ALL VALID",
-      "text": "Not everyone gets strong physical chills from sound, and that is completely fine too\u2014deep emotional appreciation simply works along different pathways in every nervous system.",
+      "text": "Not everyone gets strong physical chills from sound, and that is completely fine too—deep emotional appreciation simply works along different pathways in every nervous system.",
       "scene_svg": "scenes/beat_0121_f1.svg",
       "sfx": null
     },

@@ -4,7 +4,7 @@
   "title": "Why You Sound Smarter in Your Head",
   "sentence_count": 57,
   "visual_beat_count": 115,
-  "total_words": 1208,
+  "total_words": 1213,
   "uk_spelling_hits": [],
   "sentences": [
     {
@@ -13,7 +13,7 @@
       "stage": "stage_white_grey",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "You rehearsed a sharp point in your head for 20 minutes—then forgot a word you learned in 4th grade.",
+      "text": "You rehearsed a sharp point in your head for twenty minutes—then forgot a word you learned in fourth grade.",
       "word_count": 19,
       "beat_ids": [
         1,
@@ -27,8 +27,8 @@
       "stage": "stage_white_grey",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "It is 10:15 AM on a Tuesday, and you just had the clearest idea of the entire meeting.",
-      "word_count": 18,
+      "text": "It is ten fifteen in the morning on a Tuesday, and you just had the clearest idea of the entire meeting.",
+      "word_count": 21,
       "beat_ids": [
         4,
         5
@@ -66,7 +66,7 @@
       "stage": "stage_space_navy",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Here's why that happens: your brain is not missing intelligence—your thought-to-speech pipeline is hitting a real biological bottleneck.",
+      "text": "Here's why that happens, your brain is not missing intelligence—your thought-to-speech pipeline is hitting a real biological bottleneck.",
       "word_count": 18,
       "beat_ids": [
         10,
@@ -144,7 +144,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Think about how unfair that mismatch feels: your thoughts run in parallel like a full movie, while speech forces everything through a single-file line.",
+      "text": "Think about how unfair that mismatch feels, your thoughts run in parallel like a full movie, while speech forces everything through a single-file line.",
       "word_count": 24,
       "beat_ids": [
         22,
@@ -196,7 +196,7 @@
       "stage": "stage_white_tan",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Writing gives you a backspace key and time to reorder thoughts; live speech forces your brain to build the track while the train is moving.",
+      "text": "Writing gives you a backspace key and time to reorder thoughts. Live speech forces your brain to build the track while the train is moving.",
       "word_count": 25,
       "beat_ids": [
         30,
@@ -235,7 +235,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "researcher",
-      "text": "In Levelt's model, every spoken sentence passes through four distinct stages: Conceptualizer, Formulator, Articulator, and a live Self-Monitor.",
+      "text": "In Levelt's model, every spoken sentence passes through four distinct stages, Conceptualizer, Formulator, Articulator, and a live Self-Monitor.",
       "word_count": 18,
       "beat_ids": [
         36,
@@ -313,8 +313,8 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "That exact glitch was famously proven by Roger Brown and David McNeill in their 1966 study of the tip-of-the-tongue phenomenon.",
-      "word_count": 20,
+      "text": "That exact glitch was famously proven by Roger Brown and David McNeill in their nineteen sixty-six study of the tip-of-the-tongue phenomenon.",
+      "word_count": 21,
       "beat_ids": [
         48,
         49
@@ -339,7 +339,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "That proves word retrieval happens in two steps: first your brain grabs the meaning node, then it tries to light up the exact sound blueprint.",
+      "text": "That proves word retrieval happens in two steps, first your brain grabs the meaning node, then it tries to light up the exact sound blueprint.",
       "word_count": 25,
       "beat_ids": [
         52,
@@ -404,8 +404,8 @@
       "stage": "stage_space_navy",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "In 1956, Harvard psychologist George Miller published one of cognitive science's most famous limits: working memory only holds about seven items, plus or minus two.",
-      "word_count": 25,
+      "text": "In nineteen fifty-six, Harvard psychologist George Miller published one of cognitive science's most famous limits, working memory only holds about seven items, plus or minus two.",
+      "word_count": 26,
       "beat_ids": [
         62,
         63
@@ -443,7 +443,7 @@
       "stage": "stage_white_grey",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Psycholinguists even found a real neural cost in your fronto-temporal language network: the inferior frontal gyrus and anterior cingulate cortex work overtime to suppress competing thoughts.",
+      "text": "Psycholinguists even found a real neural cost in your fronto-temporal language network, the inferior frontal gyrus and anterior cingulate cortex work overtime to suppress competing thoughts.",
       "word_count": 26,
       "beat_ids": [
         68,
@@ -508,7 +508,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "'Uh' marks a short stall while your brain grabs a single word; 'um' marks a longer stall while you reorganize the entire sentence.",
+      "text": "'Uh' marks a short stall while your brain grabs a single word. 'um' marks a longer stall while you reorganize the entire sentence.",
       "word_count": 23,
       "beat_ids": [
         78,
@@ -521,7 +521,7 @@
       "stage": "stage_space_navy",
       "sfx": null,
       "speaker": "narrator",
-      "text": "Turns out, those little stalls act like a brake pedal saying: hold on, I am still building the thought—do not interrupt yet.",
+      "text": "Turns out, those little stalls act like a brake pedal saying, hold on, I am still building the thought—do not interrupt yet.",
       "word_count": 22,
       "beat_ids": [
         80,
@@ -547,7 +547,7 @@
       "stage": "stage_white_grey",
       "sfx": "scratch",
       "speaker": "narrator",
-      "text": "The twist is ironic: trying to look instantly sharp by speaking nonstop actually creates the exact cognitive traffic jam that makes you sound unsure.",
+      "text": "The twist is ironic, trying to look instantly sharp by speaking nonstop actually creates the exact cognitive traffic jam that makes you sound unsure.",
       "word_count": 24,
       "beat_ids": [
         84,
@@ -573,7 +573,7 @@
       "stage": "stage_white_tan",
       "sfx": null,
       "speaker": "narrator",
-      "text": "George Miller called that habit chunking: grouping scattered facts into clean, memorable bundles so both your brain and the listener can breathe.",
+      "text": "George Miller called that habit chunking, grouping scattered facts into clean, memorable bundles so both your brain and the listener can breathe.",
       "word_count": 22,
       "beat_ids": [
         88,
@@ -599,7 +599,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Upgrade one uses Barbara Minto's Pyramid Principle, built at McKinsey to beat working-memory overload: lead with your bottom-line point first.",
+      "text": "Upgrade one uses Barbara Minto's Pyramid Principle, built at McKinsey to beat working-memory overload, lead with your bottom-line point first.",
       "word_count": 20,
       "beat_ids": [
         92,
@@ -664,7 +664,7 @@
       "stage": "stage_white_grey",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Upgrade three is the plain-word bypass: the second a fancy word stalls on the tip of your tongue, drop it and describe what it does instead.",
+      "text": "Upgrade three is the plain-word bypass, the second a fancy word stalls on the tip of your tongue, drop it and describe what it does instead.",
       "word_count": 26,
       "beat_ids": [
         102,
@@ -716,7 +716,7 @@
       "stage": "stage_space_navy",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Next time a sharp thought turns messy the second you speak, remember: nothing is wrong with your intelligence.",
+      "text": "Next time a sharp thought turns messy the second you speak, remember, nothing is wrong with your intelligence.",
       "word_count": 18,
       "beat_ids": [
         110,
@@ -764,7 +764,7 @@
       "framing": "left",
       "prop_type": "desk",
       "label": "20 MINUTES",
-      "text": "You rehearsed a sharp point in your head for 20 minutes—then forgot a word you learned in 4th grade.",
+      "text": "You rehearsed a sharp point in your head for twenty minutes—then forgot a word you learned in fourth grade.",
       "scene_svg": "scenes/beat_0001_f1.svg",
       "sfx": "thud"
     },
@@ -781,7 +781,7 @@
       "framing": "closeup",
       "prop_type": "alarm",
       "label": "4TH GRADE WORD",
-      "text": "You rehearsed a sharp point in your head for 20 minutes—then forgot a word you learned in 4th grade.",
+      "text": "You rehearsed a sharp point in your head for twenty minutes—then forgot a word you learned in fourth grade.",
       "scene_svg": "scenes/beat_0002_f1.svg",
       "sfx": null
     },
@@ -798,7 +798,7 @@
       "framing": "left",
       "prop_type": "lock",
       "label": "MIND BLANK",
-      "text": "You rehearsed a sharp point in your head for 20 minutes—then forgot a word you learned in 4th grade.",
+      "text": "You rehearsed a sharp point in your head for twenty minutes—then forgot a word you learned in fourth grade.",
       "scene_svg": "scenes/beat_0003_f1.svg",
       "sfx": null
     },
@@ -815,7 +815,7 @@
       "framing": "left",
       "prop_type": "clock",
       "label": "10:15 AM",
-      "text": "It is 10:15 AM on a Tuesday, and you just had the clearest idea of the entire meeting.",
+      "text": "It is ten fifteen in the morning on a Tuesday, and you just had the clearest idea of the entire meeting.",
       "scene_svg": "scenes/beat_0004_f1.svg",
       "sfx": "whoosh"
     },
@@ -832,7 +832,7 @@
       "framing": "left",
       "prop_type": "office_desk",
       "label": "SHARP IDEA",
-      "text": "It is 10:15 AM on a Tuesday, and you just had the clearest idea of the entire meeting.",
+      "text": "It is ten fifteen in the morning on a Tuesday, and you just had the clearest idea of the entire meeting.",
       "scene_svg": "scenes/beat_0005_f1.svg",
       "sfx": null
     },
@@ -917,7 +917,7 @@
       "framing": "left",
       "prop_type": "brain",
       "label": "NOT STUPID",
-      "text": "Here's why that happens: your brain is not missing intelligence—your thought-to-speech pipeline is hitting a real biological bottleneck.",
+      "text": "Here's why that happens, your brain is not missing intelligence—your thought-to-speech pipeline is hitting a real biological bottleneck.",
       "scene_svg": "scenes/beat_0010_f1.svg",
       "sfx": "thud"
     },
@@ -934,7 +934,7 @@
       "framing": "left",
       "prop_type": "laptop",
       "label": "THE BOTTLENECK",
-      "text": "Here's why that happens: your brain is not missing intelligence—your thought-to-speech pipeline is hitting a real biological bottleneck.",
+      "text": "Here's why that happens, your brain is not missing intelligence—your thought-to-speech pipeline is hitting a real biological bottleneck.",
       "scene_svg": "scenes/beat_0011_f1.svg",
       "sfx": null
     },
@@ -1121,7 +1121,7 @@
       "framing": "left",
       "prop_type": "timeline",
       "label": "PARALLEL VS 1-BY-1",
-      "text": "Think about how unfair that mismatch feels: your thoughts run in parallel like a full movie, while speech forces everything through a single-file line.",
+      "text": "Think about how unfair that mismatch feels, your thoughts run in parallel like a full movie, while speech forces everything through a single-file line.",
       "scene_svg": "scenes/beat_0022_f1.svg",
       "sfx": null
     },
@@ -1138,7 +1138,7 @@
       "framing": "left",
       "prop_type": "wall",
       "label": "SINGLE FILE",
-      "text": "Think about how unfair that mismatch feels: your thoughts run in parallel like a full movie, while speech forces everything through a single-file line.",
+      "text": "Think about how unfair that mismatch feels, your thoughts run in parallel like a full movie, while speech forces everything through a single-file line.",
       "scene_svg": "scenes/beat_0023_f1.svg",
       "sfx": null
     },
@@ -1257,7 +1257,7 @@
       "framing": "left",
       "prop_type": "laptop",
       "label": "NO BACKSPACE",
-      "text": "Writing gives you a backspace key and time to reorder thoughts; live speech forces your brain to build the track while the train is moving.",
+      "text": "Writing gives you a backspace key and time to reorder thoughts. Live speech forces your brain to build the track while the train is moving.",
       "scene_svg": "scenes/beat_0030_f1.svg",
       "sfx": "ding"
     },
@@ -1274,7 +1274,7 @@
       "framing": "left",
       "prop_type": "curve",
       "label": "LIVE SPEED",
-      "text": "Writing gives you a backspace key and time to reorder thoughts; live speech forces your brain to build the track while the train is moving.",
+      "text": "Writing gives you a backspace key and time to reorder thoughts. Live speech forces your brain to build the track while the train is moving.",
       "scene_svg": "scenes/beat_0031_f1.svg",
       "sfx": null
     },
@@ -1359,7 +1359,7 @@
       "framing": "left",
       "prop_type": "timeline",
       "label": "4 STAGES",
-      "text": "In Levelt's model, every spoken sentence passes through four distinct stages: Conceptualizer, Formulator, Articulator, and a live Self-Monitor.",
+      "text": "In Levelt's model, every spoken sentence passes through four distinct stages, Conceptualizer, Formulator, Articulator, and a live Self-Monitor.",
       "scene_svg": "scenes/beat_0036_f1.svg",
       "sfx": null
     },
@@ -1376,7 +1376,7 @@
       "framing": "left",
       "prop_type": "card",
       "label": "LIVE PIPELINE",
-      "text": "In Levelt's model, every spoken sentence passes through four distinct stages: Conceptualizer, Formulator, Articulator, and a live Self-Monitor.",
+      "text": "In Levelt's model, every spoken sentence passes through four distinct stages, Conceptualizer, Formulator, Articulator, and a live Self-Monitor.",
       "scene_svg": "scenes/beat_0037_f1.svg",
       "sfx": null
     },
@@ -1563,7 +1563,7 @@
       "framing": "left",
       "prop_type": "clock",
       "label": "1966 STUDY",
-      "text": "That exact glitch was famously proven by Roger Brown and David McNeill in their 1966 study of the tip-of-the-tongue phenomenon.",
+      "text": "That exact glitch was famously proven by Roger Brown and David McNeill in their nineteen sixty-six study of the tip-of-the-tongue phenomenon.",
       "scene_svg": "scenes/beat_0048_f1.svg",
       "sfx": null
     },
@@ -1580,7 +1580,7 @@
       "framing": "left",
       "prop_type": "card",
       "label": "BROWN & MCNEILL",
-      "text": "That exact glitch was famously proven by Roger Brown and David McNeill in their 1966 study of the tip-of-the-tongue phenomenon.",
+      "text": "That exact glitch was famously proven by Roger Brown and David McNeill in their nineteen sixty-six study of the tip-of-the-tongue phenomenon.",
       "scene_svg": "scenes/beat_0049_f1.svg",
       "sfx": null
     },
@@ -1631,7 +1631,7 @@
       "framing": "center",
       "prop_type": "if_then",
       "label": "MEANING VS SOUND",
-      "text": "That proves word retrieval happens in two steps: first your brain grabs the meaning node, then it tries to light up the exact sound blueprint.",
+      "text": "That proves word retrieval happens in two steps, first your brain grabs the meaning node, then it tries to light up the exact sound blueprint.",
       "scene_svg": "scenes/beat_0052_f1.svg",
       "sfx": null
     },
@@ -1648,7 +1648,7 @@
       "framing": "left",
       "prop_type": "desk",
       "label": "TWO-STEP LOCK",
-      "text": "That proves word retrieval happens in two steps: first your brain grabs the meaning node, then it tries to light up the exact sound blueprint.",
+      "text": "That proves word retrieval happens in two steps, first your brain grabs the meaning node, then it tries to light up the exact sound blueprint.",
       "scene_svg": "scenes/beat_0053_f1.svg",
       "sfx": null
     },
@@ -1801,7 +1801,7 @@
       "framing": "left",
       "prop_type": "brain",
       "label": "7 ± 2 ITEMS",
-      "text": "In 1956, Harvard psychologist George Miller published one of cognitive science's most famous limits: working memory only holds about seven items, plus or minus two.",
+      "text": "In nineteen fifty-six, Harvard psychologist George Miller published one of cognitive science's most famous limits, working memory only holds about seven items, plus or minus two.",
       "scene_svg": "scenes/beat_0062_f1.svg",
       "sfx": "whoosh"
     },
@@ -1818,7 +1818,7 @@
       "framing": "left",
       "prop_type": "bar_chart",
       "label": "MILLER 1956",
-      "text": "In 1956, Harvard psychologist George Miller published one of cognitive science's most famous limits: working memory only holds about seven items, plus or minus two.",
+      "text": "In nineteen fifty-six, Harvard psychologist George Miller published one of cognitive science's most famous limits, working memory only holds about seven items, plus or minus two.",
       "scene_svg": "scenes/beat_0063_f1.svg",
       "sfx": null
     },
@@ -1903,7 +1903,7 @@
       "framing": "left",
       "prop_type": "brain",
       "label": "CONFLICT LOAD",
-      "text": "Psycholinguists even found a real neural cost in your fronto-temporal language network: the inferior frontal gyrus and anterior cingulate cortex work overtime to suppress competing thoughts.",
+      "text": "Psycholinguists even found a real neural cost in your fronto-temporal language network, the inferior frontal gyrus and anterior cingulate cortex work overtime to suppress competing thoughts.",
       "scene_svg": "scenes/beat_0068_f1.svg",
       "sfx": null
     },
@@ -1920,7 +1920,7 @@
       "framing": "closeup",
       "prop_type": "card",
       "label": "IFG & ACC",
-      "text": "Psycholinguists even found a real neural cost in your fronto-temporal language network: the inferior frontal gyrus and anterior cingulate cortex work overtime to suppress competing thoughts.",
+      "text": "Psycholinguists even found a real neural cost in your fronto-temporal language network, the inferior frontal gyrus and anterior cingulate cortex work overtime to suppress competing thoughts.",
       "scene_svg": "scenes/beat_0069_f1.svg",
       "sfx": null
     },
@@ -2073,7 +2073,7 @@
       "framing": "center",
       "prop_type": "if_then",
       "label": "UH VS UM",
-      "text": "'Uh' marks a short stall while your brain grabs a single word; 'um' marks a longer stall while you reorganize the entire sentence.",
+      "text": "'Uh' marks a short stall while your brain grabs a single word. 'um' marks a longer stall while you reorganize the entire sentence.",
       "scene_svg": "scenes/beat_0078_f1.svg",
       "sfx": null
     },
@@ -2090,7 +2090,7 @@
       "framing": "left",
       "prop_type": "card",
       "label": "HOLD THE FLOOR",
-      "text": "'Uh' marks a short stall while your brain grabs a single word; 'um' marks a longer stall while you reorganize the entire sentence.",
+      "text": "'Uh' marks a short stall while your brain grabs a single word. 'um' marks a longer stall while you reorganize the entire sentence.",
       "scene_svg": "scenes/beat_0079_f1.svg",
       "sfx": null
     },
@@ -2107,7 +2107,7 @@
       "framing": "left",
       "prop_type": "lock",
       "label": "BRAKE PEDAL",
-      "text": "Turns out, those little stalls act like a brake pedal saying: hold on, I am still building the thought—do not interrupt yet.",
+      "text": "Turns out, those little stalls act like a brake pedal saying, hold on, I am still building the thought—do not interrupt yet.",
       "scene_svg": "scenes/beat_0080_f1.svg",
       "sfx": null
     },
@@ -2124,7 +2124,7 @@
       "framing": "closeup",
       "prop_type": "brain",
       "label": "PLANNING TIME",
-      "text": "Turns out, those little stalls act like a brake pedal saying: hold on, I am still building the thought—do not interrupt yet.",
+      "text": "Turns out, those little stalls act like a brake pedal saying, hold on, I am still building the thought—do not interrupt yet.",
       "scene_svg": "scenes/beat_0081_f1.svg",
       "sfx": null
     },
@@ -2175,7 +2175,7 @@
       "framing": "center",
       "prop_type": "myth_vs_fix",
       "label": "SPEED TRAP",
-      "text": "The twist is ironic: trying to look instantly sharp by speaking nonstop actually creates the exact cognitive traffic jam that makes you sound unsure.",
+      "text": "The twist is ironic, trying to look instantly sharp by speaking nonstop actually creates the exact cognitive traffic jam that makes you sound unsure.",
       "scene_svg": "scenes/beat_0084_f1.svg",
       "sfx": "scratch"
     },
@@ -2192,7 +2192,7 @@
       "framing": "left",
       "prop_type": "alarm",
       "label": "TRAFFIC JAM",
-      "text": "The twist is ironic: trying to look instantly sharp by speaking nonstop actually creates the exact cognitive traffic jam that makes you sound unsure.",
+      "text": "The twist is ironic, trying to look instantly sharp by speaking nonstop actually creates the exact cognitive traffic jam that makes you sound unsure.",
       "scene_svg": "scenes/beat_0085_f1.svg",
       "sfx": null
     },
@@ -2243,7 +2243,7 @@
       "framing": "left",
       "prop_type": "stack",
       "label": "CHUNKING",
-      "text": "George Miller called that habit chunking: grouping scattered facts into clean, memorable bundles so both your brain and the listener can breathe.",
+      "text": "George Miller called that habit chunking, grouping scattered facts into clean, memorable bundles so both your brain and the listener can breathe.",
       "scene_svg": "scenes/beat_0088_f1.svg",
       "sfx": null
     },
@@ -2260,7 +2260,7 @@
       "framing": "closeup",
       "prop_type": "spark",
       "label": "LIGHTER LOAD",
-      "text": "George Miller called that habit chunking: grouping scattered facts into clean, memorable bundles so both your brain and the listener can breathe.",
+      "text": "George Miller called that habit chunking, grouping scattered facts into clean, memorable bundles so both your brain and the listener can breathe.",
       "scene_svg": "scenes/beat_0089_f1.svg",
       "sfx": null
     },
@@ -2311,7 +2311,7 @@
       "framing": "left",
       "prop_type": "stack",
       "label": "POINT FIRST",
-      "text": "Upgrade one uses Barbara Minto's Pyramid Principle, built at McKinsey to beat working-memory overload: lead with your bottom-line point first.",
+      "text": "Upgrade one uses Barbara Minto's Pyramid Principle, built at McKinsey to beat working-memory overload, lead with your bottom-line point first.",
       "scene_svg": "scenes/beat_0092_f1.svg",
       "sfx": "ding"
     },
@@ -2328,7 +2328,7 @@
       "framing": "left",
       "prop_type": "desk",
       "label": "MINTO PYRAMID",
-      "text": "Upgrade one uses Barbara Minto's Pyramid Principle, built at McKinsey to beat working-memory overload: lead with your bottom-line point first.",
+      "text": "Upgrade one uses Barbara Minto's Pyramid Principle, built at McKinsey to beat working-memory overload, lead with your bottom-line point first.",
       "scene_svg": "scenes/beat_0093_f1.svg",
       "sfx": null
     },
@@ -2481,7 +2481,7 @@
       "framing": "center",
       "prop_type": "myth_vs_fix",
       "label": "BYPASS RULE",
-      "text": "Upgrade three is the plain-word bypass: the second a fancy word stalls on the tip of your tongue, drop it and describe what it does instead.",
+      "text": "Upgrade three is the plain-word bypass, the second a fancy word stalls on the tip of your tongue, drop it and describe what it does instead.",
       "scene_svg": "scenes/beat_0102_f1.svg",
       "sfx": "ding"
     },
@@ -2498,7 +2498,7 @@
       "framing": "left",
       "prop_type": "card",
       "label": "PLAIN WORDS",
-      "text": "Upgrade three is the plain-word bypass: the second a fancy word stalls on the tip of your tongue, drop it and describe what it does instead.",
+      "text": "Upgrade three is the plain-word bypass, the second a fancy word stalls on the tip of your tongue, drop it and describe what it does instead.",
       "scene_svg": "scenes/beat_0103_f1.svg",
       "sfx": null
     },
@@ -2617,7 +2617,7 @@
       "framing": "left",
       "prop_type": "brain",
       "label": "BRAIN ≠ MOUTH",
-      "text": "Next time a sharp thought turns messy the second you speak, remember: nothing is wrong with your intelligence.",
+      "text": "Next time a sharp thought turns messy the second you speak, remember, nothing is wrong with your intelligence.",
       "scene_svg": "scenes/beat_0110_f1.svg",
       "sfx": "thud"
     },
@@ -2634,7 +2634,7 @@
       "framing": "closeup",
       "prop_type": "spark",
       "label": "NOT BROKEN",
-      "text": "Next time a sharp thought turns messy the second you speak, remember: nothing is wrong with your intelligence.",
+      "text": "Next time a sharp thought turns messy the second you speak, remember, nothing is wrong with your intelligence.",
       "scene_svg": "scenes/beat_0111_f1.svg",
       "sfx": null
     },
