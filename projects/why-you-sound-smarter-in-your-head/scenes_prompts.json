@@ -1,7 +1,7 @@
 {
-  "style_lock": "2D hand-drawn explainer comic illustration, clean thick black ink outlines, flat solid colors, expressive round-head stickman character with simple facial features, clean warm off-white #FAF6EE or soft light-pastel flat background, minimalist educational YouTube animation style, crisp vector-like look, 16:9 widescreen composition, no dark blue background, no shadows, no gradients",
-  "light_background": "clean warm off-white #FAF6EE or soft light-pastel flat background",
-  "dark_background": "clean warm off-white #FAF6EE or soft light-pastel flat background",
+  "style_lock": "full-bleed vibrant colored 2D hand-drawn explainer comic scene, clean thick black ink outlines, flat solid warm colors from a cohesive palette (sky blue #89DCFF, sunny cream #FFF3D1, warm sand #F2C14E, sage green #8CD4B0, coral #EF476F, teal #45B7B8), bright pastel skies, cozy colored rooms, offices, and streets filled with props, expressive round-head stickman character with simple facial features, consistent educational YouTube comic style matching bright thumbnails, 16:9 widescreen composition, NO plain white void background, NO dark blue background shifts, no shadows, no gradients",
+  "light_background": "full-bleed cozy colored comic environment with bright pastel skies or warm painted room walls",
+  "dark_background": "full-bleed cozy colored comic environment with bright pastel skies or warm painted room walls",
   "seed": 1680067850,
   "scenes": [
     {

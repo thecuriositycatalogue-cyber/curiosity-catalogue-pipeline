@@ -161,16 +161,22 @@ class MetadataAndUploadTests(unittest.TestCase):
 
 class GenerateFramesTests(unittest.TestCase):
     def test_visual_bible_prefix_light_and_dark(self) -> None:
-        light = generate_frames.build_visual_prompt("stickman at desk, visual concept: FOCUS, tiny floating speech bubble", bg_mode="light")
+        light = generate_frames.build_visual_prompt(
+            "stickman at desk against a bright crisp white background, visual concept: FOCUS, tiny floating speech bubble",
+            bg_mode="light",
+        )
         dark = generate_frames.build_visual_prompt("stickman in bed with flat dark blue background", bg_mode="dark")
         for prompt in (light, dark):
-            self.assertIn("2D hand-drawn explainer comic illustration", prompt)
+            self.assertIn("full-bleed vibrant colored 2D hand-drawn explainer comic scene", prompt)
             self.assertIn("clean thick black ink outlines", prompt)
-            self.assertIn("flat solid colors", prompt)
+            self.assertIn("flat solid warm colors", prompt)
+            self.assertIn("sky blue #89DCFF", prompt)
             self.assertIn("expressive round-head stickman character", prompt)
-            self.assertIn("#FAF6EE", prompt)
             self.assertNotIn("#152238", prompt)
-            self.assertIn("no dark blue background", prompt)
+            self.assertNotIn("#FFFFFF", prompt)
+            self.assertNotIn("#FAF6EE", prompt)
+            self.assertIn("NO plain white void background", prompt)
+            self.assertIn("NO dark blue background shifts", prompt)
             self.assertIn(
                 "NO text, NO words, NO letters, NO numbers, NO speech bubbles, NO captions inside the illustration.",
                 prompt,
@@ -178,6 +184,7 @@ class GenerateFramesTests(unittest.TestCase):
             self.assertIn("no 3D, no shading, no watermark", prompt)
         self.assertNotIn("visual concept:", light.lower())
         self.assertNotIn("speech bubble", light.lower().replace("no speech bubbles", ""))
+        self.assertNotIn("crisp white background", light.lower())
         self.assertNotIn("dark blue background", dark.lower().replace("no dark blue background", ""))
 
     def test_single_consistent_narrator_voice_and_universal_scripts(self) -> None:
@@ -204,10 +211,14 @@ class GenerateFramesTests(unittest.TestCase):
             for b in data.get("beats", []):
                 self.assertIsNone(pat.search(str(b.get("text", ""))), f"Region hit in {script_path}: {b['text']}")
 
-        # All scenes_prompts.json files must be locked to light bg and free of #152238 / visual concept / speech bubble.
-        bad_prompt_pat = re.compile(r"\b(speech bubble|visual concept:|#152238|dark blue)\b", re.IGNORECASE)
+        # All scenes_prompts.json files must be locked to full-bleed colored light bg and free of white/dark voids & text cues.
+        bad_prompt_pat = re.compile(
+            r"\b(speech bubble|visual concept:|#152238|#FFFFFF|#FAF6EE|dark blue|midnight navy|white background|off-white backdrop|white void)\b",
+            re.IGNORECASE,
+        )
         for prompts_path in sorted((REPO_ROOT / "projects").glob("*/scenes_prompts.json")):
             pdata = json.loads(prompts_path.read_text(encoding="utf-8"))
+            self.assertEqual(pdata.get("style_lock"), generate_frames.VISUAL_BIBLE_BASE)
             for sc in pdata.get("scenes", []):
                 self.assertEqual(sc.get("bg"), "light", f"Dark bg remaining in {prompts_path} scene {sc['scene_id']}")
                 self.assertIsNone(bad_prompt_pat.search(str(sc.get("prompt", ""))), f"Bad phrase in {prompts_path}: {sc['prompt']}")
@@ -469,9 +480,11 @@ class GenerateFramesTests(unittest.TestCase):
             self.assertEqual(summary["downloaded"], 1)
             self.assertEqual(len(calls), 2)
             self.assertIn("seed=777", calls[0])
-            # Cohesive bright Ink Explainer palette locked (never #152238 dark blue)
-            self.assertIn("%23FAF6EE", calls[0])
+            # Cohesive full-bleed colored Ink Explainer palette locked (never #152238 dark blue or #FAF6EE/#FFFFFF void)
+            self.assertIn("%2389DCFF", calls[0])
             self.assertNotIn("%23152238", calls[0])
+            self.assertNotIn("%23FFFFFF", calls[0])
+            self.assertNotIn("%23FAF6EE", calls[0])
             self.assertNotIn("visual+concept", calls[0].lower())
             # Colab frame untouched
             self.assertEqual(existing.read_bytes(), colab_bytes)
