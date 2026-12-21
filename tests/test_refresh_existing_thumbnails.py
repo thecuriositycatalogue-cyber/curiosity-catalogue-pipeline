@@ -170,6 +170,65 @@ class RefreshExistingThumbnailsTests(unittest.TestCase):
             self.assertEqual(called_ids, ["VID_SMARTER", "VID_NIGHTS"])
             self.assertTrue(all(r["status"] == "uploaded" for r in report_live))
 
+    def test_sensitive_terms_sanitized_contractions_clean_and_400_retries_safely(self) -> None:
+        from urllib import error as urllib_error
+
+        spec, _ = ret.derive_thumbnail_spec_for_video(
+            {
+                "video_id": "hWhf7qk1kI8",
+                "title": "We Weren't Always Racists ( Here's What Changed It)",
+                "description": "How racism and ancient hate divided early tribes.",
+            },
+            projects_catalog=[],
+            index=0,
+        )
+        self.assertEqual(spec.headline, "WHAT CHANGED?")
+        self.assertNotIn("racist", spec.scene_prompt.lower())
+        self.assertNotIn("racism", spec.scene_prompt.lower())
+        self.assertNotIn("hate", spec.scene_prompt.lower())
+        self.assertNotIn("WEREN", ret.derive_hook_headline("We Weren't Ready For This"))
+
+        # Verify HTTP 400 triggers safe generic prompt retry and succeeds end-to-end
+        square_png = _make_png_bytes(1024, 1024, (130, 215, 255))
+        cf_body = json.dumps({"success": True, "result": {"image": base64.b64encode(square_png).decode()}}).encode()
+        cf_env = {"CLOUDFLARE_ACCOUNT_ID": "acct_1", "CLOUDFLARE_API_TOKEN": "tok_1"}
+        calls = {"n": 0}
+
+        def flaky_400_opener(req: object, timeout: float = 30.0) -> _FakeHTTPResponse:
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise urllib_error.HTTPError(getattr(req, "full_url", ""), 400, "Bad Request", {}, None)
+            return _FakeHTTPResponse(cf_body, status=200)
+
+        yt = MagicMock()
+        yt.channels.return_value.list.return_value.execute.return_value = {
+            "items": [{"id": "CH_1", "snippet": {"title": "TCC"}, "contentDetails": {"relatedPlaylists": {"uploads": "UU_1"}}}]
+        }
+        yt.playlistItems.return_value.list.return_value.execute.return_value = {
+            "items": [
+                {
+                    "snippet": {"title": "We Weren't Always Racists ( Here's What Changed It)", "description": "", "resourceId": {"videoId": "hWhf7qk1kI8"}},
+                    "contentDetails": {"videoId": "hWhf7qk1kI8"},
+                    "status": {"privacyStatus": "private"},
+                }
+            ]
+        }
+        yt.thumbnails.return_value.set.return_value.execute.return_value = {"items": []}
+
+        with patch.dict(os.environ, cf_env, clear=True), tempfile.TemporaryDirectory() as tmp:
+            report = ret.refresh_channel_thumbnails(
+                yt,
+                output_dir=Path(tmp) / "out",
+                projects_dir=REPO_ROOT / "projects",
+                dry_run=False,
+                provider_name="cloudflare",
+                opener=flaky_400_opener,
+                sleep_fn=lambda _: None,
+            )
+            self.assertEqual(report[0]["status"], "uploaded")
+            self.assertIn("safe_retry", report[0]["bg_source"])
+            yt.thumbnails.return_value.set.assert_called_once()
+
     def test_workflow_file_contains_required_inputs_and_secrets(self) -> None:
         wf_path = REPO_ROOT / ".github" / "workflows" / "refresh_thumbnails.yml"
         self.assertTrue(wf_path.exists())

@@ -48,7 +48,48 @@ HOOK_STOP_WORDS = {
     "they", "their", "them", "someone", "something", "people", "things", "thing",
     "how", "what", "when", "where", "who", "why", "here", "there", "make", "makes",
     "made", "get", "gets", "getting", "feel", "feels", "feeling", "every", "last",
-    "suddenly", "after", "before", "when", "while", "more", "most", "out", "loud",
+    "suddenly", "after", "before", "while", "more", "most", "out", "loud", "always",
+    "weren't", "wasn't", "isn't", "aren't", "don't", "doesn't", "didn't", "can't",
+    "won't", "wouldn't", "couldn't", "shouldn't", "haven't", "hasn't", "it's",
+    "that's", "here's", "there's", "what's", "who's", "you're", "we're", "they're",
+    "i'm", "i've", "we've", "you've", "he's", "she's", "ain't",
+}
+
+SENSITIVE_PROMPT_REPLACEMENTS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\b(?:racists?|racism|bigots?|bigotry)\b", re.IGNORECASE), "tribal division"),
+    (re.compile(r"\b(?:nazis?|fascists?|extremists?|terrorists?|terror)\b", re.IGNORECASE), "rival faction"),
+    (re.compile(r"\b(?:slavery|slaves?)\b", re.IGNORECASE), "ancient hierarchy"),
+    (re.compile(r"\b(?:suicide|self[- ]harm)\b", re.IGNORECASE), "inner struggle"),
+    (re.compile(r"\b(?:murder\w*|killing|killed|kill|genocide|assault|rape|abuse)\b", re.IGNORECASE), "intense conflict"),
+    (re.compile(r"\b(?:violent|violence|blood\w*|gore|corpse|dead|death|dying|die)\b", re.IGNORECASE), "danger"),
+    (re.compile(r"\b(?:weapons?|guns?|bombs?|knife|knives)\b", re.IGNORECASE), "ancient obstacle"),
+    (re.compile(r"\b(?:sex\w*|porn\w*|nude|naked|nsfw)\b", re.IGNORECASE), "social taboo"),
+    (re.compile(r"\b(?:drugs?|addict\w*)\b", re.IGNORECASE), "brain craving"),
+    (re.compile(r"\b(?:hate|hatred)\b", re.IGNORECASE), "distrust"),
+    (re.compile(r"\b(?:war|wars)\b", re.IGNORECASE), "ancient rivalry"),
+)
+
+SAFE_GENERIC_SCENE_PROMPTS: dict[str, str] = {
+    "savannah": (
+        "bright sunny golden savannah plains with clear blue sky, fluffy clouds, and green acacia trees, "
+        "two curious expressive round-head stickman characters facing each other across a line drawn in the sand "
+        "while a third surprised stickman watches with wide eyes, vivid flat comic colors, dramatic motion lines"
+    ),
+    "street": (
+        "bright lively city sidewalk under a sunny blue sky with colorful flat-colored buildings and green trees, "
+        "expressive round-head stickman character stopping suddenly with a glowing lightbulb above his head "
+        "while a small group of surprised stickmen react around him, energetic comic storytelling scene"
+    ),
+    "brain_room": (
+        "colorful sunlit pastel studio room with bright windows, bookshelves, potted plants, "
+        "expressive round-head stickman character staring wide-eyed at a giant colorful comic brain prop "
+        "with spinning gears and sparks floating above a table, lively educational explainer scene"
+    ),
+    "office": (
+        "bright cheerful sunlit modern office room with pastel walls, wide window showing blue sky, desk, and plants, "
+        "expressive round-head stickman character throwing hands up in dramatic realization "
+        "with colorful floating shapes and comic exclamation bursts around him"
+    ),
 }
 
 CURATED_HOOK_RULES: tuple[tuple[str, str], ...] = (
@@ -72,6 +113,8 @@ CURATED_HOOK_RULES: tuple[tuple[str, str], ...] = (
     ("compliment", "PRAISE PANIC"),
     ("procrastinat", "FAKE LAZY?"),
     ("avoid doing things", "FAKE LAZY?"),
+    ("weren't always", "WHAT CHANGED?"),
+    ("what changed it", "WHAT CHANGED?"),
 )
 
 ENV_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -92,13 +135,30 @@ def _deterministic_seed(video_id: str) -> int:
 
 
 def _strip_noise_for_prompt(text: str) -> str:
-    """Remove URLs, timestamps, hashtags, emojis, quotes, and digits from text fed to FLUX."""
+    """Remove URLs, timestamps, hashtags, emojis, digits, and moderation-sensitive terms for FLUX."""
     cleaned = re.sub(r"https?://\S+", " ", text)
     cleaned = re.sub(r"\b\d{1,2}:\d{2}(?::\d{2})?\b", " ", cleaned)
     cleaned = re.sub(r"#\w+", " ", cleaned)
+    for pattern, replacement in SENSITIVE_PROMPT_REPLACEMENTS:
+        cleaned = pattern.sub(replacement, cleaned)
     cleaned = re.sub(r"[^A-Za-z ,'-]+", " ", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned).strip(" ,'-")
     return cleaned
+
+
+def _build_safe_generic_spec(spec: tb.ThumbnailSpec) -> tb.ThumbnailSpec:
+    """Return a copy of spec using a guaranteed moderation-safe generic bright comic prompt."""
+    safe_prompt = SAFE_GENERIC_SCENE_PROMPTS.get(spec.env_theme, SAFE_GENERIC_SCENE_PROMPTS["office"])
+    return tb.ThumbnailSpec(
+        label=spec.label,
+        headline=spec.headline,
+        scene_prompt=safe_prompt,
+        headline_color=spec.headline_color,
+        env_theme=spec.env_theme,
+        expression=spec.expression,
+        metaphor=spec.metaphor,
+        persona=spec.persona,
+    )
 
 
 def infer_env_theme(title: str, description: str = "") -> str:
@@ -118,7 +178,12 @@ def derive_hook_headline(title: str) -> str:
         if phrase in low:
             return tb.validate_headline_word_count(hook)
 
-    words = [w.upper() for w in re.findall(r"[A-Za-z]+", raw) if w.lower() not in HOOK_STOP_WORDS and len(w) > 1]
+    raw_tokens = re.findall(r"[A-Za-z]+(?:'[A-Za-z]+)?", raw)
+    words = [
+        tok.upper()
+        for tok in raw_tokens
+        if tok.lower().replace("\u2019", "'") not in HOOK_STOP_WORDS and len(tok.replace("'", "")) > 1
+    ]
     if len(words) == 1:
         chosen = ["WHY", words[0]]
     elif len(words) >= 2:
@@ -357,29 +422,67 @@ def refresh_channel_thumbnails(
             flush=True,
         )
 
-        if use_ai:
-            bg_img, bg_source = tb.generate_thumbnail_background(
-                spec,
-                bg_path,
-                provider_name=provider_name,
-                seed=_deterministic_seed(vid),
-                force=force,
-                allow_fallback=not strict,
-                opener=opener,
-                sleep_fn=sleep_fn,
-            )
-        else:
-            bg_img = tb._generate_fallback_background(spec, seed_prefix=f"{vid}_{safe_slug}")
-            bg_path.parent.mkdir(parents=True, exist_ok=True)
-            bg_img.save(bg_path, format="PNG")
-            bg_source = "bright_svg_no_ai"
+        try:
+            if use_ai:
+                try:
+                    bg_img, bg_source = tb.generate_thumbnail_background(
+                        spec,
+                        bg_path,
+                        provider_name=provider_name,
+                        seed=_deterministic_seed(vid),
+                        force=force,
+                        allow_fallback=not strict,
+                        opener=opener,
+                        sleep_fn=sleep_fn,
+                    )
+                except Exception as ai_exc:
+                    if "HTTP Error 400" not in str(ai_exc) and "Bad Request" not in str(ai_exc):
+                        raise
+                    print(
+                        f"  -> Prompt hit HTTP 400 on {vid} ({ai_exc}); retrying once with safe comic scene prompt...",
+                        file=sys.stderr,
+                        flush=True,
+                    )
+                    safe_spec = _build_safe_generic_spec(spec)
+                    bg_img, bg_source = tb.generate_thumbnail_background(
+                        safe_spec,
+                        bg_path,
+                        provider_name=provider_name,
+                        seed=_deterministic_seed(f"{vid}_safe"),
+                        force=True,
+                        allow_fallback=not strict,
+                        opener=opener,
+                        sleep_fn=sleep_fn,
+                    )
+                    bg_source = f"{bg_source}_safe_retry"
+                    spec = safe_spec
+            else:
+                bg_img = tb._generate_fallback_background(spec, seed_prefix=f"{vid}_{safe_slug}")
+                bg_path.parent.mkdir(parents=True, exist_ok=True)
+                bg_img.save(bg_path, format="PNG")
+                bg_source = "bright_svg_no_ai"
 
-        final_img = tb.composite_hook_text(
-            bg_img,
-            spec.headline,
-            text_color=spec.headline_color,
-        )
-        final_img.save(png_path, format="PNG")
+            final_img = tb.composite_hook_text(
+                bg_img,
+                spec.headline,
+                text_color=spec.headline_color,
+            )
+            final_img.save(png_path, format="PNG")
+        except Exception as exc:
+            print(f"  -> ERROR processing {vid} ({title!r}): {exc}", file=sys.stderr, flush=True)
+            report.append(
+                {
+                    "video_id": vid,
+                    "title": title,
+                    "privacy_status": privacy,
+                    "matched_slug": matched_slug,
+                    "headline": spec.headline,
+                    "env_theme": spec.env_theme,
+                    "status": "failed",
+                    "error": str(exc),
+                }
+            )
+            continue
 
         entry: dict[str, Any] = {
             "video_id": vid,
@@ -433,6 +536,10 @@ def refresh_channel_thumbnails(
             )
         with open(summary_file, "a", encoding="utf-8") as fh:
             fh.write("\n".join(lines) + "\n")
+
+    succeeded = sum(1 for r in report if r.get("status") != "failed")
+    if videos and succeeded == 0:
+        raise RuntimeError(f"All {len(videos)} video thumbnail refreshes failed; see {manifest_path}")
 
     return report
 
