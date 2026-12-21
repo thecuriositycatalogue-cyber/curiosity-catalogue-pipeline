@@ -188,34 +188,38 @@ def build_audio_cues_payload(
         "cues": cues,
     }
 
+# Single consistent narrator voice locked across narration, scientific explanations, and inner quotes.
+# Secondary voice is reserved ONLY for explicitly tagged dialogue quotes.
 KOKORO_SPEAKER_MAP = {
     "narrator": "am_michael",
     "michael": "am_michael",
-    "adam": "am_adam",
-    "quote": "af_heart",
-    "female": "af_heart",
-    "heart": "af_heart",
-    "quote_male": "am_fenrir",
-    "researcher": "am_fenrir",
-    "study": "am_fenrir",
-    "expert": "am_fenrir",
-    "fenrir": "am_fenrir",
+    "adam": "am_michael",
+    "quote": "am_michael",
+    "female": "am_michael",
+    "heart": "am_michael",
+    "quote_male": "am_michael",
+    "researcher": "am_michael",
+    "study": "am_michael",
+    "expert": "am_michael",
+    "fenrir": "am_michael",
+    "stickman": "am_michael",
+    "character": "am_michael",
     "dialogue": "am_adam",
-    "stickman": "am_adam",
-    "character": "am_adam",
+    "dialogue_quote": "am_adam",
 }
 
 EDGE_SPEAKER_MAP = {
     "narrator": "en-US-AndrewNeural",
-    "quote": "en-US-AvaNeural",
-    "female": "en-US-AvaNeural",
-    "quote_male": "en-US-BrianNeural",
-    "researcher": "en-US-BrianNeural",
-    "study": "en-US-BrianNeural",
-    "expert": "en-US-BrianNeural",
+    "quote": "en-US-AndrewNeural",
+    "female": "en-US-AndrewNeural",
+    "quote_male": "en-US-AndrewNeural",
+    "researcher": "en-US-AndrewNeural",
+    "study": "en-US-AndrewNeural",
+    "expert": "en-US-AndrewNeural",
+    "stickman": "en-US-AndrewNeural",
+    "character": "en-US-AndrewNeural",
     "dialogue": "en-US-GuyNeural",
-    "stickman": "en-US-GuyNeural",
-    "character": "en-US-GuyNeural",
+    "dialogue_quote": "en-US-GuyNeural",
 }
 
 

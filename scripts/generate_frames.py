@@ -50,30 +50,58 @@ STRICT_MAX_FAILURE_RATIO = 0.20
 VISUAL_BIBLE_BASE = (
     "2D hand-drawn explainer comic illustration, clean thick black ink outlines, "
     "flat solid colors, expressive round-head stickman character with simple facial features, "
-    "bright pure white #FFFFFF background or simple flat pastel room/landscape background, "
+    "clean warm off-white #FAF6EE or soft light-pastel flat background, "
     "minimalist educational YouTube animation style, crisp vector-like look, "
-    "16:9 widescreen composition, no text gibberish, no shadows, no gradients"
+    "16:9 widescreen composition, no dark blue background, no shadows, no gradients"
 )
-VISUAL_BIBLE_LIGHT_BG = "bright pure white #FFFFFF background or simple flat pastel room/landscape background"
-VISUAL_BIBLE_DARK_BG = "clean flat #152238 night background"
-VISUAL_BIBLE_SUFFIX = "no 3D, no shading, no watermark"
+VISUAL_BIBLE_LIGHT_BG = "clean warm off-white #FAF6EE or soft light-pastel flat background"
+# Locked cohesive Ink Explainer palette: never emit dark-blue #152238 backgrounds.
+VISUAL_BIBLE_DARK_BG = VISUAL_BIBLE_LIGHT_BG
+VISUAL_BIBLE_SUFFIX = (
+    "no 3D, no shading, no watermark, "
+    "NO text, NO words, NO letters, NO numbers, NO speech bubbles, NO captions inside the illustration."
+)
 TARGET_ASPECT_RATIO = 16.0 / 9.0
 MAX_ASPECT_DEVIATION = 0.25
 
 RETRIABLE_HTTP_CODES = {408, 425, 429, 500, 502, 503, 504}
 
 
+_NO_TEXT_STRIP_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\bvisual\s+concept\s*:\s*[^,.;]+", flags=re.IGNORECASE), ""),
+    (re.compile(r"\b(?:label|caption|headline|subtitle|title\s+text|banner\s+text|sign\s+reading|banner\s+saying)\s*:\s*[^,.;]+", flags=re.IGNORECASE), ""),
+    (re.compile(r"\b(?:with\s+)?(?:a\s+|an\s+|tiny\s+|small\s+|big\s+|giant\s+|floating\s+|empty\s+|blank\s+|cartoon\s+|coral\s+|bright\s+|white\s+)*speech\s+bubbles?\b", flags=re.IGNORECASE), "expressive motion lines"),
+    (re.compile(r"\b(?:with\s+)?(?:a\s+|an\s+)?(?:flat\s+)?(?:solid\s+)?(?:moody\s+)?(?:cozy\s+)?(?:navy|dark\s+blue|#152238)\s+(?:night\s+)?(?:bedroom\s+)?background\b", flags=re.IGNORECASE), "soft light-pastel background"),
+    (re.compile(r"\b(?:cozy\s+|solid\s+|flat\s+)?(?:dark\s+blue|moody\s+navy|#152238)\b", flags=re.IGNORECASE), "soft light-pastel"),
+    (re.compile(r"\bno\s+text\s+gibberish\b", flags=re.IGNORECASE), ""),
+    (re.compile(r"\bno\s+text\b", flags=re.IGNORECASE), ""),
+    (re.compile(r'["\u201c\u201d][^"\u201c\u201d]{1,80}["\u201c\u201d]'), ""),
+)
+
+
+def sanitize_scene_prompt_no_text(scene_prompt: str) -> str:
+    """Strip text/label/speech-bubble requests and dark-blue background hints from AI scene prompts."""
+    cleaned = scene_prompt.strip()
+    for pat, repl in _NO_TEXT_STRIP_PATTERNS:
+        cleaned = pat.sub(repl, cleaned)
+    cleaned = re.sub(r"\s*,\s*,+", ", ", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    cleaned = cleaned.strip(" ,.;:")
+    return cleaned
+
+
 def build_visual_prompt(scene_prompt: str, bg_mode: str = "light") -> str:
-    """Prepend the locked visual-bible prefix (Ink Explainer bright 2D style)."""
-    mode = bg_mode.strip().lower()
+    """Prepend the locked bright Ink Explainer visual-bible prefix and strict zero-text suffix.
+
+    Always locks to the cohesive bright off-white / soft light-pastel palette
+    (ignoring dark bg_mode flags so frames never jump to dark blue).
+    """
+    _ = bg_mode  # Cohesive palette lock: dark-blue backgrounds disabled pipeline-wide.
     cleaned = scene_prompt.strip()
     if cleaned.lower().startswith(VISUAL_BIBLE_BASE.lower()):
-        return cleaned
-    if mode in {"dark", "navy", "night", "moody"}:
-        prefix = VISUAL_BIBLE_BASE.replace(VISUAL_BIBLE_LIGHT_BG, VISUAL_BIBLE_DARK_BG)
-    else:
-        prefix = VISUAL_BIBLE_BASE
-    parts = [prefix]
+        cleaned = cleaned[len(VISUAL_BIBLE_BASE):].strip(" ,")
+    cleaned = sanitize_scene_prompt_no_text(cleaned)
+    parts = [VISUAL_BIBLE_BASE]
     if cleaned:
         parts.append(cleaned)
     parts.append(VISUAL_BIBLE_SUFFIX)
@@ -187,28 +215,23 @@ def _extract_image_bytes(raw_bytes: bytes, provider_name: str) -> bytes:
 
 
 def _infer_bg_mode(beat: dict[str, Any]) -> str:
-    stage = str(beat.get("stage") or "").lower()
-    text = f"{beat.get('prop_type', '')} {beat.get('text', '')}".lower()
-    if "navy" in stage or "dark" in stage or "night" in stage or any(k in text for k in ("2am", "3am", "midnight", "shadow monster")):
-        return "dark"
+    """Always use cohesive bright Ink Explainer palette (no dark-blue switching)."""
+    _ = beat
     return "light"
 
 
 def _describe_beat_scene(beat: dict[str, Any]) -> str:
     action = str(beat.get("action") or beat.get("pose") or "explaining").replace("_", " ")
     prop = str(beat.get("prop_type") or "").replace("_", " ").strip()
-    label = str(beat.get("label") or "").strip()
     text = re.sub(r"\s+", " ", str(beat.get("text") or "")).strip()
     snippet = text[:140].rstrip(" ,.;:")
 
     bits = [f"expressive stickman {action}"]
     if prop:
         bits.append(f"simple flat prop: {prop}")
-    if label:
-        bits.append(f"visual concept: {label}")
     if snippet:
         bits.append(f"scene depicting: {snippet}")
-    return ", ".join(bits)
+    return sanitize_scene_prompt_no_text(", ".join(bits))
 
 
 def format_scene_filename(scene_id: int) -> str:

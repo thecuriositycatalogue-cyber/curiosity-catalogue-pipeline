@@ -1,7 +1,7 @@
 {
-  "style_lock": "2D hand-drawn explainer comic illustration, clean thick black ink outlines, flat solid colors, expressive round-head stickman character with simple facial features, bright pure white #FFFFFF background or simple flat pastel room/landscape background, minimalist educational YouTube animation style, crisp vector-like look, 16:9 widescreen composition, no text gibberish, no shadows, no gradients",
-  "light_background": "bright pure white #FFFFFF background or simple flat pastel room/landscape background",
-  "dark_background": "clean flat #152238 night background",
+  "style_lock": "2D hand-drawn explainer comic illustration, clean thick black ink outlines, flat solid colors, expressive round-head stickman character with simple facial features, clean warm off-white #FAF6EE or soft light-pastel flat background, minimalist educational YouTube animation style, crisp vector-like look, 16:9 widescreen composition, no dark blue background, no shadows, no gradients",
+  "light_background": "clean warm off-white #FAF6EE or soft light-pastel flat background",
+  "dark_background": "clean warm off-white #FAF6EE or soft light-pastel flat background",
   "seed": 1858973546,
   "scenes": [
     {
@@ -85,28 +85,28 @@
       "scene_id": 12,
       "beat_id": 12,
       "filename": "scene_12.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Calm round-head stickman in white stands beneath a bright night sky holding a chunky teal magnifying glass over a calm smiling stickman silhouette"
     },
     {
       "scene_id": 13,
       "beat_id": 13,
       "filename": "scene_13.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Stickman sweeps aside a cracked plastic heart prop with a broom to reveal a glowing orange lightbulb brain humming quietly behind it"
     },
     {
       "scene_id": 14,
       "beat_id": 14,
       "filename": "scene_14.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Three stacked colorful flat shields in coral, amber, and teal stand in front of a cautious round-head stickman against a flat dark navy sky"
     },
     {
       "scene_id": 15,
       "beat_id": 15,
       "filename": "scene_15.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Round-head stickman peeks cautiously over a glowing circular teal radar screen sweeping bright dots around a tiny silhouette crowd"
     },
     {
@@ -169,14 +169,14 @@
       "scene_id": 24,
       "beat_id": 24,
       "filename": "scene_24.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Stickman stands on a flat navy stage lifting a chunky pastel hardcover notebook glowing with soft yellow light rays"
     },
     {
       "scene_id": 25,
       "beat_id": 25,
       "filename": "scene_25.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Round-head stickman looks thoughtfully into a floating oval mirror that shows a slightly crooked chalk-sketch version of himself"
     },
     {
@@ -267,14 +267,14 @@
       "scene_id": 38,
       "beat_id": 38,
       "filename": "scene_38.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Against a flat dark navy backdrop a stickman sways with spiral eyes beside a gently glowing bouquet of yellow flowers"
     },
     {
       "scene_id": 39,
       "beat_id": 39,
       "filename": "scene_39.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Same stickman gives a relaxed half-smile shrugging effortlessly as a tiny cartoonish paper airplane bumps off his shoulder"
     },
     {
@@ -323,29 +323,29 @@
       "scene_id": 46,
       "beat_id": 46,
       "filename": "scene_46.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Group of simple round-head stickmen sits peacefully around a bright orange flat campfire beneath a clean dark navy starry sky"
     },
     {
       "scene_id": 47,
       "beat_id": 47,
       "filename": "scene_47.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Five stickmen link arms shoulder-to-shoulder forming a sturdy flat circle on pastel tan earth under a calm night dome"
     },
     {
       "scene_id": 48,
       "beat_id": 48,
       "filename": "scene_48.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "One stickman stands conspicuously atop a tall wooden crate holding a bright golden berry while three peers glance upward suspiciously"
     },
     {
       "scene_id": 49,
       "beat_id": 49,
       "filename": "scene_49.png",
-      "bg": "dark",
-      "prompt": "Same stickman ducks cautiously holding a heavy flat stone basket as whispering dark blue thought puffs drift nearby"
+      "bg": "light",
+      "prompt": "Same stickman ducks cautiously holding a heavy flat stone basket as whispering soft light-pastel thought puffs drift nearby"
     },
     {
       "scene_id": 50,
@@ -421,14 +421,14 @@
       "scene_id": 60,
       "beat_id": 60,
       "filename": "scene_60.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Beaming sunny yellow star holding a neat red bow bounces off a sturdy red barrier raised by the stubborn dark-glasses bouncer"
     },
     {
       "scene_id": 61,
       "beat_id": 61,
       "filename": "scene_61.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Close-up of the bouncer stickman pushing sunglasses slightly down his round face and shaking his head firmly at a bright golden heart"
     },
     {
@@ -491,14 +491,14 @@
       "scene_id": 70,
       "beat_id": 70,
       "filename": "scene_70.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Cautious stickman bends smoothly under a bright low teal horizontal pole using a safety cushion beside a calm dark navy wall"
     },
     {
       "scene_id": 71,
       "beat_id": 71,
       "filename": "scene_71.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Shrugging stickman gestures modestly at a bright flat green four-leaf clover while hiding a worn stack of practice notebooks behind his back"
     },
     {
@@ -561,14 +561,14 @@
       "scene_id": 80,
       "beat_id": 80,
       "filename": "scene_80.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Split navy screen: left shows a tiny frightened stickman imagining himself wearing a gigantic pompous cape; right shows a calm normal friend waving warmly"
     },
     {
       "scene_id": 81,
       "beat_id": 81,
       "filename": "scene_81.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Stickman gently taps a bright chunky round dial whose red needle is stuck far to the warning zone next to a tiny smiling flower"
     },
     {
@@ -645,14 +645,14 @@
       "scene_id": 92,
       "beat_id": 92,
       "filename": "scene_92.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Suspicious stickman in a flat dark navy room inspects a cheerful smiling golden star sideways through a chunky blue magnifying lens"
     },
     {
       "scene_id": 93,
       "beat_id": 93,
       "filename": "scene_93.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Cautious stickman steps back from a shiny floating wrapped box imagining a giant cartoon fishing hook hanging faintly above it"
     },
     {
@@ -743,28 +743,28 @@
       "scene_id": 106,
       "beat_id": 106,
       "filename": "scene_106.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Against a flat dark navy sky a stickman gently holds a glowing golden heart close before gesturing warmly outward"
     },
     {
       "scene_id": 107,
       "beat_id": 107,
       "filename": "scene_107.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Both stickmen stand happily near a glowing amber lantern bridging a calm navy path between them"
     },
     {
       "scene_id": 108,
       "beat_id": 108,
       "filename": "scene_108.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Two round-head stickmen smile softly as a smooth curving golden ribbon links one chest gently to the other"
     },
     {
       "scene_id": 109,
       "beat_id": 109,
       "filename": "scene_109.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Abandoned wooden ping-pong paddle rests peacefully on a flat shelf while warm sunlight symbols glow between two smiling friends"
     },
     {
@@ -855,28 +855,28 @@
       "scene_id": 122,
       "beat_id": 122,
       "filename": "scene_122.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Curving golden beam sweeps across a flat dark navy sky from a small star icon straight toward a dusty wooden easel"
     },
     {
       "scene_id": 123,
       "beat_id": 123,
       "filename": "scene_123.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Round-head stickman glances curiously at an untouched bright canvas resting quietly behind a tiny cobweb"
     },
     {
       "scene_id": 124,
       "beat_id": 124,
       "filename": "scene_124.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Friendly stickman gestures cheerfully toward a glowing pastel play-button rectangle floating over a crisp dark navy backdrop"
     },
     {
       "scene_id": 125,
       "beat_id": 125,
       "filename": "scene_125.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Comical round-head stickman holding a colorful wooden paint palette sneaks nervously sideways away from a blank canvas toward a broom"
     },
     {
@@ -898,7 +898,7 @@
       "beat_id": 128,
       "filename": "scene_128.png",
       "bg": "light",
-      "prompt": "Smiling host stickman points playfully downward toward a clean bright coral cartoon speech bubble icon"
+      "prompt": "Smiling host stickman points playfully downward toward a clean expressive motion lines icon"
     },
     {
       "scene_id": 129,

@@ -1,43 +1,43 @@
 {
-  "style_lock": "2D hand-drawn explainer comic illustration, clean thick black ink outlines, flat solid colors, expressive round-head stickman character with simple facial features, bright pure white #FFFFFF background or simple flat pastel room/landscape background, minimalist educational YouTube animation style, crisp vector-like look, 16:9 widescreen composition, no text gibberish, no shadows, no gradients",
-  "light_background": "bright pure white #FFFFFF background or simple flat pastel room/landscape background",
-  "dark_background": "clean flat #152238 night background",
+  "style_lock": "2D hand-drawn explainer comic illustration, clean thick black ink outlines, flat solid colors, expressive round-head stickman character with simple facial features, clean warm off-white #FAF6EE or soft light-pastel flat background, minimalist educational YouTube animation style, crisp vector-like look, 16:9 widescreen composition, no dark blue background, no shadows, no gradients",
+  "light_background": "clean warm off-white #FAF6EE or soft light-pastel flat background",
+  "dark_background": "clean warm off-white #FAF6EE or soft light-pastel flat background",
   "seed": 1287242614,
   "scenes": [
     {
       "scene_id": 1,
       "beat_id": 1,
       "filename": "scene_01.png",
-      "bg": "dark",
-      "prompt": "Round-head stickman lying wide awake under a flat teal blanket in a cozy flat navy bedroom, staring up at the ceiling while a small glowing coral bedside alarm clock sits on a nightstand, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Round-head stickman lying wide awake under a flat teal blanket in a cozy flat navy bedroom, staring up at the ceiling while a small glowing coral bedside alarm clock sits on a nightstand, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 2,
       "beat_id": 2,
       "filename": "scene_02.png",
-      "bg": "dark",
-      "prompt": "Extreme closeup of a round-head stickman head popping up off a white pillow with tiny sweat drops, stiff clenched grin, and jagged orange surprise lines radiating around the head, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Extreme closeup of a round-head stickman head popping up off a white pillow with tiny sweat drops, stiff clenched grin, and jagged orange surprise lines radiating around the head, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 3,
       "beat_id": 3,
       "filename": "scene_03.png",
-      "bg": "dark",
-      "prompt": "Tiny stickman in pajamas shrinking beneath a giant spinning black film reel beaming a bright pale-yellow projector cone showing a miniature embarrassed stickman waving awkwardly, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Tiny stickman in pajamas shrinking beneath a giant spinning black film reel beaming a bright pale-yellow projector cone showing a miniature embarrassed stickman waving awkwardly, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 4,
       "beat_id": 4,
       "filename": "scene_04.png",
-      "bg": "dark",
-      "prompt": "Calm round-head stickman standing beside a flat pastel bathroom sink holding a bright mint toothbrush, framed by a simple pale-blue wall mirror and white countertop, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Calm round-head stickman standing beside a flat pastel bathroom sink holding a bright mint toothbrush, framed by a simple pale-blue wall mirror and white countertop, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 5,
       "beat_id": 5,
       "filename": "scene_05.png",
-      "bg": "dark",
-      "prompt": "Split widescreen panel showing a peaceful stickman holding a lamp switch on the left side and the same stickman ducking away from a giant bouncing thought bubble on the right side, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Split widescreen panel showing a peaceful stickman holding a lamp switch on the left side and the same stickman ducking away from a giant bouncing thought bubble on the right side, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 6,
@@ -57,15 +57,15 @@
       "scene_id": 8,
       "beat_id": 8,
       "filename": "scene_08.png",
-      "bg": "dark",
-      "prompt": "Round-head stickman curled tightly into a ball pulling a white pillow over its face in a flat midnight-blue bedroom while tiny motion lines vibrate around the shoulders, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Round-head stickman curled tightly into a ball pulling a white pillow over its face in a flat midnight-blue bedroom while tiny motion lines vibrate around the shoulders, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 9,
       "beat_id": 9,
       "filename": "scene_09.png",
-      "bg": "dark",
-      "prompt": "Round-head stickman floating next to a giant heavy iron anchor plunging downward inside a swirling coral spiral ring, eyes squeezed tightly shut in embarrassment, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Round-head stickman floating next to a giant heavy iron anchor plunging downward inside a swirling coral spiral ring, eyes squeezed tightly shut in embarrassment, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 10,
@@ -253,15 +253,15 @@
       "scene_id": 36,
       "beat_id": 36,
       "filename": "scene_36.png",
-      "bg": "dark",
-      "prompt": "Tired stickman in blue pajamas watching flat crimson theater curtains slide open inside its midnight-blue bedroom to reveal a tiny dancing silhouette, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Tired stickman in blue pajamas watching flat crimson theater curtains slide open inside its midnight-blue bedroom to reveal a tiny dancing silhouette, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 37,
       "beat_id": 37,
       "filename": "scene_37.png",
-      "bg": "dark",
-      "prompt": "Round-head stickman stepping back as a giant fluttering white envelope stamps itself repeatedly on a floating flat desk under a glowing yellow moon, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Round-head stickman stepping back as a giant fluttering white envelope stamps itself repeatedly on a floating flat desk under a glowing yellow moon, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 38,
@@ -323,15 +323,15 @@
       "scene_id": 46,
       "beat_id": 46,
       "filename": "scene_46.png",
-      "bg": "dark",
-      "prompt": "Flat midnight-blue prehistoric clearing with a glowing flat orange campfire, three stickmen huddled warmly near it, and one anxious stickman standing near the dark treeline, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Flat midnight-blue prehistoric clearing with a glowing flat orange campfire, three stickmen huddled warmly near it, and one anxious stickman standing near the dark treeline, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 47,
       "beat_id": 47,
       "filename": "scene_47.png",
-      "bg": "dark",
-      "prompt": "Closeup of a wide-eyed round-head stickman illuminated by warm orange firelight while dark flat teal pine trees silhouette sharply behind it, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Closeup of a wide-eyed round-head stickman illuminated by warm orange firelight while dark flat teal pine trees silhouette sharply behind it, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 48,
@@ -351,15 +351,15 @@
       "scene_id": 50,
       "beat_id": 50,
       "filename": "scene_50.png",
-      "bg": "dark",
-      "prompt": "Tiny stickman stranded on one edge of a flat navy cliff watching a simple tan wooden plank bridge snap cleanly away toward a distant warm campfire, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Tiny stickman stranded on one edge of a flat navy cliff watching a simple tan wooden plank bridge snap cleanly away toward a distant warm campfire, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 51,
       "beat_id": 51,
       "filename": "scene_51.png",
-      "bg": "dark",
-      "prompt": "Round-head stickman hugging its knees nervously in flat midnight blue shadows while two tiny glowing yellow eyes peer from distant dark grass, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Round-head stickman hugging its knees nervously in flat midnight blue shadows while two tiny glowing yellow eyes peer from distant dark grass, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 52,
@@ -387,7 +387,7 @@
       "beat_id": 55,
       "filename": "scene_55.png",
       "bg": "light",
-      "prompt": "Closeup of two bright flat dots\u2014one sunny yellow and one bright coral\u2014snapping brightly inside a simple clean cross-section outline of a cartoon head, flat minimalist white or soft pastel room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of two bright flat dots—one sunny yellow and one bright coral—snapping brightly inside a simple clean cross-section outline of a cartoon head, flat minimalist white or soft pastel room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 56,
@@ -407,15 +407,15 @@
       "scene_id": 58,
       "beat_id": 58,
       "filename": "scene_58.png",
-      "bg": "dark",
-      "prompt": "Chunky flat coral smoke detector mounted overhead flashing frantic red rays onto a tiny round-head stickman dropping its stack of white papers, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Chunky flat coral smoke detector mounted overhead flashing frantic red rays onto a tiny round-head stickman dropping its stack of white papers, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 59,
       "beat_id": 59,
       "filename": "scene_59.png",
-      "bg": "dark",
-      "prompt": "Closeup of a cartoon stick hand slapping down hard onto a giant glowing glossy red dome button with sharp black impact burst lines, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Closeup of a cartoon stick hand slapping down hard onto a giant glowing glossy red dome button with sharp black impact burst lines, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 60,
@@ -477,15 +477,15 @@
       "scene_id": 68,
       "beat_id": 68,
       "filename": "scene_68.png",
-      "bg": "dark",
-      "prompt": "Panicked round-head stickman splashing bright red paint across a small framed childhood drawing using a dripping oversized flat brush in a dark navy room, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Panicked round-head stickman splashing bright red paint across a small framed childhood drawing using a dripping oversized flat brush in a dark navy room, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 69,
       "beat_id": 69,
       "filename": "scene_69.png",
-      "bg": "dark",
-      "prompt": "Closeup of a thick gloved cartoon hand slapping a glowing bright coral warning tag tightly over an already crowded yellow file folder, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Closeup of a thick gloved cartoon hand slapping a glowing bright coral warning tag tightly over an already crowded yellow file folder, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 70,
@@ -589,15 +589,15 @@
       "scene_id": 84,
       "beat_id": 84,
       "filename": "scene_84.png",
-      "bg": "dark",
-      "prompt": "Exhausted stickman drooping beside a giant nearly empty red battery icon floating in a flat midnight-blue bedroom while a wide-awake pink cartoon brain bounces overhead, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Exhausted stickman drooping beside a giant nearly empty red battery icon floating in a flat midnight-blue bedroom while a wide-awake pink cartoon brain bounces overhead, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 85,
       "beat_id": 85,
       "filename": "scene_85.png",
-      "bg": "dark",
-      "prompt": "Split frame showing a lively sunny daytime street full of distracting tiny shapes on the left and a silent dark blue room echoing with one giant looping coral swirl on the right, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Split frame showing a lively sunny daytime street full of distracting tiny shapes on the left and a silent soft light-pastel room echoing with one giant looping coral swirl on the right, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 86,
@@ -841,15 +841,15 @@
       "scene_id": 120,
       "beat_id": 120,
       "filename": "scene_120.png",
-      "bg": "dark",
-      "prompt": "Calm round-head stickman clicking off a warm bedside lamp inside a flat navy bedroom, smiling peacefully as tiny quiet stars glow outside the window, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Calm round-head stickman clicking off a warm bedside lamp inside a flat navy bedroom, smiling peacefully as tiny quiet stars glow outside the window, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 121,
       "beat_id": 121,
       "filename": "scene_121.png",
-      "bg": "dark",
-      "prompt": "Split navy panel showing a looming scary movie screen on the left shrinking down into a tiny harmless glowing postage stamp on the right, clean flat #152238 night background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "bg": "light",
+      "prompt": "Split navy panel showing a looming scary movie screen on the left shrinking down into a tiny harmless glowing postage stamp on the right, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 122,
@@ -912,7 +912,7 @@
       "beat_id": 130,
       "filename": "scene_130.png",
       "bg": "light",
-      "prompt": "Animated friendly stickman smiling enthusiastically while pointing toward a big clean rounded pastel speech bubble floating happily overhead, flat minimalist white or soft pastel room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Animated friendly stickman smiling enthusiastically while pointing toward a big clean rounded pastel expressive motion lines floating happily overhead, flat minimalist white or soft pastel room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 131,

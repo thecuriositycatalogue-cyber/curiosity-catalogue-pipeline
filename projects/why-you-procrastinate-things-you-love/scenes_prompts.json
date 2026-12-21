@@ -1,7 +1,7 @@
 {
-  "style_lock": "2D hand-drawn explainer comic illustration, clean thick black ink outlines, flat solid colors, expressive round-head stickman character with simple facial features, bright pure white #FFFFFF background or simple flat pastel room/landscape background, minimalist educational YouTube animation style, crisp vector-like look, 16:9 widescreen composition, no text gibberish, no shadows, no gradients",
-  "light_background": "bright pure white #FFFFFF background or simple flat pastel room/landscape background",
-  "dark_background": "clean flat #152238 night background",
+  "style_lock": "2D hand-drawn explainer comic illustration, clean thick black ink outlines, flat solid colors, expressive round-head stickman character with simple facial features, clean warm off-white #FAF6EE or soft light-pastel flat background, minimalist educational YouTube animation style, crisp vector-like look, 16:9 widescreen composition, no dark blue background, no shadows, no gradients",
+  "light_background": "clean warm off-white #FAF6EE or soft light-pastel flat background",
+  "dark_background": "clean warm off-white #FAF6EE or soft light-pastel flat background",
   "seed": 1410734665,
   "scenes": [
     {
@@ -85,28 +85,28 @@
       "scene_id": 12,
       "beat_id": 12,
       "filename": "scene_12.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Calm white round-head stickman against a flat dark navy sky gently sets aside a cracked gray hourglass prop"
     },
     {
       "scene_id": 13,
       "beat_id": 13,
       "filename": "scene_13.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Small glowing amber heart sits safely behind a shiny blue cartoon shield raised anxiously by a cautious stickman"
     },
     {
       "scene_id": 14,
       "beat_id": 14,
       "filename": "scene_14.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Relaxed stickman tosses a crumpled messy dish sponge harmlessly into a basket smiling casually under dark navy stars"
     },
     {
       "scene_id": 15,
       "beat_id": 15,
       "filename": "scene_15.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Wide-eyed stickman clutches his chest anxiously beside a floating glowing yellow paint brush resting inside a spotlight"
     },
     {
@@ -169,14 +169,14 @@
       "scene_id": 24,
       "beat_id": 24,
       "filename": "scene_24.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Stickman tosses a dusty tangled wall calendar cheerfully out of frame over a clean flat dark navy floor"
     },
     {
       "scene_id": 25,
       "beat_id": 25,
       "filename": "scene_25.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Gentle golden lantern beam illuminates a calm stickman pointing straight toward a simple bright cartoon heart"
     },
     {
@@ -267,14 +267,14 @@
       "scene_id": 38,
       "beat_id": 38,
       "filename": "scene_38.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Robot-calm brain stickman lifts a cheerful yellow paint tube out of a sunny toy box and drops it into a dark metal filing drawer"
     },
     {
       "scene_id": 39,
       "beat_id": 39,
       "filename": "scene_39.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Wide-eyed stickman stares helplessly as his beloved bright acoustic guitar morphs into a stiff soapy sponge brush"
     },
     {
@@ -337,28 +337,28 @@
       "scene_id": 48,
       "beat_id": 48,
       "filename": "scene_48.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Against a flat dark navy backdrop a wise stickman points at a sharp brass scale where a tiny red drop pulls far lower than a big green bar"
     },
     {
       "scene_id": 49,
       "beat_id": 49,
       "filename": "scene_49.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Close-up of a stickman wincing dramatically over one dropped yellow coin while barely noticing a sparkling pair of coins nearby"
     },
     {
       "scene_id": 50,
       "beat_id": 50,
       "filename": "scene_50.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Stickman gazes dreamily up at a sparkling flawless miniature castle floating untouched inside a shiny round glass dome"
     },
     {
       "scene_id": 51,
       "beat_id": 51,
       "filename": "scene_51.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Same stickman wraps both arms cautiously around the sealed glass dome keeping every speck of messy real dust far away"
     },
     {
@@ -421,14 +421,14 @@
       "scene_id": 60,
       "beat_id": 60,
       "filename": "scene_60.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Gleaming shiny gold idea lightbulb wrapped tightly inside puffy flat pastel blue bubble wrap sits safely atop a velvet shelf"
     },
     {
       "scene_id": 61,
       "beat_id": 61,
       "filename": "scene_61.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Round-head stickman stands peacefully admiring his sealed spotless shelf while seasons quietly float outside a navy window"
     },
     {
@@ -491,14 +491,14 @@
       "scene_id": 70,
       "beat_id": 70,
       "filename": "scene_70.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Weary stickman punches a tiny flat gray timecard right beside an innocent colorful box of watercolor paints"
     },
     {
       "scene_id": 71,
       "beat_id": 71,
       "filename": "scene_71.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Bright warm yellow lightbulb slowly dims down to pale gray as tall rigid gray bar charts crowd around it"
     },
     {
@@ -561,14 +561,14 @@
       "scene_id": 80,
       "beat_id": 80,
       "filename": "scene_80.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Tiny harmless cute paint blob casts a comical gigantic purple dinosaur shadow on the wall that quickly fades away"
     },
     {
       "scene_id": 81,
       "beat_id": 81,
       "filename": "scene_81.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Peaceful smiling stickman smoothly glides colorful flat ribbon waves across a bright floating canvas against calm navy space"
     },
     {
@@ -645,14 +645,14 @@
       "scene_id": 92,
       "beat_id": 92,
       "filename": "scene_92.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Stickman tosses one slightly crooked doodle sheet dramatically onto a tiny floor pillow holding his head in despair"
     },
     {
       "scene_id": 93,
       "beat_id": 93,
       "filename": "scene_93.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Calm pipe wrench metaphor: a friendly stickman runs a gentle blue faucet for three seconds until murky drops turn crystal sparkling clear"
     },
     {
@@ -743,28 +743,28 @@
       "scene_id": 106,
       "beat_id": 106,
       "filename": "scene_106.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Against a flat dark navy sky a smiling stickman peels dull heavy gray stickers off a gleaming box of rainbow markers"
     },
     {
       "scene_id": 107,
       "beat_id": 107,
       "filename": "scene_107.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Same stickman strolls joyfully across a glowing pastel open sheet trailing smooth sweeping turquoise and gold swooshes"
     },
     {
       "scene_id": 108,
       "beat_id": 108,
       "filename": "scene_108.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Peaceful smiling stickman paints happily inside an empty pastel theater with cozy unlit chairs and zero critics"
     },
     {
       "scene_id": 109,
       "beat_id": 109,
       "filename": "scene_109.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Close-up of a round-head stickman squinting playfully with bright sparkling curiosity beside a colorful floating feather"
     },
     {
@@ -855,28 +855,28 @@
       "scene_id": 122,
       "beat_id": 122,
       "filename": "scene_122.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Two twin yellow spotlights on a clean dark navy stage: left shines on an untouched canvas, right shines on a sparkling golden trophy"
     },
     {
       "scene_id": 123,
       "beat_id": 123,
       "filename": "scene_123.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Curious stickman stands calmly between a paintbrush door and a gleaming ribbon door connecting both with glowing dotted arcs"
     },
     {
       "scene_id": 124,
       "beat_id": 124,
       "filename": "scene_124.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Friendly stickman cheerfully gestures toward a glowing floating pastel play-button card against a flat dark navy backdrop"
     },
     {
       "scene_id": 125,
       "beat_id": 125,
       "filename": "scene_125.png",
-      "bg": "dark",
+      "bg": "light",
       "prompt": "Comical round-head stickman yelps playfully diving gently sideways away from a harmless smiling golden star"
     },
     {
@@ -898,7 +898,7 @@
       "beat_id": 128,
       "filename": "scene_128.png",
       "bg": "light",
-      "prompt": "Warm smiling host stickman gestures cheerfully toward a bright flat coral cartoon speech bubble floating cleanly"
+      "prompt": "Warm smiling host stickman gestures cheerfully toward a bright flat expressive motion lines floating cleanly"
     },
     {
       "scene_id": 129,

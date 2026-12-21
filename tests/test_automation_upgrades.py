@@ -161,19 +161,56 @@ class MetadataAndUploadTests(unittest.TestCase):
 
 class GenerateFramesTests(unittest.TestCase):
     def test_visual_bible_prefix_light_and_dark(self) -> None:
-        light = generate_frames.build_visual_prompt("stickman at desk", bg_mode="light")
-        dark = generate_frames.build_visual_prompt("stickman in bed", bg_mode="dark")
-        self.assertIn("2D hand-drawn explainer comic illustration", light)
-        self.assertIn("clean thick black ink outlines", light)
-        self.assertIn("flat solid colors", light)
-        self.assertIn("expressive round-head stickman character", light)
-        self.assertIn("#FFFFFF", light)
-        self.assertNotIn("#FFFFFF", dark)
-        self.assertIn("#152238", dark)
-        self.assertIn("no text gibberish", light)
-        self.assertIn("no shadows, no gradients", light)
-        self.assertIn("no 3D, no shading, no watermark", light)
-        self.assertIn("no 3D, no shading, no watermark", dark)
+        light = generate_frames.build_visual_prompt("stickman at desk, visual concept: FOCUS, tiny floating speech bubble", bg_mode="light")
+        dark = generate_frames.build_visual_prompt("stickman in bed with flat dark blue background", bg_mode="dark")
+        for prompt in (light, dark):
+            self.assertIn("2D hand-drawn explainer comic illustration", prompt)
+            self.assertIn("clean thick black ink outlines", prompt)
+            self.assertIn("flat solid colors", prompt)
+            self.assertIn("expressive round-head stickman character", prompt)
+            self.assertIn("#FAF6EE", prompt)
+            self.assertNotIn("#152238", prompt)
+            self.assertIn("no dark blue background", prompt)
+            self.assertIn(
+                "NO text, NO words, NO letters, NO numbers, NO speech bubbles, NO captions inside the illustration.",
+                prompt,
+            )
+            self.assertIn("no 3D, no shading, no watermark", prompt)
+        self.assertNotIn("visual concept:", light.lower())
+        self.assertNotIn("speech bubble", light.lower().replace("no speech bubbles", ""))
+        self.assertNotIn("dark blue background", dark.lower().replace("no dark blue background", ""))
+
+    def test_single_consistent_narrator_voice_and_universal_scripts(self) -> None:
+        import re
+        import build_audio
+
+        # Narrator, scientific explanations, and monologue quotes must stay locked to one consistent voice.
+        for spk in ("narrator", "researcher", "study", "expert", "quote", "quote_male", "female", "heart", "fenrir", "adam"):
+            self.assertEqual(
+                build_audio.resolve_voice_for_speaker(spk, "kokoro", "am_michael"),
+                "am_michael",
+                f"Expected speaker {spk!r} locked to am_michael",
+            )
+        # Explicit dialogue tags still support a secondary voice.
+        self.assertEqual(build_audio.resolve_voice_for_speaker("dialogue", "kokoro", "am_michael"), "am_adam")
+        self.assertEqual(build_audio.resolve_voice_for_speaker("dialogue_quote", "kokoro", "am_michael"), "am_adam")
+
+        # Zero explicit America/Americans/American/US references across all project scripts.
+        pat = re.compile(r"\b(America|Americans|American|United States|USA|U\.S\.|US)\b")
+        for script_path in sorted((REPO_ROOT / "projects").glob("*/script.json")):
+            data = json.loads(script_path.read_text(encoding="utf-8"))
+            for s in data.get("sentences", []):
+                self.assertIsNone(pat.search(str(s.get("text", ""))), f"Region hit in {script_path}: {s['text']}")
+            for b in data.get("beats", []):
+                self.assertIsNone(pat.search(str(b.get("text", ""))), f"Region hit in {script_path}: {b['text']}")
+
+        # All scenes_prompts.json files must be locked to light bg and free of #152238 / visual concept / speech bubble.
+        bad_prompt_pat = re.compile(r"\b(speech bubble|visual concept:|#152238|dark blue)\b", re.IGNORECASE)
+        for prompts_path in sorted((REPO_ROOT / "projects").glob("*/scenes_prompts.json")):
+            pdata = json.loads(prompts_path.read_text(encoding="utf-8"))
+            for sc in pdata.get("scenes", []):
+                self.assertEqual(sc.get("bg"), "light", f"Dark bg remaining in {prompts_path} scene {sc['scene_id']}")
+                self.assertIsNone(bad_prompt_pat.search(str(sc.get("prompt", ""))), f"Bad phrase in {prompts_path}: {sc['prompt']}")
 
     def test_deterministic_project_seed_and_non_16_9_rejection(self) -> None:
         p1 = Path("/tmp/demo-episode")
@@ -432,7 +469,10 @@ class GenerateFramesTests(unittest.TestCase):
             self.assertEqual(summary["downloaded"], 1)
             self.assertEqual(len(calls), 2)
             self.assertIn("seed=777", calls[0])
-            self.assertIn("%23152238", calls[0])
+            # Cohesive bright Ink Explainer palette locked (never #152238 dark blue)
+            self.assertIn("%23FAF6EE", calls[0])
+            self.assertNotIn("%23152238", calls[0])
+            self.assertNotIn("visual+concept", calls[0].lower())
             # Colab frame untouched
             self.assertEqual(existing.read_bytes(), colab_bytes)
             # Downloaded frame normalized to 1280x720 PNG

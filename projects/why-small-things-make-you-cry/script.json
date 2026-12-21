@@ -4,7 +4,7 @@
   "title": "Why 1 Tiny Moment Makes You Cry",
   "sentence_count": 78,
   "visual_beat_count": 179,
-  "total_words": 1505,
+  "total_words": 1507,
   "uk_spelling_hits": [],
   "sentences": [
     {
@@ -13,7 +13,7 @@
       "stage": "stage_white_grey",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "You never broke down during a 4-hour crisis, yet 1 dropped $6 coffee makes you cry\u2014why does delayed relief cost tears?",
+      "text": "You never broke down during a 4-hour crisis, yet 1 dropped $6 coffee makes you cry—why does delayed relief cost tears?",
       "word_count": 21,
       "beat_ids": [
         1,
@@ -53,7 +53,7 @@
       "stage": "stage_space_navy",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "That reaction is not weakness\u2014your nervous system is pulling a biological pressure valve, and understanding it changes how you handle stress.",
+      "text": "That reaction is not weakness—your nervous system is pulling a biological pressure valve, and understanding it changes how you handle stress.",
       "word_count": 21,
       "beat_ids": [
         8,
@@ -67,7 +67,7 @@
       "stage": "stage_space_navy",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Here is the hidden circuit behind why tiny inconveniences trigger tears\u2014and why big emergencies rarely do.",
+      "text": "Here is the hidden circuit behind why tiny inconveniences trigger tears—and why big emergencies rarely do.",
       "word_count": 16,
       "beat_ids": [
         11,
@@ -93,7 +93,7 @@
       "stage": "stage_white_grey",
       "sfx": "pop",
       "speaker": "narrator",
-      "text": "That question shows up in American households every single evening\u2014smart, capable adults embarrassed by a ten-second reaction.",
+      "text": "That question shows up in households everywhere every single evening—smart, capable adults embarrassed by a ten-second reaction.",
       "word_count": 17,
       "beat_ids": [
         15,
@@ -210,7 +210,7 @@
       "stage": "stage_white_grey",
       "sfx": "pop",
       "speaker": "narrator",
-      "text": "The dropped cup or lukewarm text did not cause the pain\u2014it was simply the single final drop that broke the rim.",
+      "text": "The dropped cup or lukewarm text did not cause the pain—it was simply the single final drop that broke the rim.",
       "word_count": 21,
       "beat_ids": [
         33,
@@ -249,7 +249,7 @@
       "stage": "stage_white_grey",
       "sfx": "typewriter_tick",
       "speaker": "narrator",
-      "text": "Notice the timing: you did not suddenly turn fragile at 6 PM\u2014your brain simply waited until the danger flag cleared.",
+      "text": "Notice the timing: you did not suddenly turn fragile at 6 PM—your brain simply waited until the danger flag cleared.",
       "word_count": 20,
       "beat_ids": [
         39,
@@ -262,7 +262,7 @@
       "stage": "stage_white_grey",
       "sfx": "pop",
       "speaker": "narrator",
-      "text": "In American work culture, people judge that delayed release harshly because the trigger looks embarrassingly out of proportion.",
+      "text": "In modern work culture, people judge that delayed release harshly because the trigger looks embarrassingly out of proportion.",
       "word_count": 18,
       "beat_ids": [
         41,
@@ -275,7 +275,7 @@
       "stage": "stage_space_navy",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Wait\u2014that explains why your tension waits until evening to overflow, yet it raises a far weirder biological mystery.",
+      "text": "Wait—that explains why your tension waits until evening to overflow, yet it raises a far weirder biological mystery.",
       "word_count": 18,
       "beat_ids": [
         43,
@@ -288,7 +288,7 @@
       "stage": "stage_space_navy",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Humans are the only known species that sheds emotional tears\u2014so why does your brain leak saltwater from your eyes when stressed?",
+      "text": "Humans are the only known species that sheds emotional tears—so why does your brain leak saltwater from your eyes when stressed?",
       "word_count": 21,
       "beat_ids": [
         45,
@@ -301,7 +301,7 @@
       "stage": "stage_white_grey",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "Most people assume all tears are basically identical\u2014just salty water dripping down your cheeks whenever something stings.",
+      "text": "Most people assume all tears are basically identical—just salty water dripping down your cheeks whenever something stings.",
       "word_count": 17,
       "beat_ids": [
         47,
@@ -367,7 +367,7 @@
       "stage": "stage_space_navy",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Emotional tears, however, looked biochemically different\u2014carrying noticeably higher concentrations of proteins, hormones, and stress neuropeptides.",
+      "text": "Emotional tears, however, looked biochemically different—carrying noticeably higher concentrations of proteins, hormones, and stress neuropeptides.",
       "word_count": 15,
       "beat_ids": [
         58,
@@ -381,7 +381,7 @@
       "stage": "stage_space_navy",
       "sfx": "ding",
       "speaker": "researcher",
-      "text": "Emotional tears contain elevated prolactin, stress-linked adrenocorticotropic hormone, and leucine-enkephalin\u2014a natural pain-relieving compound.",
+      "text": "Emotional tears contain elevated prolactin, stress-linked adrenocorticotropic hormone, and leucine-enkephalin—a natural pain-relieving compound.",
       "word_count": 13,
       "beat_ids": [
         61,
@@ -434,7 +434,7 @@
       "stage": "stage_white_grey",
       "sfx": "typewriter_tick",
       "speaker": "narrator",
-      "text": "Your limbic emotional centers\u2014including the amygdala and hypothalamus\u2014connect directly into the autonomic nerves controlling tear glands.",
+      "text": "Your limbic emotional centers—including the amygdala and hypothalamus—connect directly into the autonomic nerves controlling tear glands.",
       "word_count": 16,
       "beat_ids": [
         70,
@@ -447,8 +447,8 @@
       "stage": "stage_white_tan",
       "sfx": "scratch",
       "speaker": "narrator",
-      "text": "When you force yourself to swallow tears during a stressful US workday, you do not erase that internal arousal\u2014you just trap it.",
-      "word_count": 22,
+      "text": "When you force yourself to swallow tears during a stressful workday, you do not erase that internal arousal—you just trap it.",
+      "word_count": 21,
       "beat_ids": [
         72,
         73,
@@ -474,7 +474,7 @@
       "stage": "stage_white_tan",
       "sfx": "pop",
       "speaker": "narrator",
-      "text": "That is also why two people in the exact same room can react opposite ways\u2014social conditioning trains many adults to clamp down fast.",
+      "text": "That is also why two people in the exact same room can react opposite ways—social conditioning trains many adults to clamp down fast.",
       "word_count": 23,
       "beat_ids": [
         77,
@@ -487,8 +487,8 @@
       "stage": "stage_white_grey",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "From childhood on, countless Americans are told to keep a stiff upper lip at school, on sports fields, and inside offices.",
-      "word_count": 21,
+      "text": "From childhood on, countless people around the world are told to keep a stiff upper lip at school, on sports fields, and inside offices.",
+      "word_count": 24,
       "beat_ids": [
         79,
         80
@@ -513,7 +513,7 @@
       "stage": "stage_white_tan",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Yet suppressing the physical tear response does not calm your amygdala\u2014it forces your body to work overtime hiding the signal.",
+      "text": "Yet suppressing the physical tear response does not calm your amygdala—it forces your body to work overtime hiding the signal.",
       "word_count": 20,
       "beat_ids": [
         83,
@@ -580,7 +580,7 @@
       "stage": "stage_white_tan",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Stage one happens right as tears begin: your sympathetic nervous system spikes\u2014raising arousal, breathing, and emotional intensity.",
+      "text": "Stage one happens right as tears begin: your sympathetic nervous system spikes—raising arousal, breathing, and emotional intensity.",
       "word_count": 17,
       "beat_ids": [
         95,
@@ -594,7 +594,7 @@
       "stage": "stage_white_green",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Then comes stage two, which researchers describe as a parasympathetic rebound\u2014your body's built-in rest-and-digest braking system.",
+      "text": "Then comes stage two, which researchers describe as a parasympathetic rebound—your body's built-in rest-and-digest braking system.",
       "word_count": 16,
       "beat_ids": [
         98,
@@ -648,7 +648,7 @@
       "stage": "stage_space_navy",
       "sfx": "pop",
       "speaker": "narrator",
-      "text": "The minor inconvenience was not the real cause\u2014it was the safe excuse your parasympathetic system needed to hit reset.",
+      "text": "The minor inconvenience was not the real cause—it was the safe excuse your parasympathetic system needed to hit reset.",
       "word_count": 19,
       "beat_ids": [
         108,
@@ -714,7 +714,7 @@
       "stage": "stage_white_tan",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "When someone responds with calm empathy\u2014or when you are alone without judgment\u2014your nervous system completes the reset cleanly.",
+      "text": "When someone responds with calm empathy—or when you are alone without judgment—your nervous system completes the reset cleanly.",
       "word_count": 18,
       "beat_ids": [
         119,
@@ -781,7 +781,7 @@
       "stage": "stage_space_navy",
       "sfx": "thud",
       "speaker": "narrator",
-      "text": "Yet nobody wants to hit that ninety-nine percent overflow cliff in a crowded grocery store\u2014so how do you release pressure earlier?",
+      "text": "Yet nobody wants to hit that ninety-nine percent overflow cliff in a crowded grocery store—so how do you release pressure earlier?",
       "word_count": 21,
       "beat_ids": [
         131,
@@ -795,7 +795,7 @@
       "stage": "stage_white_green",
       "sfx": "whoosh",
       "speaker": "narrator",
-      "text": "You do not need to suppress emotions or quit your job\u2014you just need three small pressure valves before your bucket hits ninety-nine percent.",
+      "text": "You do not need to suppress emotions or quit your job—you just need three small pressure valves before your bucket hits ninety-nine percent.",
       "word_count": 23,
       "beat_ids": [
         134,
@@ -809,7 +809,7 @@
       "stage": "stage_white_green",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "First, watch for the eighty percent warning signs\u2014tight shoulders, short patience over minor texts, or staring blankly at a two-minute task.",
+      "text": "First, watch for the eighty percent warning signs—tight shoulders, short patience over minor texts, or staring blankly at a two-minute task.",
       "word_count": 21,
       "beat_ids": [
         137,
@@ -823,7 +823,7 @@
       "stage": "stage_white_green",
       "sfx": "pop",
       "speaker": "quote",
-      "text": "Wait\u2014I am not actually furious at this five-dollar parking receipt; my nervous system is simply running near capacity right now.",
+      "text": "Wait—I am not actually furious at this five-dollar parking receipt; my nervous system is simply running near capacity right now.",
       "word_count": 20,
       "beat_ids": [
         140,
@@ -998,7 +998,7 @@
       "stage": "stage_space_navy",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "Your biology is not malfunctioning\u2014it is pulling an ancient autonomic brake to protect you from carrying ninety-nine percent tension overnight.",
+      "text": "Your biology is not malfunctioning—it is pulling an ancient autonomic brake to protect you from carrying ninety-nine percent tension overnight.",
       "word_count": 20,
       "beat_ids": [
         172,
@@ -1037,7 +1037,7 @@
       "stage": "stage_space_navy",
       "sfx": "ding",
       "speaker": "narrator",
-      "text": "If you want to see how that exact amygdala-and-dopamine freeze hijacks your focus\u2014and the 60-second fix\u2014watch this episode next.",
+      "text": "If you want to see how that exact amygdala-and-dopamine freeze hijacks your focus—and the 60-second fix—watch this episode next.",
       "word_count": 19,
       "beat_ids": [
         178,
@@ -1058,7 +1058,7 @@
       "framing": "closeup",
       "prop_type": "clock_5pm",
       "label": "4-HR CRISIS",
-      "text": "You never broke down during a 4-hour crisis, yet 1 dropped $6 coffee makes you cry\u2014why does delayed relief cost tears?",
+      "text": "You never broke down during a 4-hour crisis, yet 1 dropped $6 coffee makes you cry—why does delayed relief cost tears?",
       "scene_svg": "scenes/beat_0001_f1.svg",
       "sfx": "thud"
     },
@@ -1074,7 +1074,7 @@
       "framing": "left",
       "prop_type": "cold_coffee",
       "label": "1 DROPPED CUP",
-      "text": "You never broke down during a 4-hour crisis, yet 1 dropped $6 coffee makes you cry\u2014why does delayed relief cost tears?",
+      "text": "You never broke down during a 4-hour crisis, yet 1 dropped $6 coffee makes you cry—why does delayed relief cost tears?",
       "scene_svg": "scenes/beat_0002_f1.svg",
       "sfx": "pop"
     },
@@ -1090,7 +1090,7 @@
       "framing": "right",
       "prop_type": "tear_drop",
       "label": "WHY CRY?",
-      "text": "You never broke down during a 4-hour crisis, yet 1 dropped $6 coffee makes you cry\u2014why does delayed relief cost tears?",
+      "text": "You never broke down during a 4-hour crisis, yet 1 dropped $6 coffee makes you cry—why does delayed relief cost tears?",
       "scene_svg": "scenes/beat_0003_f1.svg",
       "sfx": "pop"
     },
@@ -1170,7 +1170,7 @@
       "framing": "left",
       "prop_type": "brain_wire",
       "label": "NOT WEAKNESS",
-      "text": "That reaction is not weakness\u2014your nervous system is pulling a biological pressure valve, and understanding it changes how you handle stress.",
+      "text": "That reaction is not weakness—your nervous system is pulling a biological pressure valve, and understanding it changes how you handle stress.",
       "scene_svg": "scenes/beat_0008_f1.svg",
       "sfx": "ding"
     },
@@ -1186,7 +1186,7 @@
       "framing": "right",
       "prop_type": "unlock_blueprint",
       "label": "PRESSURE VALVE",
-      "text": "That reaction is not weakness\u2014your nervous system is pulling a biological pressure valve, and understanding it changes how you handle stress.",
+      "text": "That reaction is not weakness—your nervous system is pulling a biological pressure valve, and understanding it changes how you handle stress.",
       "scene_svg": "scenes/beat_0009_f1.svg",
       "sfx": "pop"
     },
@@ -1202,7 +1202,7 @@
       "framing": "center",
       "prop_type": "scale_paradox",
       "label": "BIOLOGY",
-      "text": "That reaction is not weakness\u2014your nervous system is pulling a biological pressure valve, and understanding it changes how you handle stress.",
+      "text": "That reaction is not weakness—your nervous system is pulling a biological pressure valve, and understanding it changes how you handle stress.",
       "scene_svg": "scenes/beat_0010_f1.svg",
       "sfx": "pop"
     },
@@ -1218,7 +1218,7 @@
       "framing": "center",
       "prop_type": "scale_paradox",
       "label": "THE CIRCUIT",
-      "text": "Here is the hidden circuit behind why tiny inconveniences trigger tears\u2014and why big emergencies rarely do.",
+      "text": "Here is the hidden circuit behind why tiny inconveniences trigger tears—and why big emergencies rarely do.",
       "scene_svg": "scenes/beat_0011_f1.svg",
       "sfx": "thud"
     },
@@ -1234,7 +1234,7 @@
       "framing": "left",
       "prop_type": "key_lock",
       "label": "WHY TINY THINGS?",
-      "text": "Here is the hidden circuit behind why tiny inconveniences trigger tears\u2014and why big emergencies rarely do.",
+      "text": "Here is the hidden circuit behind why tiny inconveniences trigger tears—and why big emergencies rarely do.",
       "scene_svg": "scenes/beat_0012_f1.svg",
       "sfx": "pop"
     },
@@ -1282,7 +1282,7 @@
       "framing": "left",
       "prop_type": "office_desk",
       "label": "EVERY EVENING",
-      "text": "That question shows up in American households every single evening\u2014smart, capable adults embarrassed by a ten-second reaction.",
+      "text": "That question shows up in households everywhere every single evening—smart, capable adults embarrassed by a ten-second reaction.",
       "scene_svg": "scenes/beat_0015_f1.svg",
       "sfx": "pop"
     },
@@ -1298,7 +1298,7 @@
       "framing": "right",
       "prop_type": "guilt_cloud",
       "label": "EMBARRASSED",
-      "text": "That question shows up in American households every single evening\u2014smart, capable adults embarrassed by a ten-second reaction.",
+      "text": "That question shows up in households everywhere every single evening—smart, capable adults embarrassed by a ten-second reaction.",
       "scene_svg": "scenes/beat_0016_f1.svg",
       "sfx": "pop"
     },
@@ -1570,7 +1570,7 @@
       "framing": "left",
       "prop_type": "drop_overflow",
       "label": "FINAL DROP",
-      "text": "The dropped cup or lukewarm text did not cause the pain\u2014it was simply the single final drop that broke the rim.",
+      "text": "The dropped cup or lukewarm text did not cause the pain—it was simply the single final drop that broke the rim.",
       "scene_svg": "scenes/beat_0033_f1.svg",
       "sfx": "pop"
     },
@@ -1586,7 +1586,7 @@
       "framing": "right",
       "prop_type": "overflow_wave",
       "label": "OVERFLOW",
-      "text": "The dropped cup or lukewarm text did not cause the pain\u2014it was simply the single final drop that broke the rim.",
+      "text": "The dropped cup or lukewarm text did not cause the pain—it was simply the single final drop that broke the rim.",
       "scene_svg": "scenes/beat_0034_f1.svg",
       "sfx": "pop"
     },
@@ -1666,7 +1666,7 @@
       "framing": "left",
       "prop_type": "clock_5pm",
       "label": "6:00 PM SHIFT",
-      "text": "Notice the timing: you did not suddenly turn fragile at 6 PM\u2014your brain simply waited until the danger flag cleared.",
+      "text": "Notice the timing: you did not suddenly turn fragile at 6 PM—your brain simply waited until the danger flag cleared.",
       "scene_svg": "scenes/beat_0039_f1.svg",
       "sfx": "typewriter_tick"
     },
@@ -1682,7 +1682,7 @@
       "framing": "right",
       "prop_type": "not_broken",
       "label": "NOT FRAGILE",
-      "text": "Notice the timing: you did not suddenly turn fragile at 6 PM\u2014your brain simply waited until the danger flag cleared.",
+      "text": "Notice the timing: you did not suddenly turn fragile at 6 PM—your brain simply waited until the danger flag cleared.",
       "scene_svg": "scenes/beat_0040_f1.svg",
       "sfx": "pop"
     },
@@ -1698,7 +1698,7 @@
       "framing": "left",
       "prop_type": "office_desk",
       "label": "WORK CULTURE",
-      "text": "In American work culture, people judge that delayed release harshly because the trigger looks embarrassingly out of proportion.",
+      "text": "In modern work culture, people judge that delayed release harshly because the trigger looks embarrassingly out of proportion.",
       "scene_svg": "scenes/beat_0041_f1.svg",
       "sfx": "pop"
     },
@@ -1714,7 +1714,7 @@
       "framing": "right",
       "prop_type": "scale_paradox",
       "label": "PROPORTION",
-      "text": "In American work culture, people judge that delayed release harshly because the trigger looks embarrassingly out of proportion.",
+      "text": "In modern work culture, people judge that delayed release harshly because the trigger looks embarrassingly out of proportion.",
       "scene_svg": "scenes/beat_0042_f1.svg",
       "sfx": "pop"
     },
@@ -1730,7 +1730,7 @@
       "framing": "center",
       "prop_type": "two_mysteries",
       "label": "WAIT A SECOND",
-      "text": "Wait\u2014that explains why your tension waits until evening to overflow, yet it raises a far weirder biological mystery.",
+      "text": "Wait—that explains why your tension waits until evening to overflow, yet it raises a far weirder biological mystery.",
       "scene_svg": "scenes/beat_0043_f1.svg",
       "sfx": "whoosh"
     },
@@ -1746,7 +1746,7 @@
       "framing": "right",
       "prop_type": "question_bolt",
       "label": "BIOLOGY?",
-      "text": "Wait\u2014that explains why your tension waits until evening to overflow, yet it raises a far weirder biological mystery.",
+      "text": "Wait—that explains why your tension waits until evening to overflow, yet it raises a far weirder biological mystery.",
       "scene_svg": "scenes/beat_0044_f1.svg",
       "sfx": "pop"
     },
@@ -1762,7 +1762,7 @@
       "framing": "closeup",
       "prop_type": "tear_mystery",
       "label": "ONLY HUMANS?",
-      "text": "Humans are the only known species that sheds emotional tears\u2014so why does your brain leak saltwater from your eyes when stressed?",
+      "text": "Humans are the only known species that sheds emotional tears—so why does your brain leak saltwater from your eyes when stressed?",
       "scene_svg": "scenes/beat_0045_f1.svg",
       "sfx": "thud"
     },
@@ -1778,7 +1778,7 @@
       "framing": "left",
       "prop_type": "brain_wire",
       "label": "WHY TEARS?",
-      "text": "Humans are the only known species that sheds emotional tears\u2014so why does your brain leak saltwater from your eyes when stressed?",
+      "text": "Humans are the only known species that sheds emotional tears—so why does your brain leak saltwater from your eyes when stressed?",
       "scene_svg": "scenes/beat_0046_f1.svg",
       "sfx": "pop"
     },
@@ -1794,7 +1794,7 @@
       "framing": "left",
       "prop_type": "myth_busted",
       "label": "JUST WATER?",
-      "text": "Most people assume all tears are basically identical\u2014just salty water dripping down your cheeks whenever something stings.",
+      "text": "Most people assume all tears are basically identical—just salty water dripping down your cheeks whenever something stings.",
       "scene_svg": "scenes/beat_0047_f1.svg",
       "sfx": "whoosh"
     },
@@ -1810,7 +1810,7 @@
       "framing": "right",
       "prop_type": "tear_drop",
       "label": "SAME FLUID?",
-      "text": "Most people assume all tears are basically identical\u2014just salty water dripping down your cheeks whenever something stings.",
+      "text": "Most people assume all tears are basically identical—just salty water dripping down your cheeks whenever something stings.",
       "scene_svg": "scenes/beat_0048_f1.svg",
       "sfx": "pop"
     },
@@ -1970,7 +1970,7 @@
       "framing": "closeup",
       "prop_type": "chem_compare",
       "label": "DIFFERENT!",
-      "text": "Emotional tears, however, looked biochemically different\u2014carrying noticeably higher concentrations of proteins, hormones, and stress neuropeptides.",
+      "text": "Emotional tears, however, looked biochemically different—carrying noticeably higher concentrations of proteins, hormones, and stress neuropeptides.",
       "scene_svg": "scenes/beat_0058_f1.svg",
       "sfx": "thud"
     },
@@ -1986,7 +1986,7 @@
       "framing": "right",
       "prop_type": "protein_spike",
       "label": "STRESS PROTEINS",
-      "text": "Emotional tears, however, looked biochemically different\u2014carrying noticeably higher concentrations of proteins, hormones, and stress neuropeptides.",
+      "text": "Emotional tears, however, looked biochemically different—carrying noticeably higher concentrations of proteins, hormones, and stress neuropeptides.",
       "scene_svg": "scenes/beat_0059_f1.svg",
       "sfx": "pop"
     },
@@ -2002,7 +2002,7 @@
       "framing": "left",
       "prop_type": "minnesota_lab",
       "label": "HIGHER PROTEIN",
-      "text": "Emotional tears, however, looked biochemically different\u2014carrying noticeably higher concentrations of proteins, hormones, and stress neuropeptides.",
+      "text": "Emotional tears, however, looked biochemically different—carrying noticeably higher concentrations of proteins, hormones, and stress neuropeptides.",
       "scene_svg": "scenes/beat_0060_f1.svg",
       "sfx": "pop"
     },
@@ -2018,7 +2018,7 @@
       "framing": "left",
       "prop_type": "hormone_list",
       "label": "ACTH & ENKEPHALIN",
-      "text": "Emotional tears contain elevated prolactin, stress-linked adrenocorticotropic hormone, and leucine-enkephalin\u2014a natural pain-relieving compound.",
+      "text": "Emotional tears contain elevated prolactin, stress-linked adrenocorticotropic hormone, and leucine-enkephalin—a natural pain-relieving compound.",
       "scene_svg": "scenes/beat_0061_f1.svg",
       "sfx": "ding"
     },
@@ -2034,7 +2034,7 @@
       "framing": "right",
       "prop_type": "pain_relief",
       "label": "PAIN RELIEVER",
-      "text": "Emotional tears contain elevated prolactin, stress-linked adrenocorticotropic hormone, and leucine-enkephalin\u2014a natural pain-relieving compound.",
+      "text": "Emotional tears contain elevated prolactin, stress-linked adrenocorticotropic hormone, and leucine-enkephalin—a natural pain-relieving compound.",
       "scene_svg": "scenes/beat_0062_f1.svg",
       "sfx": "pop"
     },
@@ -2050,7 +2050,7 @@
       "framing": "center",
       "prop_type": "protein_spike",
       "label": "PROLACTIN",
-      "text": "Emotional tears contain elevated prolactin, stress-linked adrenocorticotropic hormone, and leucine-enkephalin\u2014a natural pain-relieving compound.",
+      "text": "Emotional tears contain elevated prolactin, stress-linked adrenocorticotropic hormone, and leucine-enkephalin—a natural pain-relieving compound.",
       "scene_svg": "scenes/beat_0063_f1.svg",
       "sfx": "pop"
     },
@@ -2162,7 +2162,7 @@
       "framing": "left",
       "prop_type": "amygdala_alarm",
       "label": "LIMBIC LINK",
-      "text": "Your limbic emotional centers\u2014including the amygdala and hypothalamus\u2014connect directly into the autonomic nerves controlling tear glands.",
+      "text": "Your limbic emotional centers—including the amygdala and hypothalamus—connect directly into the autonomic nerves controlling tear glands.",
       "scene_svg": "scenes/beat_0070_f1.svg",
       "sfx": "typewriter_tick"
     },
@@ -2178,7 +2178,7 @@
       "framing": "right",
       "prop_type": "brain_wire",
       "label": "AUTONOMIC NERVE",
-      "text": "Your limbic emotional centers\u2014including the amygdala and hypothalamus\u2014connect directly into the autonomic nerves controlling tear glands.",
+      "text": "Your limbic emotional centers—including the amygdala and hypothalamus—connect directly into the autonomic nerves controlling tear glands.",
       "scene_svg": "scenes/beat_0071_f1.svg",
       "sfx": "pop"
     },
@@ -2194,7 +2194,7 @@
       "framing": "left",
       "prop_type": "pressure_cooker",
       "label": "TRAPPED STRESS",
-      "text": "When you force yourself to swallow tears during a stressful US workday, you do not erase that internal arousal\u2014you just trap it.",
+      "text": "When you force yourself to swallow tears during a stressful workday, you do not erase that internal arousal—you just trap it.",
       "scene_svg": "scenes/beat_0072_f1.svg",
       "sfx": "scratch"
     },
@@ -2210,7 +2210,7 @@
       "framing": "right",
       "prop_type": "battery_low",
       "label": "NO RELEASE",
-      "text": "When you force yourself to swallow tears during a stressful US workday, you do not erase that internal arousal\u2014you just trap it.",
+      "text": "When you force yourself to swallow tears during a stressful workday, you do not erase that internal arousal—you just trap it.",
       "scene_svg": "scenes/beat_0073_f1.svg",
       "sfx": "pop"
     },
@@ -2226,7 +2226,7 @@
       "framing": "closeup",
       "prop_type": "pressure_cooker",
       "label": "BOTTLED UP",
-      "text": "When you force yourself to swallow tears during a stressful US workday, you do not erase that internal arousal\u2014you just trap it.",
+      "text": "When you force yourself to swallow tears during a stressful workday, you do not erase that internal arousal—you just trap it.",
       "scene_svg": "scenes/beat_0074_f1.svg",
       "sfx": "pop"
     },
@@ -2274,7 +2274,7 @@
       "framing": "left",
       "prop_type": "social_signal",
       "label": "CONDITIONED",
-      "text": "That is also why two people in the exact same room can react opposite ways\u2014social conditioning trains many adults to clamp down fast.",
+      "text": "That is also why two people in the exact same room can react opposite ways—social conditioning trains many adults to clamp down fast.",
       "scene_svg": "scenes/beat_0077_f1.svg",
       "sfx": "pop"
     },
@@ -2290,7 +2290,7 @@
       "framing": "right",
       "prop_type": "bad_advice_x",
       "label": "CLAMPED DOWN",
-      "text": "That is also why two people in the exact same room can react opposite ways\u2014social conditioning trains many adults to clamp down fast.",
+      "text": "That is also why two people in the exact same room can react opposite ways—social conditioning trains many adults to clamp down fast.",
       "scene_svg": "scenes/beat_0078_f1.svg",
       "sfx": "pop"
     },
@@ -2306,7 +2306,7 @@
       "framing": "left",
       "prop_type": "office_desk",
       "label": "STIFF UPPER LIP",
-      "text": "From childhood on, countless Americans are told to keep a stiff upper lip at school, on sports fields, and inside offices.",
+      "text": "From childhood on, countless people around the world are told to keep a stiff upper lip at school, on sports fields, and inside offices.",
       "scene_svg": "scenes/beat_0079_f1.svg",
       "sfx": "whoosh"
     },
@@ -2322,7 +2322,7 @@
       "framing": "right",
       "prop_type": "shield_down",
       "label": "SUPPRESSION",
-      "text": "From childhood on, countless Americans are told to keep a stiff upper lip at school, on sports fields, and inside offices.",
+      "text": "From childhood on, countless people around the world are told to keep a stiff upper lip at school, on sports fields, and inside offices.",
       "scene_svg": "scenes/beat_0080_f1.svg",
       "sfx": "pop"
     },
@@ -2370,7 +2370,7 @@
       "framing": "left",
       "prop_type": "amygdala_alarm",
       "label": "WORKING 2X",
-      "text": "Yet suppressing the physical tear response does not calm your amygdala\u2014it forces your body to work overtime hiding the signal.",
+      "text": "Yet suppressing the physical tear response does not calm your amygdala—it forces your body to work overtime hiding the signal.",
       "scene_svg": "scenes/beat_0083_f1.svg",
       "sfx": "ding"
     },
@@ -2386,7 +2386,7 @@
       "framing": "right",
       "prop_type": "pressure_cooker",
       "label": "STILL ACTIVE",
-      "text": "Yet suppressing the physical tear response does not calm your amygdala\u2014it forces your body to work overtime hiding the signal.",
+      "text": "Yet suppressing the physical tear response does not calm your amygdala—it forces your body to work overtime hiding the signal.",
       "scene_svg": "scenes/beat_0084_f1.svg",
       "sfx": "pop"
     },
@@ -2562,7 +2562,7 @@
       "framing": "left",
       "prop_type": "sympathetic_spike",
       "label": "STAGE 1: SPIKE",
-      "text": "Stage one happens right as tears begin: your sympathetic nervous system spikes\u2014raising arousal, breathing, and emotional intensity.",
+      "text": "Stage one happens right as tears begin: your sympathetic nervous system spikes—raising arousal, breathing, and emotional intensity.",
       "scene_svg": "scenes/beat_0095_f1.svg",
       "sfx": "thud"
     },
@@ -2578,7 +2578,7 @@
       "framing": "right",
       "prop_type": "alarm_grow",
       "label": "FIGHT / FLIGHT",
-      "text": "Stage one happens right as tears begin: your sympathetic nervous system spikes\u2014raising arousal, breathing, and emotional intensity.",
+      "text": "Stage one happens right as tears begin: your sympathetic nervous system spikes—raising arousal, breathing, and emotional intensity.",
       "scene_svg": "scenes/beat_0096_f1.svg",
       "sfx": "pop"
     },
@@ -2594,7 +2594,7 @@
       "framing": "center",
       "prop_type": "sympathetic_spike",
       "label": "HIGH AROUSAL",
-      "text": "Stage one happens right as tears begin: your sympathetic nervous system spikes\u2014raising arousal, breathing, and emotional intensity.",
+      "text": "Stage one happens right as tears begin: your sympathetic nervous system spikes—raising arousal, breathing, and emotional intensity.",
       "scene_svg": "scenes/beat_0097_f1.svg",
       "sfx": "pop"
     },
@@ -2610,7 +2610,7 @@
       "framing": "left",
       "prop_type": "para_brake",
       "label": "STAGE 2: BRAKE",
-      "text": "Then comes stage two, which researchers describe as a parasympathetic rebound\u2014your body's built-in rest-and-digest braking system.",
+      "text": "Then comes stage two, which researchers describe as a parasympathetic rebound—your body's built-in rest-and-digest braking system.",
       "scene_svg": "scenes/beat_0098_f1.svg",
       "sfx": "ding"
     },
@@ -2626,7 +2626,7 @@
       "framing": "right",
       "prop_type": "green_wave",
       "label": "REST & DIGEST",
-      "text": "Then comes stage two, which researchers describe as a parasympathetic rebound\u2014your body's built-in rest-and-digest braking system.",
+      "text": "Then comes stage two, which researchers describe as a parasympathetic rebound—your body's built-in rest-and-digest braking system.",
       "scene_svg": "scenes/beat_0099_f1.svg",
       "sfx": "pop"
     },
@@ -2642,7 +2642,7 @@
       "framing": "center",
       "prop_type": "breath_reset",
       "label": "PARASYMPATHETIC",
-      "text": "Then comes stage two, which researchers describe as a parasympathetic rebound\u2014your body's built-in rest-and-digest braking system.",
+      "text": "Then comes stage two, which researchers describe as a parasympathetic rebound—your body's built-in rest-and-digest braking system.",
       "scene_svg": "scenes/beat_0100_f1.svg",
       "sfx": "pop"
     },
@@ -2770,7 +2770,7 @@
       "framing": "left",
       "prop_type": "reset_card_1",
       "label": "SAFE EXCUSE",
-      "text": "The minor inconvenience was not the real cause\u2014it was the safe excuse your parasympathetic system needed to hit reset.",
+      "text": "The minor inconvenience was not the real cause—it was the safe excuse your parasympathetic system needed to hit reset.",
       "scene_svg": "scenes/beat_0108_f1.svg",
       "sfx": "pop"
     },
@@ -2786,7 +2786,7 @@
       "framing": "right",
       "prop_type": "auto_trigger",
       "label": "AUTONOMIC RESET",
-      "text": "The minor inconvenience was not the real cause\u2014it was the safe excuse your parasympathetic system needed to hit reset.",
+      "text": "The minor inconvenience was not the real cause—it was the safe excuse your parasympathetic system needed to hit reset.",
       "scene_svg": "scenes/beat_0109_f1.svg",
       "sfx": "pop"
     },
@@ -2946,7 +2946,7 @@
       "framing": "left",
       "prop_type": "empathy_check",
       "label": "SAFE SUPPORT",
-      "text": "When someone responds with calm empathy\u2014or when you are alone without judgment\u2014your nervous system completes the reset cleanly.",
+      "text": "When someone responds with calm empathy—or when you are alone without judgment—your nervous system completes the reset cleanly.",
       "scene_svg": "scenes/beat_0119_f1.svg",
       "sfx": "ding"
     },
@@ -2962,7 +2962,7 @@
       "framing": "right",
       "prop_type": "checklist_done",
       "label": "CLEAN RESET",
-      "text": "When someone responds with calm empathy\u2014or when you are alone without judgment\u2014your nervous system completes the reset cleanly.",
+      "text": "When someone responds with calm empathy—or when you are alone without judgment—your nervous system completes the reset cleanly.",
       "scene_svg": "scenes/beat_0120_f1.svg",
       "sfx": "pop"
     },
@@ -2978,7 +2978,7 @@
       "framing": "center",
       "prop_type": "exhale_calm",
       "label": "RELIEF",
-      "text": "When someone responds with calm empathy\u2014or when you are alone without judgment\u2014your nervous system completes the reset cleanly.",
+      "text": "When someone responds with calm empathy—or when you are alone without judgment—your nervous system completes the reset cleanly.",
       "scene_svg": "scenes/beat_0121_f1.svg",
       "sfx": "pop"
     },
@@ -3138,7 +3138,7 @@
       "framing": "closeup",
       "prop_type": "store_crowd",
       "label": "AVOID CLIFF",
-      "text": "Yet nobody wants to hit that ninety-nine percent overflow cliff in a crowded grocery store\u2014so how do you release pressure earlier?",
+      "text": "Yet nobody wants to hit that ninety-nine percent overflow cliff in a crowded grocery store—so how do you release pressure earlier?",
       "scene_svg": "scenes/beat_0131_f1.svg",
       "sfx": "thud"
     },
@@ -3154,7 +3154,7 @@
       "framing": "right",
       "prop_type": "key_lock",
       "label": "3-STEP VALVE",
-      "text": "Yet nobody wants to hit that ninety-nine percent overflow cliff in a crowded grocery store\u2014so how do you release pressure earlier?",
+      "text": "Yet nobody wants to hit that ninety-nine percent overflow cliff in a crowded grocery store—so how do you release pressure earlier?",
       "scene_svg": "scenes/beat_0132_f1.svg",
       "sfx": "pop"
     },
@@ -3170,7 +3170,7 @@
       "framing": "left",
       "prop_type": "bucket_fill",
       "label": "DRAIN EARLY",
-      "text": "Yet nobody wants to hit that ninety-nine percent overflow cliff in a crowded grocery store\u2014so how do you release pressure earlier?",
+      "text": "Yet nobody wants to hit that ninety-nine percent overflow cliff in a crowded grocery store—so how do you release pressure earlier?",
       "scene_svg": "scenes/beat_0133_f1.svg",
       "sfx": "pop"
     },
@@ -3186,7 +3186,7 @@
       "framing": "left",
       "prop_type": "reset_card_1",
       "label": "3 VALVES",
-      "text": "You do not need to suppress emotions or quit your job\u2014you just need three small pressure valves before your bucket hits ninety-nine percent.",
+      "text": "You do not need to suppress emotions or quit your job—you just need three small pressure valves before your bucket hits ninety-nine percent.",
       "scene_svg": "scenes/beat_0134_f1.svg",
       "sfx": "whoosh"
     },
@@ -3202,7 +3202,7 @@
       "framing": "right",
       "prop_type": "tool_kit",
       "label": "NO SUPPRESSION",
-      "text": "You do not need to suppress emotions or quit your job\u2014you just need three small pressure valves before your bucket hits ninety-nine percent.",
+      "text": "You do not need to suppress emotions or quit your job—you just need three small pressure valves before your bucket hits ninety-nine percent.",
       "scene_svg": "scenes/beat_0135_f1.svg",
       "sfx": "pop"
     },
@@ -3218,7 +3218,7 @@
       "framing": "center",
       "prop_type": "checklist_done",
       "label": "BEFORE 99%",
-      "text": "You do not need to suppress emotions or quit your job\u2014you just need three small pressure valves before your bucket hits ninety-nine percent.",
+      "text": "You do not need to suppress emotions or quit your job—you just need three small pressure valves before your bucket hits ninety-nine percent.",
       "scene_svg": "scenes/beat_0136_f1.svg",
       "sfx": "pop"
     },
@@ -3234,7 +3234,7 @@
       "framing": "left",
       "prop_type": "ram_bars",
       "label": "80% WARNING",
-      "text": "First, watch for the eighty percent warning signs\u2014tight shoulders, short patience over minor texts, or staring blankly at a two-minute task.",
+      "text": "First, watch for the eighty percent warning signs—tight shoulders, short patience over minor texts, or staring blankly at a two-minute task.",
       "scene_svg": "scenes/beat_0137_f1.svg",
       "sfx": "ding"
     },
@@ -3250,7 +3250,7 @@
       "framing": "right",
       "prop_type": "tiny_email",
       "label": "EARLY SIGNAL",
-      "text": "First, watch for the eighty percent warning signs\u2014tight shoulders, short patience over minor texts, or staring blankly at a two-minute task.",
+      "text": "First, watch for the eighty percent warning signs—tight shoulders, short patience over minor texts, or staring blankly at a two-minute task.",
       "scene_svg": "scenes/beat_0138_f1.svg",
       "sfx": "pop"
     },
@@ -3266,7 +3266,7 @@
       "framing": "center",
       "prop_type": "shoulder_ache",
       "label": "TIGHT SHOULDERS",
-      "text": "First, watch for the eighty percent warning signs\u2014tight shoulders, short patience over minor texts, or staring blankly at a two-minute task.",
+      "text": "First, watch for the eighty percent warning signs—tight shoulders, short patience over minor texts, or staring blankly at a two-minute task.",
       "scene_svg": "scenes/beat_0139_f1.svg",
       "sfx": "pop"
     },
@@ -3282,7 +3282,7 @@
       "framing": "left",
       "prop_type": "notepad_line",
       "label": "NAME THE BUCKET",
-      "text": "Wait\u2014I am not actually furious at this five-dollar parking receipt; my nervous system is simply running near capacity right now.",
+      "text": "Wait—I am not actually furious at this five-dollar parking receipt; my nervous system is simply running near capacity right now.",
       "scene_svg": "scenes/beat_0140_f1.svg",
       "sfx": "pop"
     },
@@ -3298,7 +3298,7 @@
       "framing": "right",
       "prop_type": "receipt_pile",
       "label": "$5 RECEIPT",
-      "text": "Wait\u2014I am not actually furious at this five-dollar parking receipt; my nervous system is simply running near capacity right now.",
+      "text": "Wait—I am not actually furious at this five-dollar parking receipt; my nervous system is simply running near capacity right now.",
       "scene_svg": "scenes/beat_0141_f1.svg",
       "sfx": "pop"
     },
@@ -3794,7 +3794,7 @@
       "framing": "left",
       "prop_type": "brain_blueprint",
       "label": "SMART BIOLOGY",
-      "text": "Your biology is not malfunctioning\u2014it is pulling an ancient autonomic brake to protect you from carrying ninety-nine percent tension overnight.",
+      "text": "Your biology is not malfunctioning—it is pulling an ancient autonomic brake to protect you from carrying ninety-nine percent tension overnight.",
       "scene_svg": "scenes/beat_0172_f1.svg",
       "sfx": "ding"
     },
@@ -3810,7 +3810,7 @@
       "framing": "right",
       "prop_type": "green_wave",
       "label": "PROTECTING YOU",
-      "text": "Your biology is not malfunctioning\u2014it is pulling an ancient autonomic brake to protect you from carrying ninety-nine percent tension overnight.",
+      "text": "Your biology is not malfunctioning—it is pulling an ancient autonomic brake to protect you from carrying ninety-nine percent tension overnight.",
       "scene_svg": "scenes/beat_0173_f1.svg",
       "sfx": "pop"
     },
@@ -3890,7 +3890,7 @@
       "framing": "right",
       "prop_type": "next_video_card",
       "label": "WATCH NEXT",
-      "text": "If you want to see how that exact amygdala-and-dopamine freeze hijacks your focus\u2014and the 60-second fix\u2014watch this episode next.",
+      "text": "If you want to see how that exact amygdala-and-dopamine freeze hijacks your focus—and the 60-second fix—watch this episode next.",
       "scene_svg": "scenes/beat_0178_f1.svg",
       "sfx": "ding"
     },
@@ -3906,7 +3906,7 @@
       "framing": "left",
       "prop_type": "end_arrow",
       "label": "CURIOSITY",
-      "text": "If you want to see how that exact amygdala-and-dopamine freeze hijacks your focus\u2014and the 60-second fix\u2014watch this episode next.",
+      "text": "If you want to see how that exact amygdala-and-dopamine freeze hijacks your focus—and the 60-second fix—watch this episode next.",
       "scene_svg": "scenes/beat_0179_f1.svg",
       "sfx": "pop"
     }
