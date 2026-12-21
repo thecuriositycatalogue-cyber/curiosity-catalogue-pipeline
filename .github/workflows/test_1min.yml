@@ -1,0 +1,158 @@
+name: Test 1-Minute Video Render (No Upload)
+
+on:
+  workflow_dispatch:
+    inputs:
+      sentences:
+        description: "Number of opening sentences from why-you-cringe-at-old-memories (~6 = ~60s)"
+        required: false
+        default: "6"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-1min-preview
+  cancel-in-progress: true
+
+jobs:
+  render-test-1min:
+    name: Render 1-Min Preview MP4 (No YouTube Upload)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Link workspace to ~/youtube-channel
+        run: |
+          ln -sfn "${{ github.workspace }}" "${HOME}/youtube-channel"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Install system dependencies (ffmpeg, libcairo2, fonts, resvg)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg \
+            libcairo2 \
+            libpango-1.0-0 \
+            libpangocairo-1.0-0 \
+            libgdk-pixbuf-2.0-0 \
+            fonts-dejavu-core \
+            fonts-liberation \
+            curl \
+            ca-certificates
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --no-cache-dir --upgrade pip
+          python -m pip install --no-cache-dir -r requirements.txt
+
+      - name: Cache Kokoro-ONNX neural TTS weights
+        id: cache-kokoro
+        uses: actions/cache@v4
+        with:
+          path: assets/models/kokoro
+          key: kokoro-onnx-v1.0-weights
+
+      - name: Download Kokoro-ONNX weights (if cache miss)
+        if: steps.cache-kokoro.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p assets/models/kokoro
+          if [ ! -f assets/models/kokoro/kokoro-v1.0.onnx ]; then
+            curl -fsSL "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx" -o assets/models/kokoro/kokoro-v1.0.onnx \
+              || curl -fsSL "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx" -o assets/models/kokoro/kokoro-v1.0.onnx
+          fi
+          if [ ! -f assets/models/kokoro/voices-v1.0.bin ]; then
+            curl -fsSL "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin" -o assets/models/kokoro/voices-v1.0.bin \
+              || curl -fsSL "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin" -o assets/models/kokoro/voices-v1.0.bin
+          fi
+
+      - name: Slice first ~60s of why-you-cringe-at-old-memories into test-1min-cringe
+        env:
+          SENTENCE_COUNT: ${{ inputs.sentences }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          count = max(1, int(os.environ.get("SENTENCE_COUNT") or "6"))
+          src = Path("projects/why-you-cringe-at-old-memories")
+          dst = Path("projects/test-1min-cringe")
+          dst.mkdir(parents=True, exist_ok=True)
+
+          script = json.loads((src / "script.json").read_text(encoding="utf-8"))
+          sentences = script["sentences"][:count]
+          keep_sids = {int(s["sentence_id"]) for s in sentences}
+          beats = [b for b in script["beats"] if int(b["sentence_id"]) in keep_sids]
+          keep_bids = {int(b["beat_id"]) for b in beats}
+
+          sliced_script = {
+              **script,
+              "slug": "test-1min-cringe",
+              "sentence_count": len(sentences),
+              "visual_beat_count": len(beats),
+              "total_words": sum(len(str(s.get("text", "")).split()) for s in sentences),
+              "sentences": sentences,
+              "beats": beats,
+          }
+          (dst / "script.json").write_text(json.dumps(sliced_script, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          prompts = json.loads((src / "scenes_prompts.json").read_text(encoding="utf-8"))
+          scenes = [sc for sc in prompts["scenes"] if int(sc.get("beat_id") or sc["scene_id"]) in keep_bids]
+          sliced_prompts = {
+              **prompts,
+              "scenes": scenes,
+          }
+          (dst / "scenes_prompts.json").write_text(json.dumps(sliced_prompts, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          print(f"Prepared test-1min-cringe: {len(sentences)} sentences, {len(beats)} beats, {len(scenes)} scenes, {sliced_script['total_words']} words")
+          PY
+
+      - name: Synthesize Kokoro-ONNX audio (locked am_michael voice)
+        run: |
+          python scripts/build_audio.py \
+            --slug test-1min-cringe \
+            --tts-engine kokoro \
+            --voice am_michael \
+            --threads "$(nproc)"
+
+      - name: Generate full-bleed colored no-text comic frames via Cloudflare FLUX
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python scripts/generate_frames.py \
+            --slug test-1min-cringe \
+            --provider cloudflare \
+            --strict \
+            --timeout 25 \
+            --max-retries 2
+
+      - name: Render 30fps MP4 with burned-in faster-whisper ASS captions
+        run: |
+          python scripts/render_video.py \
+            --slug test-1min-cringe \
+            --workers "$(nproc)" \
+            --require-captions
+          cp -f output/test-1min-cringe_final.mp4 output/test_1min.mp4
+          ls -lh output/test_1min.mp4 output/test-1min-cringe_captions.ass output/test-1min-cringe_qa_grid.png
+
+      - name: Upload test_1min.mp4 artifact (no YouTube upload)
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-1min-preview
+          if-no-files-found: error
+          path: |
+            output/test_1min.mp4
+            output/test-1min-cringe_captions.ass
+            output/test-1min-cringe_qa_grid.png
