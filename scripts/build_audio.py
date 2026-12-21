@@ -191,21 +191,21 @@ def build_audio_cues_payload(
 # Single consistent narrator voice locked across narration, scientific explanations, and inner quotes.
 # Secondary voice is reserved ONLY for explicitly tagged dialogue quotes.
 KOKORO_SPEAKER_MAP = {
-    "narrator": "am_michael",
-    "michael": "am_michael",
-    "adam": "am_michael",
-    "quote": "am_michael",
-    "female": "am_michael",
-    "heart": "am_michael",
-    "quote_male": "am_michael",
-    "researcher": "am_michael",
-    "study": "am_michael",
-    "expert": "am_michael",
-    "fenrir": "am_michael",
-    "stickman": "am_michael",
-    "character": "am_michael",
-    "dialogue": "am_adam",
-    "dialogue_quote": "am_adam",
+    "narrator": "af_heart",
+    "michael": "af_heart",
+    "adam": "af_heart",
+    "quote": "af_heart",
+    "female": "af_heart",
+    "heart": "af_heart",
+    "quote_male": "af_heart",
+    "researcher": "af_heart",
+    "study": "af_heart",
+    "expert": "af_heart",
+    "fenrir": "af_heart",
+    "stickman": "af_heart",
+    "character": "af_heart",
+    "dialogue": "af_bella",
+    "dialogue_quote": "af_bella",
 }
 
 EDGE_SPEAKER_MAP = {
@@ -392,7 +392,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--project-dir", type=Path, help="Override project directory")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--tts-engine", "--engine", dest="tts_engine", choices=["kokoro", "edge", "edge-cached"], default="kokoro")
-    parser.add_argument("--voice", help="Default narrator voice (kokoro: am_michael/am_adam; edge: en-US-AndrewNeural)")
+    parser.add_argument("--voice", help="Default narrator voice (kokoro: af_heart/af_bella/am_michael; edge: en-US-AndrewNeural)")
     parser.add_argument("--speed", type=float, default=DEFAULT_SPEECH_SPEED, help="Default speech rate multiplier (default: 1.0)")
     parser.add_argument("--threads", type=int, default=8, help="ONNX Runtime intra_op_num_threads (default: 8)")
     parser.add_argument("--pause-sec", type=float, default=PAUSE_SEC_DEFAULT, help="Inter-sentence pause in seconds")
@@ -441,7 +441,7 @@ def main() -> None:
     project_dir = args.project_dir or (BASE_DIR / "projects" / args.slug)
     slug = args.slug or project_dir.name
     engine = "edge" if args.tts_engine == "edge" else args.tts_engine
-    default_voice = args.voice or ("am_michael" if engine == "kokoro" else "en-US-AndrewNeural")
+    default_voice = args.voice or ("af_heart" if engine == "kokoro" else "en-US-AndrewNeural")
 
     sentences, beats_by_sent = load_script_units(project_dir)
     manifest = load_sfx_manifest(args.sfx_dir)

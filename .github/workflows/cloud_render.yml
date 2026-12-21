@@ -182,12 +182,13 @@ jobs:
             exit 1
           fi
 
-      - name: Synthesize multi-voice Kokoro-ONNX audio
+      - name: Synthesize Kokoro-ONNX audio (locked af_heart voice)
         run: |
           SLUG="${{ steps.target.outputs.slug }}"
           python scripts/build_audio.py \
             --slug "${SLUG}" \
             --tts-engine kokoro \
+            --voice af_heart \
             --threads "$(nproc)"
 
       - name: Generate Pollinations.ai body frames (default enabled; set use_pollinations=false for SVG-only)

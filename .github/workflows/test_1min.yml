@@ -118,12 +118,12 @@ jobs:
           print(f"Prepared test-1min-cringe: {len(sentences)} sentences, {len(beats)} beats, {len(scenes)} scenes, {sliced_script['total_words']} words")
           PY
 
-      - name: Synthesize Kokoro-ONNX audio (locked am_michael voice)
+      - name: Synthesize Kokoro-ONNX audio (locked af_heart voice)
         run: |
           python scripts/build_audio.py \
             --slug test-1min-cringe \
             --tts-engine kokoro \
-            --voice am_michael \
+            --voice af_heart \
             --threads "$(nproc)"
 
       - name: Generate full-bleed colored no-text comic frames via Cloudflare FLUX

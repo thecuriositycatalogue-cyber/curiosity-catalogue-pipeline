@@ -195,16 +195,16 @@ class GenerateFramesTests(unittest.TestCase):
         import re
         import build_audio
 
-        # Narrator, scientific explanations, and monologue quotes must stay locked to one consistent voice.
+        # Narrator, scientific explanations, and monologue quotes must stay locked to one consistent voice (af_heart).
         for spk in ("narrator", "researcher", "study", "expert", "quote", "quote_male", "female", "heart", "fenrir", "adam"):
             self.assertEqual(
-                build_audio.resolve_voice_for_speaker(spk, "kokoro", "am_michael"),
-                "am_michael",
-                f"Expected speaker {spk!r} locked to am_michael",
+                build_audio.resolve_voice_for_speaker(spk, "kokoro", "af_heart"),
+                "af_heart",
+                f"Expected speaker {spk!r} locked to af_heart",
             )
         # Explicit dialogue tags still support a secondary voice.
-        self.assertEqual(build_audio.resolve_voice_for_speaker("dialogue", "kokoro", "am_michael"), "am_adam")
-        self.assertEqual(build_audio.resolve_voice_for_speaker("dialogue_quote", "kokoro", "am_michael"), "am_adam")
+        self.assertEqual(build_audio.resolve_voice_for_speaker("dialogue", "kokoro", "af_heart"), "af_bella")
+        self.assertEqual(build_audio.resolve_voice_for_speaker("dialogue_quote", "kokoro", "af_heart"), "af_bella")
 
         # Zero explicit America/Americans/American/US references across all project scripts.
         pat = re.compile(r"\b(America|Americans|American|United States|USA|U\.S\.|US)\b")
