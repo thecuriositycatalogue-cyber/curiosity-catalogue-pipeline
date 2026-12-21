@@ -229,12 +229,65 @@ class RefreshExistingThumbnailsTests(unittest.TestCase):
             self.assertIn("safe_retry", report[0]["bg_source"])
             yt.thumbnails.return_value.set.assert_called_once()
 
+    def test_only_local_projects_only_recent_and_403_isolation(self) -> None:
+        square_png = _make_png_bytes(1024, 1024, (130, 215, 255))
+        cf_body = json.dumps({"success": True, "result": {"image": base64.b64encode(square_png).decode()}}).encode()
+        cf_env = {"CLOUDFLARE_ACCOUNT_ID": "acct_1", "CLOUDFLARE_API_TOKEN": "tok_1"}
+
+        with patch.dict(os.environ, cf_env, clear=True), tempfile.TemporaryDirectory() as tmp:
+            # 1. --only-local-projects skips old unrelated YouTube videos completely
+            yt_local = _build_fake_youtube()
+            report_local = ret.refresh_channel_thumbnails(
+                yt_local,
+                output_dir=Path(tmp) / "local_only",
+                projects_dir=REPO_ROOT / "projects",
+                only_local_projects=True,
+                dry_run=True,
+                provider_name="cloudflare",
+                opener=lambda req, timeout=30.0: _FakeHTTPResponse(cf_body, status=200),
+                sleep_fn=lambda _: None,
+            )
+            self.assertEqual([r["video_id"] for r in report_local], ["VID_SMARTER"])
+
+            # 2. --only-recent 1 picks newest by published_at
+            yt_recent = _build_fake_youtube()
+            report_recent = ret.refresh_channel_thumbnails(
+                yt_recent,
+                output_dir=Path(tmp) / "recent_only",
+                projects_dir=REPO_ROOT / "projects",
+                only_recent=1,
+                dry_run=True,
+                provider_name="cloudflare",
+                opener=lambda req, timeout=30.0: _FakeHTTPResponse(cf_body, status=200),
+                sleep_fn=lambda _: None,
+            )
+            self.assertEqual([r["video_id"] for r in report_recent], ["VID_SMARTER"])
+
+            # 3. 403 on first video logs upload_failed and still finishes second video
+            yt_403 = _build_fake_youtube()
+            yt_403.thumbnails.return_value.set.return_value.execute.side_effect = [
+                RuntimeError("HttpError 403 forbidden"),
+                {"items": []},
+            ]
+            report_403 = ret.refresh_channel_thumbnails(
+                yt_403,
+                output_dir=Path(tmp) / "mixed_403",
+                projects_dir=REPO_ROOT / "projects",
+                dry_run=False,
+                provider_name="cloudflare",
+                opener=lambda req, timeout=30.0: _FakeHTTPResponse(cf_body, status=200),
+                sleep_fn=lambda _: None,
+            )
+            self.assertEqual([r["status"] for r in report_403], ["upload_failed", "uploaded"])
+
     def test_workflow_file_contains_required_inputs_and_secrets(self) -> None:
         wf_path = REPO_ROOT / ".github" / "workflows" / "refresh_thumbnails.yml"
         self.assertTrue(wf_path.exists())
         wf_text = wf_path.read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", wf_text)
         self.assertIn("dry_run:", wf_text)
+        self.assertIn("only_recent:", wf_text)
+        self.assertIn("only_local_projects:", wf_text)
         self.assertIn("CLOUDFLARE_ACCOUNT_ID", wf_text)
         self.assertIn("CLOUDFLARE_API_TOKEN", wf_text)
         self.assertIn("refresh_existing_thumbnails.py", wf_text)

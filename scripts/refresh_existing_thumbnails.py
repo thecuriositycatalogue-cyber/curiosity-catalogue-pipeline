@@ -386,6 +386,8 @@ def refresh_channel_thumbnails(
     projects_dir: Path = DEFAULT_PROJECTS_DIR,
     dry_run: bool = False,
     limit: int | None = None,
+    only_recent: int | None = None,
+    only_local_projects: bool = False,
     video_id_filter: str | None = None,
     provider_name: str = "cloudflare",
     use_ai: bool = True,
@@ -398,12 +400,19 @@ def refresh_channel_thumbnails(
     """Generate Ink Explainer thumbnails for existing videos and upload via thumbnails().set()."""
     output_dir.mkdir(parents=True, exist_ok=True)
     channel_title, videos = fetch_all_channel_videos_with_descriptions(youtube)
+    catalog = load_local_project_catalog(projects_dir)
+
     if video_id_filter:
         videos = [v for v in videos if v["video_id"] == video_id_filter.strip()]
+    if only_local_projects:
+        videos = [v for v in videos if _match_local_project(v["title"], catalog) is not None]
+        print(f"Filtered to {len(videos)} video(s) matching local projects/ directory.", flush=True)
+    if only_recent is not None and only_recent >= 0:
+        videos = sorted(videos, key=lambda v: str(v.get("published_at") or ""), reverse=True)[:only_recent]
+        print(f"Filtered to {len(videos)} most recent video(s) (--only-recent {only_recent}).", flush=True)
     if limit is not None and limit >= 0:
         videos = videos[:limit]
 
-    catalog = load_local_project_catalog(projects_dir)
     report: list[dict[str, Any]] = []
 
     for idx, video in enumerate(videos):
@@ -499,10 +508,15 @@ def refresh_channel_thumbnails(
         }
 
         if not dry_run:
-            upload_res = st.set_thumbnail(youtube, vid, image_path=png_path)
-            entry["status"] = upload_res.get("status", "uploaded")
-            entry["upload_result"] = upload_res
-            print(f"  -> Uploaded new thumbnail to {vid} ({entry['status']})", flush=True)
+            try:
+                upload_res = st.set_thumbnail(youtube, vid, image_path=png_path)
+                entry["status"] = upload_res.get("status", "uploaded")
+                entry["upload_result"] = upload_res
+                print(f"  -> Uploaded new thumbnail to {vid} ({entry['status']})", flush=True)
+            except Exception as upload_exc:
+                entry["status"] = "upload_failed"
+                entry["error"] = str(upload_exc)
+                print(f"  -> WARNING: thumbnail upload failed for {vid} ({upload_exc}); continuing.", file=sys.stderr, flush=True)
         else:
             print(f"  -> DRY RUN: saved preview only to {png_path}", flush=True)
 
@@ -537,7 +551,7 @@ def refresh_channel_thumbnails(
         with open(summary_file, "a", encoding="utf-8") as fh:
             fh.write("\n".join(lines) + "\n")
 
-    succeeded = sum(1 for r in report if r.get("status") != "failed")
+    succeeded = sum(1 for r in report if r.get("status") not in {"failed", "upload_failed"})
     if videos and succeeded == 0:
         raise RuntimeError(f"All {len(videos)} video thumbnail refreshes failed; see {manifest_path}")
 
@@ -561,6 +575,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--projects-dir", type=Path, default=DEFAULT_PROJECTS_DIR)
     parser.add_argument("--dry-run", action="store_true", help="Generate preview PNGs locally without calling thumbnails().set()")
     parser.add_argument("--limit", type=int, default=None, help="Optional cap on number of videos to process")
+    parser.add_argument("--only-recent", type=int, default=None, help="Only process the N most recent uploads (sorted newest-first by publishedAt)")
+    parser.add_argument("--only-local-projects", action="store_true", help="Only process videos matching a local projects/<slug>/metadata.json")
     parser.add_argument("--video-id", default=None, help="Optional single YouTube video ID to refresh")
     parser.add_argument("--provider", choices=["cloudflare", "auto", "pollinations"], default="cloudflare")
     parser.add_argument("--no-ai", action="store_true", help="Use bright comic SVG fallback instead of AI image generation (local testing)")
@@ -579,6 +595,8 @@ def main() -> int:
         projects_dir=args.projects_dir,
         dry_run=args.dry_run,
         limit=args.limit,
+        only_recent=args.only_recent,
+        only_local_projects=args.only_local_projects,
         video_id_filter=args.video_id,
         provider_name=args.provider,
         use_ai=not args.no_ai,

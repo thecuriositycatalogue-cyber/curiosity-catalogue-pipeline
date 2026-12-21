@@ -9,10 +9,20 @@ on:
         default: false
         type: boolean
       limit:
-        description: "Optional max number of videos to process (blank = all videos)"
+        description: "Optional max number of videos to process (blank = no extra cap)"
         required: false
         default: ""
         type: string
+      only_recent:
+        description: "Only refresh the N most recent uploads (blank = all matching videos)"
+        required: false
+        default: ""
+        type: string
+      only_local_projects:
+        description: "Safety guard: only refresh videos matching local projects/<slug>/metadata.json"
+        required: false
+        default: true
+        type: boolean
       video_id:
         description: "Optional single YouTube video ID to refresh (blank = all videos)"
         required: false
@@ -96,6 +106,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_LIMIT: ${{ inputs.limit }}
+          INPUT_ONLY_RECENT: ${{ inputs.only_recent }}
+          INPUT_ONLY_LOCAL_PROJECTS: ${{ inputs.only_local_projects }}
           INPUT_VIDEO_ID: ${{ inputs.video_id }}
         run: |
           CMD=(
@@ -107,6 +119,12 @@ jobs:
           )
           if [ "${INPUT_DRY_RUN}" = "true" ]; then
             CMD+=(--dry-run)
+          fi
+          if [ "${INPUT_ONLY_LOCAL_PROJECTS}" != "false" ]; then
+            CMD+=(--only-local-projects)
+          fi
+          if [ -n "${INPUT_ONLY_RECENT}" ]; then
+            CMD+=(--only-recent "${INPUT_ONLY_RECENT}")
           fi
           if [ -n "${INPUT_LIMIT}" ]; then
             CMD+=(--limit "${INPUT_LIMIT}")
