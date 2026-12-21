@@ -48,20 +48,20 @@ DEFAULT_REQUEST_DELAY_SEC = 0.5
 STRICT_MAX_FAILURE_RATIO = 0.20
 
 VISUAL_BIBLE_BASE = (
-    "full-bleed vibrant colored 2D hand-drawn explainer comic scene, "
-    "clean thick black ink outlines, flat solid warm colors from a cohesive palette "
-    "(sky blue #89DCFF, sunny cream #FFF3D1, warm sand #F2C14E, sage green #8CD4B0, coral #EF476F, teal #45B7B8), "
-    "bright pastel skies, cozy colored rooms, offices, and streets filled with props, "
+    "clean minimalist 2D hand-drawn explainer comic illustration, "
+    "thick black ink outlines, flat solid warm colors from a cohesive palette "
+    "(soft sky blue #89DCFF, warm cream #FFF3D1, muted sand #F2C14E, sage green #8CD4B0, coral #EF476F, teal #45B7B8), "
+    "ONE simple logical flat-colored setting per scene with minimal props and plenty of open breathing room around the character, "
     "expressive round-head stickman character with simple facial features, "
-    "consistent educational YouTube comic style matching bright thumbnails, "
-    "16:9 widescreen composition, NO plain white void background, NO dark blue background shifts, "
-    "no shadows, no gradients"
+    "16:9 widescreen composition, NO cluttered object mashups, NO floating thought bubbles, "
+    "NO plain white void background, NO dark blue background shifts, no shadows, no gradients"
 )
-VISUAL_BIBLE_LIGHT_BG = "full-bleed cozy colored comic environment with bright pastel skies or warm painted room walls"
+VISUAL_BIBLE_LIGHT_BG = "simple logical flat-colored setting with minimal props and open breathing room"
 # Locked cohesive Ink Explainer palette: never emit stark white voids or dark-blue #152238 shifts.
 VISUAL_BIBLE_DARK_BG = VISUAL_BIBLE_LIGHT_BG
 VISUAL_BIBLE_SUFFIX = (
     "no 3D, no shading, no watermark, no plain white background, no empty white void, "
+    "no cluttered backgrounds, no floating thought bubbles, "
     "NO text, NO words, NO letters, NO numbers, NO speech bubbles, NO captions inside the illustration."
 )
 TARGET_ASPECT_RATIO = 16.0 / 9.0
@@ -73,12 +73,17 @@ RETRIABLE_HTTP_CODES = {408, 425, 429, 500, 502, 503, 504}
 _NO_TEXT_STRIP_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\bvisual\s+concept\s*:\s*[^,.;]+", flags=re.IGNORECASE), ""),
     (re.compile(r"\b(?:label|caption|headline|subtitle|title\s+text|banner\s+text|sign\s+reading|banner\s+saying)\s*:\s*[^,.;]+", flags=re.IGNORECASE), ""),
-    (re.compile(r"\b(?:with\s+)?(?:a\s+|an\s+|tiny\s+|small\s+|big\s+|giant\s+|floating\s+|empty\s+|blank\s+|cartoon\s+|coral\s+|bright\s+|white\s+)*speech\s+bubbles?\b", flags=re.IGNORECASE), "expressive motion lines"),
-    (re.compile(r"\b(?:with\s+)?(?:a\s+|an\s+)?(?:flat\s+)?(?:solid\s+)?(?:moody\s+)?(?:cozy\s+)?(?:navy|dark\s+blue|midnight\s+navy|#152238)\s+(?:night\s+)?(?:bedroom\s+|sky\s+)?background\b", flags=re.IGNORECASE), "warm colorful pastel room background"),
-    (re.compile(r"\b(?:cozy\s+|solid\s+|flat\s+)?(?:dark\s+blue|moody\s+navy|midnight\s+navy|flat\s+navy|#152238)\b", flags=re.IGNORECASE), "warm pastel teal"),
-    (re.compile(r"\b(?:flat\s+|minimalist\s+|bright\s+|crisp\s+|clean\s+|plain\s+|pure\s+|warm\s+|soft\s+|solid\s+|empty\s+|blank\s+)*(?:off-white|white)(?:\s+or\s+soft\s+pastel|\s+or\s+light-pastel)?(?:\s+room|\s+studio|\s+office|\s+scene)?\s+(?:background|backdrop|void)\b", flags=re.IGNORECASE), "cozy colored flat comic room background"),
-    (re.compile(r"\b(?:plain\s+white|pure\s+white|blank\s+white|empty\s+white|stark\s+white)\s+(?:void|background|backdrop)\b", flags=re.IGNORECASE), "warm colored comic background"),
-    (re.compile(r"\b(?:blank|empty)\s+(?:background|backdrop)\b", flags=re.IGNORECASE), "cozy colored comic environment"),
+    (re.compile(r"\b(?:with\s+)?(?:a\s+|an\s+|tiny\s+|small\s+|big\s+|giant\s+|bouncing\s+|floating\s+|empty\s+|blank\s+|cartoon\s+|coral\s+|bright\s+|white\s+)*speech\s+bubbles?\b", flags=re.IGNORECASE), "expressive motion lines"),
+    (re.compile(r"\b(?:with\s+)?(?:a\s+|an\s+|tiny\s+|small\s+|big\s+|giant\s+|bouncing\s+|floating\s+|empty\s+|blank\s+|cartoon\s+|cloud\s+)*thought\s+bubbles?\b", flags=re.IGNORECASE), "expressive reaction lines"),
+    (re.compile(r"\b(?:in\s+their\s+own\s+)?(?:small\s+|tiny\s+|floating\s+)*cloud\s+bubbles?\b", flags=re.IGNORECASE), "looking forward calmly"),
+    (re.compile(r"\b(?:with\s+)?(?:a\s+|an\s+)?(?:flat\s+)?(?:solid\s+)?(?:moody\s+)?(?:cozy\s+)?(?:navy|dark\s+blue|midnight[- ]navy|#152238)\s+(?:night\s+)?(?:bedroom\s+|sky\s+)?background\b", flags=re.IGNORECASE), "simple flat-colored setting with open breathing room"),
+    (re.compile(r"\b(?:cozy\s+|solid\s+|flat\s+)?(?:dark\s+blue|moody\s+navy|midnight[- ]navy|flat\s+navy|#152238)\b", flags=re.IGNORECASE), "soft warm pastel teal"),
+    (re.compile(r"\b(?:inside\s+a\s+)?stark\s+white\s+(?:space|background|backdrop|void)\b", flags=re.IGNORECASE), "in a simple warm pastel room"),
+    (re.compile(r"\b(?:flat\s+|minimalist\s+|bright\s+|crisp\s+|clean\s+|plain\s+|pure\s+|warm\s+|soft\s+|solid\s+|empty\s+|blank\s+)*(?:off-white|white)(?:\s+or\s+soft\s+pastel|\s+or\s+light-pastel)?(?:\s+room|\s+studio|\s+office|\s+scene)?\s+(?:background|backdrop|void)\b", flags=re.IGNORECASE), "simple flat-colored setting with open breathing room"),
+    (re.compile(r"\bcozy\s+colored\s+flat\s+comic\s+room\s+background\b", flags=re.IGNORECASE), "simple flat-colored setting with open breathing room"),
+    (re.compile(r"\bclean\s+soft\s+light-pastel\s+background\b", flags=re.IGNORECASE), "simple flat-colored setting with open breathing room"),
+    (re.compile(r"\b(?:plain\s+white|pure\s+white|blank\s+white|empty\s+white|stark\s+white)\s+(?:void|background|backdrop)\b", flags=re.IGNORECASE), "simple flat-colored setting"),
+    (re.compile(r"\b(?:blank|empty)\s+(?:background|backdrop)\b", flags=re.IGNORECASE), "simple flat-colored setting with open breathing room"),
     (re.compile(r"#(?:FFFFFF|FAF6EE)\b", flags=re.IGNORECASE), "#FFF3D1"),
     (re.compile(r"\bno\s+text\s+gibberish\b", flags=re.IGNORECASE), ""),
     (re.compile(r"\bno\s+text\b", flags=re.IGNORECASE), ""),

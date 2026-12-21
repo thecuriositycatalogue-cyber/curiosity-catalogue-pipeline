@@ -1,7 +1,7 @@
 {
-  "style_lock": "full-bleed vibrant colored 2D hand-drawn explainer comic scene, clean thick black ink outlines, flat solid warm colors from a cohesive palette (sky blue #89DCFF, sunny cream #FFF3D1, warm sand #F2C14E, sage green #8CD4B0, coral #EF476F, teal #45B7B8), bright pastel skies, cozy colored rooms, offices, and streets filled with props, expressive round-head stickman character with simple facial features, consistent educational YouTube comic style matching bright thumbnails, 16:9 widescreen composition, NO plain white void background, NO dark blue background shifts, no shadows, no gradients",
-  "light_background": "full-bleed cozy colored comic environment with bright pastel skies or warm painted room walls",
-  "dark_background": "full-bleed cozy colored comic environment with bright pastel skies or warm painted room walls",
+  "style_lock": "clean minimalist 2D hand-drawn explainer comic illustration, thick black ink outlines, flat solid warm colors from a cohesive palette (soft sky blue #89DCFF, warm cream #FFF3D1, muted sand #F2C14E, sage green #8CD4B0, coral #EF476F, teal #45B7B8), ONE simple logical flat-colored setting per scene with minimal props and plenty of open breathing room around the character, expressive round-head stickman character with simple facial features, 16:9 widescreen composition, NO cluttered object mashups, NO floating thought bubbles, NO plain white void background, NO dark blue background shifts, no shadows, no gradients",
+  "light_background": "simple logical flat-colored setting with minimal props and open breathing room",
+  "dark_background": "simple logical flat-colored setting with minimal props and open breathing room",
   "seed": 3296586252,
   "scenes": [
     {
@@ -9,931 +9,931 @@
       "beat_id": 1,
       "filename": "scene_01.png",
       "bg": "light",
-      "prompt": "Round-head stickman freezing upright in an office chair staring at a flat glowing white laptop screen while a tiny coral notification bubble hovers ominously above it, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Round-head stickman freezing upright in an office chair staring at a flat glowing white laptop screen while a tiny coral notification bubble hovers ominously above it, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 2,
       "beat_id": 2,
       "filename": "scene_02.png",
       "bg": "light",
-      "prompt": "Extreme closeup of a wide-eyed round-head stickman with tiny cartoon sweat drops flying sideways, stiff hunched shoulders, and sharp jagged orange shock lines, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Extreme closeup of a wide-eyed round-head stickman with tiny cartoon sweat drops flying sideways, stiff hunched shoulders, and sharp jagged orange shock lines, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 3,
       "beat_id": 3,
       "filename": "scene_03.png",
       "bg": "light",
-      "prompt": "Tiny trembling stickman shrinking beneath a looming charcoal movie clapperboard casting a flat shadowy cone filled with swirling chaotic coral zig-zags, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Tiny trembling stickman shrinking beneath a looming charcoal movie clapperboard casting a flat shadowy cone filled with swirling chaotic coral zig-zags, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 4,
       "beat_id": 4,
       "filename": "scene_04.png",
       "bg": "light",
-      "prompt": "Minimalist pastel tan office with a round-head stickman nervously glancing upward at a large round white wall clock while an empty wooden chair sits peacefully across the desk, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Minimalist pastel tan office with a round-head stickman nervously glancing upward at a large round white wall clock while an empty wooden chair sits peacefully across the desk, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 5,
       "beat_id": 5,
       "filename": "scene_05.png",
       "bg": "light",
-      "prompt": "Split widescreen panel showing a peaceful blank white sheet resting quietly on the left and a stickman juggling six fiery red question clouds on the right, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Split widescreen panel showing a peaceful blank white sheet resting quietly on the left and a stickman juggling six fiery red question clouds on the right, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 6,
       "beat_id": 6,
       "filename": "scene_06.png",
       "bg": "light",
-      "prompt": "Frantic round-head stickman tossing a stapler, a cactus, and a mug into a flat brown cardboard box inside a midnight-blue office bathed in frantic motion lines, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Frantic round-head stickman tossing a stapler, a cactus, and a mug into a flat brown cardboard box inside a midnight-blue office bathed in frantic motion lines, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 7,
       "beat_id": 7,
       "filename": "scene_07.png",
       "bg": "light",
-      "prompt": "Closeup of a stickman gripping its midsection with a tight wincing horizontal mouth as small flat coral concentric rings pulse over its chest, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a stickman gripping its midsection with a tight wincing horizontal mouth as small flat coral concentric rings pulse over its chest, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 8,
       "beat_id": 8,
       "filename": "scene_08.png",
       "bg": "light",
-      "prompt": "Round-head stickman melting backward happily into a pastel swivel chair blowing a big soft pale-blue sigh cloud straight toward the ceiling, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Round-head stickman melting backward happily into a pastel swivel chair blowing a big soft pale-blue sigh cloud straight toward the ceiling, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 9,
       "beat_id": 9,
       "filename": "scene_09.png",
       "bg": "light",
-      "prompt": "Closeup of a stickman laughing gently with drooping relieved eyebrows and a calm tiny smile beside a bright teal wall, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a stickman laughing gently with drooping relieved eyebrows and a calm tiny smile beside a bright teal wall, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 10,
       "beat_id": 10,
       "filename": "scene_10.png",
       "bg": "light",
-      "prompt": "Three clean flat pastel squares floating side by side showing a bright stethoscope, a tiny buzzing phone, and a crisp exam paper beside a nodding stickman, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Three clean flat pastel squares floating side by side showing a bright stethoscope, a tiny buzzing phone, and a crisp exam paper beside a nodding stickman, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 11,
       "beat_id": 11,
       "filename": "scene_11.png",
       "bg": "light",
-      "prompt": "Tiny deflated round-head stickman sitting inside a gigantic oversized gray waiting-room chair under a ticking minimalist yellow clock, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Tiny deflated round-head stickman sitting inside a gigantic oversized gray waiting-room chair under a ticking minimalist yellow clock, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 12,
       "beat_id": 12,
       "filename": "scene_12.png",
       "bg": "light",
-      "prompt": "Flat balance scale sitting on a deep navy floor tipping counterintuitively downward toward a fuzzy swirling question cloud rather than a solid heavy gray block, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Flat balance scale sitting on a deep navy floor tipping counterintuitively downward toward a fuzzy swirling question cloud rather than a solid heavy gray block, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 13,
       "beat_id": 13,
       "filename": "scene_13.png",
       "bg": "light",
-      "prompt": "Closeup of a puzzled stickman tapping one white chin thoughtfully while a bright yellow wavy question silhouette floats overhead, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a puzzled stickman tapping one white chin thoughtfully while a bright yellow wavy question silhouette floats overhead, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 14,
       "beat_id": 14,
       "filename": "scene_14.png",
       "bg": "light",
-      "prompt": "Clean minimalist gauge needle slamming all the way into the bright coral zone beneath a swirling gray cloud icon while a stickman points eagerly, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Clean minimalist gauge needle slamming all the way into the bright coral zone beneath a swirling gray cloud icon while a stickman points eagerly, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 15,
       "beat_id": 15,
       "filename": "scene_15.png",
       "bg": "light",
-      "prompt": "Friendly researcher stickman standing next to a crisp pastel laboratory monitor displaying a taller jagged coral spike beside a shorter flat blue curve, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Friendly researcher stickman standing next to a crisp pastel laboratory monitor displaying a taller jagged coral spike beside a shorter flat blue curve, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 16,
       "beat_id": 16,
       "filename": "scene_16.png",
       "bg": "light",
-      "prompt": "Hyperactive round-head stickman yanking brass levers on a roaring pastel simulation machine firing out four curling branching conveyor belts of storm clouds, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Hyperactive round-head stickman yanking brass levers on a roaring pastel simulation machine firing out four curling branching conveyor belts of storm clouds, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 17,
       "beat_id": 17,
       "filename": "scene_17.png",
       "bg": "light",
-      "prompt": "Clean minimalist branching tree diagram arching across a soft tan backdrop with dark coral storm circles growing heavily at the end of every fork, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Clean minimalist branching tree diagram arching across a soft tan backdrop with dark coral storm circles growing heavily at the end of every fork, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 18,
       "beat_id": 18,
       "filename": "scene_18.png",
       "bg": "light",
-      "prompt": "Teaching stickman gesturing across three crisp comic emblems: a tuft of tall savannah grass, a glowing pink brain silhouette, and a draining amber battery, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Teaching stickman gesturing across three crisp comic emblems: a tuft of tall savannah grass, a glowing pink brain silhouette, and a draining amber battery, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 19,
       "beat_id": 19,
       "filename": "scene_19.png",
       "bg": "light",
-      "prompt": "Closeup of a serious attentive round-head stickman eyes locked forward against a clean minimal gray canvas, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a serious attentive round-head stickman eyes locked forward against a clean minimal gray canvas, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 20,
       "beat_id": 20,
       "filename": "scene_20.png",
       "bg": "light",
-      "prompt": "Split frame showing a frantic stickman surrounded by dozens of buzzing tiny red lightning clouds on the left and calmly holding one small tame yellow bolt on the right, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Split frame showing a frantic stickman surrounded by dozens of buzzing tiny red lightning clouds on the left and calmly holding one small tame yellow bolt on the right, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 21,
       "beat_id": 21,
       "filename": "scene_21.png",
       "bg": "light",
-      "prompt": "Relaxed round-head stickman strolling smoothly forward along a flat warm pastel cream path carrying a small closed mint-green folder, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Relaxed round-head stickman strolling smoothly forward along a flat warm pastel cream path carrying a small closed mint-green folder, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 22,
       "beat_id": 22,
       "filename": "scene_22.png",
       "bg": "light",
-      "prompt": "Clean pastel minimalist hospital room featuring a smooth round white brain scanner tube and a cheerful round-head researcher stickman holding a neat clipboard, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Clean pastel minimalist hospital room featuring a smooth round white brain scanner tube and a cheerful round-head researcher stickman holding a neat clipboard, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 23,
       "beat_id": 23,
       "filename": "scene_23.png",
       "bg": "light",
-      "prompt": "Closeup of a glowing minimalist cyan brain silhouette lit across a clean flat computer screen next to a focused researcher eye, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a glowing minimalist cyan brain silhouette lit across a clean flat computer screen next to a focused researcher eye, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 24,
       "beat_id": 24,
       "filename": "scene_24.png",
       "bg": "light",
-      "prompt": "Side-view flat comic illustration of a calm stickman lying inside a white scanner bed with one tiny yellow lightning bolt hovering gently near its foot, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Side-view flat comic illustration of a calm stickman lying inside a white scanner bed with one tiny yellow lightning bolt hovering gently near its foot, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 25,
       "beat_id": 25,
       "filename": "scene_25.png",
       "bg": "light",
-      "prompt": "Minimalist split choice frame showing a sleek glowing teal path with a tiny short bolt on the left and a long curving hourglass path on the right, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Minimalist split choice frame showing a sleek glowing teal path with a tiny short bolt on the left and a long curving hourglass path on the right, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 26,
       "beat_id": 26,
       "filename": "scene_26.png",
       "bg": "light",
-      "prompt": "Nervous stickman sweating beneath a gigantic looming white stopwatch ticking furiously beside a tiny pale yellow spark, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Nervous stickman sweating beneath a gigantic looming white stopwatch ticking furiously beside a tiny pale yellow spark, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 27,
       "beat_id": 27,
       "filename": "scene_27.png",
       "bg": "light",
-      "prompt": "Bold split comic showing a shorter softer pale bolt far down a winding path versus a slightly taller sharp coral lightning bolt landing instantly on the spot, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Bold split comic showing a shorter softer pale bolt far down a winding path versus a slightly taller sharp coral lightning bolt landing instantly on the spot, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 28,
       "beat_id": 28,
       "filename": "scene_28.png",
       "bg": "light",
-      "prompt": "Round-head stickman decisively slamming a chunky green lever toward a big sparkling coral lightning bolt instead of waiting beside a ticking warm pastel teal hourglass, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Round-head stickman decisively slamming a chunky green lever toward a big sparkling coral lightning bolt instead of waiting beside a ticking warm pastel teal hourglass, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 29,
       "beat_id": 29,
       "filename": "scene_29.png",
       "bg": "light",
-      "prompt": "Side-by-side comic panel of two volunteer stickmen eagerly stepping away from an ominous shadowy ticking clock toward a quick bright flash, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Side-by-side comic panel of two volunteer stickmen eagerly stepping away from an ominous shadowy ticking clock toward a quick bright flash, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 30,
       "beat_id": 30,
       "filename": "scene_30.png",
       "bg": "light",
-      "prompt": "Researcher stickman pointing toward an oversized pastel pink brain diagram where two inner coral-red zones glow fiercely before a single zap occurs, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Researcher stickman pointing toward an oversized pastel pink brain diagram where two inner coral-red zones glow fiercely before a single zap occurs, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 31,
       "beat_id": 31,
       "filename": "scene_31.png",
       "bg": "light",
-      "prompt": "Closeup of a stickman cringing in anticipation while an untouched yellow lightning icon floats safely several inches away, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a stickman cringing in anticipation while an untouched yellow lightning icon floats safely several inches away, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 32,
       "beat_id": 32,
       "filename": "scene_32.png",
       "bg": "light",
-      "prompt": "Weary round-head stickman dropping shiny gold coins repeatedly into a stern wooden toll gate stretching endlessly ahead toward a single tiny coral lightning cloud, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Weary round-head stickman dropping shiny gold coins repeatedly into a stern wooden toll gate stretching endlessly ahead toward a single tiny coral lightning cloud, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 33,
       "beat_id": 33,
       "filename": "scene_33.png",
       "bg": "light",
-      "prompt": "Clean flat tan graph displaying a broad tall amber hump rising during the long wait period before a sharp narrow coral blip at the very end, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Clean flat tan graph displaying a broad tall amber hump rising during the long wait period before a sharp narrow coral blip at the very end, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 34,
       "beat_id": 34,
       "filename": "scene_34.png",
       "bg": "light",
-      "prompt": "Cheerful round-head researcher stickman carrying a flat blue folder in front of a crisp minimalist pale-stone pillared institute facade, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Cheerful round-head researcher stickman carrying a flat blue folder in front of a crisp minimalist pale-stone pillared institute facade, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 35,
       "beat_id": 35,
       "filename": "scene_35.png",
       "bg": "light",
-      "prompt": "Closeup of a sharp-eyed stickman inspecting a flat glowing coin spinning between two blurred sides with curious focus, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a sharp-eyed stickman inspecting a flat glowing coin spinning between two blurred sides with curious focus, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 36,
       "beat_id": 36,
       "filename": "scene_36.png",
       "bg": "light",
-      "prompt": "Engaged round-head stickman sitting at a crisp flat computer desk clicking a pastel gray rounded boulder onscreen while a tiny green snake peeks mischievously from under another, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Engaged round-head stickman sitting at a crisp flat computer desk clicking a pastel gray rounded boulder onscreen while a tiny green snake peeks mischievously from under another, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 37,
       "beat_id": 37,
       "filename": "scene_37.png",
       "bg": "light",
-      "prompt": "Closeup of a comical flat green cartoon snake popping innocently out from beneath a gray pebble with tiny yellow surprise rays, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a comical flat green cartoon snake popping innocently out from beneath a gray pebble with tiny yellow surprise rays, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 38,
       "beat_id": 38,
       "filename": "scene_38.png",
       "bg": "light",
-      "prompt": "Three clean circular minimalist icons lined neatly across white: a widening black eye pupil, a tiny blue skin droplet, and a pastel amber hormone beaker, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Three clean circular minimalist icons lined neatly across white: a widening black eye pupil, a tiny blue skin droplet, and a pastel amber hormone beaker, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 39,
       "beat_id": 39,
       "filename": "scene_39.png",
       "bg": "light",
-      "prompt": "Cooperative stickman resting one forearm peacefully on a pastel table wearing two simple flat blue wristwatch sensor pads wired to a small screen, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Cooperative stickman resting one forearm peacefully on a pastel table wearing two simple flat blue wristwatch sensor pads wired to a small screen, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 40,
       "beat_id": 40,
       "filename": "scene_40.png",
       "bg": "light",
-      "prompt": "Three bold minimalist flat doors standing inside a navy corridor: a calm teal door, a buzzing pulsing amber coin door, and a solid stern coral door, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Three bold minimalist flat doors standing inside a navy corridor: a calm teal door, a buzzing pulsing amber coin door, and a solid stern coral door, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 41,
       "beat_id": 41,
       "filename": "scene_41.png",
       "bg": "light",
-      "prompt": "Closeup of a stickman squinting intensely at a shiny spinning golden coin suspended midair between soft light-pastel shadows, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a stickman squinting intensely at a shiny spinning golden coin suspended midair between soft light-pastel shadows, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 42,
       "beat_id": 42,
       "filename": "scene_42.png",
       "bg": "light",
-      "prompt": "Crisp flat bell-shaped arch plotted cleanly on bright white paper, peaking right at the center in bright glowing coral while both outer edges sit low in cool teal, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Crisp flat bell-shaped arch plotted cleanly on bright white paper, peaking right at the center in bright glowing coral while both outer edges sit low in cool teal, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 43,
       "beat_id": 43,
       "filename": "scene_43.png",
       "bg": "light",
-      "prompt": "Split panel contrasting a stoic braced stickman beneath one solid predictable red raincloud with a jittery stickman spinning wildly under a flickering maybe cloud, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Split panel contrasting a stoic braced stickman beneath one solid predictable red raincloud with a jittery stickman spinning wildly under a flickering maybe cloud, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 44,
       "beat_id": 44,
       "filename": "scene_44.png",
       "bg": "light",
-      "prompt": "Steady calm round-head stickman popping open a sturdy flat teal umbrella confidently as neat predictable light-blue raindrops begin falling straight down, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Steady calm round-head stickman popping open a sturdy flat teal umbrella confidently as neat predictable light-blue raindrops begin falling straight down, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 45,
       "beat_id": 45,
       "filename": "scene_45.png",
       "bg": "light",
-      "prompt": "Closeup of a composed stickman nodding firmly with a calm focused mouth beside a soft warm pastel cream wall, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a composed stickman nodding firmly with a calm focused mouth beside a soft warm pastel cream wall, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 46,
       "beat_id": 46,
       "filename": "scene_46.png",
       "bg": "light",
-      "prompt": "Wobbly round-head stickman balancing awkwardly atop tilting floating slate puzzle tiles drifting in a deep flat midnight-blue void, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Wobbly round-head stickman balancing awkwardly atop tilting floating slate puzzle tiles drifting in a deep flat midnight-blue void, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 47,
       "beat_id": 47,
       "filename": "scene_47.png",
       "bg": "light",
-      "prompt": "warm pastel teal prehistoric savannah edge where a lone stickman grips a wooden spear tightly while distant flat teal tall grass bends mysteriously in the wind, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "warm pastel teal prehistoric savannah edge where a lone stickman grips a wooden spear tightly while distant flat teal tall grass bends mysteriously in the wind, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 48,
       "beat_id": 48,
       "filename": "scene_48.png",
       "bg": "light",
-      "prompt": "Warm flat pastel dusk landscape showing a watchful round-head stickman leaning forward squinting hard at a vibrating flat olive bush, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Warm flat pastel dusk landscape showing a watchful round-head stickman leaning forward squinting hard at a vibrating flat olive bush, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 49,
       "beat_id": 49,
       "filename": "scene_49.png",
       "bg": "light",
-      "prompt": "Split comic showing gentle pale curling breeze lines slipping out of a shrub on the left and two glowing sharp amber eyes peeking out on the right, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Split comic showing gentle pale curling breeze lines slipping out of a shrub on the left and two glowing sharp amber eyes peeking out on the right, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 50,
       "beat_id": 50,
       "filename": "scene_50.png",
       "bg": "light",
-      "prompt": "Goofy round-head stickman sheepishly jogging away from a tiny innocent pastel rabbit hopping happily out of a bush, panting softly, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Goofy round-head stickman sheepishly jogging away from a tiny innocent pastel rabbit hopping happily out of a bush, panting softly, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 51,
       "beat_id": 51,
       "filename": "scene_51.png",
       "bg": "light",
-      "prompt": "Simple flat balance showing a tiny harmless mint-green pebble sitting beside a breezy smiling stickman cloud icon, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Simple flat balance showing a tiny harmless mint-green pebble sitting beside a breezy smiling stickman cloud icon, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 52,
       "beat_id": 52,
       "filename": "scene_52.png",
       "bg": "light",
-      "prompt": "Dramatic warm pastel teal cliff diagram contrasting a tiny stubbed-toe bump on one side with a massive deep chasm vanishing downward on the other, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Dramatic warm pastel teal cliff diagram contrasting a tiny stubbed-toe bump on one side with a massive deep chasm vanishing downward on the other, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 53,
       "beat_id": 53,
       "filename": "scene_53.png",
       "bg": "light",
-      "prompt": "Stickman shaking its head wryly beside a giant flat thermostat needle jammed permanently high inside the bright warning orange zone, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Stickman shaking its head wryly beside a giant flat thermostat needle jammed permanently high inside the bright warning orange zone, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 54,
       "beat_id": 54,
       "filename": "scene_54.png",
       "bg": "light",
-      "prompt": "Two poised researcher stickmen standing beside a huge crisp pastel wall diagram packed with neat curving teal brain arrows and simple blank circles, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Two poised researcher stickmen standing beside a huge crisp pastel wall diagram packed with neat curving teal brain arrows and simple blank circles, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 55,
       "beat_id": 55,
       "filename": "scene_55.png",
       "bg": "light",
-      "prompt": "Closeup of a stickman finger tapping five clean colored flat dots lined cleanly in a row across a bright white board, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a stickman finger tapping five clean colored flat dots lined cleanly in a row across a bright white board, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 56,
       "beat_id": 56,
       "filename": "scene_56.png",
       "bg": "light",
-      "prompt": "Oversized pastel control board mounted upright with five chunky red toggle switches flipping upward simultaneously behind a startled teaching stickman, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Oversized pastel control board mounted upright with five chunky red toggle switches flipping upward simultaneously behind a startled teaching stickman, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 57,
       "beat_id": 57,
       "filename": "scene_57.png",
       "bg": "light",
-      "prompt": "Minimalist circular spoke wheel rendered in muted coral, amber, and slate showing five plain blank spheres feeding straight into one glowing center hub, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Minimalist circular spoke wheel rendered in muted coral, amber, and slate showing five plain blank spheres feeding straight into one glowing center hub, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 58,
       "beat_id": 58,
       "filename": "scene_58.png",
       "bg": "light",
-      "prompt": "Tiny deflated blue dot on the left transforming into a gigantic overinflated squeaking red balloon towering over a ducking stickman on the right, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Tiny deflated blue dot on the left transforming into a gigantic overinflated squeaking red balloon towering over a ducking stickman on the right, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 59,
       "beat_id": 59,
       "filename": "scene_59.png",
       "bg": "light",
-      "prompt": "Flat bar chart where a stickman stretches a tiny realistic amber bar sharply upward using both cartoon stick hands until it breaks the top edge, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Flat bar chart where a stickman stretches a tiny realistic amber bar sharply upward using both cartoon stick hands until it breaks the top edge, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 60,
       "beat_id": 60,
       "filename": "scene_60.png",
       "bg": "light",
-      "prompt": "Round-head stickman wearing oversized headphones beside a wildly spinning giant flat yellow rooftop radar dish scanning dark midnight-blue skies, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Round-head stickman wearing oversized headphones beside a wildly spinning giant flat yellow rooftop radar dish scanning dark midnight-blue skies, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 61,
       "beat_id": 61,
       "filename": "scene_61.png",
       "bg": "light",
-      "prompt": "Closeup of a stickman jumping upright as a harmless buzzing white coffee mug and smartphone vibrate softly on a dark desk, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a stickman jumping upright as a harmless buzzing white coffee mug and smartphone vibrate softly on a dark desk, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 62,
       "beat_id": 62,
       "filename": "scene_62.png",
       "bg": "light",
-      "prompt": "Friendly smiling sun shining soft pastel yellow calm rays downward while an anxious stickman keeps clinging tightly to a giant black lead umbrella, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Friendly smiling sun shining soft pastel yellow calm rays downward while an anxious stickman keeps clinging tightly to a giant black lead umbrella, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 63,
       "beat_id": 63,
       "filename": "scene_63.png",
       "bg": "light",
-      "prompt": "Row of tiny happy teal checkmark birds flying calmly past a tense stickman staring rigidly through narrow cardboard blinders, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Row of tiny happy teal checkmark birds flying calmly past a tense stickman staring rigidly through narrow cardboard blinders, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 64,
       "beat_id": 64,
       "filename": "scene_64.png",
       "bg": "light",
-      "prompt": "Round-head stickman wearing a groove across a clean white rug walking briskly back and forth while refreshing a glowing flat blue phone screen, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Round-head stickman wearing a groove across a clean white rug walking briskly back and forth while refreshing a glowing flat blue phone screen, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 65,
       "beat_id": 65,
       "filename": "scene_65.png",
       "bg": "light",
-      "prompt": "Closeup of a tiny bright coral cartoon heart tapping frantic rhythmic lines inside a minimalist chest silhouette, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a tiny bright coral cartoon heart tapping frantic rhythmic lines inside a minimalist chest silhouette, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 66,
       "beat_id": 66,
       "filename": "scene_66.png",
       "bg": "light",
-      "prompt": "Overworked round-head stickman spinning rapidly between five glowing colorful flat movie screens hovering in a wide warm cream semicircle, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Overworked round-head stickman spinning rapidly between five glowing colorful flat movie screens hovering in a wide warm cream semicircle, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 67,
       "beat_id": 67,
       "filename": "scene_67.png",
       "bg": "light",
-      "prompt": "Funny sputtering pastel metal engine shaking violently with tiny flat puff clouds rising above an empty desk and tired stickman, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Funny sputtering pastel metal engine shaking violently with tiny flat puff clouds rising above an empty desk and tired stickman, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 68,
       "beat_id": 68,
       "filename": "scene_68.png",
       "bg": "light",
-      "prompt": "Split midnight-blue frame showing a soggy stickman trudging through nine tiny gray rainclouds on the left versus one brief crisp droplet on the right, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Split midnight-blue frame showing a soggy stickman trudging through nine tiny gray rainclouds on the left versus one brief crisp droplet on the right, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 69,
       "beat_id": 69,
       "filename": "scene_69.png",
       "bg": "light",
-      "prompt": "Exhausted stickman staggering sideways underneath an absurdly tall crooked tower of pale-blue thundercloud pillows stacked overhead, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Exhausted stickman staggering sideways underneath an absurdly tall crooked tower of pale-blue thundercloud pillows stacked overhead, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 70,
       "beat_id": 70,
       "filename": "scene_70.png",
       "bg": "light",
-      "prompt": "Wilted round-head stickman draped completely limp over a rolling office chair beside a giant flat red battery icon at the bottom sliver, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Wilted round-head stickman draped completely limp over a rolling office chair beside a giant flat red battery icon at the bottom sliver, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 71,
       "beat_id": 71,
       "filename": "scene_71.png",
       "bg": "light",
-      "prompt": "Energetic stickman cheerfully tightening a crisp steel bolt with a bright yellow wrench on the right side opposite a paralyzed gazing stickman on the left, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Energetic stickman cheerfully tightening a crisp steel bolt with a bright yellow wrench on the right side opposite a paralyzed gazing stickman on the left, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 72,
       "beat_id": 72,
       "filename": "scene_72.png",
       "bg": "light",
-      "prompt": "Cartoon flat yellow bicycle tire whirring furiously inside a shallow brown puddle flinging playful mud droplets while an anxious stickman pushes hard without moving, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Cartoon flat yellow bicycle tire whirring furiously inside a shallow brown puddle flinging playful mud droplets while an anxious stickman pushes hard without moving, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 73,
       "beat_id": 73,
       "filename": "scene_73.png",
       "bg": "light",
-      "prompt": "Smiling calm round-head stickman pedaling smoothly forward onto a clean pale-gray paved bike lane with a gentle breeze ribbon trailing behind, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Smiling calm round-head stickman pedaling smoothly forward onto a clean pale-gray paved bike lane with a gentle breeze ribbon trailing behind, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 74,
       "beat_id": 74,
       "filename": "scene_74.png",
       "bg": "light",
-      "prompt": "Little composed stickman wearing a blue pilot cap gently steadying a shaking rattling brass steering wheel while bright red warning lamps blink softly, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Little composed stickman wearing a blue pilot cap gently steadying a shaking rattling brass steering wheel while bright red warning lamps blink softly, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 75,
       "beat_id": 75,
       "filename": "scene_75.png",
       "bg": "light",
-      "prompt": "Closeup of a tired stickman peering forward through thick flat light-gray fog holding a dim tiny flashlight, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a tired stickman peering forward through thick flat light-gray fog holding a dim tiny flashlight, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 76,
       "beat_id": 76,
       "filename": "scene_76.png",
       "bg": "light",
-      "prompt": "Humorous stickman paying stacks of shiny gold bills to a cheerful empty pale-blue house silhouette with a giant blank cloud standing on the porch, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Humorous stickman paying stacks of shiny gold bills to a cheerful empty pale-blue house silhouette with a giant blank cloud standing on the porch, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 77,
       "beat_id": 77,
       "filename": "scene_77.png",
       "bg": "light",
-      "prompt": "Long uncurling flat white cartoon receipt fluttering wildly across the tan floor while a tired stickman stares at its length, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Long uncurling flat white cartoon receipt fluttering wildly across the tan floor while a tired stickman stares at its length, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 78,
       "beat_id": 78,
       "filename": "scene_78.png",
       "bg": "light",
-      "prompt": "Hilarious split frame contrasting a towering fire-breathing flat red dragon silhouette in imagination on the left with a tiny smiling pastel green gecko on the right, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Hilarious split frame contrasting a towering fire-breathing flat red dragon silhouette in imagination on the left with a tiny smiling pastel green gecko on the right, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 79,
       "beat_id": 79,
       "filename": "scene_79.png",
       "bg": "light",
-      "prompt": "Relieved round-head stickman leaning down playfully to wave one tiny finger at a harmless cute miniature flat green lizard, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Relieved round-head stickman leaning down playfully to wave one tiny finger at a harmless cute miniature flat green lizard, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 80,
       "beat_id": 80,
       "filename": "scene_80.png",
       "bg": "light",
-      "prompt": "Overdramatic stickman wearing a floppy beret wildly sketching giant fiery waves onto a tiny harmless blank cream sketchbook page, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Overdramatic stickman wearing a floppy beret wildly sketching giant fiery waves onto a tiny harmless blank cream sketchbook page, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 81,
       "beat_id": 81,
       "filename": "scene_81.png",
       "bg": "light",
-      "prompt": "Closeup of a calm knowing stickman shrugging playfully beside a neat flat pastel door opening onto bright sunny daylight, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a calm knowing stickman shrugging playfully beside a neat flat pastel door opening onto bright sunny daylight, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 82,
       "beat_id": 82,
       "filename": "scene_82.png",
       "bg": "light",
-      "prompt": "Wide flat white room where a busy stickman dashes frantically between a glowing spinning loading wheel, a vibrating phone, and a blinking mailbox flag, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Wide flat white room where a busy stickman dashes frantically between a glowing spinning loading wheel, a vibrating phone, and a blinking mailbox flag, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 83,
       "beat_id": 83,
       "filename": "scene_83.png",
       "bg": "light",
-      "prompt": "Closeup of three menacing flat gray bouncing dots pulsing endlessly inside a stark minimalist blank white rounded bubble, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of three menacing flat gray bouncing dots pulsing endlessly inside a stark minimalist blank white rounded bubble, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 84,
       "beat_id": 84,
       "filename": "scene_84.png",
       "bg": "light",
-      "prompt": "Hypnotized round-head stickman tugging repeatedly on a glowing pastel blue vertical phone lever as blank gray clouds tumble across the tiny screen, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Hypnotized round-head stickman tugging repeatedly on a glowing pastel blue vertical phone lever as blank gray clouds tumble across the tiny screen, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 85,
       "beat_id": 85,
       "filename": "scene_85.png",
       "bg": "light",
-      "prompt": "warm pastel teal screen showing crisp vertical coral spikes rising higher every time a finger taps a small circular spinning refresh arrow, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "warm pastel teal screen showing crisp vertical coral spikes rising higher every time a finger taps a small circular spinning refresh arrow, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 86,
       "beat_id": 86,
       "filename": "scene_86.png",
       "bg": "light",
-      "prompt": "Passionate round-head stickman waving a soapy blue loofah angrily toward an imaginary courtroom inside a misty pastel flat bathroom shower, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Passionate round-head stickman waving a soapy blue loofah angrily toward an imaginary courtroom inside a misty pastel flat bathroom shower, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 87,
       "beat_id": 87,
       "filename": "scene_87.png",
       "bg": "light",
-      "prompt": "Closeup of an overheated round-head stickman blowing sharp pale steam puffs out both sides while gripping a tiny yellow shampoo bottle, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of an overheated round-head stickman blowing sharp pale steam puffs out both sides while gripping a tiny yellow shampoo bottle, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 88,
       "beat_id": 88,
       "filename": "scene_88.png",
       "bg": "light",
-      "prompt": "Tiptoeing round-head stickman nervously sliding a bright coral unopened letter deeper beneath a tall pastel beige living room rug, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Tiptoeing round-head stickman nervously sliding a bright coral unopened letter deeper beneath a tall pastel beige living room rug, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 89,
       "beat_id": 89,
       "filename": "scene_89.png",
       "bg": "light",
-      "prompt": "Split frame comparing a crisp tiny unsealed letter on the left with a monstrous towering shadowy envelope blocking the entire sunlit doorway on the right, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Split frame comparing a crisp tiny unsealed letter on the left with a monstrous towering shadowy envelope blocking the entire sunlit doorway on the right, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 90,
       "beat_id": 90,
       "filename": "scene_90.png",
       "bg": "light",
-      "prompt": "Upbeat calm stickman sliding open a glowing mint-green exit door stepping away from a dreary gray waiting bench holding three chunky tool icons, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Upbeat calm stickman sliding open a glowing mint-green exit door stepping away from a dreary gray waiting bench holding three chunky tool icons, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 91,
       "beat_id": 91,
       "filename": "scene_91.png",
       "bg": "light",
-      "prompt": "Minimalist round dial pointing smoothly back downward into cool serene pastel teal while a stickman smiles warmly beside it, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Minimalist round dial pointing smoothly back downward into cool serene pastel teal while a stickman smiles warmly beside it, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 92,
       "beat_id": 92,
       "filename": "scene_92.png",
       "bg": "light",
-      "prompt": "Organized round-head stickman placing a shiny blue smartphone neatly inside a sunny flat yellow timer box resting quietly across the room, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Organized round-head stickman placing a shiny blue smartphone neatly inside a sunny flat yellow timer box resting quietly across the room, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 93,
       "beat_id": 93,
       "filename": "scene_93.png",
       "bg": "light",
-      "prompt": "Clean split visual showing forty frantic jagged red tap marks scattered across a day on the left versus two tidy calm teal calendar dots on the right, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Clean split visual showing forty frantic jagged red tap marks scattered across a day on the left versus two tidy calm teal calendar dots on the right, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 94,
       "beat_id": 94,
       "filename": "scene_94.png",
       "bg": "light",
-      "prompt": "Composed stickman gently tucking a buzzing gray question cloud inside a tidy pastel slate desk drawer with a clean brass latch, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Composed stickman gently tucking a buzzing gray question cloud inside a tidy pastel slate desk drawer with a clean brass latch, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 95,
       "beat_id": 95,
       "filename": "scene_95.png",
       "bg": "light",
-      "prompt": "Closeup of a serene round-head stickman enjoying a calm uninterrupted moment over a simple warm white desk, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a serene round-head stickman enjoying a calm uninterrupted moment over a simple warm white desk, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 96,
       "beat_id": 96,
       "filename": "scene_96.png",
       "bg": "light",
-      "prompt": "Confident round-head stickman calmly drawing two neat straight lines onto a crisp white index card perched comfortably on a wooden clipboard, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Confident round-head stickman calmly drawing two neat straight lines onto a crisp white index card perched comfortably on a wooden clipboard, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 97,
       "beat_id": 97,
       "filename": "scene_97.png",
       "bg": "light",
-      "prompt": "Clean minimalist forked road built from firm solid teal bricks leading safely forward past a tiny shrugging cloud, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Clean minimalist forked road built from firm solid teal bricks leading safely forward past a tiny shrugging cloud, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 98,
       "beat_id": 98,
       "filename": "scene_98.png",
       "bg": "light",
-      "prompt": "Relaxed round-head stickman letting stiff hunched shoulders sink smoothly downward with two soft pale downward breeze lines, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Relaxed round-head stickman letting stiff hunched shoulders sink smoothly downward with two soft pale downward breeze lines, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 99,
       "beat_id": 99,
       "filename": "scene_99.png",
       "bg": "light",
-      "prompt": "Closeup of a bright steady stickman resting one stick hand comfortably over a neat folded teal index card, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a bright steady stickman resting one stick hand comfortably over a neat folded teal index card, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 100,
       "beat_id": 100,
       "filename": "scene_100.png",
       "bg": "light",
-      "prompt": "Brave smiling round-head stickman confidently ripping open a crisp bright coral envelope as tiny cheerful teal confetti triangles burst calmly outward, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Brave smiling round-head stickman confidently ripping open a crisp bright coral envelope as tiny cheerful teal confetti triangles burst calmly outward, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 101,
       "beat_id": 101,
       "filename": "scene_101.png",
       "bg": "light",
-      "prompt": "Split frame contrasting a giant endlessly stretching shadowy hallway of ticking clocks on the left with one brisk short sunlit doorway step on the right, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Split frame contrasting a giant endlessly stretching shadowy hallway of ticking clocks on the left with one brisk short sunlit doorway step on the right, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 102,
       "beat_id": 102,
       "filename": "scene_102.png",
       "bg": "light",
-      "prompt": "Clean white comic comparison showing one tiny compact mint-green hourglass sitting proudly beside five looming stacked dark-gray calendar blocks, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Clean white comic comparison showing one tiny compact mint-green hourglass sitting proudly beside five looming stacked dark-gray calendar blocks, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 103,
       "beat_id": 103,
       "filename": "scene_103.png",
       "bg": "light",
-      "prompt": "Two round-head stickmen sitting calmly across a sunny pastel cafe table chatting openly with relaxed smooth blue speech curves, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Two round-head stickmen sitting calmly across a sunny pastel cafe table chatting openly with relaxed smooth blue speech curves, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 104,
       "beat_id": 104,
       "filename": "scene_104.png",
       "bg": "light",
-      "prompt": "Calm round-head stickman strolling outdoors through a bright sunny pastel park beside minimalist flat green trees and fluttering yellow leaves, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Calm round-head stickman strolling outdoors through a bright sunny pastel park beside minimalist flat green trees and fluttering yellow leaves, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 105,
       "beat_id": 105,
       "filename": "scene_105.png",
       "bg": "light",
-      "prompt": "Closeup of two calm stick hands wrapping peacefully around a cozy steaming ceramic mug resting on a flat sunlit wooden sill, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of two calm stick hands wrapping peacefully around a cozy steaming ceramic mug resting on a flat sunlit wooden sill, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 106,
       "beat_id": 106,
       "filename": "scene_106.png",
       "bg": "light",
-      "prompt": "Cheerful round-head stickman wearing a simple white apron tossing colorful flat vegetables happily inside a warm pastel yellow skillet, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Cheerful round-head stickman wearing a simple white apron tossing colorful flat vegetables happily inside a warm pastel yellow skillet, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 107,
       "beat_id": 107,
       "filename": "scene_107.png",
       "bg": "light",
-      "prompt": "Minimalist two-pipe flat diagram shifting bright teal energy droplets smoothly out of a spinning gray thought cloud into moving hands and feet icons, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Minimalist two-pipe flat diagram shifting bright teal energy droplets smoothly out of a spinning gray thought cloud into moving hands and feet icons, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 108,
       "beat_id": 108,
       "filename": "scene_108.png",
       "bg": "light",
-      "prompt": "Calm teaching stickman smiling warmly while reaching up to gently tap a tiny chattering coral smoke bell floating safely inside a bright tan room, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Calm teaching stickman smiling warmly while reaching up to gently tap a tiny chattering coral smoke bell floating safely inside a bright tan room, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 109,
       "beat_id": 109,
       "filename": "scene_109.png",
       "bg": "light",
-      "prompt": "Closeup of a serene peaceful stickman eyes half-closed exhaling smoothly with soft pastel clouds nearby, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a serene peaceful stickman eyes half-closed exhaling smoothly with soft pastel clouds nearby, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 110,
       "beat_id": 110,
       "filename": "scene_110.png",
       "bg": "light",
-      "prompt": "Split frame showing a noisy crackling fuzzy TV static screen on the left versus a crystal-clear sunny minimalist park window on the right, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Split frame showing a noisy crackling fuzzy TV static screen on the left versus a crystal-clear sunny minimalist park window on the right, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 111,
       "beat_id": 111,
       "filename": "scene_111.png",
       "bg": "light",
-      "prompt": "Relaxed round-head stickman leaning happily against a crisp flat window ledge gazing out at bright pastel blue hills and quiet white clouds, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Relaxed round-head stickman leaning happily against a crisp flat window ledge gazing out at bright pastel blue hills and quiet white clouds, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 112,
       "beat_id": 112,
       "filename": "scene_112.png",
       "bg": "light",
-      "prompt": "Split comparison showing a rumpled exhausted stickman dragging a heavy gray sack on the left versus a bright upright energetic stickman carrying one light folder on the right, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Split comparison showing a rumpled exhausted stickman dragging a heavy gray sack on the left versus a bright upright energetic stickman carrying one light folder on the right, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 113,
       "beat_id": 113,
       "filename": "scene_113.png",
       "bg": "light",
-      "prompt": "Confident smiling round-head stickman standing tall with relaxed shoulders and a crisp bright teal backdrop accent, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Confident smiling round-head stickman standing tall with relaxed shoulders and a crisp bright teal backdrop accent, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 114,
       "beat_id": 114,
       "filename": "scene_114.png",
       "bg": "light",
-      "prompt": "Warm smiling round-head stickman letting go of tension beside a neatly opened crisp white letter sitting flat on a pastel table, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Warm smiling round-head stickman letting go of tension beside a neatly opened crisp white letter sitting flat on a pastel table, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 115,
       "beat_id": 115,
       "filename": "scene_115.png",
       "bg": "light",
-      "prompt": "Closeup of a reassuring smiling stickman surrounded by calm mint-green dotted sparkle shapes, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a reassuring smiling stickman surrounded by calm mint-green dotted sparkle shapes, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 116,
       "beat_id": 116,
       "filename": "scene_116.png",
       "bg": "light",
-      "prompt": "Steady round-head stickman stepping cleanly out of a swirling flat pale-gray fog bank onto bright crisp sunlit pastel yellow pavement, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Steady round-head stickman stepping cleanly out of a swirling flat pale-gray fog bank onto bright crisp sunlit pastel yellow pavement, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 117,
       "beat_id": 117,
       "filename": "scene_117.png",
       "bg": "light",
-      "prompt": "Simple flat graphic showing fuzzy dashed wavy outlines sharpening suddenly into crisp firm black-ink blocks beneath a relieved stickman, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Simple flat graphic showing fuzzy dashed wavy outlines sharpening suddenly into crisp firm black-ink blocks beneath a relieved stickman, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 118,
       "beat_id": 118,
       "filename": "scene_118.png",
       "bg": "light",
-      "prompt": "Playful split panel showing a prehistoric stickman ducking a rustling dark savannah bush on the left and a modern stickman laughing at a cute smiling tiny envelope on the right, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Playful split panel showing a prehistoric stickman ducking a rustling dark savannah bush on the left and a modern stickman laughing at a cute smiling tiny envelope on the right, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 119,
       "beat_id": 119,
       "filename": "scene_119.png",
       "bg": "light",
-      "prompt": "Cheerful round-head stickman playfully patting a calm harmless flat pastel blue envelope sitting quietly on a clean white desk, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Cheerful round-head stickman playfully patting a calm harmless flat pastel blue envelope sitting quietly on a clean white desk, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 120,
       "beat_id": 120,
       "filename": "scene_120.png",
       "bg": "light",
-      "prompt": "Calm round-head stickman standing thoughtfully inside a flat midnight-blue room beside a softly glowing yellow coin and a quiet sleeping alarm clock, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Calm round-head stickman standing thoughtfully inside a flat midnight-blue room beside a softly glowing yellow coin and a quiet sleeping alarm clock, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 121,
       "beat_id": 121,
       "filename": "scene_121.png",
       "bg": "light",
-      "prompt": "Minimalist soft glowing amber bell curve hovering cleanly inside a calm navy frame with a serene stickman smiling below the falling slope, clean soft light-pastel background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Minimalist soft glowing amber bell curve hovering cleanly inside a calm navy frame with a serene stickman smiling below the falling slope, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 122,
       "beat_id": 122,
       "filename": "scene_122.png",
       "bg": "light",
-      "prompt": "Upbeat stickman pointing warmly at four simple clean rounded badges showing a clock box, a neat checklist, an open envelope, and brisk walking shoes, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Upbeat stickman pointing warmly at four simple clean rounded badges showing a clock box, a neat checklist, an open envelope, and brisk walking shoes, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 123,
       "beat_id": 123,
       "filename": "scene_123.png",
       "bg": "light",
-      "prompt": "Closeup of a bright confident round-head stickman giving a friendly thumbs-up against a clean pastel tan sky, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of a bright confident round-head stickman giving a friendly thumbs-up against a clean pastel tan sky, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 124,
       "beat_id": 124,
       "filename": "scene_124.png",
       "bg": "light",
-      "prompt": "Playful calm stickman gently taking a bulky black cartoon microphone away from a tiny grumpy fluffy gray cloud and setting it down safely on a shelf, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Playful calm stickman gently taking a bulky black cartoon microphone away from a tiny grumpy fluffy gray cloud and setting it down safely on a shelf, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 125,
       "beat_id": 125,
       "filename": "scene_125.png",
       "bg": "light",
-      "prompt": "Happy round-head stickman striding easily past a quiet gray bench back out into a sunlit flat pastel white open afternoon, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Happy round-head stickman striding easily past a quiet gray bench back out into a sunlit flat pastel white open afternoon, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 126,
       "beat_id": 126,
       "filename": "scene_126.png",
       "bg": "light",
-      "prompt": "Split frame linking a stickman peering anxiously forward at a blurry clock on the left with a stickman glancing backward at an old dusty photo frame on the right, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Split frame linking a stickman peering anxiously forward at a blurry clock on the left with a stickman glancing backward at an old dusty photo frame on the right, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 127,
       "beat_id": 127,
       "filename": "scene_127.png",
       "bg": "light",
-      "prompt": "Curious teaching stickman gesturing smoothly toward a clean glowing pastel coral film-reel icon hovering above a cozy bed, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Curious teaching stickman gesturing smoothly toward a clean glowing pastel coral film-reel icon hovering above a cozy bed, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 128,
       "beat_id": 128,
       "filename": "scene_128.png",
       "bg": "light",
-      "prompt": "Minimalist white preview scene showing a blushing round-head stickman popping up wide awake off a pillow under a playful bright yellow theater spotlight, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Minimalist white preview scene showing a blushing round-head stickman popping up wide awake off a pillow under a playful bright yellow theater spotlight, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 129,
       "beat_id": 129,
       "filename": "scene_129.png",
       "bg": "light",
-      "prompt": "Friendly round-head stickman smiling warmly beside a bold clean pastel teal video frame and a tiny downward light switch, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Friendly round-head stickman smiling warmly beside a bold clean pastel teal video frame and a tiny downward light switch, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 130,
       "beat_id": 130,
       "filename": "scene_130.png",
       "bg": "light",
-      "prompt": "Warm smiling round-head stickman pointing enthusiastically up toward a big soft clean pastel speech cloud hovering cheerfully over its head, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Warm smiling round-head stickman pointing enthusiastically up toward a big soft clean pastel speech cloud hovering cheerfully over its head, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 131,
       "beat_id": 131,
       "filename": "scene_131.png",
       "bg": "light",
-      "prompt": "Closeup of an inviting round-head stickman waving one cartoon hand warmly beside flat teal and mustard accents, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Closeup of an inviting round-head stickman waving one cartoon hand warmly beside flat teal and mustard accents, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 132,
       "beat_id": 132,
       "filename": "scene_132.png",
       "bg": "light",
-      "prompt": "Warm flat pastel white hallway where three friendly round-head stickmen chuckle warmly together outside a wide open sunny doorway, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Warm flat pastel white hallway where three friendly round-head stickmen chuckle warmly together outside a wide open sunny doorway, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     },
     {
       "scene_id": 133,
       "beat_id": 133,
       "filename": "scene_133.png",
       "bg": "light",
-      "prompt": "Final uplifting panel showing a happy relaxed stickman stretching both arms wide underneath a clean bright sunny pastel sky with tiny gentle clouds, cozy colored flat comic room background, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "Final uplifting panel showing a happy relaxed stickman stretching both arms wide underneath a clean bright sunny pastel sky with tiny gentle clouds, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
     }
   ]
 }

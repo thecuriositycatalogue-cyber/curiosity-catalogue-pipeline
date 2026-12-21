@@ -1,7 +1,7 @@
 {
-  "style_lock": "full-bleed vibrant colored 2D hand-drawn explainer comic scene, clean thick black ink outlines, flat solid warm colors from a cohesive palette (sky blue #89DCFF, sunny cream #FFF3D1, warm sand #F2C14E, sage green #8CD4B0, coral #EF476F, teal #45B7B8), bright pastel skies, cozy colored rooms, offices, and streets filled with props, expressive round-head stickman character with simple facial features, consistent educational YouTube comic style matching bright thumbnails, 16:9 widescreen composition, NO plain white void background, NO dark blue background shifts, no shadows, no gradients",
-  "light_background": "full-bleed cozy colored comic environment with bright pastel skies or warm painted room walls",
-  "dark_background": "full-bleed cozy colored comic environment with bright pastel skies or warm painted room walls",
+  "style_lock": "clean minimalist 2D hand-drawn explainer comic illustration, thick black ink outlines, flat solid warm colors from a cohesive palette (soft sky blue #89DCFF, warm cream #FFF3D1, muted sand #F2C14E, sage green #8CD4B0, coral #EF476F, teal #45B7B8), ONE simple logical flat-colored setting per scene with minimal props and plenty of open breathing room around the character, expressive round-head stickman character with simple facial features, 16:9 widescreen composition, NO cluttered object mashups, NO floating thought bubbles, NO plain white void background, NO dark blue background shifts, no shadows, no gradients",
+  "light_background": "simple logical flat-colored setting with minimal props and open breathing room",
+  "dark_background": "simple logical flat-colored setting with minimal props and open breathing room",
   "seed": 1792481355,
   "scenes": [
     {
@@ -471,7 +471,7 @@
       "beat_id": 67,
       "filename": "scene_67.png",
       "bg": "light",
-      "prompt": "A bright ribbon of crisp colorful snapshots of a mountain trail, a pottery wheel, and a starry campfire floating boldly across a cozy colored flat comic room background"
+      "prompt": "A bright ribbon of crisp colorful snapshots of a mountain trail, a pottery wheel, and a starry campfire floating boldly across a simple flat-colored setting with open breathing room"
     },
     {
       "scene_id": 68,
@@ -541,7 +541,7 @@
       "beat_id": 77,
       "filename": "scene_77.png",
       "bg": "light",
-      "prompt": "The stickman setting down a black rectangle phone onto a pastel table and blinking confusedly beside an empty thought bubble"
+      "prompt": "The stickman setting down a black rectangle phone onto a pastel table and blinking confusedly beside expressive reaction lines"
     },
     {
       "scene_id": 78,

@@ -1170,9 +1170,9 @@ def _render_ken_burns_frame(
     ctx.set_source_surface(img_surf, 0.0, 0.0)
     ctx.paint()
     ctx.restore()
-
-    if label_text.strip():
-        _draw_bold_outlined_callout(ctx, label_text, dark_bg=dark_bg, t=f_i / float(FPS))
+    # Top-left keyword/tag overlay intentionally disabled so only the clean illustration
+    # and bottom-center faster-whisper word-level captions appear on screen.
+    _ = (label_text, dark_bg)
 
 
 def prepare_assets_and_envelopes(project_dir: Path, beats: list[dict[str, Any]]) -> list[dict[str, Any]]:

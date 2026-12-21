@@ -1,7 +1,7 @@
 {
-  "style_lock": "full-bleed vibrant colored 2D hand-drawn explainer comic scene, clean thick black ink outlines, flat solid warm colors from a cohesive palette (sky blue #89DCFF, sunny cream #FFF3D1, warm sand #F2C14E, sage green #8CD4B0, coral #EF476F, teal #45B7B8), bright pastel skies, cozy colored rooms, offices, and streets filled with props, expressive round-head stickman character with simple facial features, consistent educational YouTube comic style matching bright thumbnails, 16:9 widescreen composition, NO plain white void background, NO dark blue background shifts, no shadows, no gradients",
-  "light_background": "full-bleed cozy colored comic environment with bright pastel skies or warm painted room walls",
-  "dark_background": "full-bleed cozy colored comic environment with bright pastel skies or warm painted room walls",
+  "style_lock": "clean minimalist 2D hand-drawn explainer comic illustration, thick black ink outlines, flat solid warm colors from a cohesive palette (soft sky blue #89DCFF, warm cream #FFF3D1, muted sand #F2C14E, sage green #8CD4B0, coral #EF476F, teal #45B7B8), ONE simple logical flat-colored setting per scene with minimal props and plenty of open breathing room around the character, expressive round-head stickman character with simple facial features, 16:9 widescreen composition, NO cluttered object mashups, NO floating thought bubbles, NO plain white void background, NO dark blue background shifts, no shadows, no gradients",
+  "light_background": "simple logical flat-colored setting with minimal props and open breathing room",
+  "dark_background": "simple logical flat-colored setting with minimal props and open breathing room",
   "seed": 20261201,
   "scenes": [
     {
@@ -23,7 +23,7 @@
       "beat_id": 3,
       "filename": "scene_03.png",
       "bg": "light",
-      "prompt": "Overhead flat comic metaphor of yellow wooden domino tiles toppling in a smooth curving wave toward a tiny stickman waiting at the end, bold black outlines on cozy colored flat comic room background"
+      "prompt": "Overhead flat comic metaphor of yellow wooden domino tiles toppling in a smooth curving wave toward a tiny stickman waiting at the end, bold black outlines on simple flat-colored setting with open breathing room"
     },
     {
       "scene_id": 4,
@@ -79,7 +79,7 @@
       "beat_id": 11,
       "filename": "scene_11.png",
       "bg": "light",
-      "prompt": "Side view of a round-head stickman gazing down at an open mustard-yellow hardcover book while a wispy cloud bubble above its head shows a tiny yawning face"
+      "prompt": "Side view of a round-head stickman gazing down at an open mustard-yellow hardcover book while a wispy looking forward calmly above its head shows a tiny yawning face"
     },
     {
       "scene_id": 12,
@@ -891,7 +891,7 @@
       "beat_id": 127,
       "filename": "scene_127.png",
       "bg": "light",
-      "prompt": "Bold sleek bright teal play triangle resting smoothly beside a smiling welcoming stickman on a cozy colored flat comic room background"
+      "prompt": "Bold sleek bright teal play triangle resting smoothly beside a smiling welcoming stickman on a simple flat-colored setting with open breathing room"
     },
     {
       "scene_id": 128,

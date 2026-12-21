@@ -1,7 +1,7 @@
 {
-  "style_lock": "full-bleed vibrant colored 2D hand-drawn explainer comic scene, clean thick black ink outlines, flat solid warm colors from a cohesive palette (sky blue #89DCFF, sunny cream #FFF3D1, warm sand #F2C14E, sage green #8CD4B0, coral #EF476F, teal #45B7B8), bright pastel skies, cozy colored rooms, offices, and streets filled with props, expressive round-head stickman character with simple facial features, consistent educational YouTube comic style matching bright thumbnails, 16:9 widescreen composition, NO plain white void background, NO dark blue background shifts, no shadows, no gradients",
-  "light_background": "full-bleed cozy colored comic environment with bright pastel skies or warm painted room walls",
-  "dark_background": "full-bleed cozy colored comic environment with bright pastel skies or warm painted room walls",
+  "style_lock": "clean minimalist 2D hand-drawn explainer comic illustration, thick black ink outlines, flat solid warm colors from a cohesive palette (soft sky blue #89DCFF, warm cream #FFF3D1, muted sand #F2C14E, sage green #8CD4B0, coral #EF476F, teal #45B7B8), ONE simple logical flat-colored setting per scene with minimal props and plenty of open breathing room around the character, expressive round-head stickman character with simple facial features, 16:9 widescreen composition, NO cluttered object mashups, NO floating thought bubbles, NO plain white void background, NO dark blue background shifts, no shadows, no gradients",
+  "light_background": "simple logical flat-colored setting with minimal props and open breathing room",
+  "dark_background": "simple logical flat-colored setting with minimal props and open breathing room",
   "seed": 1858973546,
   "scenes": [
     {
@@ -72,7 +72,7 @@
       "beat_id": 10,
       "filename": "scene_10.png",
       "bg": "light",
-      "prompt": "Round-head stickman stands under curving blue shower droplets scratching his head beneath a thought bubble containing a tiny tangled film reel"
+      "prompt": "Round-head stickman stands under curving blue shower droplets scratching his head beneath expressive reaction lines containing a tiny tangled film reel"
     },
     {
       "scene_id": 11,
@@ -660,7 +660,7 @@
       "beat_id": 94,
       "filename": "scene_94.png",
       "bg": "light",
-      "prompt": "Friendly stickman fans out three oversized colorful cartoon keys in teal, yellow, and coral against a cozy colored flat comic room background"
+      "prompt": "Friendly stickman fans out three oversized colorful cartoon keys in teal, yellow, and coral against a simple flat-colored setting with open breathing room"
     },
     {
       "scene_id": 95,
