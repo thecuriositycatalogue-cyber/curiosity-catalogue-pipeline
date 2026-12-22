@@ -517,10 +517,10 @@ def generate_static_frames(
     dtype = torch.float16 if device == "cuda" else torch.float32
     pipe = AutoPipelineForText2Image.from_pretrained(model_id, torch_dtype=dtype, variant="fp16" if device == "cuda" else None)
     pipe = pipe.to(device)
-    if device == "cuda":
-        pipe.enable_attention_slicing()
 
     # Loud IP-Adapter style lock using watermark-cropped style_ref*.png
+    # IMPORTANT: must run BEFORE enable_attention_slicing(), because SlicedAttnProcessor
+    # breaks diffusers' load_ip_adapter() and overwrites IP-Adapter attention processors.
     import traceback
 
     ip_adapter_img: Any = None
@@ -580,6 +580,9 @@ def generate_static_frames(
             traceback.print_exc()
             report_progress(f"Frames ERROR: IP-Adapter FAILED ({type(ipa_exc).__name__})", dry_run=dry_run)
             ip_adapter_img = None
+
+    if device == "cuda" and ip_adapter_img is None:
+        pipe.enable_attention_slicing()
 
     seed = int(os.environ.get("RENDER_SEED", "42"))
     total_frames = len(scenes)
