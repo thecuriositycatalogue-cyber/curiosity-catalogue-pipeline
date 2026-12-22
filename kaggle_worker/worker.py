@@ -14,6 +14,7 @@ Run with `--dry-run` locally to validate a `scenes.json` plan without GPU weight
 from __future__ import annotations
 
 import argparse
+import asyncio
 from contextlib import contextmanager
 import gc
 import inspect
@@ -21,9 +22,12 @@ import json
 import multiprocessing
 import os
 from pathlib import Path
+import queue
 import re
 import subprocess
 import sys
+import threading
+import time
 from typing import Any
 import urllib.request
 
@@ -33,7 +37,7 @@ DEFAULT_SVD_WIDTH = 1024
 DEFAULT_SVD_HEIGHT = 576
 DEFAULT_SVD_FPS = 7
 DEFAULT_SVD_NUM_FRAMES = 25
-DEFAULT_SVD_DECODE_CHUNK_SIZE = 4
+DEFAULT_SVD_DECODE_CHUNK_SIZE = 2
 DEFAULT_ORPHEUS_MODEL = os.environ.get("ORPHEUS_MODEL_ID", "canopylabs/orpheus-3b-0.1-ft")
 DEFAULT_ORPHEUS_QUANT_MODEL = os.environ.get("ORPHEUS_QUANT_MODEL_ID", "unsloth/orpheus-3b-0.1-ft-unsloth-bnb-4bit")
 DEFAULT_ORPHEUS_VOICE = "tara"
@@ -158,6 +162,7 @@ def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
         print("Installing orpheus-speech for Orpheus TTS...")
         installed_offline = False
         if ORPHEUS_WHEELS_DIR.is_dir():
+            print(f"Installing {' '.join(ORPHEUS_PIP_PACKAGES)} offline from {ORPHEUS_WHEELS_DIR}...")
             report_progress("Startup: installing orpheus-speech from offline wheels", dry_run=dry_run)
             try:
                 subprocess.run(
@@ -175,17 +180,24 @@ def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
                     check=True,
                 )
                 installed_offline = True
+                print(f"Offline wheel install SUCCEEDED from {ORPHEUS_WHEELS_DIR}.")
+                report_progress("Startup: offline wheels installed OK", dry_run=dry_run)
             except subprocess.CalledProcessError as exc:
                 print(
-                    f"Warning: offline wheel install from {ORPHEUS_WHEELS_DIR} failed ({exc}); "
+                    f"Warning: offline wheel install from {ORPHEUS_WHEELS_DIR} FAILED ({exc}); "
                     "falling back to online pip."
                 )
+                report_progress("Startup: offline wheels failed; falling back to online pip", dry_run=dry_run)
+        else:
+            print(f"Offline wheel dir {ORPHEUS_WHEELS_DIR} not found; using online pip.")
         if not installed_offline:
-            report_progress("Startup: installing orpheus-speech", dry_run=dry_run)
+            print(f"Installing {' '.join(ORPHEUS_PIP_PACKAGES)} online via pip...")
+            report_progress("Startup: installing orpheus-speech (online pip)", dry_run=dry_run)
             subprocess.run(
                 [sys.executable, "-m", "pip", "install", "-q", *ORPHEUS_PIP_PACKAGES],
                 check=True,
             )
+            print("Online pip install completed.")
         import orpheus_tts  # noqa: F401
 
 
@@ -256,27 +268,33 @@ def generate_static_frames(
     seed = int(os.environ.get("RENDER_SEED", "42"))
     total_frames = len(scenes)
     report_progress(f"Frames: starting SDXL generation (0/{total_frames})", dry_run=dry_run)
-    for idx, sc in enumerate(scenes, start=1):
-        filename = str(sc.get("filename") or f"scene_{idx:02d}.png")
-        dest = frames_dir / filename
-        if dest.exists() and dest.stat().st_size > 0:
+    try:
+        for idx, sc in enumerate(scenes, start=1):
+            filename = str(sc.get("filename") or f"scene_{idx:02d}.png")
+            dest = frames_dir / filename
+            if dest.exists() and dest.stat().st_size > 0:
+                outputs.append(dest)
+                continue
+            prompt = f"{style_lock}, {sc.get('prompt', '')}".strip(", ")
+            gen = torch.Generator(device=device).manual_seed(seed + idx)
+            image = pipe(
+                prompt=prompt,
+                width=width,
+                height=height,
+                num_inference_steps=steps,
+                guidance_scale=0.0 if "turbo" in model_id.lower() else 1.5,
+                generator=gen,
+            ).images[0]
+            image.save(dest, format="PNG")
             outputs.append(dest)
-            continue
-        prompt = f"{style_lock}, {sc.get('prompt', '')}".strip(", ")
-        gen = torch.Generator(device=device).manual_seed(seed + idx)
-        image = pipe(
-            prompt=prompt,
-            width=width,
-            height=height,
-            num_inference_steps=steps,
-            guidance_scale=0.0 if "turbo" in model_id.lower() else 1.5,
-            generator=gen,
-        ).images[0]
-        image.save(dest, format="PNG")
-        outputs.append(dest)
-        print(f"Generated static frame {dest.name} ({width}x{height})")
-        if idx % 20 == 0 or idx == total_frames:
-            report_progress(f"Frames: generated {idx}/{total_frames}", dry_run=dry_run)
+            print(f"Generated static frame {dest.name} ({width}x{height})")
+            if idx % 20 == 0 or idx == total_frames:
+                report_progress(f"Frames: generated {idx}/{total_frames}", dry_run=dry_run)
+    finally:
+        del pipe
+        gc.collect()
+        if device == "cuda":
+            torch.cuda.empty_cache()
 
     return outputs
 
@@ -354,7 +372,12 @@ def generate_animated_clips(
                 variant="fp16",
             )
             pipe.enable_model_cpu_offload()
-            print(f"Loaded SVD-XT pipeline: {video_model_id} (fp16, enable_model_cpu_offload)")
+            if hasattr(pipe, "enable_attention_slicing"):
+                pipe.enable_attention_slicing()
+            print(
+                f"Loaded SVD-XT pipeline: {video_model_id} "
+                f"(fp16, enable_model_cpu_offload, decode_chunk_size={DEFAULT_SVD_DECODE_CHUNK_SIZE})"
+            )
     except Exception as load_exc:
         print(
             f"Warning: could not initialize SVD-XT pipeline '{video_model_id}' ({load_exc}); "
@@ -485,6 +508,7 @@ def release_orpheus_vllm(engine: Any) -> None:
     except Exception:
         pass
 
+    surviving: list[int] = []
     for child in multiprocessing.active_children():
         try:
             if child.is_alive():
@@ -494,10 +518,17 @@ def release_orpheus_vllm(engine: Any) -> None:
                 if child.is_alive():
                     child.kill()
                     child.join(timeout=2)
+                if child.is_alive():
+                    surviving.append(child.pid)
         except Exception as exc:
             print(f"Warning: failed to terminate child process {getattr(child, 'pid', '?')}: {exc}")
+    if surviving:
+        print(f"Warning: child process(es) still alive after kill: {surviving}")
+    else:
+        print("Confirmed all vLLM/EngineCore child processes exited.")
 
     gc.collect()
+    vram_msg = "CUDA unavailable"
     try:
         import torch
 
@@ -505,9 +536,116 @@ def release_orpheus_vllm(engine: Any) -> None:
             torch.cuda.empty_cache()
             if hasattr(torch.cuda, "ipc_collect"):
                 torch.cuda.ipc_collect()
+            free_b, total_b = torch.cuda.mem_get_info()
+            vram_msg = f"CUDA VRAM free: {free_b / (1024**3):.2f}/{total_b / (1024**3):.2f} GiB"
+    except Exception as exc:
+        vram_msg = f"VRAM check failed ({type(exc).__name__})"
+    print(f"Released Orpheus/vLLM engine and cleared CUDA cache | {vram_msg}")
+    report_progress(f"VRAM after Orpheus teardown: {vram_msg}")
+
+
+@contextmanager
+def _persistent_orpheus_asyncio_loop(*, per_line_timeout: float = 180.0):
+    """Run all orpheus_tts asyncio.run() calls on one persistent event loop so vLLM v1 stays alive."""
+    loop = asyncio.new_event_loop()
+    ready = threading.Event()
+    errors: list[BaseException] = []
+
+    def _loop_runner() -> None:
+        asyncio.set_event_loop(loop)
+        ready.set()
+        loop.run_forever()
+
+    thread = threading.Thread(target=_loop_runner, name="orpheus-vllm-loop", daemon=True)
+    thread.start()
+    ready.wait(timeout=5.0)
+
+    patched: list[tuple[Any, Any]] = []
+    targets: list[Any] = []
+    try:
+        import orpheus_tts.engine_class as orpheus_engine_cls  # type: ignore[import-not-found]
+
+        if hasattr(orpheus_engine_cls, "asyncio"):
+            targets.append(orpheus_engine_cls.asyncio)
     except Exception:
         pass
-    print("Released Orpheus/vLLM engine and cleared CUDA cache.")
+
+    def _run_on_persistent_loop(coro: Any, *args: Any, **kwargs: Any) -> Any:
+        del args, kwargs
+        fut = asyncio.run_coroutine_threadsafe(coro, loop)
+        try:
+            return fut.result(timeout=per_line_timeout)
+        except BaseException as exc:
+            errors.append(exc)
+            print(f"ERROR in Orpheus async_producer: {type(exc).__name__}: {exc}", flush=True)
+            report_progress(f"Orpheus async ERROR: {type(exc).__name__}: {str(exc)[:140]}")
+            raise
+
+    seen_ids: set[int] = set()
+    for mod in targets:
+        if id(mod) in seen_ids:
+            continue
+        seen_ids.add(id(mod))
+        orig_run = mod.run
+        mod.run = _run_on_persistent_loop
+        patched.append((mod, orig_run))
+
+    try:
+        yield errors
+    finally:
+        for mod, orig_run in patched:
+            mod.run = orig_run
+        try:
+            if loop.is_running():
+                loop.call_soon_threadsafe(loop.stop)
+            thread.join(timeout=5.0)
+        finally:
+            try:
+                loop.close()
+            except Exception:
+                pass
+
+
+def _collect_line_audio_chunks(
+    syn_tokens: Any,
+    *,
+    errors: list[BaseException],
+    timeout_sec: float = 180.0,
+) -> list[bytes]:
+    """Drain an Orpheus token generator without silent hangs on background thread failures."""
+    sentinel = object()
+    out_q: queue.Queue[Any] = queue.Queue()
+
+    def _drain() -> None:
+        try:
+            for chunk in syn_tokens:
+                out_q.put(chunk)
+        except BaseException as exc:
+            out_q.put(exc)
+        finally:
+            out_q.put(sentinel)
+
+    worker = threading.Thread(target=_drain, name="orpheus-line-drain", daemon=True)
+    worker.start()
+
+    chunks: list[bytes] = []
+    deadline = time.monotonic() + timeout_sec
+    while True:
+        if errors:
+            raise RuntimeError(f"Orpheus background task failed: {errors[-1]}") from errors[-1]
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError(f"Orpheus TTS line synthesis timed out after {timeout_sec:.0f}s.")
+        try:
+            item = out_q.get(timeout=min(1.0, remaining))
+        except queue.Empty:
+            continue
+        if item is sentinel:
+            break
+        if isinstance(item, BaseException):
+            raise item
+        chunks.append(item)
+    return chunks
 
 
 @contextmanager
@@ -655,16 +793,21 @@ def synthesize_audio_orpheus(
         out_wav.parent.mkdir(parents=True, exist_ok=True)
         pcm_chunks: list[bytes] = []
         report_progress(f"Orpheus TTS: synthesizing 0/{total_lines} lines (voice={voice})", dry_run=dry_run)
-        for line_idx, line in enumerate(narration_lines, start=1):
-            syn_tokens = engine.generate_speech(
-                prompt=line,
-                voice=voice,
-                repetition_penalty=repetition_penalty,
-            )
-            for chunk in syn_tokens:
-                pcm_chunks.append(chunk)
-            if line_idx % 10 == 0 or line_idx == total_lines:
-                report_progress(f"Orpheus TTS: synthesized {line_idx}/{total_lines} lines", dry_run=dry_run)
+        with _persistent_orpheus_asyncio_loop(per_line_timeout=180.0) as async_errors:
+            for line_idx, line in enumerate(narration_lines, start=1):
+                syn_tokens = engine.generate_speech(
+                    prompt=line,
+                    voice=voice,
+                    repetition_penalty=repetition_penalty,
+                )
+                line_chunks = _collect_line_audio_chunks(
+                    syn_tokens,
+                    errors=async_errors,
+                    timeout_sec=180.0,
+                )
+                pcm_chunks.extend(line_chunks)
+                if line_idx % 10 == 0 or line_idx == total_lines:
+                    report_progress(f"Orpheus TTS: synthesized {line_idx}/{total_lines} lines", dry_run=dry_run)
 
         with wave.open(str(out_wav), "wb") as wf:
             wf.setnchannels(1)
