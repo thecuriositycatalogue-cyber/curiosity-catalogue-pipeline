@@ -15,15 +15,32 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 from typing import Any
 
 DEFAULT_IMAGE_MODEL = os.environ.get("SDXL_MODEL_ID", "stabilityai/sdxl-turbo")
 DEFAULT_VIDEO_MODEL = os.environ.get("VIDEO_MODEL_ID", "Wan-AI/Wan2.1-I2V-14B-480P")
+DEFAULT_ORPHEUS_MODEL = os.environ.get("ORPHEUS_MODEL_ID", "canopylabs/orpheus-3b-0.1-ft")
+DEFAULT_ORPHEUS_QUANT_MODEL = os.environ.get("ORPHEUS_QUANT_MODEL_ID", "unsloth/orpheus-3b-0.1-ft-unsloth-bnb-4bit")
+DEFAULT_ORPHEUS_VOICE = "tara"
+DEFAULT_ORPHEUS_REPETITION_PENALTY = 1.1
 DEFAULT_TTS_VOICE = "af_heart"
 DEFAULT_FPS = 30
 MAX_ANIMATED_HARD_CAP = 15
+
+ORPHEUS_EMOTION_TAG_PATTERN = re.compile(
+    r"<\s*(?:chuckle|sigh|gasp|laugh|groan)\s*>",
+    flags=re.IGNORECASE,
+)
+
+
+def strip_emotion_tags(text: str) -> str:
+    """Remove inline Orpheus emotion tags (<chuckle>, <sigh>, <gasp>, <laugh>, <groan>) cleanly."""
+    cleaned = ORPHEUS_EMOTION_TAG_PATTERN.sub(" ", str(text or ""))
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    return re.sub(r"\s+([,.!?;:])", r"\1", cleaned).strip()
 
 FFMPEG_CRISP_VF = (
     "scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,"
@@ -184,6 +201,89 @@ def build_scene_ffmpeg_cmd(
     ]
 
 
+def collect_narration_beats(scenes: list[dict[str, Any]]) -> list[str]:
+    """Extract ordered unique narration lines preserving inline Orpheus emotion tags."""
+    lines: list[str] = []
+    seen_clean: set[str] = set()
+    for sc in scenes:
+        raw = str(sc.get("narration_text") or sc.get("text") or "").strip()
+        if not raw:
+            continue
+        key = strip_emotion_tags(raw)
+        if key and key in seen_clean:
+            continue
+        if key:
+            seen_clean.add(key)
+        lines.append(raw)
+    return lines
+
+
+def synthesize_audio_orpheus(
+    scenes: list[dict[str, Any]],
+    out_wav: Path,
+    *,
+    model_id: str = DEFAULT_ORPHEUS_MODEL,
+    quant_model_id: str = DEFAULT_ORPHEUS_QUANT_MODEL,
+    voice: str = DEFAULT_ORPHEUS_VOICE,
+    repetition_penalty: float = DEFAULT_ORPHEUS_REPETITION_PENALTY,
+    fallback_wav: Path | None = None,
+    dry_run: bool = False,
+) -> tuple[Path | None, str]:
+    """Synthesize master_audio.wav with Orpheus TTS on Kaggle T4 GPU; fall back to Kokoro af_heart."""
+    narration_lines = collect_narration_beats(scenes)
+    if not narration_lines:
+        if fallback_wav and fallback_wav.exists():
+            print("No narration_text in scenes.json; using pre-synthesized Kokoro af_heart master_audio.wav.")
+            return fallback_wav, "kokoro_fallback"
+        return None, "none"
+
+    if dry_run:
+        print(
+            f"[DRY RUN] Would synthesize {len(narration_lines)} tagged narration line(s) via Orpheus TTS "
+            f"(model={model_id}, quant_fallback={quant_model_id}, voice={voice}, repetition_penalty={repetition_penalty})."
+        )
+        return out_wav, "orpheus_dry_run"
+
+    # Keep fallback automatic if Orpheus dependencies or GPU are unavailable.
+    try:
+        from orpheus_tts import OrpheusModel  # type: ignore[import-not-found]
+        import wave
+
+        active_model = model_id
+        try:
+            engine = OrpheusModel(model_name=active_model)
+        except Exception as load_exc:
+            print(f"Warning: Orpheus '{active_model}' failed ({load_exc}); trying quantized fallback '{quant_model_id}'...")
+            active_model = quant_model_id
+            engine = OrpheusModel(model_name=active_model)
+
+        out_wav.parent.mkdir(parents=True, exist_ok=True)
+        pcm_chunks: list[bytes] = []
+        for line in narration_lines:
+            syn_tokens = engine.generate_speech(
+                prompt=line,
+                voice=voice,
+                repetition_penalty=repetition_penalty,
+            )
+            for chunk in syn_tokens:
+                pcm_chunks.append(chunk)
+
+        with wave.open(str(out_wav), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(24000)
+            for chunk in pcm_chunks:
+                wf.writeframes(chunk)
+
+        print(f"Synthesized Orpheus TTS ({active_model}, voice={voice}, repetition_penalty={repetition_penalty}) -> {out_wav}")
+        return out_wav, "orpheus"
+    except Exception as exc:
+        print(f"Warning: Orpheus TTS unavailable ({exc}); falling back to Kokoro af_heart audio.", file=sys.stderr)
+        if fallback_wav and fallback_wav.exists():
+            return fallback_wav, "kokoro_fallback"
+        return None, "unavailable"
+
+
 def assemble_final_1080p(
     segment_paths: list[Path],
     audio_path: Path | None,
@@ -214,9 +314,16 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, default=Path("/kaggle/working/output"))
     parser.add_argument("--model-id", default=DEFAULT_IMAGE_MODEL)
     parser.add_argument("--video-model-id", default=DEFAULT_VIDEO_MODEL)
-    parser.add_argument("--voice", default=DEFAULT_TTS_VOICE, help="Kokoro voice (locked: af_heart)")
+    parser.add_argument("--voice", default=DEFAULT_TTS_VOICE, help="Kokoro fallback voice (locked: af_heart)")
+    parser.add_argument("--tts-backend", choices=["auto", "orpheus", "kokoro"], default="auto", help="Audio synthesis backend")
+    parser.add_argument("--orpheus-model", default=DEFAULT_ORPHEUS_MODEL)
+    parser.add_argument("--orpheus-voice", default=DEFAULT_ORPHEUS_VOICE)
+    parser.add_argument("--repetition-penalty", type=float, default=DEFAULT_ORPHEUS_REPETITION_PENALTY)
     parser.add_argument("--dry-run", action="store_true", help="Plan and validate without GPU generation")
     args = parser.parse_args()
+
+    render_backend = os.environ.get("RENDER_BACKEND", "kaggle").strip().lower()
+    use_orpheus = args.tts_backend == "orpheus" or (args.tts_backend == "auto" and render_backend != "cloudflare")
 
     meta, scenes = load_scenes_plan(args.input_dir)
     style_lock = str(meta.get("style_lock") or "")
@@ -255,8 +362,24 @@ def main() -> int:
             subprocess.run(cmd, check=True)
         seg_paths.append(out_seg)
 
-    audio_path = args.input_dir / "master_audio.wav"
-    assemble_final_1080p(seg_paths, audio_path if audio_path.exists() else None, args.output_dir / "final_1080p.mp4", dry_run=args.dry_run)
+    fallback_audio = args.input_dir / "master_audio.wav"
+    audio_path: Path | None = fallback_audio if fallback_audio.exists() else None
+    tts_used = "kokoro_fallback" if audio_path else "none"
+    if use_orpheus:
+        orpheus_wav, tts_used = synthesize_audio_orpheus(
+            scenes,
+            args.output_dir / "master_audio_orpheus.wav",
+            model_id=args.orpheus_model,
+            voice=args.orpheus_voice,
+            repetition_penalty=args.repetition_penalty,
+            fallback_wav=audio_path,
+            dry_run=args.dry_run,
+        )
+        if orpheus_wav is not None:
+            audio_path = orpheus_wav
+    print(f"Audio backend selected: {tts_used}")
+
+    assemble_final_1080p(seg_paths, audio_path, args.output_dir / "final_1080p.mp4", dry_run=args.dry_run)
     return 0
 
 

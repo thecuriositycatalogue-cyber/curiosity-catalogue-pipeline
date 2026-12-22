@@ -30,8 +30,22 @@ INLINE_CUE_PATTERN = re.compile(
 )
 
 
+ORPHEUS_EMOTION_TAGS = ("chuckle", "sigh", "gasp", "laugh", "groan")
+ORPHEUS_EMOTION_TAG_PATTERN = re.compile(
+    r"<\s*(?:chuckle|sigh|gasp|laugh|groan)\s*>",
+    flags=re.IGNORECASE,
+)
+
+
+def strip_emotion_tags(text: str) -> str:
+    """Remove inline Orpheus emotion tags (<chuckle>, <sigh>, <gasp>, <laugh>, <groan>) cleanly."""
+    cleaned = ORPHEUS_EMOTION_TAG_PATTERN.sub(" ", str(text or ""))
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    return re.sub(r"\s+([,.!?;:])", r"\1", cleaned).strip()
+
+
 def extract_inline_cues(text: str) -> tuple[str, list[str]]:
-    """Strip inline bracketed non-verbal cues ([sigh], [inhale], [chuckle], [pause_beat]) before TTS."""
+    """Strip inline bracketed non-verbal cues and Orpheus emotion tags before Kokoro TTS / captions."""
     found: list[str] = []
 
     def _collect(match: re.Match[str]) -> str:
@@ -42,8 +56,7 @@ def extract_inline_cues(text: str) -> tuple[str, list[str]]:
         return " "
 
     cleaned = INLINE_CUE_PATTERN.sub(_collect, text)
-    cleaned = re.sub(r"\s+", " ", cleaned)
-    cleaned = re.sub(r"\s+([,.!?;:])", r"\1", cleaned).strip()
+    cleaned = strip_emotion_tags(cleaned)
     return cleaned, found
 
 

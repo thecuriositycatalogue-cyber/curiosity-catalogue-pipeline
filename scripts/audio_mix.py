@@ -48,11 +48,23 @@ INLINE_CUE_PATTERN = re.compile(
 )
 
 
-def strip_inline_cues(text: str) -> str:
-    """Strip inline bracketed non-verbal cues before sending text to TTS."""
-    cleaned = INLINE_CUE_PATTERN.sub(" ", text)
+ORPHEUS_EMOTION_TAG_PATTERN = re.compile(
+    r"<\s*(?:chuckle|sigh|gasp|laugh|groan)\s*>",
+    flags=re.IGNORECASE,
+)
+
+
+def strip_emotion_tags(text: str) -> str:
+    """Remove inline Orpheus emotion tags (<chuckle>, <sigh>, <gasp>, <laugh>, <groan>) cleanly."""
+    cleaned = ORPHEUS_EMOTION_TAG_PATTERN.sub(" ", str(text or ""))
     cleaned = re.sub(r"\s+", " ", cleaned)
     return re.sub(r"\s+([,.!?;:])", r"\1", cleaned).strip()
+
+
+def strip_inline_cues(text: str) -> str:
+    """Strip inline bracketed non-verbal cues and Orpheus emotion tags before sending text to TTS."""
+    cleaned = INLINE_CUE_PATTERN.sub(" ", text)
+    return strip_emotion_tags(cleaned)
 
 
 def load_sfx_manifest(sfx_dir: Path = DEFAULT_SFX_DIR) -> dict[str, Any]:

@@ -50,8 +50,22 @@ def format_ass_timestamp(seconds: float) -> str:
     return f"{hours}:{minutes:02d}:{secs:02d}.{cs:02d}"
 
 
+ORPHEUS_EMOTION_TAG_PATTERN = re.compile(
+    r"<\s*(?:chuckle|sigh|gasp|laugh|groan)\s*>",
+    flags=re.IGNORECASE,
+)
+
+
+def strip_emotion_tags(text: str) -> str:
+    """Remove inline Orpheus emotion tags (<chuckle>, <sigh>, <gasp>, <laugh>, <groan>) cleanly."""
+    cleaned = ORPHEUS_EMOTION_TAG_PATTERN.sub(" ", str(text or ""))
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    return re.sub(r"\s+([,.!?;:])", r"\1", cleaned).strip()
+
+
 def escape_ass_text(text: str) -> str:
-    """Escape ASS override control characters so captions never corrupt styling."""
+    """Strip emotion tags and escape ASS override control characters so captions never corrupt styling."""
+    text = strip_emotion_tags(text)
     return (
         text.replace("\\", r"\\")
         .replace("{", r"\{")
@@ -70,7 +84,8 @@ def escape_ffmpeg_ass_path(path: Path) -> str:
 
 
 def _clean_word_token(raw: str) -> str:
-    return re.sub(r"\s+", " ", raw.strip())
+    cleaned = strip_emotion_tags(raw)
+    return re.sub(r"\s+", " ", cleaned.strip())
 
 
 def group_words_into_chunks(

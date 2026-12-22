@@ -236,6 +236,7 @@ def build_episode_prompt(topic: dict[str, Any]) -> str:
         "3: brain mechanism & clear metaphors; 4: 3 practical resets; 5: warm takeaway & watch-next question).\n"
         "- Voice: ONE locked consistent narrator ('narrator') across every sentence.\n"
         "- Write for the Ear (Kokoro-ONNX): Write every sentence purely for spoken narration. Spell out all times, years, numbers, ranges, symbols, percentages, currencies, and abbreviations in natural spoken words (e.g., 'ten fifteen in the morning', 'nineteen fifty-six', 'seven plus or minus two', 'forty percent', 'for example'). Avoid colons, semicolons, slashes, parentheses, ampersands, and raw digits inside narration text so the voiceover flows naturally with zero robotic pauses.\n"
+        "- Subtle Orpheus Emotion Tags: You may embed inline tags `<chuckle>`, `<sigh>`, `<gasp>`, `<laugh>`, or `<groan>` ONLY on beats where the narration genuinely calls for an emotional reaction (max ~1-2 tags per minute; never force tags onto neutral sentences). Tags are kept for Orpheus TTS and automatically stripped from captions and Kokoro fallback.\n"
         "- Language: Pure US English spelling, universal global audience — ZERO mentions of America, Americans, American, United States, or US.\n"
         "- Visuals: For each sentence, provide 2 short clean visual beats (3 on sentence 1). Each beat needs:\n"
         "  * action: one of talking_explain, pointing_chart, thinking_scratch, shocked_recoil, slumped_exhausted, frantic_typing, walking_in\n"
@@ -395,6 +396,7 @@ def normalize_episode_package(
                     "filename": gf.format_scene_filename(beat_id),
                     "bg": "light",
                     "prompt": clean_scene,
+                    "narration_text": text,
                     "animate": bool(rb.get("animate", False)),
                 }
             )
