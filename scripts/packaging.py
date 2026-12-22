@@ -1,0 +1,375 @@
+#!/usr/bin/env python3
+"""Growth & packaging engine driven by `config/growth_spec.json`.
+
+Generates:
+  - 3 title variants (< 55 chars: curiosity-gap, contrarian, and "why you...")
+  - Clean 2-layer 1280x720 thumbnail spec + Pillow overlay (NO SDXL-rendered text)
+  - SEO `metadata.json` / `description.txt` with exact Orpheus TTS auto-chapters,
+    5-8 natural long-tail tags, and a pinned-comment question
+  - Script retention validation against `script_rules`
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import re
+from typing import Any
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_GROWTH_SPEC_PATH = BASE_DIR / "config" / "growth_spec.json"
+DEFAULT_RENDER_SPEC_PATH = BASE_DIR / "config" / "render_spec.json"
+
+
+def load_growth_spec(path: Path = DEFAULT_GROWTH_SPEC_PATH) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_render_spec(path: Path = DEFAULT_RENDER_SPEC_PATH) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def _trim_title(text: str, max_chars: int = 55) -> str:
+    clean = re.sub(r"\s+", " ", str(text or "")).strip(" -:;,.!?")
+    if len(clean) <= max_chars:
+        return clean
+    return clean[:max_chars].rsplit(" ", 1)[0].rstrip(" -:;,.!?")
+
+
+def _format_yt_timestamp(seconds: float) -> str:
+    total = max(0, int(round(seconds)))
+    hours, rem = divmod(total, 3600)
+    minutes, secs = divmod(rem, 60)
+    if hours > 0:
+        return f"{hours}:{minutes:02d}:{secs:02d}"
+    return f"{minutes:02d}:{secs:02d}"
+
+
+def build_title_variants(topic_title: str, *, max_chars: int = 55) -> dict[str, str]:
+    """Generate 3 distinct, natural title variants strictly under max_chars."""
+    clean = re.sub(r"\s+", " ", str(topic_title or "")).strip()
+    lower = clean.lower()
+    limit = max(20, max_chars - 1)
+    m = re.match(r"^why\s+you\s+(.+)$", lower)
+    if m:
+        core_raw = clean[m.start(1):].strip(" ?.!")
+    else:
+        core_raw = clean.strip(" ?.!")
+    core_short = re.sub(r"^(?:suddenly|actually|always|really)\s+", "", core_raw, flags=re.IGNORECASE)
+
+    why_you = _trim_title(clean if lower.startswith("why you") else f"Why You {core_short}", limit)
+    curiosity_gap = f"The Odd Reason You {core_short}"
+    if len(curiosity_gap) > limit:
+        curiosity_gap = f"Why Your Brain Replays {core_short.split('at ', 1)[-1].title()}" if " at " in core_short.lower() else f"The Odd Reason: {core_short}"
+    contrarian = f"It's Not Just You: {why_you}"
+    if len(contrarian) > limit:
+        contrarian = f"Stop Blaming Yourself for {core_short.split('at ', 1)[-1]}" if " at " in core_short.lower() else f"Not Your Fault: {core_short}"
+    return {
+        "curiosity_gap": _trim_title(curiosity_gap, limit),
+        "contrarian": _trim_title(contrarian, limit),
+        "why_you": _trim_title(why_you, limit),
+    }
+
+
+def _pick_hook_overlay_text(title_variants: dict[str, str], topic_title: str, preferred: str = "") -> str:
+    """Return 2-4 bold uppercase words that COMPLEMENT the title (never repeat it word-for-word)."""
+    if preferred and 2 <= len(preferred.split()) <= 4:
+        return preferred.strip().upper()
+    title_words = set(re.findall(r"[a-z0-9]+", " ".join(title_variants.values()).lower()))
+    low = topic_title.lower()
+    if "cringe" in low or "memor" in low:
+        return "2:14 AM LOOP"
+    if "procrastinat" in low:
+        return "NOT LAZINESS"
+    if "sound" in low or "voice" in low:
+        return "BRAIN TRICK"
+    if "watched" in low:
+        return "FALSE ALARM"
+    candidates = [w.upper() for w in re.findall(r"[A-Za-z]+", topic_title) if w.lower() not in title_words]
+    if len(candidates) >= 2:
+        return " ".join(candidates[:3])
+    return "HIDDEN REFLEX"
+
+
+def build_thumbnail_prompt(
+    action: str,
+    *,
+    growth_spec: dict[str, Any] | None = None,
+    render_spec: dict[str, Any] | None = None,
+) -> dict[str, str]:
+    """Build a text-free, grid-free Layer 1 SDXL-Turbo thumbnail prompt."""
+    gs = growth_spec or load_growth_spec()
+    rs = render_spec or load_render_spec()
+    thumb_cfg = (gs.get("packaging") or {}).get("thumbnail") or {}
+    forbidden = list((rs.get("style") or {}).get("forbidden_triggers") or [])
+    cleaned = str(action or "").strip()
+    cleaned = re.sub(r"#[0-9A-Fa-f]{6}\b", "", cleaned)
+    if forbidden:
+        pat = re.compile(
+            r"\b(?:" + "|".join(re.escape(t) for t in sorted(forbidden, key=len, reverse=True)) + r")\b",
+            flags=re.IGNORECASE,
+        )
+        cleaned = pat.sub("", cleaned)
+    cleaned = re.sub(r"\s*,\s*,+", ", ", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" ,.;:")
+    if len(cleaned) > 160:
+        cleaned = cleaned[:160].rsplit(" ", 1)[0].rstrip(" ,.;:")
+    prefix = str(thumb_cfg.get("positive_prefix") or "").strip()
+    positive = f"{prefix}, {cleaned}" if cleaned else prefix
+    negative = str(thumb_cfg.get("negative_prompt") or "").strip()
+    return {"positive_prompt": positive, "negative_prompt": negative}
+
+
+def render_thumbnail_overlay(
+    bg_image_path: Path | None,
+    hook_text: str,
+    out_png: Path,
+    *,
+    growth_spec: dict[str, Any] | None = None,
+    bg_rgb: tuple[int, int, int] = (24, 92, 102),
+) -> Path:
+    """Render Layer 2 bold uppercase Pillow overlay onto a 1280x720 PNG outside the timestamp corner."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    gs = growth_spec or load_growth_spec()
+    thumb_cfg = (gs.get("packaging") or {}).get("thumbnail") or {}
+    ov = thumb_cfg.get("overlay") or {}
+    width = int(thumb_cfg.get("width") or 1280)
+    height = int(thumb_cfg.get("height") or 720)
+    safe = ov.get("safe_area") or {}
+    x_min = int(safe.get("x_min") or 56)
+    y_min = int(safe.get("y_min") or 140)
+    max_right = min(int(safe.get("max_text_right") or 980), 1049)
+    max_bottom = min(int(safe.get("max_text_bottom") or 590), 619)
+
+    if bg_image_path and bg_image_path.exists():
+        img = Image.open(bg_image_path).convert("RGBA").resize((width, height), Image.Resampling.LANCZOS)
+    else:
+        img = Image.new("RGBA", (width, height), (*bg_rgb, 255))
+
+    draw = ImageDraw.Draw(img)
+    text = re.sub(r"\s+", " ", str(hook_text or "")).strip()
+    if ov.get("uppercase", True):
+        text = text.upper()
+    words = text.split()
+    lines = [" ".join(words[:2]), " ".join(words[2:4])] if len(words) >= 3 else [text]
+    lines = [ln for ln in lines if ln]
+
+    font_path = next((p for p in (ov.get("font_candidates") or []) if Path(p).exists()), None)
+    stroke_w = int(ov.get("stroke_width") or 8)
+    shadow_dx, shadow_dy = ov.get("shadow_offset") or [6, 6]
+    fill_color = str(ov.get("fill_color") or "#FFE600")
+    stroke_color = str(ov.get("stroke_color") or "#000000")
+    shadow_color = str(ov.get("shadow_color") or "#000000CC")
+
+    font_size = 118
+    font = None
+    while font_size >= 48:
+        font = ImageFont.truetype(font_path, font_size) if font_path else ImageFont.load_default()
+        boxes = [draw.textbbox((0, 0), ln, font=font, stroke_width=stroke_w) for ln in lines]
+        max_w = max((b[2] - b[0]) for b in boxes)
+        total_h = sum((b[3] - b[1]) for b in boxes) + max(0, len(lines) - 1) * 18
+        if x_min + max_w + abs(shadow_dx) <= max_right and y_min + total_h + abs(shadow_dy) <= max_bottom:
+            break
+        font_size -= 6
+
+    cur_y = y_min
+    for ln in lines:
+        draw.text((x_min + shadow_dx, cur_y + shadow_dy), ln, font=font, fill=shadow_color, stroke_width=stroke_w, stroke_fill=shadow_color)
+        draw.text((x_min, cur_y), ln, font=font, fill=fill_color, stroke_width=stroke_w, stroke_fill=stroke_color)
+        bbox = draw.textbbox((x_min, cur_y), ln, font=font, stroke_width=stroke_w)
+        cur_y += (bbox[3] - bbox[1]) + 18
+
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    img.convert("RGB").save(out_png, format="PNG")
+    return out_png
+
+
+def build_auto_chapters(
+    line_timings: list[dict[str, Any]],
+    *,
+    chapter_titles: list[str] | None = None,
+    min_gap_sec: float = 45.0,
+) -> list[dict[str, Any]]:
+    """Build YouTube auto-chapters directly from exact Orpheus TTS per-line durations (00:00 first)."""
+    if not line_timings:
+        return [{"timestamp": "00:00", "start_sec": 0.0, "title": "The Hook"}]
+    default_names = chapter_titles or [
+        "The Hook",
+        "Why It Happens",
+        "What Your Brain Is Doing",
+        "The Hidden Pattern",
+        "How to Reset It",
+    ]
+    chapters: list[dict[str, Any]] = [{"timestamp": "00:00", "start_sec": 0.0, "title": default_names[0]}]
+    last_sec = 0.0
+    name_idx = 1
+    for item in line_timings:
+        s = float(item.get("start_sec") or 0.0)
+        if s - last_sec >= min_gap_sec and name_idx < len(default_names):
+            chapters.append({"timestamp": _format_yt_timestamp(s), "start_sec": round(s, 2), "title": default_names[name_idx]})
+            last_sec = s
+            name_idx += 1
+    return chapters
+
+
+def validate_script_retention(
+    script_data: dict[str, Any],
+    *,
+    growth_spec: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Validate script against retention & hook rules in config/growth_spec.json."""
+    gs = growth_spec or load_growth_spec()
+    rules = gs.get("script_rules") or {}
+    sentences = [str(s.get("text") or "").strip() for s in (script_data.get("sentences") or []) if s.get("text")]
+    issues: list[str] = []
+
+    if sentences:
+        intro_low = sentences[0].lower()
+        for phrase in rules.get("banned_intros") or []:
+            if phrase.lower() in intro_low:
+                issues.append(f"Banned intro phrase detected: '{phrase}'")
+        outro_low = sentences[-1].lower()
+        for phrase in rules.get("banned_outros") or []:
+            if phrase.lower() in outro_low:
+                issues.append(f"Banned outro phrase detected: '{phrase}'")
+        q_count = sum(1 for s in sentences if "?" in s)
+        est_minutes = max(1.0, sum(len(s.split()) for s in sentences) / 150.0)
+        min_loops = max(1, int(est_minutes / 1.5))
+        if q_count < min_loops:
+            issues.append(f"Open-loop question count ({q_count}) below target ({min_loops} for ~{est_minutes:.1f}m)")
+    else:
+        issues.append("Script has no narration sentences.")
+
+    return {"passed": not issues, "issues": issues, "sentence_count": len(sentences)}
+
+
+def build_packaging_bundle(
+    *,
+    slug: str,
+    topic_title: str,
+    primary_keyword: str,
+    hook_line: str,
+    thumbnail_action: str,
+    line_timings: list[dict[str, Any]],
+    out_dir: Path,
+    tags: list[str] | None = None,
+    pinned_comment: str | None = None,
+    preferred_overlay_text: str = "",
+    render_thumb_bg: Path | None = None,
+    growth_spec: dict[str, Any] | None = None,
+    render_spec: dict[str, Any] | None = None,
+) -> dict[str, Path]:
+    """Write packaging.json, metadata.json, description.txt, and thumbnail_1280x720.png."""
+    gs = growth_spec or load_growth_spec()
+    rs = render_spec or load_render_spec()
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    titles = build_title_variants(topic_title, max_chars=int((gs.get("packaging") or {}).get("max_title_chars") or 55))
+    overlay_text = _pick_hook_overlay_text(titles, topic_title, preferred_overlay_text)
+    thumb_prompts = build_thumbnail_prompt(thumbnail_action, growth_spec=gs, render_spec=rs)
+    chapters = build_auto_chapters(line_timings)
+
+    seo_tags = [t.strip() for t in (tags or []) if t.strip()][:8]
+    if len(seo_tags) < 5:
+        defaults = [
+            primary_keyword.lower(),
+            "human psychology explained",
+            "why your brain does this",
+            "everyday psychology",
+            "overthinking habits",
+            "the curiosity catalogue",
+        ]
+        for d in defaults:
+            if d not in seo_tags and len(seo_tags) < 6:
+                seo_tags.append(d)
+
+    comment = (pinned_comment or f"What's the most random moment your brain loves replaying? Drop yours below.").strip()
+    desc_lines = [
+        f"{primary_keyword} — {hook_line.strip()}",
+        "Here is what your brain is actually doing behind the scenes (and why it feels so real).",
+        "",
+        "Chapters:",
+        *[f"{c['timestamp']} {c['title']}" for c in chapters],
+    ]
+    description_text = "\n".join(desc_lines).strip() + "\n"
+
+    packaging = {
+        "slug": slug,
+        "topic_title": topic_title,
+        "primary_keyword": primary_keyword,
+        "title_variants": titles,
+        "winning_hook_text": overlay_text,
+        "thumbnail": {
+            "path": str(out_dir / "thumbnail_1280x720.png"),
+            "size": [1280, 720],
+            "overlay_text": overlay_text,
+            "layer1_positive_prompt": thumb_prompts["positive_prompt"],
+            "layer1_negative_prompt": thumb_prompts["negative_prompt"],
+        },
+        "chapters": chapters,
+        "tags": seo_tags,
+        "pinned_comment": comment,
+    }
+    metadata = {
+        "title": titles["why_you"],
+        "title_variants": titles,
+        "description": description_text,
+        "chapters": chapters,
+        "tags": seo_tags,
+        "pinned_comment": comment,
+    }
+
+    pkg_path = out_dir / "packaging.json"
+    meta_path = out_dir / "metadata.json"
+    desc_path = out_dir / "description.txt"
+    thumb_path = out_dir / "thumbnail_1280x720.png"
+
+    pkg_path.write_text(json.dumps(packaging, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    meta_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    desc_path.write_text(description_text, encoding="utf-8")
+    if render_thumb_bg is not None or not thumb_path.exists():
+        render_thumbnail_overlay(render_thumb_bg, overlay_text, thumb_path, growth_spec=gs)
+
+    return {
+        "packaging_json": pkg_path,
+        "metadata_json": meta_path,
+        "description_txt": desc_path,
+        "thumbnail_png": thumb_path,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Generate YouTube packaging, SEO metadata, and 2-layer thumbnail.")
+    parser.add_argument("--slug", required=True)
+    parser.add_argument("--out-dir", type=Path, default=None)
+    parser.add_argument("--timings", type=Path, default=None)
+    parser.add_argument("--thumb-bg", type=Path, default=None)
+    args = parser.parse_args()
+
+    proj = BASE_DIR / "projects" / args.slug
+    script = json.loads((proj / "script.json").read_text(encoding="utf-8"))
+    prompts = json.loads((proj / "scenes_prompts.json").read_text(encoding="utf-8"))
+    out_dir = args.out_dir or (BASE_DIR / "output" / args.slug)
+    timings = json.loads(args.timings.read_text(encoding="utf-8")) if (args.timings and args.timings.exists()) else []
+    title = str(script.get("title") or args.slug.replace("-", " ").title())
+    first_line = str((script.get("sentences") or [{}])[0].get("text") or "")
+    thumb_action = str((prompts.get("scenes") or [{}])[0].get("prompt") or "")
+
+    paths = build_packaging_bundle(
+        slug=args.slug,
+        topic_title=title,
+        primary_keyword=title,
+        hook_line=first_line,
+        thumbnail_action=thumb_action,
+        line_timings=timings,
+        out_dir=out_dir,
+        render_thumb_bg=args.thumb_bg,
+    )
+    print(json.dumps({k: str(v) for k, v in paths.items()}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

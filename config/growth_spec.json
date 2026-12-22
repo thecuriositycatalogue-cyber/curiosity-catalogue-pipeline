@@ -1,0 +1,77 @@
+{
+  "version": "1.0",
+  "script_rules": {
+    "hook_window_sec": 15,
+    "hook_style": "visceral relatable micro-moment or paradox",
+    "banned_intros": [
+      "hey guys",
+      "in this video",
+      "welcome back",
+      "today we are going to",
+      "before we start",
+      "don't forget to subscribe"
+    ],
+    "open_loop_interval_sec": [60, 90],
+    "beat_cut_interval_sec": [3, 5],
+    "max_single_scene_sec": 7.0,
+    "banned_outros": [
+      "thanks for watching",
+      "like and subscribe",
+      "hit the bell",
+      "see you in the next video",
+      "don't forget to like"
+    ],
+    "ending_style": "final insight plus a 1-sentence bridge to the next curiosity topic"
+  },
+  "packaging": {
+    "max_title_chars": 55,
+    "title_frames": ["curiosity_gap", "contrarian", "why_you"],
+    "thumbnail": {
+      "width": 1280,
+      "height": 720,
+      "max_visual_elements": 3,
+      "focal_third": "right",
+      "positive_prefix": "flat 2D minimalist stickman YouTube thumbnail illustration, Ink Explainer style, bold uniform black ink outlines, perfectly round solid white circle head, two black dot eyes, expressive single-line mouth, thin black stick limbs, high-contrast solid warm background, maximum 3 visual elements, focal character positioned on the right third with clean empty space on the left side, zero gradients, zero shadows",
+      "negative_prompt": "comic, comic book, comic strip, multi-panel, panel, grid, split screen, collage, storyboard, border, frame, speech bubble, thought bubble, dialogue, caption, text, words, letters, numbers, calendar, sign, label, watermark, logo, realistic, 3d render, photo, anime, detailed anatomy, fingers, shading, gradient, drop shadow, cluttered background",
+      "overlay": {
+        "font_candidates": [
+          "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+          "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+        ],
+        "min_words": 2,
+        "max_words": 4,
+        "uppercase": true,
+        "fill_color": "#FFE600",
+        "alt_fill_colors": ["#FFFFFF", "#FF6B57"],
+        "stroke_color": "#000000",
+        "stroke_width": 8,
+        "shadow_color": "#000000CC",
+        "shadow_offset": [6, 6],
+        "safe_area": {
+          "x_min": 56,
+          "y_min": 140,
+          "max_text_right": 980,
+          "max_text_bottom": 590
+        },
+        "blocked_timestamp_corner": {
+          "x_min": 1050,
+          "y_min": 620
+        }
+      }
+    }
+  },
+  "seo": {
+    "description_hook_lines": 2,
+    "require_zero_chapter": true,
+    "min_tags": 5,
+    "max_tags": 8,
+    "pinned_comment_style": "short relatable debate or question to spark early replies"
+  },
+  "qa_gate": {
+    "max_av_duration_delta_sec": 0.5,
+    "max_single_scene_sec": 7.0,
+    "require_non_empty_ass": true,
+    "require_exact_thumbnail_size": [1280, 720],
+    "check_forbidden_triggers": true
+  }
+}
