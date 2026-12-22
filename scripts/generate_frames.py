@@ -194,7 +194,7 @@ def build_image_request(
         body = json.dumps(
             {
                 "prompt": full_prompt,
-                "steps": 3,
+                "steps": 4,
             }
         ).encode("utf-8")
         return urllib_request.Request(url, data=body, headers=headers, method="POST"), url
