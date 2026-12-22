@@ -91,7 +91,7 @@ class InkExplainerThumbnailTests(unittest.TestCase):
                 sleep_fn=lambda _: None,
             )
             self.assertEqual(len(paths), 1)
-            self.assertEqual(seen_body.get("steps"), 4)
+            self.assertEqual(seen_body.get("steps"), 3)
             self.assertIn("absolutely zero text", str(seen_body.get("prompt", "")))
 
             with Image.open(paths[0]) as im:

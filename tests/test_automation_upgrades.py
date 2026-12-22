@@ -377,7 +377,7 @@ class GenerateFramesTests(unittest.TestCase):
             self.assertEqual(prov["name"], "cloudflare")
             cf_req, _ = generate_frames.build_image_request("stickman", provider=prov, seed=42)
             cf_body = json.loads(cf_req.data.decode("utf-8"))
-            self.assertEqual(cf_body, {"prompt": "stickman", "steps": 4})
+            self.assertEqual(cf_body, {"prompt": "stickman", "steps": 3})
             decoded = generate_frames._extract_image_bytes(cf_json, "cloudflare")
             self.assertEqual(decoded, png_bytes)
             with tempfile.TemporaryDirectory() as tmp:
