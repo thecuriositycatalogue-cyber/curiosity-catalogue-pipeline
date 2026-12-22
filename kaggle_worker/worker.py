@@ -354,33 +354,34 @@ DEFAULT_ORPHEUS_SAMPLE_RATE = int(_AUDIO_SPEC.get("sample_rate") or 24000)
 DEFAULT_ORPHEUS_CHANNELS = int(_AUDIO_SPEC.get("channels") or 1)
 DEFAULT_ORPHEUS_SAMPLE_WIDTH = int(_AUDIO_SPEC.get("sample_width") or 2)
 
-STYLE_POSITIVE_PREFIX = str(
-    _STYLE_SPEC.get("positive_prefix")
-    or (
-        "flat 2D minimalist stickman animation frame, Ink Explainer YouTube style, "
-        "bold uniform black ink outlines, character has a perfectly round solid white circle head, "
-        "two simple black dot eyes, single-line expressive mouth, thin straight black stick-figure arms "
-        "and legs with no fingers and no shading, simple flat solid-color clothing and props, "
-        "clean flat solid-color full-frame background with zero gradients and zero shadows"
-    )
+STYLE_REF_REL_PATH = str(_STYLE_SPEC.get("style_ref_path") or "assets/style_ref.png")
+STYLE_REF_REL_PATHS: tuple[str, ...] = tuple(
+    _STYLE_SPEC.get("style_ref_paths")
+    or ("assets/style_ref.png", "assets/style_ref2.png", "assets/style_ref3.png")
 )
-STYLE_POSITIVE_SUFFIX = str(_STYLE_SPEC.get("positive_suffix") or "centered single unobstructed scene, 16:9 widescreen")
+DEFAULT_IP_ADAPTER_SCALE = float(_STYLE_SPEC.get("ip_adapter_scale") or 0.65)
+STYLE_POSITIVE_PREFIX = str(_STYLE_SPEC.get("positive_prefix") or "")
+STYLE_POSITIVE_SUFFIX = str(
+    _STYLE_SPEC.get("positive_suffix")
+    or "simple 2D flat cartoon illustration in Ink Explainer style, clean bold black outlines, flat solid-color room background, single unobstructed wide shot, clean unobstructed corners with no logos or watermarks, 16:9"
+)
 DEFAULT_SDXL_STEPS = int(_STYLE_SPEC.get("steps") or 6)
 DEFAULT_SDXL_GUIDANCE_SCALE = float(_STYLE_SPEC.get("guidance_scale") or 1.5)
 DEFAULT_MAX_ACTION_CHARS = int(_STYLE_SPEC.get("max_action_chars") or 220)
 DEFAULT_NEGATIVE_PROMPT = str(
     _STYLE_SPEC.get("negative_prompt")
     or (
-        "comic, comic book, comic strip, multi-panel, panel, grid, split screen, collage, storyboard, "
-        "page, border, frame, speech bubble, thought bubble, dialogue, caption, text, words, letters, "
-        "numbers, calendar, sign, label, watermark, logo, realistic, 3d render, photo, anime, detailed anatomy, "
-        "muscular, fingers, shading, gradient, drop shadow, blurry, depth of field, cluttered background, "
-        "messy sketch, watercolor, painterly"
+        "character sheet, reference sheet, sprite sheet, turnaround, model sheet, lineup, multiple poses, "
+        "floating heads, disembodied, icon set, diagram, infographic, comic, multi-panel, panel, grid, "
+        "split screen, collage, storyboard, speech bubble, thought bubble, watermark, logo, signature, "
+        "corner mark, sparkle icon, star icon, badge, brand mark, text, words, letters, stamp, "
+        "realistic, 3d render, photo, anime, detailed anatomy, shading, gradient, drop shadow, blurry"
     )
 )
 FORBIDDEN_TRIGGERS: tuple[str, ...] = tuple(
     _STYLE_SPEC.get("forbidden_triggers")
     or (
+        "character sheet", "reference sheet", "sprite sheet", "turnaround", "model sheet",
         "multi-panel", "split-panel", "split panel", "comic book", "comic strip",
         "comic", "panel", "grid", "storyboard", "speech bubble", "speech bubbles",
         "thought bubble", "thought bubbles", "cloud bubble", "cloud bubbles",
@@ -402,9 +403,73 @@ _BOILERPLATE_CLAUSE_RE = re.compile(
 )
 
 
+def _resolve_style_ref_paths(input_dir: Path | None = None) -> list[Path]:
+    """Locate all available style_ref*.png files locally or in the Kaggle input dataset."""
+    found: list[Path] = []
+    seen: set[str] = set()
+    repo_root = Path(__file__).resolve().parent.parent
+    search_roots = [
+        *([] if input_dir is None else [input_dir]),
+        Path("/kaggle/input/curiosity-job-input"),
+        repo_root,
+        Path("."),
+    ]
+    for rel in STYLE_REF_REL_PATHS:
+        name = Path(rel).name
+        for root in search_roots:
+            for cand in (root / rel, root / name):
+                if cand.exists() and cand.stat().st_size > 0 and name not in seen:
+                    found.append(cand)
+                    seen.add(name)
+                    break
+            if name in seen:
+                break
+    return found
+
+
+def _load_clean_style_ref_image(path: Path, size: tuple[int, int]) -> Any:
+    """Load a style ref image and crop off the bottom-right corner margin to remove any sparkle watermark."""
+    from PIL import Image
+
+    with Image.open(path) as ref_im:
+        rgb = ref_im.convert("RGB")
+        w, h = rgb.size
+        # Trim 12% off bottom and right edges where AI generator corner sparkle marks appear.
+        crop_w = max(1, int(w * 0.88))
+        crop_h = max(1, int(h * 0.88))
+        cleaned = rgb.crop((0, 0, crop_w, crop_h))
+        return cleaned.resize(size, Image.Resampling.LANCZOS)
+
+
+def _stamp_overlay_text(image_path: Path, overlay_text: str) -> None:
+    """Stamp crisp Pillow overlay_text (e.g. '2:14 AM') in the top-left corner with dark outline."""
+    text = str(overlay_text or "").strip()
+    if not text or not image_path.exists():
+        return
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+
+        with Image.open(image_path) as im:
+            canvas = im.convert("RGBA")
+        draw = ImageDraw.Draw(canvas)
+        font_candidates = (
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        )
+        font_path = next((p for p in font_candidates if Path(p).exists()), None)
+        font = ImageFont.truetype(font_path, 48) if font_path else ImageFont.load_default()
+        pos = (36, 28)
+        draw.text((pos[0] + 3, pos[1] + 3), text, font=font, fill=(0, 0, 0, 200), stroke_width=5, stroke_fill=(0, 0, 0, 200))
+        draw.text(pos, text, font=font, fill=(255, 240, 140, 255), stroke_width=4, stroke_fill=(0, 0, 0, 255))
+        canvas.convert("RGB").save(image_path, format="PNG")
+        print(f"Stamped overlay_text '{text}' onto {image_path.name}")
+    except Exception as exc:
+        print(f"Warning: failed to stamp overlay_text '{text}' on {image_path.name}: {exc}", file=sys.stderr)
+
+
 def build_sdxl_scene_prompt(scene: dict[str, Any], *, style_lock: str = "") -> str:
-    """Build a strict Ink Explainer YouTube 2D stickman prompt from render_spec.json."""
-    del style_lock  # Always enforce render_spec.json positive prefix/suffix.
+    """Build a scene-first Ink Explainer prompt with {action} FIRST so SDXL-Turbo nails the beat."""
+    del style_lock  # Always enforce render_spec.json scene-first template.
     raw = str(scene.get("prompt") or scene.get("narration_text") or scene.get("text") or "").strip()
     cleaned = strip_emotion_tags(raw)
     cleaned = _BOILERPLATE_CLAUSE_RE.sub("", cleaned)
@@ -415,7 +480,9 @@ def build_sdxl_scene_prompt(scene: dict[str, Any], *, style_lock: str = "") -> s
         cleaned = cleaned[:DEFAULT_MAX_ACTION_CHARS].rsplit(" ", 1)[0].rstrip(" ,.;:")
     if not cleaned:
         cleaned = "a stickman standing thoughtfully in a warm pastel room"
-    return f"{STYLE_POSITIVE_PREFIX}, {cleaned}, {STYLE_POSITIVE_SUFFIX}"
+    if STYLE_POSITIVE_PREFIX:
+        return f"{cleaned}, {STYLE_POSITIVE_PREFIX}, {STYLE_POSITIVE_SUFFIX}"
+    return f"{cleaned}, {STYLE_POSITIVE_SUFFIX}"
 
 
 def generate_static_frames(
@@ -452,6 +519,36 @@ def generate_static_frames(
     if device == "cuda":
         pipe.enable_attention_slicing()
 
+    # Optional IP-Adapter style lock using watermark-cropped style_ref*.png (graceful fallback to prompt-only)
+    ip_adapter_img: Any = None
+    style_ref_paths = _resolve_style_ref_paths()
+    if style_ref_paths and hasattr(pipe, "load_ip_adapter"):
+        try:
+            loaded = False
+            for weight_name in ("ip-adapter-plus_sdxl_vit-h.safetensors", "ip-adapter_sdxl_vit-h.safetensors"):
+                try:
+                    pipe.load_ip_adapter(
+                        "h94/IP-Adapter",
+                        subfolder="sdxl_models",
+                        weight_name=weight_name,
+                    )
+                    pipe.set_ip_adapter_scale(DEFAULT_IP_ADAPTER_SCALE)
+                    loaded = True
+                    names = ", ".join(p.name for p in style_ref_paths)
+                    print(f"Loaded IP-Adapter style lock ({weight_name}, scale={DEFAULT_IP_ADAPTER_SCALE}) from [{names}] (bottom-right 12% watermark cropped)")
+                    report_progress(f"Frames: IP-Adapter active ({len(style_ref_paths)} refs, scale={DEFAULT_IP_ADAPTER_SCALE})", dry_run=dry_run)
+                    break
+                except Exception as w_exc:
+                    print(f"Note: IP-Adapter weight '{weight_name}' unavailable ({w_exc}); trying next...")
+            if loaded:
+                cleaned_refs = [_load_clean_style_ref_image(p, (width, height)) for p in style_ref_paths]
+                ip_adapter_img = cleaned_refs[0] if len(cleaned_refs) == 1 else cleaned_refs
+        except Exception as ipa_exc:
+            print(f"Warning: IP-Adapter init failed ({ipa_exc}); falling back to prompt-only SDXL-Turbo.", file=sys.stderr)
+            ip_adapter_img = None
+    else:
+        print("Note: style_ref*.png not found or IP-Adapter unsupported; running prompt-only SDXL-Turbo.")
+
     seed = int(os.environ.get("RENDER_SEED", "42"))
     total_frames = len(scenes)
     report_progress(f"Frames: starting SDXL generation (0/{total_frames})", dry_run=dry_run)
@@ -474,8 +571,22 @@ def generate_static_frames(
             }
             if guidance_scale > 1.0 and negative_prompt:
                 pipe_kwargs["negative_prompt"] = negative_prompt
-            image = pipe(**pipe_kwargs).images[0]
+            if ip_adapter_img is not None:
+                pipe_kwargs["ip_adapter_image"] = ip_adapter_img
+            try:
+                image = pipe(**pipe_kwargs).images[0]
+            except Exception as gen_exc:
+                if isinstance(ip_adapter_img, list) and ip_adapter_img:
+                    print(f"Note: multi-ref IP-Adapter failed ({gen_exc}); retrying with primary style_ref.png.")
+                    ip_adapter_img = ip_adapter_img[0]
+                    pipe_kwargs["ip_adapter_image"] = ip_adapter_img
+                    image = pipe(**pipe_kwargs).images[0]
+                else:
+                    raise
             image.save(dest, format="PNG")
+            overlay_text = str(sc.get("overlay_text") or "").strip()
+            if overlay_text:
+                _stamp_overlay_text(dest, overlay_text)
             outputs.append(dest)
             print(f"Generated static frame {dest.name} ({width}x{height})")
             if idx % 20 == 0 or idx == total_frames:

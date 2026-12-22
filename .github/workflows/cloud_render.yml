@@ -200,8 +200,16 @@ jobs:
           PROGRESS_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
         run: |
           rm -rf .kaggle_job
-          mkdir -p .kaggle_job
+          mkdir -p .kaggle_job .kaggle_job/assets .kaggle_job/config
           cp -f "projects/${SLUG}/script.json" .kaggle_job/script.json
+          if [ -f "config/render_spec.json" ]; then
+            cp -f "config/render_spec.json" .kaggle_job/config/render_spec.json
+          fi
+          for ref in assets/style_ref.png assets/style_ref2.png assets/style_ref3.png; do
+            if [ -f "${ref}" ]; then
+              cp -f "${ref}" ".kaggle_job/${ref}"
+            fi
+          done
           python - <<'PY'
           import json
           import os

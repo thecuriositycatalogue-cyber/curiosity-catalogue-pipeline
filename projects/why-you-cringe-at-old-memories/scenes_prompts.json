@@ -9,35 +9,36 @@
       "beat_id": 1,
       "filename": "scene_01.png",
       "bg": "light",
-      "prompt": "stickman lying awake in bed under a teal blanket in a soft teal flat bedroom, looking up at the ceiling next to a small round red bedside clock"
+      "prompt": "a stickman lying awake in bed under a teal blanket in a dimly lit dark blue bedroom, staring at the ceiling, small alarm clock on the nightstand",
+      "overlay_text": "2:14 AM"
     },
     {
       "scene_id": 2,
       "beat_id": 2,
       "filename": "scene_02.png",
       "bg": "light",
-      "prompt": "stickman sitting upright in bed holding one hand to its forehead looking embarrassed in a flat warm-cream bedroom"
+      "prompt": "a stickman sitting upright in bed holding one hand to its forehead looking embarrassed in a flat warm-cream bedroom"
     },
     {
       "scene_id": 3,
       "beat_id": 3,
       "filename": "scene_03.png",
       "bg": "light",
-      "prompt": "stickman standing on a flat light-blue sidewalk raising one hand in an awkward stiff wave with a nervous flat line smile"
+      "prompt": "a stickman standing on a flat light-blue sidewalk raising one hand in an awkward stiff wave with a nervous smile"
     },
     {
       "scene_id": 4,
       "beat_id": 4,
       "filename": "scene_04.png",
       "bg": "light",
-      "prompt": "stickman standing at a simple flat pastel bathroom sink brushing teeth with a mint toothbrush beside a plain mirror"
+      "prompt": "a stickman standing at a simple flat pastel bathroom sink brushing teeth with a mint toothbrush beside a plain mirror"
     },
     {
       "scene_id": 5,
       "beat_id": 5,
       "filename": "scene_05.png",
       "bg": "light",
-      "prompt": "stickman reaching one stick arm out to switch off a small yellow bedside lamp next to a simple bed in a warm cream room"
+      "prompt": "a stickman reaching one arm out to switch off a small yellow bedside lamp next to a simple bed in a warm cream bedroom"
     },
     {
       "scene_id": 6,

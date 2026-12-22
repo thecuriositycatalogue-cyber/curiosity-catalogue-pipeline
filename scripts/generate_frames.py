@@ -60,32 +60,29 @@ def _load_render_spec() -> dict[str, Any]:
 _RENDER_SPEC = _load_render_spec()
 _STYLE_SPEC = _RENDER_SPEC.get("style") or {}
 
-VISUAL_BIBLE_BASE = str(
-    _STYLE_SPEC.get("positive_prefix")
-    or (
-        "flat 2D minimalist stickman animation frame, Ink Explainer YouTube style, "
-        "bold uniform black ink outlines, character has a perfectly round solid white circle head, "
-        "two simple black dot eyes, single-line expressive mouth, thin straight black stick-figure arms "
-        "and legs with no fingers and no shading, simple flat solid-color clothing and props, "
-        "clean flat solid-color full-frame background with zero gradients and zero shadows"
-    )
-)
-VISUAL_BIBLE_LIGHT_BG = "clean flat solid-color full-frame background"
+STYLE_REF_PATH = str(_STYLE_SPEC.get("style_ref_path") or "assets/style_ref.png")
+IP_ADAPTER_SCALE = float(_STYLE_SPEC.get("ip_adapter_scale") or 0.65)
+VISUAL_BIBLE_BASE = str(_STYLE_SPEC.get("positive_prefix") or "")
+VISUAL_BIBLE_LIGHT_BG = "flat solid-color room background"
 VISUAL_BIBLE_DARK_BG = VISUAL_BIBLE_LIGHT_BG
-VISUAL_BIBLE_SUFFIX = str(_STYLE_SPEC.get("positive_suffix") or "centered single unobstructed scene, 16:9 widescreen")
+VISUAL_BIBLE_SUFFIX = str(
+    _STYLE_SPEC.get("positive_suffix")
+    or "simple 2D flat cartoon illustration in Ink Explainer style, clean bold black outlines, flat solid-color room background, single unobstructed wide shot, clean unobstructed corners with no logos or watermarks, 16:9"
+)
 NEGATIVE_PROMPT = str(
     _STYLE_SPEC.get("negative_prompt")
     or (
-        "comic, comic book, comic strip, multi-panel, panel, grid, split screen, collage, storyboard, "
-        "page, border, frame, speech bubble, thought bubble, dialogue, caption, text, words, letters, "
-        "numbers, calendar, sign, label, watermark, logo, realistic, 3d render, photo, anime, detailed anatomy, "
-        "muscular, fingers, shading, gradient, drop shadow, blurry, depth of field, cluttered background, "
-        "messy sketch, watercolor, painterly"
+        "character sheet, reference sheet, sprite sheet, turnaround, model sheet, lineup, multiple poses, "
+        "floating heads, disembodied, icon set, diagram, infographic, comic, multi-panel, panel, grid, "
+        "split screen, collage, storyboard, speech bubble, thought bubble, watermark, logo, signature, "
+        "corner mark, sparkle icon, star icon, badge, brand mark, text, words, letters, stamp, "
+        "realistic, 3d render, photo, anime, detailed anatomy, shading, gradient, drop shadow, blurry"
     )
 )
 FORBIDDEN_TRIGGERS: tuple[str, ...] = tuple(
     _STYLE_SPEC.get("forbidden_triggers")
     or (
+        "character sheet", "reference sheet", "sprite sheet", "turnaround", "model sheet",
         "multi-panel", "split-panel", "split panel", "comic book", "comic strip",
         "comic", "panel", "grid", "storyboard", "speech bubble", "speech bubbles",
         "thought bubble", "thought bubbles", "cloud bubble", "cloud bubbles",

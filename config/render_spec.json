@@ -3,11 +3,23 @@
   "style": {
     "name": "Ink Explainer YouTube 2D Stickman",
     "reference": "https://youtu.be/49_Ph2q6uIM",
-    "positive_prefix": "flat 2D minimalist stickman animation frame, Ink Explainer YouTube style, bold uniform black ink outlines, character has a perfectly round solid white circle head, two simple black dot eyes, single-line expressive mouth, thin straight black stick-figure arms and legs with no fingers and no shading, simple flat solid-color clothing and props, clean flat solid-color full-frame background with zero gradients and zero shadows",
-    "positive_suffix": "centered single unobstructed scene, 16:9 widescreen",
-    "positive_template": "{positive_prefix}, {action}, {positive_suffix}",
-    "negative_prompt": "comic, comic book, comic strip, multi-panel, panel, grid, split screen, collage, storyboard, page, border, frame, speech bubble, thought bubble, dialogue, caption, text, words, letters, numbers, calendar, sign, label, watermark, logo, realistic, 3d render, photo, anime, detailed anatomy, muscular, fingers, shading, gradient, drop shadow, blurry, depth of field, cluttered background, messy sketch, watercolor, painterly",
+    "style_ref_path": "assets/style_ref.png",
+    "style_ref_paths": [
+      "assets/style_ref.png",
+      "assets/style_ref2.png",
+      "assets/style_ref3.png"
+    ],
+    "ip_adapter_scale": 0.65,
+    "positive_prefix": "",
+    "positive_suffix": "simple 2D flat cartoon illustration in Ink Explainer style, clean bold black outlines, flat solid-color room background, single unobstructed wide shot, clean unobstructed corners with no logos or watermarks, 16:9",
+    "positive_template": "{action}, {positive_suffix}",
+    "negative_prompt": "character sheet, reference sheet, sprite sheet, turnaround, model sheet, lineup, multiple poses, floating heads, disembodied, icon set, diagram, infographic, comic, multi-panel, panel, grid, split screen, collage, storyboard, speech bubble, thought bubble, watermark, logo, signature, corner mark, sparkle icon, star icon, badge, brand mark, text, words, letters, stamp, realistic, 3d render, photo, anime, detailed anatomy, shading, gradient, drop shadow, blurry",
     "forbidden_triggers": [
+      "character sheet",
+      "reference sheet",
+      "sprite sheet",
+      "turnaround",
+      "model sheet",
       "multi-panel",
       "split-panel",
       "split panel",
