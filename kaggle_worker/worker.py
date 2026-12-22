@@ -331,6 +331,54 @@ def load_scenes_plan(input_dir: Path) -> tuple[dict[str, Any], list[dict[str, An
     raise FileNotFoundError(f"Neither scenes.json nor scenes_prompts.json found in {input_dir}")
 
 
+DEFAULT_SDXL_STEPS = 6
+DEFAULT_SDXL_GUIDANCE_SCALE = 1.5
+DEFAULT_NEGATIVE_PROMPT = (
+    "comic, comic book, comic strip, multi-panel, panel, grid, split screen, collage, "
+    "storyboard, page, border, frame, speech bubble, thought bubble, dialogue, caption, "
+    "text, words, letters, numbers, watermark, logo, messy sketch, rough doodle, "
+    "MS Paint, crude, cluttered background, realistic, 3d render, photo, shading, gradient, dark void"
+)
+
+_COMIC_TRIGGER_RE = re.compile(
+    r"\b(?:multi[- ]?panel|split[- ]?panel|comic(?:\s+book|\s+strip)?|storyboard|panel|strip|page|"
+    r"dialogue|speech\s+bubbles?|thought\s+bubbles?|captions?|labels?|text|words|letters|numbers)\b",
+    flags=re.IGNORECASE,
+)
+_BOILERPLATE_CLAUSE_RE = re.compile(
+    r"(?:simple\s+flat-colored\s+setting(?:\s+with\s+open\s+breathing\s+room)?|"
+    r"thick\s+(?:clean\s+|crisp\s+)?black\s+ink\s+outlines|"
+    r"flat\s+solid\s+(?:warm\s+)?colors|"
+    r"(?:zero|no)\s+(?:text|words|letters|numbers|labels|captions|gradients|shadows|clutter|3d|shading|watermark)|"
+    r"#[0-9A-Fa-f]{6})",
+    flags=re.IGNORECASE,
+)
+
+
+def build_sdxl_scene_prompt(scene: dict[str, Any], *, style_lock: str = "") -> str:
+    """Build a polished Ink Explainer 2D illustration prompt free of comic/grid triggers."""
+    del style_lock  # Ignore legacy style_lock strings that contain comic/panel triggers.
+    raw = str(scene.get("prompt") or scene.get("narration_text") or scene.get("text") or "").strip()
+    cleaned = strip_emotion_tags(raw)
+    cleaned = _BOILERPLATE_CLAUSE_RE.sub("", cleaned)
+    cleaned = _COMIC_TRIGGER_RE.sub("", cleaned)
+    cleaned = re.sub(r"\s*,\s*,+", ", ", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" ,.;:")
+    if len(cleaned) > 220:
+        cleaned = cleaned[:220].rsplit(" ", 1)[0].rstrip(" ,.;:")
+    if not cleaned:
+        cleaned = "a round white-head stickman standing thoughtfully in a warm pastel room"
+    return (
+        "clean 2D hand-drawn explainer illustration, "
+        "thick crisp black ink outlines, "
+        "flat solid warm colors, "
+        "expressive round white-head stickman character with thin black limbs, "
+        "simple uncluttered full-frame scene with colored background, "
+        f"{cleaned}, "
+        "no text, no shadows, no gradients"
+    )
+
+
 def generate_static_frames(
     scenes: list[dict[str, Any]],
     style_lock: str,
@@ -339,7 +387,9 @@ def generate_static_frames(
     model_id: str = DEFAULT_IMAGE_MODEL,
     width: int = 1024,
     height: int = 576,
-    steps: int = 4,
+    steps: int = DEFAULT_SDXL_STEPS,
+    guidance_scale: float = DEFAULT_SDXL_GUIDANCE_SCALE,
+    negative_prompt: str = DEFAULT_NEGATIVE_PROMPT,
     dry_run: bool = False,
 ) -> list[Path]:
     """Generate static 16:9 PNG frames for ALL scenes on Kaggle T4 GPU using SDXL-Turbo / SDXL-Lightning."""
@@ -373,16 +423,19 @@ def generate_static_frames(
             if dest.exists() and dest.stat().st_size > 0:
                 outputs.append(dest)
                 continue
-            prompt = f"{style_lock}, {sc.get('prompt', '')}".strip(", ")
+            prompt = build_sdxl_scene_prompt(sc, style_lock=style_lock)
             gen = torch.Generator(device=device).manual_seed(seed + idx)
-            image = pipe(
-                prompt=prompt,
-                width=width,
-                height=height,
-                num_inference_steps=steps,
-                guidance_scale=0.0 if "turbo" in model_id.lower() else 1.5,
-                generator=gen,
-            ).images[0]
+            pipe_kwargs: dict[str, Any] = {
+                "prompt": prompt,
+                "width": width,
+                "height": height,
+                "num_inference_steps": steps,
+                "guidance_scale": guidance_scale,
+                "generator": gen,
+            }
+            if guidance_scale > 1.0 and negative_prompt:
+                pipe_kwargs["negative_prompt"] = negative_prompt
+            image = pipe(**pipe_kwargs).images[0]
             image.save(dest, format="PNG")
             outputs.append(dest)
             print(f"Generated static frame {dest.name} ({width}x{height})")
