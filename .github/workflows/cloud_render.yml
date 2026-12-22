@@ -31,8 +31,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: cloud-render-${{ inputs.slug || github.event_name }}
-  cancel-in-progress: true
+  group: curiosity-kaggle-render
+  cancel-in-progress: false
 
 jobs:
   render-and-upload:
