@@ -158,6 +158,78 @@ ORPHEUS_RUNTIME_DEPS: tuple[tuple[str, str], ...] = (
     ("huggingface_hub", "huggingface-hub"),
     ("packaging", "packaging"),
 )
+TRACKED_VERSION_PACKAGES: tuple[str, ...] = (
+    "torch",
+    "vllm",
+    "transformers",
+    "huggingface_hub",
+    "diffusers",
+    "snac",
+    "bitsandbytes",
+    "einops",
+    "packaging",
+)
+
+
+def _format_installed_versions() -> str:
+    """Return a concise single-line summary of installed package versions."""
+    import importlib.metadata
+
+    parts: list[str] = []
+    for pkg in TRACKED_VERSION_PACKAGES:
+        try:
+            ver = importlib.metadata.version(pkg)
+        except Exception:
+            try:
+                ver = importlib.metadata.version(pkg.replace("_", "-"))
+            except Exception:
+                ver = "missing"
+        parts.append(f"{pkg}={ver}")
+    return ", ".join(parts)
+
+
+def _ensure_huggingface_hub_compatible(*, dry_run: bool = False) -> None:
+    """Upgrade huggingface_hub if it lacks EgressLimitError expected by newer vLLM."""
+    need_upgrade = False
+    try:
+        import huggingface_hub.errors as hf_errors  # type: ignore[import-not-found]
+
+        if not hasattr(hf_errors, "EgressLimitError"):
+            need_upgrade = True
+    except Exception:
+        need_upgrade = True
+    if need_upgrade:
+        print("Upgrading huggingface_hub (missing EgressLimitError required by vllm)...")
+        report_progress("Startup: upgrading huggingface_hub for vllm compatibility", dry_run=dry_run)
+        subprocess.run(
+            [sys.executable, "-m", "pip", "install", "-q", "-U", "huggingface_hub"],
+            check=True,
+        )
+        # Clear cached huggingface_hub submodules so the upgraded package is imported fresh.
+        for mod_name in [m for m in list(sys.modules) if m == "huggingface_hub" or m.startswith("huggingface_hub.")]:
+            sys.modules.pop(mod_name, None)
+        print("Upgraded huggingface_hub.")
+
+
+def _smoke_import_runtime_stack(*, dry_run: bool = False) -> None:
+    """Verify key runtime packages and symbols import cleanly; fail fast with exact versions."""
+    versions = _format_installed_versions()
+    print(f"Installed versions: {versions}")
+    try:
+        from huggingface_hub.errors import EgressLimitError  # noqa: F401
+        from transformers import AutoTokenizer  # noqa: F401
+        from vllm import AsyncEngineArgs, AsyncLLMEngine, SamplingParams  # noqa: F401
+        from snac import SNAC  # noqa: F401
+        import bitsandbytes  # noqa: F401
+        from diffusers import AutoPipelineForText2Image, StableVideoDiffusionPipeline  # noqa: F401
+        from orpheus_tts import OrpheusModel  # noqa: F401
+    except Exception as exc:
+        msg = f"Import check FAILED: {type(exc).__name__}: {exc} | {versions}"
+        print(msg, file=sys.stderr, flush=True)
+        report_progress(msg[:350], dry_run=dry_run)
+        raise
+    print("Smoke-import check PASSED (vllm, orpheus_tts, snac, bitsandbytes, diffusers, transformers, huggingface_hub.EgressLimitError).")
+    report_progress(f"Startup: smoke imports OK | {versions}"[:350], dry_run=dry_run)
 
 
 def _ensure_runtime_deps_present(*, dry_run: bool = False) -> None:
@@ -165,15 +237,16 @@ def _ensure_runtime_deps_present(*, dry_run: bool = False) -> None:
     missing = [pip_name for mod_name, pip_name in ORPHEUS_RUNTIME_DEPS if importlib.util.find_spec(mod_name) is None]
     if not missing:
         print("Confirmed all Orpheus runtime deps present (vllm, snac, einops, huggingface_hub, packaging).")
-        return
-    print(f"Missing runtime dep(s) after --no-deps install: {', '.join(missing)}; installing via online pip...")
-    report_progress(f"Startup: installing missing runtime dep(s): {', '.join(missing)}", dry_run=dry_run)
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", *missing], check=True)
-    print(f"Installed missing runtime dep(s): {', '.join(missing)}")
+    else:
+        print(f"Missing runtime dep(s) after --no-deps install: {', '.join(missing)}; installing via online pip...")
+        report_progress(f"Startup: installing missing runtime dep(s): {', '.join(missing)}", dry_run=dry_run)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", *missing], check=True)
+        print(f"Installed missing runtime dep(s): {', '.join(missing)}")
+    _ensure_huggingface_hub_compatible(dry_run=dry_run)
 
 
 def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
-    """Verify `orpheus_tts` and required runtime deps (incl. `vllm`) are importable."""
+    """Verify `orpheus_tts` and required runtime deps (incl. `vllm` & `huggingface_hub`) are importable."""
     if dry_run:
         return
     need_orpheus = importlib.util.find_spec("orpheus_tts") is None
@@ -223,7 +296,7 @@ def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
             subprocess.run(pip_cmd, check=True)
             print("Online pip install completed.")
     _ensure_runtime_deps_present(dry_run=dry_run)
-    import orpheus_tts  # noqa: F401
+    _smoke_import_runtime_stack(dry_run=dry_run)
 
 
 def load_scenes_plan(input_dir: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
