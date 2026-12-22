@@ -17,6 +17,7 @@ import argparse
 import asyncio
 from contextlib import contextmanager
 import gc
+import importlib.util
 import inspect
 import json
 import multiprocessing
@@ -28,6 +29,7 @@ import subprocess
 import sys
 import threading
 import time
+import types
 from typing import Any
 import urllib.request
 
@@ -149,16 +151,33 @@ def compute_max_animated(estimated_duration_minutes: float) -> int:
 
 ORPHEUS_WHEELS_DIR = Path("/kaggle/input/orpheus-wheels")
 ORPHEUS_PIP_PACKAGES = ("orpheus-speech", "bitsandbytes>=0.48.1", "snac")
+ORPHEUS_RUNTIME_DEPS: tuple[tuple[str, str], ...] = (
+    ("vllm", "vllm"),
+    ("snac", "snac"),
+    ("einops", "einops"),
+    ("huggingface_hub", "huggingface-hub"),
+    ("packaging", "packaging"),
+)
+
+
+def _ensure_runtime_deps_present(*, dry_run: bool = False) -> None:
+    """Install any missing runtime deps (especially vllm) skipped by --no-deps."""
+    missing = [pip_name for mod_name, pip_name in ORPHEUS_RUNTIME_DEPS if importlib.util.find_spec(mod_name) is None]
+    if not missing:
+        print("Confirmed all Orpheus runtime deps present (vllm, snac, einops, huggingface_hub, packaging).")
+        return
+    print(f"Missing runtime dep(s) after --no-deps install: {', '.join(missing)}; installing via online pip...")
+    report_progress(f"Startup: installing missing runtime dep(s): {', '.join(missing)}", dry_run=dry_run)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", *missing], check=True)
+    print(f"Installed missing runtime dep(s): {', '.join(missing)}")
 
 
 def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
-    """Verify `orpheus_tts` is importable, installing offline wheels first when available."""
+    """Verify `orpheus_tts` and required runtime deps (incl. `vllm`) are importable."""
     if dry_run:
         return
-    try:
-        import orpheus_tts  # noqa: F401
-        return
-    except ModuleNotFoundError:
+    need_orpheus = importlib.util.find_spec("orpheus_tts") is None
+    if need_orpheus:
         print("Installing orpheus-speech for Orpheus TTS...")
         installed_offline = False
         if ORPHEUS_WHEELS_DIR.is_dir():
@@ -192,8 +211,6 @@ def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
         else:
             print(f"Offline wheel dir {ORPHEUS_WHEELS_DIR} not found; using online pip.")
         if not installed_offline:
-            import importlib.util
-
             has_vllm = importlib.util.find_spec("vllm") is not None
             pip_cmd = [sys.executable, "-m", "pip", "install", "-q"]
             if has_vllm:
@@ -205,7 +222,8 @@ def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
             report_progress("Startup: installing orpheus-speech (online pip)", dry_run=dry_run)
             subprocess.run(pip_cmd, check=True)
             print("Online pip install completed.")
-        import orpheus_tts  # noqa: F401
+    _ensure_runtime_deps_present(dry_run=dry_run)
+    import orpheus_tts  # noqa: F401
 
 
 def load_scenes_plan(input_dir: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
@@ -534,6 +552,18 @@ def release_orpheus_vllm(engine: Any) -> None:
     else:
         print("Confirmed all vLLM/EngineCore child processes exited.")
 
+    try:
+        import orpheus_tts.decoder as orpheus_decoder  # type: ignore[import-not-found]
+
+        snac_model = getattr(orpheus_decoder, "model", None)
+        if snac_model is not None and hasattr(snac_model, "to"):
+            snac_model.to("cpu")
+            orpheus_decoder.model = None
+            del snac_model
+            print("Moved Orpheus SNAC decoder off CUDA.")
+    except Exception:
+        pass
+
     gc.collect()
     vram_msg = "CUDA unavailable"
     try:
@@ -567,13 +597,13 @@ def _persistent_orpheus_asyncio_loop(*, per_line_timeout: float = 180.0):
     thread.start()
     ready.wait(timeout=5.0)
 
-    patched: list[tuple[Any, Any]] = []
-    targets: list[Any] = []
+    patched_modules: list[tuple[Any, Any]] = []
+    target_mod: Any = None
     try:
         import orpheus_tts.engine_class as orpheus_engine_cls  # type: ignore[import-not-found]
 
         if hasattr(orpheus_engine_cls, "asyncio"):
-            targets.append(orpheus_engine_cls.asyncio)
+            target_mod = orpheus_engine_cls
     except Exception:
         pass
 
@@ -588,20 +618,18 @@ def _persistent_orpheus_asyncio_loop(*, per_line_timeout: float = 180.0):
             report_progress(f"Orpheus async ERROR: {type(exc).__name__}: {str(exc)[:140]}")
             raise
 
-    seen_ids: set[int] = set()
-    for mod in targets:
-        if id(mod) in seen_ids:
-            continue
-        seen_ids.add(id(mod))
-        orig_run = mod.run
-        mod.run = _run_on_persistent_loop
-        patched.append((mod, orig_run))
+    # Replace ONLY engine_class's module-level `asyncio` binding with a lightweight proxy
+    # so decoder.py's tokens_decoder_sync keeps the real asyncio.run (avoiding self-deadlock!).
+    if target_mod is not None:
+        orig_asyncio_mod = target_mod.asyncio
+        target_mod.asyncio = types.SimpleNamespace(run=_run_on_persistent_loop)
+        patched_modules.append((target_mod, orig_asyncio_mod))
 
     try:
         yield errors
     finally:
-        for mod, orig_run in patched:
-            mod.run = orig_run
+        for mod, orig_asyncio_mod in patched_modules:
+            mod.asyncio = orig_asyncio_mod
         try:
             if loop.is_running():
                 loop.call_soon_threadsafe(loop.stop)
@@ -806,6 +834,7 @@ def synthesize_audio_orpheus(
                     prompt=line,
                     voice=voice,
                     repetition_penalty=repetition_penalty,
+                    request_id=f"req-{line_idx:04d}",
                 )
                 line_chunks = _collect_line_audio_chunks(
                     syn_tokens,
