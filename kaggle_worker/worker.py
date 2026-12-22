@@ -210,7 +210,7 @@ def assemble_final_1080p(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Kaggle T4 x2 hybrid render worker for The Curiosity Catalogue.")
-    parser.add_argument("--input-dir", type=Path, default=Path("/kaggle/input/curiosity-job"))
+    parser.add_argument("--input-dir", type=Path, default=Path("/kaggle/input/curiosity-job-input"))
     parser.add_argument("--output-dir", type=Path, default=Path("/kaggle/working/output"))
     parser.add_argument("--model-id", default=DEFAULT_IMAGE_MODEL)
     parser.add_argument("--video-model-id", default=DEFAULT_VIDEO_MODEL)

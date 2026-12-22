@@ -26,6 +26,14 @@ on:
         required: false
         default: false
         type: boolean
+      render_backend:
+        description: "Frame/video rendering backend (kaggle T4x2 or cloudflare fallback)"
+        required: false
+        default: "kaggle"
+        type: choice
+        options:
+          - kaggle
+          - cloudflare
 
 permissions:
   contents: write
@@ -62,7 +70,13 @@ jobs:
         env:
           FORCE_RUN: ${{ inputs.force_run }}
           USE_POLLINATIONS: ${{ inputs.use_pollinations }}
+          RENDER_BACKEND: ${{ inputs.render_backend || 'kaggle' }}
         run: |
+          if [ "${RENDER_BACKEND}" != "cloudflare" ]; then
+            echo "render_backend=${RENDER_BACKEND}; skipping Cloudflare 24h cooldown check."
+            echo "proceed=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
           if [ "${USE_POLLINATIONS}" = "false" ]; then
             echo "use_pollinations=false; Cloudflare Workers AI will not be called. Proceeding."
             echo "proceed=true" >> "${GITHUB_OUTPUT}"
@@ -79,7 +93,7 @@ jobs:
     needs: cooldown-check
     if: needs.cooldown-check.outputs.proceed == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     permissions:
       contents: write
 
@@ -131,6 +145,7 @@ jobs:
         run: |
           python -m pip install --no-cache-dir --upgrade pip
           python -m pip install --no-cache-dir -r requirements.txt
+          python -m pip install --no-cache-dir kaggle
 
       - name: Cache Kokoro-ONNX neural TTS weights
         id: cache-kokoro
@@ -238,7 +253,7 @@ jobs:
           fi
 
       - name: Generate Pollinations.ai body frames
-        if: ${{ steps.target.outputs.use_pollinations != 'false' }}
+        if: ${{ (inputs.render_backend || 'kaggle') == 'cloudflare' && steps.target.outputs.use_pollinations != 'false' }}
         env:
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -249,12 +264,12 @@ jobs:
           python scripts/upscale_and_resize.py "projects/${SLUG}/frames" 1280 720
 
       - name: Record last Cloudflare generation timestamp
-        if: ${{ steps.target.outputs.use_pollinations != 'false' }}
+        if: ${{ (inputs.render_backend || 'kaggle') == 'cloudflare' && steps.target.outputs.use_pollinations != 'false' }}
         run: |
           python scripts/cf_cooldown.py record --cache-file .cache/last_cf_generation.txt
 
       - name: Save last Cloudflare generation timestamp to cache
-        if: ${{ steps.target.outputs.use_pollinations != 'false' }}
+        if: ${{ (inputs.render_backend || 'kaggle') == 'cloudflare' && steps.target.outputs.use_pollinations != 'false' }}
         uses: actions/cache/save@v4
         with:
           path: .cache/last_cf_generation.txt
@@ -301,7 +316,63 @@ jobs:
             python scripts/thumbnail_builder.py --slug "${SLUG}" --strict
           fi
 
+      - name: Stage private Kaggle input dataset (scenes.json + master_audio.wav)
+        if: ${{ (inputs.render_backend || 'kaggle') == 'kaggle' }}
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          SLUG: ${{ steps.target.outputs.slug }}
+        run: |
+          rm -rf .kaggle_job
+          mkdir -p .kaggle_job
+          cp -f "projects/${SLUG}/scenes_prompts.json" .kaggle_job/scenes.json
+          cp -f "projects/${SLUG}/master_audio.wav" .kaggle_job/master_audio.wav
+          cat > .kaggle_job/dataset-metadata.json <<'JSON'
+          {
+            "title": "Curiosity Job Input",
+            "id": "shivendradudhepatil/curiosity-job-input",
+            "licenses": [{"name": "CC0-1.0"}]
+          }
+          JSON
+          if ! kaggle datasets version -p .kaggle_job -m "job ${SLUG} (${GITHUB_RUN_ID})" --dir-mode zip; then
+            echo "Dataset not yet created; creating private dataset shivendradudhepatil/curiosity-job-input..."
+            kaggle datasets create -p .kaggle_job --dir-mode zip
+          fi
+          rm -rf .kaggle_job
+
+      - name: Run Kaggle T4 x2 render worker & download 1080p MP4
+        if: ${{ (inputs.render_backend || 'kaggle') == 'kaggle' }}
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          SLUG: ${{ steps.target.outputs.slug }}
+        run: |
+          kaggle kernels push -p kaggle_worker
+          while true; do
+            STATUS="$(kaggle kernels status shivendradudhepatil/curiosity-render-worker)"
+            echo "${STATUS}"
+            if echo "${STATUS}" | grep -qi "complete"; then
+              break
+            fi
+            if echo "${STATUS}" | grep -qiE "error|cancel"; then
+              echo "Error: Kaggle worker ended with failure status: ${STATUS}" >&2
+              exit 1
+            fi
+            sleep 30
+          done
+          mkdir -p "kaggle_out/${SLUG}" output
+          kaggle kernels output shivendradudhepatil/curiosity-render-worker -p "kaggle_out/${SLUG}"
+          if [ -f "kaggle_out/${SLUG}/output/final_1080p.mp4" ]; then
+            cp -f "kaggle_out/${SLUG}/output/final_1080p.mp4" "output/${SLUG}_final.mp4"
+          elif [ -f "kaggle_out/${SLUG}/final_1080p.mp4" ]; then
+            cp -f "kaggle_out/${SLUG}/final_1080p.mp4" "output/${SLUG}_final.mp4"
+          else
+            echo "Error: final_1080p.mp4 not found in Kaggle output for ${SLUG}." >&2
+            find "kaggle_out/${SLUG}" -maxdepth 3 -ls >&2
+            exit 1
+          fi
+          ls -lh "output/${SLUG}_final.mp4"
+
       - name: Render 30fps stickman video with burned-in faster-whisper ASS captions
+        if: ${{ (inputs.render_backend || 'kaggle') == 'cloudflare' }}
         run: |
           SLUG="${{ steps.target.outputs.slug }}"
           python scripts/render_video.py --slug "${SLUG}" --workers "$(nproc)" --require-captions
