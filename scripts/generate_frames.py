@@ -469,6 +469,23 @@ def download_frame_with_retry(
         except urllib_error.HTTPError as err:
             last_err = err
             last_status = err.code
+            err_body = ""
+            try:
+                raw_err = err.read()
+                if raw_err:
+                    err_body = raw_err.decode("utf-8", errors="replace").strip()
+            except Exception:
+                err_body = ""
+            retry_after = ""
+            if getattr(err, "headers", None):
+                retry_after = str(err.headers.get("Retry-After") or "").strip()
+            print(
+                f"HTTP {err.code} on {dest_path.name} (attempt {attempt}/{max_retries})"
+                + (f" Retry-After={retry_after}" if retry_after else "")
+                + (f" body={err_body}" if err_body else ""),
+                file=sys.stderr,
+                flush=True,
+            )
             if err.code in {401, 402} or err.code not in RETRIABLE_HTTP_CODES or attempt >= max_retries:
                 break
         except (urllib_error.URLError, TimeoutError, OSError, ValueError) as err:
