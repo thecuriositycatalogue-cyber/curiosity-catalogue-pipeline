@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+from contextlib import redirect_stdout
+from datetime import datetime, timedelta, timezone
+from io import StringIO
 import json
+import random
+import re
 import sys
 from pathlib import Path
+import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from googleapiclient.errors import HttpError
 
@@ -186,6 +192,87 @@ class EnsurePlaylistAndLinkTests(unittest.TestCase):
                 "status": "already_linked",
             },
         )
+
+
+class ScheduleRandomizationTests(unittest.TestCase):
+    def test_auto_schedule_randomizes_within_17_to_21_utc_bounds(self) -> None:
+        now_utc = datetime(2026, 12, 22, 10, 15, 0, tzinfo=timezone.utc)
+        rng = random.Random(12345)
+        seen_timestamps: set[str] = set()
+
+        for _ in range(200):
+            info = upload_youtube.resolve_schedule_time("auto", now_utc=now_utc, rng=rng)
+            utc_str = info["publish_at_utc"]
+            self.assertRegex(utc_str, r"^2026-12-22T(1[7-9]|20|21):\d{2}:00Z$")
+            parsed = datetime.fromisoformat(utc_str.replace("Z", "+00:00"))
+            self.assertGreaterEqual(parsed, datetime(2026, 12, 22, 17, 0, 0, tzinfo=timezone.utc))
+            self.assertLessEqual(parsed, datetime(2026, 12, 22, 21, 0, 0, tzinfo=timezone.utc))
+            self.assertTrue(info["in_us_peak_window"])
+            self.assertIn("IST", info["publish_at_ist"])
+            seen_timestamps.add(utc_str)
+
+        self.assertGreater(len(seen_timestamps), 50)
+
+    def test_past_17_utc_schedules_next_day_window(self) -> None:
+        for hour, minute in [(17, 0), (18, 30), (22, 15)]:
+            now_utc = datetime(2026, 12, 22, hour, minute, 0, tzinfo=timezone.utc)
+            info = upload_youtube.resolve_schedule_time("auto", now_utc=now_utc, rng=random.Random(7))
+            parsed = datetime.fromisoformat(info["publish_at_utc"].replace("Z", "+00:00"))
+            self.assertEqual(parsed.date(), datetime(2026, 12, 23).date())
+            self.assertGreaterEqual(parsed, datetime(2026, 12, 23, 17, 0, 0, tzinfo=timezone.utc))
+            self.assertLessEqual(parsed, datetime(2026, 12, 23, 21, 0, 0, tzinfo=timezone.utc))
+
+    def test_within_30_minutes_of_chosen_time_advances_to_next_day(self) -> None:
+        now_utc = datetime(2026, 12, 22, 16, 45, 0, tzinfo=timezone.utc)
+        # Offset 10 min -> 17:10:00Z is only 25 min away -> must shift to 2026-12-23T17:10:00Z
+        with patch.object(upload_youtube.random, "randint", return_value=10):
+            info_next = upload_youtube.resolve_schedule_time("auto", now_utc=now_utc)
+        self.assertEqual(info_next["publish_at_utc"], "2026-12-23T17:10:00Z")
+
+        # Offset 120 min -> 19:00:00Z is 2h15m away -> stays on 2026-12-22T19:00:00Z
+        with patch.object(upload_youtube.random, "randint", return_value=120):
+            info_today = upload_youtube.resolve_schedule_time("auto", now_utc=now_utc)
+        self.assertEqual(info_today["publish_at_utc"], "2026-12-22T19:00:00Z")
+
+    def test_dry_run_scheduled_upload_forces_private_and_logs_utc_and_ist(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out_dir = root / "output"
+            proj_dir = root / "projects" / "demo-slug"
+            out_dir.mkdir(parents=True)
+            proj_dir.mkdir(parents=True)
+            (out_dir / "demo-slug_final.mp4").write_bytes(b"mp4")
+            (out_dir / "demo-slug_package.md").write_text(
+                "# Title\nTest Video\n\n## Description\nHello world\n\n## Privacy\npublic\n",
+                encoding="utf-8",
+            )
+
+            args = upload_youtube.build_parser().parse_args([
+                "--slug", "demo-slug",
+                "--output-dir", str(out_dir),
+                "--schedule", "auto",
+                "--dry-run",
+            ])
+
+            buf = StringIO()
+            orig_resolve = upload_youtube.resolve_schedule_time
+            with patch.object(upload_youtube, "BASE_DIR", root), patch.object(
+                upload_youtube,
+                "resolve_schedule_time",
+                side_effect=lambda s: orig_resolve(
+                    s,
+                    now_utc=datetime(2026, 12, 22, 10, 15, 0, tzinfo=timezone.utc),
+                    rng=random.Random(99),
+                ),
+            ), redirect_stdout(buf):
+                summary = upload_youtube.upload_bundle(args)
+
+            stdout = buf.getvalue()
+            status = summary["metadata"]["status"]
+            self.assertEqual(status["privacyStatus"], "private")
+            self.assertRegex(status["publishAt"], r"^2026-12-22T(1[7-9]|20|21):\d{2}:00Z$")
+            self.assertIn(status["publishAt"], stdout)
+            self.assertIn("IST", stdout)
 
 
 if __name__ == "__main__":

@@ -97,26 +97,28 @@ def is_in_us_peak_window(dt_est: datetime) -> bool:
     )
 
 
-def resolve_schedule_time(schedule_arg: str, now_utc: datetime | None = None) -> dict[str, Any]:
-    """Parse --schedule value or pick the next US peak window (12:00-16:00 EST / 22:30-02:30 IST)."""
+def resolve_schedule_time(
+    schedule_arg: str,
+    now_utc: datetime | None = None,
+    *,
+    rng: random.Random | None = None,
+) -> dict[str, Any]:
+    """Parse --schedule value or pick a random time in the 17:00:00Z-21:00:00Z US peak window."""
     now_utc = (now_utc or datetime.now(timezone.utc)).astimezone(timezone.utc)
     raw = schedule_arg.strip()
     low = raw.lower()
 
     if low in {"", "auto", "next", "peak"}:
-        now_est = now_utc.astimezone(EST_TZ)
-        lead_cutoff = now_est + timedelta(minutes=30)
-        candidate = now_est.replace(hour=12, minute=0, second=0, microsecond=0)
-        if candidate < lead_cutoff:
-            # Advance to next whole hour inside today's 12:00-16:00 EST window if available.
-            next_hour = lead_cutoff.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
-            if 12 <= next_hour.hour <= 16:
-                candidate = next_hour
-            else:
-                candidate = (now_est + timedelta(days=1)).replace(
-                    hour=12, minute=0, second=0, microsecond=0
-                )
-        dt_est = candidate
+        rand = rng or random
+        offset_minutes = rand.randint(0, 4 * 60)  # 17:00:00Z .. 21:00:00Z inclusive
+        today_window_start = now_utc.replace(hour=17, minute=0, second=0, microsecond=0)
+        if now_utc >= today_window_start:
+            candidate_utc = today_window_start + timedelta(days=1, minutes=offset_minutes)
+        else:
+            candidate_utc = today_window_start + timedelta(minutes=offset_minutes)
+            if candidate_utc <= now_utc + timedelta(minutes=30):
+                candidate_utc += timedelta(days=1)
+        dt_est = candidate_utc.astimezone(EST_TZ)
     else:
         cleaned = re.sub(r"\s+EST$", "", raw, flags=re.IGNORECASE).strip()
         time_only = re.match(r"^(\d{1,2}):(\d{2})(?::(\d{2}))?$", cleaned)
@@ -938,6 +940,11 @@ def upload_bundle(args: argparse.Namespace) -> dict[str, Any]:
     schedule_info: dict[str, Any] | None = None
     if args.schedule is not None:
         schedule_info = resolve_schedule_time(args.schedule)
+        print(
+            f"Scheduled publishAt: {schedule_info['publish_at_utc']} "
+            f"({schedule_info['publish_at_ist']} / {schedule_info['publish_at_est']})",
+            flush=True,
+        )
         if meta["privacy"] != "private":
             print(
                 f"Note: overriding --privacy {meta['privacy']} to 'private' as required by YouTube API for scheduled publishAt.",
@@ -1006,7 +1013,11 @@ def upload_bundle(args: argparse.Namespace) -> dict[str, Any]:
         notifySubscribers=notify_subscribers,
     )
 
-    mode_desc = f"scheduled {schedule_info['publish_at_est']} / {schedule_info['publish_at_ist']}" if schedule_info else meta["privacy"]
+    mode_desc = (
+        f"scheduled {schedule_info['publish_at_utc']} / {schedule_info['publish_at_ist']} ({schedule_info['publish_at_est']})"
+        if schedule_info
+        else meta["privacy"]
+    )
     print(f"Starting resumable upload for {assets['video'].name} ({mode_desc}, notifySubscribers={notify_subscribers})...")
     video_resp = execute_resumable_upload(insert_req)
     video_id = video_resp["id"]
