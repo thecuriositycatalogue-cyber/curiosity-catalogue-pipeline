@@ -21,6 +21,11 @@ on:
         required: false
         default: true
         type: boolean
+      max_scenes:
+        description: "Optional cap on staged scenes for a quick smoke test (blank = full video; skips upload & queue update)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -190,6 +195,7 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           SLUG: ${{ steps.target.outputs.slug }}
+          MAX_SCENES: ${{ inputs.max_scenes }}
         run: |
           rm -rf .kaggle_job
           mkdir -p .kaggle_job
@@ -244,6 +250,18 @@ jobs:
               beats=beats,
               auto_select_when_missing=True,
           )
+          raw_max_scenes = os.environ.get("MAX_SCENES", "").strip()
+          if raw_max_scenes:
+              cap = max(1, int(raw_max_scenes))
+              scenes = scenes[:cap]
+              est_min = max(1.0, len(scenes) * 3.0 / 60.0)
+              anim_report["estimated_duration_minutes"] = round(est_min, 2)
+              anim_report["max_animated"] = gf.compute_max_animated(est_min)
+              if not any(bool(sc.get("animate", False)) for sc in scenes) and scenes:
+                  best_idx = max(range(len(scenes)), key=lambda i: gf._animate_priority_score(scenes[i], beat_by_id.get(int(scenes[i].get("beat_id") or scenes[i].get("scene_id") or 0))))
+                  scenes[best_idx]["animate"] = True
+              anim_report["animated_count"] = sum(1 for sc in scenes if bool(sc.get("animate", False)))
+              print(f"Smoke test slice: kept first {len(scenes)} scenes (animated={anim_report['animated_count']}).")
           prompts_data["scenes"] = scenes
           prompts_data["estimated_duration_minutes"] = anim_report["estimated_duration_minutes"]
           prompts_data["max_animated"] = anim_report["max_animated"]
@@ -356,6 +374,7 @@ jobs:
 
       - name: Upload, schedule, link playlist, comment hook & verify
         id: upload
+        if: ${{ inputs.max_scenes == '' }}
         env:
           INPUT_SLUG: ${{ steps.target.outputs.slug }}
           INPUT_SCHEDULE: ${{ steps.target.outputs.schedule }}
@@ -430,7 +449,7 @@ jobs:
           PY
 
       - name: Mark topic done and push updated topics.json and new episodes to main
-        if: success()
+        if: ${{ success() && inputs.max_scenes == '' }}
         env:
           SLUG: ${{ steps.target.outputs.slug }}
           VIDEO_ID: ${{ steps.upload.outputs.video_id }}
