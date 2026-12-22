@@ -123,13 +123,12 @@ class EmotionTagsAndOrpheusTests(unittest.TestCase):
         self.assertIn("<chuckle>", rq.build_episode_prompt(topic))
         self.assertIn("<groan>", rq.build_episode_prompt(topic))
 
-    def test_kaggle_worker_orpheus_dry_run_and_kokoro_fallback(self) -> None:
+    def test_kaggle_worker_orpheus_only_dry_run_and_no_kokoro_fallback(self) -> None:
         worker_path = REPO_ROOT / "kaggle_worker" / "worker.py"
         with tempfile.TemporaryDirectory() as tmp:
             in_dir = Path(tmp) / "in"
             out_dir = Path(tmp) / "out"
             in_dir.mkdir()
-            (in_dir / "master_audio.wav").write_bytes(b"RIFF")
             (in_dir / "scenes.json").write_text(
                 json.dumps(
                     {
@@ -155,7 +154,6 @@ class EmotionTagsAndOrpheusTests(unittest.TestCase):
                     str(worker_path),
                     "--input-dir", str(in_dir),
                     "--output-dir", str(out_dir),
-                    "--tts-backend", "orpheus",
                     "--dry-run",
                 ],
                 capture_output=True,
@@ -165,17 +163,15 @@ class EmotionTagsAndOrpheusTests(unittest.TestCase):
             self.assertIn("canopylabs/orpheus-3b-0.1-ft", proc.stdout)
             self.assertIn("voice=tara", proc.stdout)
             self.assertIn("repetition_penalty=1.1", proc.stdout)
-            self.assertIn("Audio backend selected: orpheus_dry_run", proc.stdout)
+            self.assertIn("Audio engine: orpheus", proc.stdout)
 
-            # Without --dry-run on CPU/no orpheus package, must fall back cleanly to Kokoro master_audio.wav
-            chosen, mode = kaggle_worker.synthesize_audio_orpheus(
-                [{"narration_text": "<sigh> Test fallback."}],
-                out_dir / "orpheus.wav",
-                fallback_wav=in_dir / "master_audio.wav",
-                dry_run=False,
-            )
-            self.assertEqual(mode, "kokoro_fallback")
-            self.assertEqual(chosen, in_dir / "master_audio.wav")
+            # Without --dry-run and no orpheus_tts installed, must raise ModuleNotFoundError (no Kokoro fallback)
+            with self.assertRaises(ModuleNotFoundError):
+                kaggle_worker.synthesize_audio_orpheus(
+                    [{"narration_text": "<sigh> Test Orpheus-only mode."}],
+                    out_dir / "orpheus.wav",
+                    dry_run=False,
+                )
 
 
 if __name__ == "__main__":

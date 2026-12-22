@@ -17,23 +17,10 @@ on:
         default: true
         type: boolean
       use_pollinations:
-        description: "Generate AI comic frames & thumbnail backgrounds via Cloudflare FLUX / Pollinations"
+        description: "Generate AI thumbnail backgrounds via Cloudflare FLUX"
         required: false
         default: true
         type: boolean
-      force_run:
-        description: "Bypass the 24-hour Cloudflare Workers AI cooldown check"
-        required: false
-        default: false
-        type: boolean
-      render_backend:
-        description: "Frame/video rendering backend (kaggle T4x2 or cloudflare fallback)"
-        required: false
-        default: "kaggle"
-        type: choice
-        options:
-          - kaggle
-          - cloudflare
 
 permissions:
   contents: write
@@ -43,55 +30,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  cooldown-check:
-    name: Cloudflare 24h Cooldown Check
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      proceed: ${{ steps.cooldown.outputs.proceed }}
-    steps:
-      - name: Checkout cooldown helper
-        uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            scripts/cf_cooldown.py
-          sparse-checkout-cone-mode: false
-
-      - name: Restore last Cloudflare generation timestamp
-        uses: actions/cache/restore@v4
-        with:
-          path: .cache/last_cf_generation.txt
-          key: cf-last-generation-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            cf-last-generation-
-
-      - name: Check 24h Cloudflare cooldown
-        id: cooldown
-        env:
-          FORCE_RUN: ${{ inputs.force_run }}
-          USE_POLLINATIONS: ${{ inputs.use_pollinations }}
-          RENDER_BACKEND: ${{ inputs.render_backend || 'kaggle' }}
-        run: |
-          if [ "${RENDER_BACKEND}" != "cloudflare" ]; then
-            echo "render_backend=${RENDER_BACKEND}; skipping Cloudflare 24h cooldown check."
-            echo "proceed=true" >> "${GITHUB_OUTPUT}"
-            exit 0
-          fi
-          if [ "${USE_POLLINATIONS}" = "false" ]; then
-            echo "use_pollinations=false; Cloudflare Workers AI will not be called. Proceeding."
-            echo "proceed=true" >> "${GITHUB_OUTPUT}"
-            exit 0
-          fi
-          if [ "${FORCE_RUN}" = "true" ]; then
-            python3 scripts/cf_cooldown.py check --cache-file .cache/last_cf_generation.txt --force --github-output "${GITHUB_OUTPUT}"
-          else
-            python3 scripts/cf_cooldown.py check --cache-file .cache/last_cf_generation.txt --github-output "${GITHUB_OUTPUT}"
-          fi
-
   render-and-upload:
     name: Render 30fps & Upload (${{ inputs.slug || 'auto-queue' }})
-    needs: cooldown-check
-    if: needs.cooldown-check.outputs.proceed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -146,26 +86,6 @@ jobs:
           python -m pip install --no-cache-dir --upgrade pip
           python -m pip install --no-cache-dir -r requirements.txt
           python -m pip install --no-cache-dir kaggle
-
-      - name: Cache Kokoro-ONNX neural TTS weights
-        id: cache-kokoro
-        uses: actions/cache@v4
-        with:
-          path: assets/models/kokoro
-          key: kokoro-onnx-v1.0-weights
-
-      - name: Download Kokoro-ONNX weights (if cache miss)
-        if: steps.cache-kokoro.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p assets/models/kokoro
-          if [ ! -f assets/models/kokoro/kokoro-v1.0.onnx ]; then
-            curl -fsSL "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx" -o assets/models/kokoro/kokoro-v1.0.onnx \
-              || curl -fsSL "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx" -o assets/models/kokoro/kokoro-v1.0.onnx
-          fi
-          if [ ! -f assets/models/kokoro/voices-v1.0.bin ]; then
-            curl -fsSL "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin" -o assets/models/kokoro/voices-v1.0.bin \
-              || curl -fsSL "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin" -o assets/models/kokoro/voices-v1.0.bin
-          fi
 
       - name: Write YouTube OAuth credentials from GitHub Secrets
         env:
@@ -252,56 +172,6 @@ jobs:
             exit 1
           fi
 
-      - name: Generate Pollinations.ai body frames
-        if: ${{ (inputs.render_backend || 'kaggle') == 'cloudflare' && steps.target.outputs.use_pollinations != 'false' }}
-        env:
-          POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          SLUG="${{ steps.target.outputs.slug }}"
-          python scripts/generate_frames.py --slug "${SLUG}" --strict --timeout 25 --max-retries 5
-          python scripts/upscale_and_resize.py "projects/${SLUG}/frames" 1280 720
-
-      - name: Record last Cloudflare generation timestamp
-        if: ${{ (inputs.render_backend || 'kaggle') == 'cloudflare' && steps.target.outputs.use_pollinations != 'false' }}
-        run: |
-          python scripts/cf_cooldown.py record --cache-file .cache/last_cf_generation.txt
-
-      - name: Save last Cloudflare generation timestamp to cache
-        if: ${{ (inputs.render_backend || 'kaggle') == 'cloudflare' && steps.target.outputs.use_pollinations != 'false' }}
-        uses: actions/cache/save@v4
-        with:
-          path: .cache/last_cf_generation.txt
-          key: cf-last-generation-${{ github.run_id }}-${{ github.run_attempt }}
-
-      - name: Cache generated Kokoro-ONNX audio
-        id: cache-audio
-        uses: actions/cache@v4
-        with:
-          path: |
-            projects/${{ steps.target.outputs.slug }}/audio
-            projects/${{ steps.target.outputs.slug }}/narration.wav
-            projects/${{ steps.target.outputs.slug }}/master_audio.wav
-            projects/${{ steps.target.outputs.slug }}/beats.json
-            projects/${{ steps.target.outputs.slug }}/audio_cues.json
-            output/${{ steps.target.outputs.slug }}_captions.srt
-          key: kokoro-audio-${{ steps.target.outputs.slug }}-${{ hashFiles(format('projects/{0}/script.json', steps.target.outputs.slug)) }}
-          save-always: true
-
-      - name: Synthesize Kokoro-ONNX audio (locked af_heart voice)
-        run: |
-          SLUG="${{ steps.target.outputs.slug }}"
-          if [ "${{ steps.cache-audio.outputs.cache-hit }}" = "true" ] && [ -s "projects/${SLUG}/master_audio.wav" ] && [ -s "projects/${SLUG}/beats.json" ] && [ -s "output/${SLUG}_captions.srt" ]; then
-            echo "Kokoro-ONNX audio cache hit for ${SLUG}; skipping synthesis."
-            exit 0
-          fi
-          python scripts/build_audio.py \
-            --slug "${SLUG}" \
-            --tts-engine kokoro \
-            --voice af_heart \
-            --threads "$(nproc)"
-
       - name: Generate Ink Explainer-style thumbnails (Cloudflare FLUX + Pillow hook text)
         env:
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
@@ -316,8 +186,7 @@ jobs:
             python scripts/thumbnail_builder.py --slug "${SLUG}" --strict
           fi
 
-      - name: Stage private Kaggle input dataset (scenes.json + master_audio.wav)
-        if: ${{ (inputs.render_backend || 'kaggle') == 'kaggle' }}
+      - name: Stage private Kaggle input dataset (scenes.json only)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           SLUG: ${{ steps.target.outputs.slug }}
@@ -325,7 +194,6 @@ jobs:
           rm -rf .kaggle_job
           mkdir -p .kaggle_job
           cp -f "projects/${SLUG}/scenes_prompts.json" .kaggle_job/scenes.json
-          cp -f "projects/${SLUG}/master_audio.wav" .kaggle_job/master_audio.wav
           cat > .kaggle_job/dataset-metadata.json <<'JSON'
           {
             "title": "Curiosity Job Input",
@@ -339,8 +207,23 @@ jobs:
           fi
           rm -rf .kaggle_job
 
-      - name: Run Kaggle T4 x2 render worker & download 1080p MP4
-        if: ${{ (inputs.render_backend || 'kaggle') == 'kaggle' }}
+          echo "Waiting for Kaggle dataset shivendradudhepatil/curiosity-job-input to reach 'ready' status..."
+          READY=false
+          for attempt in $(seq 1 18); do
+            DS_STATUS="$(kaggle datasets status shivendradudhepatil/curiosity-job-input 2>&1 || true)"
+            echo "[${attempt}/18] ${DS_STATUS}"
+            if echo "${DS_STATUS}" | grep -qi "ready"; then
+              READY=true
+              break
+            fi
+            sleep 10
+          done
+          if [ "${READY}" != "true" ]; then
+            echo "Error: Kaggle dataset shivendradudhepatil/curiosity-job-input did not reach 'ready' within 3 minutes." >&2
+            exit 1
+          fi
+
+      - name: Run Kaggle T4 x2 render worker (Orpheus TTS) & download 1080p MP4
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           SLUG: ${{ steps.target.outputs.slug }}
@@ -371,11 +254,38 @@ jobs:
           fi
           ls -lh "output/${SLUG}_final.mp4"
 
-      - name: Render 30fps stickman video with burned-in faster-whisper ASS captions
-        if: ${{ (inputs.render_backend || 'kaggle') == 'cloudflare' }}
+      - name: Burn Faster-Whisper word-level ASS captions onto final 1080p MP4
+        env:
+          SLUG: ${{ steps.target.outputs.slug }}
         run: |
-          SLUG="${{ steps.target.outputs.slug }}"
-          python scripts/render_video.py --slug "${SLUG}" --workers "$(nproc)" --require-captions
+          python scripts/generate_captions.py \
+            --slug "${SLUG}" \
+            --audio "output/${SLUG}_final.mp4" \
+            --out "output/${SLUG}_captions.ass"
+          python - <<'PY'
+          import os, subprocess
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "scripts")
+          import generate_captions as gc
+          slug = os.environ["SLUG"]
+          src = Path(f"output/{slug}_final.mp4")
+          ass = Path(f"output/{slug}_captions.ass")
+          tmp = Path(f"output/{slug}_final_captioned.mp4")
+          if ass.exists() and "Dialogue:" in ass.read_text(encoding="utf-8", errors="ignore"):
+              escaped = gc.escape_ffmpeg_ass_path(ass)
+              subprocess.run(
+                  [
+                      "ffmpeg", "-y", "-i", str(src),
+                      "-vf", f"ass={escaped}",
+                      "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+                      "-c:a", "copy", "-movflags", "+faststart",
+                      str(tmp),
+                  ],
+                  check=True,
+              )
+              tmp.replace(src)
+          PY
 
       - name: Upload, schedule, link playlist, comment hook & verify
         id: upload

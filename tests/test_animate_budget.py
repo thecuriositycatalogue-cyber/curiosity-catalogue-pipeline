@@ -160,6 +160,7 @@ class DynamicAnimateBudgetTests(unittest.TestCase):
             scenes, _beats = _make_scenes(10, animate_all=False)
             scenes[2]["animate"] = True
             scenes[7]["animate"] = True
+            scenes[0]["narration_text"] = "Test narration line for Orpheus worker."
             (in_dir / "scenes.json").write_text(
                 json.dumps(
                     {
@@ -177,7 +178,7 @@ class DynamicAnimateBudgetTests(unittest.TestCase):
                 check=True,
             )
             self.assertIn("animate=true: 2 | static: 8", proc.stdout)
-            self.assertIn("voice=af_heart", proc.stdout)
+            self.assertIn("tts=orpheus (tara)", proc.stdout)
 
 
 if __name__ == "__main__":
