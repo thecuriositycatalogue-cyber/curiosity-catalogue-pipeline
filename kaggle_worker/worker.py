@@ -14,7 +14,9 @@ Run with `--dry-run` locally to validate a `scenes.json` plan without GPU weight
 from __future__ import annotations
 
 import argparse
+import gc
 import json
+import multiprocessing
 import os
 from pathlib import Path
 import re
@@ -432,6 +434,51 @@ def collect_narration_beats(scenes: list[dict[str, Any]]) -> list[str]:
     return lines
 
 
+def release_orpheus_vllm(engine: Any) -> None:
+    """Shut down vLLM EngineCore subprocesses and reclaim GPU VRAM before SDXL/SVD-XT."""
+    try:
+        async_llm = getattr(engine, "engine", None)
+        if async_llm is not None:
+            shutdown_fn = getattr(async_llm, "shutdown", None)
+            if callable(shutdown_fn):
+                shutdown_fn()
+            engine_core = getattr(async_llm, "engine_core", None)
+            core_shutdown = getattr(engine_core, "shutdown", None) if engine_core is not None else None
+            if callable(core_shutdown):
+                core_shutdown()
+    except Exception as exc:
+        print(f"Warning: vLLM shutdown hook raised {type(exc).__name__}: {exc}")
+
+    try:
+        del engine
+    except Exception:
+        pass
+
+    for child in multiprocessing.active_children():
+        try:
+            if child.is_alive():
+                print(f"Terminating lingering child process: {child.name} (pid={child.pid})")
+                child.terminate()
+                child.join(timeout=3)
+                if child.is_alive():
+                    child.kill()
+                    child.join(timeout=2)
+        except Exception as exc:
+            print(f"Warning: failed to terminate child process {getattr(child, 'pid', '?')}: {exc}")
+
+    gc.collect()
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+            if hasattr(torch.cuda, "ipc_collect"):
+                torch.cuda.ipc_collect()
+    except Exception:
+        pass
+    print("Released Orpheus/vLLM engine and cleared CUDA cache.")
+
+
 def synthesize_audio_orpheus(
     scenes: list[dict[str, Any]],
     out_wav: Path,
@@ -442,6 +489,7 @@ def synthesize_audio_orpheus(
     repetition_penalty: float = DEFAULT_ORPHEUS_REPETITION_PENALTY,
     dtype: str = "half",
     max_model_len: int = 4096,
+    gpu_memory_utilization: float = 0.75,
     hf_token: str | None = None,
     dry_run: bool = False,
 ) -> Path:
@@ -456,7 +504,7 @@ def synthesize_audio_orpheus(
         print(
             f"[DRY RUN] Would synthesize {len(narration_lines)} tagged narration line(s) via Orpheus TTS "
             f"(model={model_id}, quant_fallback={quant_model_id}, dtype={dtype}, max_model_len={max_model_len}, "
-            f"{auth_note}, voice={voice}, repetition_penalty={repetition_penalty})."
+            f"gpu_memory_utilization={gpu_memory_utilization}, {auth_note}, voice={voice}, repetition_penalty={repetition_penalty})."
         )
         return out_wav
 
@@ -466,45 +514,62 @@ def synthesize_audio_orpheus(
     total_lines = len(narration_lines)
     auth_note = "HF auth on" if hf_authed else "no HF token"
     report_progress(
-        f"Orpheus TTS: loading {model_id} (dtype={dtype}, max_model_len={max_model_len}, {auth_note}, {total_lines} lines)",
+        f"Orpheus TTS: loading {model_id} (dtype={dtype}, max_model_len={max_model_len}, gpu_mem={gpu_memory_utilization}, {auth_note}, {total_lines} lines)",
         dry_run=dry_run,
     )
     active_model = model_id
+    engine: Any = None
     try:
-        engine = OrpheusModel(model_name=active_model, dtype=dtype, max_model_len=max_model_len)
-    except Exception as load_exc:
-        print(f"Warning: Orpheus '{active_model}' failed ({load_exc}); trying quantized fallback '{quant_model_id}'...")
-        report_progress(
-            f"Orpheus TTS: switching to 4-bit fallback {quant_model_id} (dtype={dtype}, max_model_len={max_model_len})",
-            dry_run=dry_run,
-        )
-        active_model = quant_model_id
-        engine = OrpheusModel(model_name=active_model, dtype=dtype, max_model_len=max_model_len)
+        try:
+            engine = OrpheusModel(
+                model_name=active_model,
+                dtype=dtype,
+                max_model_len=max_model_len,
+                gpu_memory_utilization=gpu_memory_utilization,
+            )
+        except Exception as load_exc:
+            print(f"Warning: Orpheus '{active_model}' failed ({load_exc}); trying quantized fallback '{quant_model_id}'...")
+            report_progress(
+                f"Orpheus TTS: switching to 4-bit fallback {quant_model_id} (dtype={dtype}, max_model_len={max_model_len}, gpu_mem={gpu_memory_utilization})",
+                dry_run=dry_run,
+            )
+            active_model = quant_model_id
+            engine = OrpheusModel(
+                model_name=active_model,
+                dtype=dtype,
+                max_model_len=max_model_len,
+                gpu_memory_utilization=gpu_memory_utilization,
+            )
 
-    out_wav.parent.mkdir(parents=True, exist_ok=True)
-    pcm_chunks: list[bytes] = []
-    report_progress(f"Orpheus TTS: synthesizing 0/{total_lines} lines (voice={voice})", dry_run=dry_run)
-    for line_idx, line in enumerate(narration_lines, start=1):
-        syn_tokens = engine.generate_speech(
-            prompt=line,
-            voice=voice,
-            repetition_penalty=repetition_penalty,
-        )
-        for chunk in syn_tokens:
-            pcm_chunks.append(chunk)
-        if line_idx % 10 == 0 or line_idx == total_lines:
-            report_progress(f"Orpheus TTS: synthesized {line_idx}/{total_lines} lines", dry_run=dry_run)
+        out_wav.parent.mkdir(parents=True, exist_ok=True)
+        pcm_chunks: list[bytes] = []
+        report_progress(f"Orpheus TTS: synthesizing 0/{total_lines} lines (voice={voice})", dry_run=dry_run)
+        for line_idx, line in enumerate(narration_lines, start=1):
+            syn_tokens = engine.generate_speech(
+                prompt=line,
+                voice=voice,
+                repetition_penalty=repetition_penalty,
+            )
+            for chunk in syn_tokens:
+                pcm_chunks.append(chunk)
+            if line_idx % 10 == 0 or line_idx == total_lines:
+                report_progress(f"Orpheus TTS: synthesized {line_idx}/{total_lines} lines", dry_run=dry_run)
 
-    with wave.open(str(out_wav), "wb") as wf:
-        wf.setnchannels(1)
-        wf.setsampwidth(2)
-        wf.setframerate(24000)
-        for chunk in pcm_chunks:
-            wf.writeframes(chunk)
+        with wave.open(str(out_wav), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(24000)
+            for chunk in pcm_chunks:
+                wf.writeframes(chunk)
 
-    print(f"Synthesized Orpheus TTS ({active_model}, voice={voice}, repetition_penalty={repetition_penalty}) -> {out_wav}")
-    report_progress(f"Orpheus TTS: complete ({active_model}, {total_lines} lines)", dry_run=dry_run)
-    return out_wav
+        print(f"Synthesized Orpheus TTS ({active_model}, voice={voice}, repetition_penalty={repetition_penalty}) -> {out_wav}")
+        report_progress(f"Orpheus TTS: complete ({active_model}, {total_lines} lines)", dry_run=dry_run)
+        return out_wav
+    finally:
+        if engine is not None:
+            local_engine = engine
+            engine = None
+            release_orpheus_vllm(local_engine)
 
 
 def assemble_final_1080p(
