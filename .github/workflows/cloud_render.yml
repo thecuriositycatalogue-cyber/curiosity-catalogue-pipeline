@@ -186,14 +186,77 @@ jobs:
             python scripts/thumbnail_builder.py --slug "${SLUG}" --strict
           fi
 
-      - name: Stage private Kaggle input dataset (scenes.json only)
+      - name: Stage private Kaggle input dataset (scenes.json + script.json)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           SLUG: ${{ steps.target.outputs.slug }}
         run: |
           rm -rf .kaggle_job
           mkdir -p .kaggle_job
-          cp -f "projects/${SLUG}/scenes_prompts.json" .kaggle_job/scenes.json
+          cp -f "projects/${SLUG}/script.json" .kaggle_job/script.json
+          python - <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, "scripts")
+          import generate_frames as gf
+
+          slug = os.environ["SLUG"]
+          proj = Path("projects") / slug
+          script_data = json.loads((proj / "script.json").read_text(encoding="utf-8"))
+          prompts_path = proj / "scenes_prompts.json"
+          if prompts_path.exists():
+              prompts_data = json.loads(prompts_path.read_text(encoding="utf-8"))
+          else:
+              prompts_data = gf.generate_prompts_from_beats(script_data.get("beats") or [])
+
+          beats = list(script_data.get("beats") or [])
+          sent_text = {
+              int(s["sentence_id"]): str(s.get("text") or "").strip()
+              for s in script_data.get("sentences") or []
+              if s.get("sentence_id") is not None
+          }
+          beat_by_id = {
+              int(b["beat_id"]): b
+              for b in beats
+              if b.get("beat_id") is not None
+          }
+
+          scenes = list(prompts_data.get("scenes") or [])
+          filled = 0
+          for sc in scenes:
+              bid = sc.get("beat_id") or sc.get("scene_id")
+              beat = beat_by_id.get(int(bid)) if bid is not None else None
+              if not str(sc.get("narration_text") or sc.get("text") or "").strip() and beat:
+                  txt = str(beat.get("text") or "").strip()
+                  if not txt and beat.get("sentence_id") is not None:
+                      txt = sent_text.get(int(beat["sentence_id"]), "")
+                  if txt:
+                      sc["narration_text"] = txt
+                      filled += 1
+
+          est_min = gf.estimate_duration_minutes(beats, total_words=script_data.get("total_words"))
+          scenes, anim_report = gf.enforce_animate_budget(
+              scenes,
+              estimated_duration_minutes=est_min,
+              beats=beats,
+              auto_select_when_missing=True,
+          )
+          prompts_data["scenes"] = scenes
+          prompts_data["estimated_duration_minutes"] = anim_report["estimated_duration_minutes"]
+          prompts_data["max_animated"] = anim_report["max_animated"]
+          Path(".kaggle_job/scenes.json").write_text(
+              json.dumps(prompts_data, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+          print(
+              f"Staged scenes.json: {len(scenes)} scenes (backfilled narration_text={filled}, "
+              f"est_duration={anim_report['estimated_duration_minutes']}m, "
+              f"max_animated={anim_report['max_animated']}, animated={anim_report['animated_count']})"
+          )
+          PY
           cat > .kaggle_job/dataset-metadata.json <<'JSON'
           {
             "title": "Curiosity Job Input",
@@ -237,6 +300,10 @@ jobs:
             fi
             if echo "${STATUS}" | grep -qiE "error|cancel"; then
               echo "Error: Kaggle worker ended with failure status: ${STATUS}" >&2
+              mkdir -p kaggle_logs
+              kaggle kernels output shivendradudhepatil/curiosity-render-worker -p kaggle_logs || true
+              echo "=== Kaggle Worker Logs (tail) ===" >&2
+              find kaggle_logs -maxdepth 3 -type f -print -exec tail -n 120 {} + >&2 || true
               exit 1
             fi
             sleep 30

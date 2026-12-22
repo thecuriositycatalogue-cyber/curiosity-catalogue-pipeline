@@ -59,14 +59,49 @@ def compute_max_animated(estimated_duration_minutes: float) -> int:
     return min(MAX_ANIMATED_HARD_CAP, max(1, int(estimated_duration_minutes)))
 
 
+def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
+    """Verify `orpheus_tts` is importable, installing `orpheus-speech` on Kaggle if missing."""
+    if dry_run:
+        return
+    try:
+        import orpheus_tts  # noqa: F401
+        return
+    except ModuleNotFoundError:
+        print("Installing orpheus-speech for Orpheus TTS...")
+        subprocess.run(
+            [sys.executable, "-m", "pip", "install", "-q", "orpheus-speech"],
+            check=True,
+        )
+        import orpheus_tts  # noqa: F401
+
+
 def load_scenes_plan(input_dir: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     for name in ("scenes.json", "scenes_prompts.json"):
         candidate = input_dir / name
         if candidate.exists():
             raw = json.loads(candidate.read_text(encoding="utf-8"))
             scenes = list(raw.get("scenes", raw) if isinstance(raw, dict) else raw)
+            script_path = input_dir / "script.json"
+            beat_text_by_id: dict[int, str] = {}
+            sent_text_by_id: dict[int, str] = {}
+            if script_path.exists():
+                script_raw = json.loads(script_path.read_text(encoding="utf-8"))
+                for s in script_raw.get("sentences") or []:
+                    if s.get("sentence_id") is not None:
+                        sent_text_by_id[int(s["sentence_id"])] = str(s.get("text") or "").strip()
+                for b in script_raw.get("beats") or []:
+                    bid = b.get("beat_id")
+                    if bid is not None:
+                        txt = str(b.get("text") or "").strip()
+                        if not txt and b.get("sentence_id") is not None:
+                            txt = sent_text_by_id.get(int(b["sentence_id"]), "")
+                        beat_text_by_id[int(bid)] = txt
             for sc in scenes:
                 sc["animate"] = bool(sc.get("animate", False))
+                if not str(sc.get("narration_text") or sc.get("text") or "").strip():
+                    bid = sc.get("beat_id") or sc.get("scene_id")
+                    if bid is not None and beat_text_by_id.get(int(bid)):
+                        sc["narration_text"] = beat_text_by_id[int(bid)]
             meta = raw if isinstance(raw, dict) else {"scenes": scenes}
             return meta, scenes
     raise FileNotFoundError(f"Neither scenes.json nor scenes_prompts.json found in {input_dir}")
@@ -423,6 +458,19 @@ def main() -> int:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     segs_dir.mkdir(parents=True, exist_ok=True)
 
+    # Fail fast on missing Orpheus package/narration BEFORE heavy GPU frame generation.
+    ensure_orpheus_installed(dry_run=args.dry_run)
+    audio_path = synthesize_audio_orpheus(
+        scenes,
+        args.output_dir / "master_audio_orpheus.wav",
+        model_id=args.orpheus_model,
+        quant_model_id=args.orpheus_quant_model,
+        voice=args.orpheus_voice,
+        repetition_penalty=args.repetition_penalty,
+        dry_run=args.dry_run,
+    )
+    print(f"Audio engine: orpheus ({args.orpheus_model}, voice={args.orpheus_voice})")
+
     frame_paths = generate_static_frames(scenes, style_lock, frames_dir, model_id=args.model_id, dry_run=args.dry_run)
     generated_clips = generate_animated_clips(scenes, frames_dir, clips_dir, video_model_id=args.video_model_id, dry_run=args.dry_run)
 
@@ -436,17 +484,6 @@ def main() -> int:
         if not args.dry_run:
             subprocess.run(cmd, check=True)
         seg_paths.append(out_seg)
-
-    audio_path = synthesize_audio_orpheus(
-        scenes,
-        args.output_dir / "master_audio_orpheus.wav",
-        model_id=args.orpheus_model,
-        quant_model_id=args.orpheus_quant_model,
-        voice=args.orpheus_voice,
-        repetition_penalty=args.repetition_penalty,
-        dry_run=args.dry_run,
-    )
-    print(f"Audio engine: orpheus ({args.orpheus_model}, voice={args.orpheus_voice})")
 
     assemble_final_1080p(seg_paths, audio_path, args.output_dir / "final_1080p.mp4", dry_run=args.dry_run)
     return 0
