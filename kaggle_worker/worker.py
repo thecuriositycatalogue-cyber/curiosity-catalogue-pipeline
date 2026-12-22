@@ -23,7 +23,12 @@ import sys
 from typing import Any
 
 DEFAULT_IMAGE_MODEL = os.environ.get("SDXL_MODEL_ID", "stabilityai/sdxl-turbo")
-DEFAULT_VIDEO_MODEL = os.environ.get("VIDEO_MODEL_ID", "Wan-AI/Wan2.1-I2V-14B-480P")
+DEFAULT_VIDEO_MODEL = os.environ.get("VIDEO_MODEL_ID", "stabilityai/stable-video-diffusion-img2vid-xt-1-1")
+DEFAULT_SVD_WIDTH = 1024
+DEFAULT_SVD_HEIGHT = 576
+DEFAULT_SVD_FPS = 7
+DEFAULT_SVD_NUM_FRAMES = 25
+DEFAULT_SVD_DECODE_CHUNK_SIZE = 4
 DEFAULT_ORPHEUS_MODEL = os.environ.get("ORPHEUS_MODEL_ID", "canopylabs/orpheus-3b-0.1-ft")
 DEFAULT_ORPHEUS_QUANT_MODEL = os.environ.get("ORPHEUS_QUANT_MODEL_ID", "unsloth/orpheus-3b-0.1-ft-unsloth-bnb-4bit")
 DEFAULT_ORPHEUS_VOICE = "tara"
@@ -123,47 +128,131 @@ def generate_static_frames(
     return outputs
 
 
+def _export_svd_clip_1080p(
+    raw_mp4: Path,
+    out_mp4: Path,
+    *,
+    duration_sec: float,
+    fps: int = DEFAULT_FPS,
+) -> None:
+    """Loop/trim raw SVD clip to match scene duration at crisp 1920x1080 Lanczos + unsharp + CRF 18."""
+    tmp_out = out_mp4.with_suffix(".tmp.mp4")
+    cmd = [
+        "ffmpeg", "-y",
+        "-stream_loop", "-1",
+        "-i", str(raw_mp4),
+        "-vf", f"{FFMPEG_CRISP_VF},fps={fps}",
+        "-t", f"{duration_sec:.3f}",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+        "-an", "-movflags", "+faststart",
+        str(tmp_out),
+    ]
+    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    tmp_out.replace(out_mp4)
+
+
 def generate_animated_clips(
     scenes: list[dict[str, Any]],
     frames_dir: Path,
     clips_dir: Path,
     *,
     video_model_id: str = DEFAULT_VIDEO_MODEL,
+    fps: int = DEFAULT_FPS,
+    svd_pipe: Any = None,
     dry_run: bool = False,
-) -> list[Path]:
-    """Generate AI video clips ONLY for scenes where `"animate": true`."""
+) -> dict[int, Path]:
+    """Generate SVD-XT 1080p H.264 clips ONLY for scenes marked `"animate": true`.
+
+    Returns a mapping `{scene_id: clip_path}` for clips that succeeded. Any scene
+    that fails or OOMs logs a warning and is omitted so assembly falls back cleanly
+    to the static frame with Ken Burns zoompan.
+    """
     animated = [sc for sc in scenes if sc.get("animate")]
     clips_dir.mkdir(parents=True, exist_ok=True)
-    outputs: list[Path] = []
+    produced: dict[int, Path] = {}
 
     if dry_run:
         for sc in animated:
             sid = int(sc.get("scene_id") or sc.get("beat_id") or 0)
-            outputs.append(clips_dir / f"clip_{sid:02d}.mp4")
+            produced[sid] = clips_dir / f"clip_{sid:02d}.mp4"
         print(
-            f"[DRY RUN] Would generate {len(outputs)} AI video clip(s) using {video_model_id} "
-            f"(skipping {len(scenes) - len(outputs)} static scenes)."
+            f"[DRY RUN] Would generate {len(produced)} AI video clip(s) using {video_model_id} "
+            f"(fp16 + enable_model_cpu_offload, skipping {len(scenes) - len(produced)} static scenes)."
         )
-        return outputs
+        return produced
 
     if not animated:
         print("No scenes marked animate=true; skipping AI video generation.")
-        return outputs
+        return produced
 
+    pipe = svd_pipe
+    torch_mod: Any = None
+    try:
+        import torch
+        from diffusers import StableVideoDiffusionPipeline
+        from diffusers.utils import export_to_video
+        from PIL import Image
+
+        torch_mod = torch
+        if pipe is None:
+            pipe = StableVideoDiffusionPipeline.from_pretrained(
+                video_model_id,
+                torch_dtype=torch.float16,
+                variant="fp16",
+            )
+            pipe.enable_model_cpu_offload()
+            print(f"Loaded SVD-XT pipeline: {video_model_id} (fp16, enable_model_cpu_offload)")
+    except Exception as load_exc:
+        print(
+            f"Warning: could not initialize SVD-XT pipeline '{video_model_id}' ({load_exc}); "
+            "falling back to static Ken Burns zoompan for all animated scenes.",
+            file=sys.stderr,
+        )
+        return produced
+
+    seed = int(os.environ.get("RENDER_SEED", "42"))
     for sc in animated:
         sid = int(sc.get("scene_id") or sc.get("beat_id") or 0)
         frame_path = frames_dir / str(sc.get("filename") or f"scene_{sid:02d}.png")
         clip_path = clips_dir / f"clip_{sid:02d}.mp4"
+        raw_path = clips_dir / f"raw_svd_{sid:02d}.mp4"
+        duration_sec = max(0.5, float(sc.get("duration_sec") or 3.0))
+
         if clip_path.exists() and clip_path.stat().st_size > 0:
-            outputs.append(clip_path)
+            produced[sid] = clip_path
             continue
-        # Hook for Kaggle T4 x2 I2V backend (e.g. CogVideoX-2b / SVD / Wan2.1-I2V).
-        # Replace this placeholder call with the loaded diffusers I2V pipeline on Kaggle.
-        raise NotImplementedError(
-            f"Plug in I2V pipeline '{video_model_id}' for {frame_path.name} -> {clip_path.name} "
-            "before executing non-dry-run animated clip generation on Kaggle GPU."
-        )
-    return outputs
+
+        try:
+            with Image.open(frame_path) as img:
+                init_image = img.convert("RGB").resize((DEFAULT_SVD_WIDTH, DEFAULT_SVD_HEIGHT), Image.Resampling.LANCZOS)
+            gen = torch_mod.manual_seed(seed + sid)
+            frames = pipe(
+                init_image,
+                num_frames=DEFAULT_SVD_NUM_FRAMES,
+                decode_chunk_size=DEFAULT_SVD_DECODE_CHUNK_SIZE,
+                motion_bucket_id=127,
+                fps=DEFAULT_SVD_FPS,
+                generator=gen,
+            ).frames[0]
+            export_to_video(frames, str(raw_path), fps=DEFAULT_SVD_FPS)
+            _export_svd_clip_1080p(raw_path, clip_path, duration_sec=duration_sec, fps=fps)
+            produced[sid] = clip_path
+            print(f"Generated SVD-XT 1080p clip {clip_path.name} ({duration_sec:.2f}s)")
+        except Exception as exc:
+            if clip_path.exists():
+                clip_path.unlink()
+            print(
+                f"Warning: SVD-XT failed on scene {sid} ({exc}); "
+                "falling back to static frame with Ken Burns zoompan.",
+                file=sys.stderr,
+            )
+            if torch_mod is not None and torch_mod.cuda.is_available():
+                torch_mod.cuda.empty_cache()
+        finally:
+            if raw_path.exists():
+                raw_path.unlink()
+
+    return produced
 
 
 def build_scene_ffmpeg_cmd(
@@ -178,7 +267,7 @@ def build_scene_ffmpeg_cmd(
     """Build crisp 1080p Lanczos + unsharp + CRF 18 FFmpeg command for a static or animated scene."""
     if scene.get("animate") and clip_path is not None and clip_path.exists():
         return [
-            "ffmpeg", "-y", "-i", str(clip_path),
+            "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(clip_path),
             "-vf", f"{FFMPEG_CRISP_VF},fps={fps}",
             "-t", f"{duration_sec:.3f}",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
@@ -335,12 +424,12 @@ def main() -> int:
     segs_dir.mkdir(parents=True, exist_ok=True)
 
     frame_paths = generate_static_frames(scenes, style_lock, frames_dir, model_id=args.model_id, dry_run=args.dry_run)
-    generate_animated_clips(scenes, frames_dir, clips_dir, video_model_id=args.video_model_id, dry_run=args.dry_run)
+    generated_clips = generate_animated_clips(scenes, frames_dir, clips_dir, video_model_id=args.video_model_id, dry_run=args.dry_run)
 
     seg_paths: list[Path] = []
     for idx, (sc, frame_path) in enumerate(zip(scenes, frame_paths), start=1):
         sid = int(sc.get("scene_id") or sc.get("beat_id") or idx)
-        clip_path = clips_dir / f"clip_{sid:02d}.mp4" if sc.get("animate") else None
+        clip_path = generated_clips.get(sid) if sc.get("animate") else None
         out_seg = segs_dir / f"seg_{sid:03d}.mp4"
         dur = float(sc.get("duration_sec") or 3.0)
         cmd = build_scene_ffmpeg_cmd(scene=sc, frame_path=frame_path, clip_path=clip_path, duration_sec=dur, out_seg=out_seg)

@@ -179,6 +179,56 @@ class DynamicAnimateBudgetTests(unittest.TestCase):
             )
             self.assertIn("animate=true: 2 | static: 8", proc.stdout)
             self.assertIn("tts=orpheus (tara)", proc.stdout)
+            self.assertIn("stabilityai/stable-video-diffusion-img2vid-xt-1-1", proc.stdout)
+            self.assertIn("enable_model_cpu_offload", proc.stdout)
+
+    def test_svd_fallback_and_ffmpeg_loop_to_duration(self) -> None:
+        sys.path.insert(0, str(REPO_ROOT / "kaggle_worker"))
+        import worker as kaggle_worker
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            frames_dir = root / "frames"
+            clips_dir = root / "clips"
+            frames_dir.mkdir()
+            scene = {"scene_id": 3, "filename": "scene_03.png", "animate": True, "duration_sec": 4.2}
+
+            # When diffusers / SVD is unavailable, must fall back cleanly (empty dict, no crash)
+            produced = kaggle_worker.generate_animated_clips(
+                [scene, {"scene_id": 4, "filename": "scene_04.png", "animate": False}],
+                frames_dir,
+                clips_dir,
+                dry_run=False,
+            )
+            self.assertEqual(produced, {})
+
+            # When clip is missing, build_scene_ffmpeg_cmd must fall back to Ken Burns zoompan
+            fallback_cmd = kaggle_worker.build_scene_ffmpeg_cmd(
+                scene=scene,
+                frame_path=frames_dir / "scene_03.png",
+                clip_path=None,
+                duration_sec=4.2,
+                out_seg=root / "seg_003.mp4",
+            )
+            self.assertIn("zoompan=", " ".join(fallback_cmd))
+            self.assertIn("-crf", fallback_cmd)
+            self.assertIn("18", fallback_cmd)
+
+            # When clip exists, build_scene_ffmpeg_cmd loops/trims cleanly at 1920x1080 Lanczos + unsharp + CRF 18
+            fake_clip = clips_dir / "clip_03.mp4"
+            clips_dir.mkdir(parents=True, exist_ok=True)
+            fake_clip.write_bytes(b"mp4")
+            anim_cmd = kaggle_worker.build_scene_ffmpeg_cmd(
+                scene=scene,
+                frame_path=frames_dir / "scene_03.png",
+                clip_path=fake_clip,
+                duration_sec=4.2,
+                out_seg=root / "seg_003.mp4",
+            )
+            self.assertIn("-stream_loop", anim_cmd)
+            self.assertIn("flags=lanczos", " ".join(anim_cmd))
+            self.assertIn("unsharp=5:5:0.7:3:3:0.0", " ".join(anim_cmd))
+            self.assertIn("4.200", anim_cmd)
 
 
 if __name__ == "__main__":
