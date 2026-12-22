@@ -162,7 +162,7 @@ def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
         print("Installing orpheus-speech for Orpheus TTS...")
         installed_offline = False
         if ORPHEUS_WHEELS_DIR.is_dir():
-            print(f"Installing {' '.join(ORPHEUS_PIP_PACKAGES)} offline from {ORPHEUS_WHEELS_DIR}...")
+            print(f"Installing {' '.join(ORPHEUS_PIP_PACKAGES)} offline (--no-deps) from {ORPHEUS_WHEELS_DIR}...")
             report_progress("Startup: installing orpheus-speech from offline wheels", dry_run=dry_run)
             try:
                 subprocess.run(
@@ -173,6 +173,7 @@ def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
                         "install",
                         "-q",
                         "--no-index",
+                        "--no-deps",
                         "--find-links",
                         str(ORPHEUS_WHEELS_DIR),
                         *ORPHEUS_PIP_PACKAGES,
@@ -180,7 +181,7 @@ def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
                     check=True,
                 )
                 installed_offline = True
-                print(f"Offline wheel install SUCCEEDED from {ORPHEUS_WHEELS_DIR}.")
+                print(f"Offline wheel install SUCCEEDED (--no-deps) from {ORPHEUS_WHEELS_DIR}.")
                 report_progress("Startup: offline wheels installed OK", dry_run=dry_run)
             except subprocess.CalledProcessError as exc:
                 print(
@@ -191,12 +192,18 @@ def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
         else:
             print(f"Offline wheel dir {ORPHEUS_WHEELS_DIR} not found; using online pip.")
         if not installed_offline:
-            print(f"Installing {' '.join(ORPHEUS_PIP_PACKAGES)} online via pip...")
+            import importlib.util
+
+            has_vllm = importlib.util.find_spec("vllm") is not None
+            pip_cmd = [sys.executable, "-m", "pip", "install", "-q"]
+            if has_vllm:
+                pip_cmd.append("--no-deps")
+                print(f"Installing {' '.join(ORPHEUS_PIP_PACKAGES)} online via pip (--no-deps; vllm already present)...")
+            else:
+                print(f"Installing {' '.join(ORPHEUS_PIP_PACKAGES)} online via pip...")
+            pip_cmd.extend(ORPHEUS_PIP_PACKAGES)
             report_progress("Startup: installing orpheus-speech (online pip)", dry_run=dry_run)
-            subprocess.run(
-                [sys.executable, "-m", "pip", "install", "-q", *ORPHEUS_PIP_PACKAGES],
-                check=True,
-            )
+            subprocess.run(pip_cmd, check=True)
             print("Online pip install completed.")
         import orpheus_tts  # noqa: F401
 
