@@ -47,16 +47,56 @@ DEFAULT_BASE_BACKOFF_SEC = 10.0
 DEFAULT_REQUEST_DELAY_SEC = 5.0
 STRICT_MAX_FAILURE_RATIO = 0.20
 
-VISUAL_BIBLE_BASE = (
-    "clean 2D hand-drawn explainer illustration, "
-    "thick crisp black ink outlines, "
-    "flat solid warm colors, "
-    "expressive round white-head stickman character with thin black limbs, "
-    "simple uncluttered full-frame scene with colored background"
+def _load_render_spec() -> dict[str, Any]:
+    spec_path = BASE_DIR / "config" / "render_spec.json"
+    if spec_path.exists():
+        try:
+            return json.loads(spec_path.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {}
+
+
+_RENDER_SPEC = _load_render_spec()
+_STYLE_SPEC = _RENDER_SPEC.get("style") or {}
+
+VISUAL_BIBLE_BASE = str(
+    _STYLE_SPEC.get("positive_prefix")
+    or (
+        "flat 2D minimalist stickman animation frame, Ink Explainer YouTube style, "
+        "bold uniform black ink outlines, character has a perfectly round solid white circle head, "
+        "two simple black dot eyes, single-line expressive mouth, thin straight black stick-figure arms "
+        "and legs with no fingers and no shading, simple flat solid-color clothing and props, "
+        "clean flat solid-color full-frame background with zero gradients and zero shadows"
+    )
 )
-VISUAL_BIBLE_LIGHT_BG = "simple uncluttered full-frame colored background"
+VISUAL_BIBLE_LIGHT_BG = "clean flat solid-color full-frame background"
 VISUAL_BIBLE_DARK_BG = VISUAL_BIBLE_LIGHT_BG
-VISUAL_BIBLE_SUFFIX = "no text, no shadows, no gradients"
+VISUAL_BIBLE_SUFFIX = str(_STYLE_SPEC.get("positive_suffix") or "centered single unobstructed scene, 16:9 widescreen")
+NEGATIVE_PROMPT = str(
+    _STYLE_SPEC.get("negative_prompt")
+    or (
+        "comic, comic book, comic strip, multi-panel, panel, grid, split screen, collage, storyboard, "
+        "page, border, frame, speech bubble, thought bubble, dialogue, caption, text, words, letters, "
+        "numbers, calendar, sign, label, watermark, logo, realistic, 3d render, photo, anime, detailed anatomy, "
+        "muscular, fingers, shading, gradient, drop shadow, blurry, depth of field, cluttered background, "
+        "messy sketch, watercolor, painterly"
+    )
+)
+FORBIDDEN_TRIGGERS: tuple[str, ...] = tuple(
+    _STYLE_SPEC.get("forbidden_triggers")
+    or (
+        "multi-panel", "split-panel", "split panel", "comic book", "comic strip",
+        "comic", "panel", "grid", "storyboard", "speech bubble", "speech bubbles",
+        "thought bubble", "thought bubbles", "cloud bubble", "cloud bubbles",
+        "dialogue", "caption", "captions", "text", "words", "letters", "numbers",
+        "calendar", "sign", "label", "labels",
+    )
+)
+_FORBIDDEN_TRIGGERS_RE = re.compile(
+    r"\b(?:" + "|".join(re.escape(t) for t in sorted(FORBIDDEN_TRIGGERS, key=len, reverse=True)) + r")\b",
+    flags=re.IGNORECASE,
+)
 TARGET_ASPECT_RATIO = 16.0 / 9.0
 MAX_ASPECT_DEVIATION = 0.25
 
@@ -66,8 +106,8 @@ RETRIABLE_HTTP_CODES = {408, 425, 429, 500, 502, 503, 504}
 _NO_TEXT_STRIP_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\bvisual\s+concept\s*:\s*[^,.;]+", flags=re.IGNORECASE), ""),
     (re.compile(r"\b(?:label|caption|headline|subtitle|title\s+text|banner\s+text|sign\s+reading|banner\s+saying)\s*:\s*[^,.;]+", flags=re.IGNORECASE), ""),
-    (re.compile(r"\b(?:multi[- ]?panel|split[- ]?panel|comic(?:\s+book|\s+strip)?|storyboard|panel|strip|page|dialogue|speech\s+bubbles?|thought\s+bubbles?|cloud\s+bubbles?|text|words|letters|numbers|labels|captions)\b", flags=re.IGNORECASE), ""),
-    (re.compile(r"\b(?:with\s+)?(?:a\s+|an\s+)?(?:flat\s+)?(?:solid\s+)?(?:crisp\s+)?(?:plain\s+)?(?:pure\s+)?(?:blank\s+)?(?:empty\s+)?(?:stark\s+)?white\s+(?:void|background|backdrop)\b", flags=re.IGNORECASE), "simple uncluttered colored background"),
+    (_FORBIDDEN_TRIGGERS_RE, ""),
+    (re.compile(r"\b(?:with\s+)?(?:a\s+|an\s+)?(?:flat\s+)?(?:solid\s+)?(?:crisp\s+)?(?:plain\s+)?(?:pure\s+)?(?:blank\s+)?(?:empty\s+)?(?:stark\s+)?white\s+(?:void|background|backdrop)\b", flags=re.IGNORECASE), "clean flat solid-color full-frame background"),
     (re.compile(r"\b(?:cozy\s+|solid\s+|flat\s+)?(?:dark\s+blue|moody\s+navy|midnight[- ]navy|flat\s+navy|#152238)\s*(?:background|backdrop)?\b", flags=re.IGNORECASE), "soft warm pastel teal"),
     (re.compile(r"#[0-9A-Fa-f]{6}\b"), ""),
     (re.compile(r"\b(?:zero|no)\s+(?:text|words|letters|numbers|labels|captions|gradients|shadows|gibberish|clutter)\b", flags=re.IGNORECASE), ""),

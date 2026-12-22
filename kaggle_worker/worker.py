@@ -331,18 +331,65 @@ def load_scenes_plan(input_dir: Path) -> tuple[dict[str, Any], list[dict[str, An
     raise FileNotFoundError(f"Neither scenes.json nor scenes_prompts.json found in {input_dir}")
 
 
-DEFAULT_SDXL_STEPS = 6
-DEFAULT_SDXL_GUIDANCE_SCALE = 1.5
-DEFAULT_NEGATIVE_PROMPT = (
-    "comic, comic book, comic strip, multi-panel, panel, grid, split screen, collage, "
-    "storyboard, page, border, frame, speech bubble, thought bubble, dialogue, caption, "
-    "text, words, letters, numbers, watermark, logo, messy sketch, rough doodle, "
-    "MS Paint, crude, cluttered background, realistic, 3d render, photo, shading, gradient, dark void"
-)
+def _load_render_spec() -> dict[str, Any]:
+    for candidate in (
+        Path(__file__).resolve().parent.parent / "config" / "render_spec.json",
+        Path("/kaggle/input/curiosity-job-input/render_spec.json"),
+    ):
+        if candidate.exists():
+            try:
+                return json.loads(candidate.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+    return {}
 
+
+RENDER_SPEC = _load_render_spec()
+_STYLE_SPEC = RENDER_SPEC.get("style") or {}
+_CAPTION_SPEC = RENDER_SPEC.get("captions") or {}
+_KB_SPEC = RENDER_SPEC.get("ken_burns") or {}
+_AUDIO_SPEC = RENDER_SPEC.get("audio_sync") or {}
+
+DEFAULT_ORPHEUS_SAMPLE_RATE = int(_AUDIO_SPEC.get("sample_rate") or 24000)
+DEFAULT_ORPHEUS_CHANNELS = int(_AUDIO_SPEC.get("channels") or 1)
+DEFAULT_ORPHEUS_SAMPLE_WIDTH = int(_AUDIO_SPEC.get("sample_width") or 2)
+
+STYLE_POSITIVE_PREFIX = str(
+    _STYLE_SPEC.get("positive_prefix")
+    or (
+        "flat 2D minimalist stickman animation frame, Ink Explainer YouTube style, "
+        "bold uniform black ink outlines, character has a perfectly round solid white circle head, "
+        "two simple black dot eyes, single-line expressive mouth, thin straight black stick-figure arms "
+        "and legs with no fingers and no shading, simple flat solid-color clothing and props, "
+        "clean flat solid-color full-frame background with zero gradients and zero shadows"
+    )
+)
+STYLE_POSITIVE_SUFFIX = str(_STYLE_SPEC.get("positive_suffix") or "centered single unobstructed scene, 16:9 widescreen")
+DEFAULT_SDXL_STEPS = int(_STYLE_SPEC.get("steps") or 6)
+DEFAULT_SDXL_GUIDANCE_SCALE = float(_STYLE_SPEC.get("guidance_scale") or 1.5)
+DEFAULT_MAX_ACTION_CHARS = int(_STYLE_SPEC.get("max_action_chars") or 220)
+DEFAULT_NEGATIVE_PROMPT = str(
+    _STYLE_SPEC.get("negative_prompt")
+    or (
+        "comic, comic book, comic strip, multi-panel, panel, grid, split screen, collage, storyboard, "
+        "page, border, frame, speech bubble, thought bubble, dialogue, caption, text, words, letters, "
+        "numbers, calendar, sign, label, watermark, logo, realistic, 3d render, photo, anime, detailed anatomy, "
+        "muscular, fingers, shading, gradient, drop shadow, blurry, depth of field, cluttered background, "
+        "messy sketch, watercolor, painterly"
+    )
+)
+FORBIDDEN_TRIGGERS: tuple[str, ...] = tuple(
+    _STYLE_SPEC.get("forbidden_triggers")
+    or (
+        "multi-panel", "split-panel", "split panel", "comic book", "comic strip",
+        "comic", "panel", "grid", "storyboard", "speech bubble", "speech bubbles",
+        "thought bubble", "thought bubbles", "cloud bubble", "cloud bubbles",
+        "dialogue", "caption", "captions", "text", "words", "letters", "numbers",
+        "calendar", "sign", "label", "labels",
+    )
+)
 _COMIC_TRIGGER_RE = re.compile(
-    r"\b(?:multi[- ]?panel|split[- ]?panel|comic(?:\s+book|\s+strip)?|storyboard|panel|strip|page|"
-    r"dialogue|speech\s+bubbles?|thought\s+bubbles?|captions?|labels?|text|words|letters|numbers)\b",
+    r"\b(?:" + "|".join(re.escape(t) for t in sorted(FORBIDDEN_TRIGGERS, key=len, reverse=True)) + r")\b",
     flags=re.IGNORECASE,
 )
 _BOILERPLATE_CLAUSE_RE = re.compile(
@@ -356,27 +403,19 @@ _BOILERPLATE_CLAUSE_RE = re.compile(
 
 
 def build_sdxl_scene_prompt(scene: dict[str, Any], *, style_lock: str = "") -> str:
-    """Build a polished Ink Explainer 2D illustration prompt free of comic/grid triggers."""
-    del style_lock  # Ignore legacy style_lock strings that contain comic/panel triggers.
+    """Build a strict Ink Explainer YouTube 2D stickman prompt from render_spec.json."""
+    del style_lock  # Always enforce render_spec.json positive prefix/suffix.
     raw = str(scene.get("prompt") or scene.get("narration_text") or scene.get("text") or "").strip()
     cleaned = strip_emotion_tags(raw)
     cleaned = _BOILERPLATE_CLAUSE_RE.sub("", cleaned)
     cleaned = _COMIC_TRIGGER_RE.sub("", cleaned)
     cleaned = re.sub(r"\s*,\s*,+", ", ", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned).strip(" ,.;:")
-    if len(cleaned) > 220:
-        cleaned = cleaned[:220].rsplit(" ", 1)[0].rstrip(" ,.;:")
+    if len(cleaned) > DEFAULT_MAX_ACTION_CHARS:
+        cleaned = cleaned[:DEFAULT_MAX_ACTION_CHARS].rsplit(" ", 1)[0].rstrip(" ,.;:")
     if not cleaned:
-        cleaned = "a round white-head stickman standing thoughtfully in a warm pastel room"
-    return (
-        "clean 2D hand-drawn explainer illustration, "
-        "thick crisp black ink outlines, "
-        "flat solid warm colors, "
-        "expressive round white-head stickman character with thin black limbs, "
-        "simple uncluttered full-frame scene with colored background, "
-        f"{cleaned}, "
-        "no text, no shadows, no gradients"
-    )
+        cleaned = "a stickman standing thoughtfully in a warm pastel room"
+    return f"{STYLE_POSITIVE_PREFIX}, {cleaned}, {STYLE_POSITIVE_SUFFIX}"
 
 
 def generate_static_frames(
@@ -605,21 +644,150 @@ def build_scene_ffmpeg_cmd(
             str(out_seg),
         ]
 
-    # Static scene: subtle smooth Ken Burns zoom-in with crisp 1920x1080 Lanczos + unsharp
+    # Static scene: 4K supersample before zoompan + smooth cosine float easing (zero integer-rounding jitter)
+    prescale_w = int(_KB_SPEC.get("prescale_width") or 3840)
+    prescale_h = int(_KB_SPEC.get("prescale_height") or 2160)
+    out_w = int(_KB_SPEC.get("output_width") or 1920)
+    out_h = int(_KB_SPEC.get("output_height") or 1080)
+    zoom_amt = float(_KB_SPEC.get("zoom_amount") or 0.06)
     n_frames = max(1, int(round(duration_sec * fps)))
+    denom = max(1, n_frames - 1)
+    zoom_expr = f"1.0+{zoom_amt:.4f}*(0.5-0.5*cos(PI*on/{denom}))"
     vf = (
-        f"scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,"
-        f"crop=1920:1080,"
-        f"zoompan=z='min(zoom+0.0008,1.08)':d={n_frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1920x1080:fps={fps},"
+        f"scale={prescale_w}:{prescale_h}:force_original_aspect_ratio=increase:flags=lanczos,"
+        f"crop={prescale_w}:{prescale_h},"
+        f"zoompan=z='{zoom_expr}':d={n_frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':fps={fps}:s={out_w}x{out_h},"
         f"unsharp=5:5:0.7:3:3:0.0"
     )
     return [
-        "ffmpeg", "-y", "-loop", "1", "-i", str(frame_path),
+        "ffmpeg", "-y", "-i", str(frame_path),
         "-vf", vf,
         "-t", f"{duration_sec:.3f}",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
         str(out_seg),
     ]
+
+
+def _format_ass_timestamp(seconds: float) -> str:
+    clamped = max(0.0, float(seconds))
+    total_cs = int(round(clamped * 100.0))
+    hours, rem = divmod(total_cs, 360000)
+    minutes, rem = divmod(rem, 6000)
+    secs, cs = divmod(rem, 100)
+    return f"{hours}:{minutes:02d}:{secs:02d}.{cs:02d}"
+
+
+def _escape_ffmpeg_filter_path(path: Path) -> str:
+    posix = path.resolve().as_posix()
+    for ch in ("\\", ":", "'", "[", "]", ",", ";"):
+        posix = posix.replace(ch, f"\\{ch}")
+    return posix
+
+
+def _chunk_caption_words(text: str, *, max_words: int = 5) -> list[str]:
+    clean = strip_emotion_tags(text)
+    words = clean.split()
+    if not words:
+        return []
+    cap = max(3, min(5, int(max_words)))
+    chunks: list[str] = []
+    cur: list[str] = []
+    for w in words:
+        cur.append(w)
+        if len(cur) >= cap or (len(cur) >= 3 and w.endswith((".", "!", "?", "—", ";"))):
+            chunks.append(" ".join(cur))
+            cur = []
+    if cur:
+        if len(cur) == 1 and chunks and len(chunks[-1].split()) < cap:
+            chunks[-1] = f"{chunks[-1]} {cur[0]}"
+        else:
+            chunks.append(" ".join(cur))
+    return chunks
+
+
+def write_orpheus_ass_captions(line_timings: list[dict[str, Any]], out_ass: Path) -> Path:
+    """Write bold white sans-serif 3-5 word chunked ASS subtitles from exact Orpheus TTS timings."""
+    font_name = str(_CAPTION_SPEC.get("font_name") or "DejaVu Sans")
+    font_size = int(_CAPTION_SPEC.get("font_size") or 62)
+    outline = int(_CAPTION_SPEC.get("outline") or 5)
+    shadow = int(_CAPTION_SPEC.get("shadow") or 2)
+    margin_v = int(_CAPTION_SPEC.get("margin_v") or 72)
+    margin_l = int(_CAPTION_SPEC.get("margin_l") or 90)
+    margin_r = int(_CAPTION_SPEC.get("margin_r") or 90)
+    alignment = int(_CAPTION_SPEC.get("alignment") or 2)
+    max_words = int(_CAPTION_SPEC.get("max_words_per_chunk") or 5)
+    uppercase = bool(_CAPTION_SPEC.get("uppercase", False))
+
+    header = (
+        "[Script Info]\n"
+        "ScriptType: v4.00+\n"
+        "PlayResX: 1920\n"
+        "PlayResY: 1080\n"
+        "WrapStyle: 0\n"
+        "ScaledBorderAndShadow: yes\n"
+        "\n"
+        "[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+        "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, "
+        "Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        f"Style: Default,{font_name},{font_size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H99000000,"
+        f"-1,0,0,0,100,100,0,0,1,{outline},{shadow},{alignment},{margin_l},{margin_r},{margin_v},1\n"
+        "\n"
+        "[Events]\n"
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+    )
+    events: list[str] = []
+    for item in line_timings:
+        start_s = float(item.get("start_sec") or 0.0)
+        end_s = max(start_s + 0.1, float(item.get("end_sec") or (start_s + 1.0)))
+        text = str(item.get("text") or "").strip()
+        chunks = _chunk_caption_words(text, max_words=max_words)
+        if not chunks:
+            continue
+        weights = [max(1, len(c.replace(" ", ""))) for c in chunks]
+        total_w = float(sum(weights))
+        span = end_s - start_s
+        cursor = start_s
+        for ch, w in zip(chunks, weights):
+            dur = span * (w / total_w)
+            seg_end = min(end_s, cursor + dur)
+            safe_txt = (ch.upper() if uppercase else ch).replace("\\", r"\\").replace("{", r"\{").replace("}", r"\}")
+            events.append(
+                f"Dialogue: 0,{_format_ass_timestamp(cursor)},{_format_ass_timestamp(seg_end)},Default,,0,0,0,,{safe_txt}"
+            )
+            cursor = seg_end
+
+    out_ass.parent.mkdir(parents=True, exist_ok=True)
+    out_ass.write_text(header + "\n".join(events) + ("\n" if events else ""), encoding="utf-8")
+    print(f"Wrote Orpheus-synced ASS captions ({len(events)} chunks) -> {out_ass}")
+    return out_ass
+
+
+def assign_exact_scene_durations(
+    scenes: list[dict[str, Any]],
+    line_timings: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Assign exact per-scene durations from synthesized Orpheus TTS sentence timings."""
+    if not line_timings:
+        return scenes
+    by_clean: dict[str, list[dict[str, Any]]] = {}
+    for sc in scenes:
+        key = strip_emotion_tags(str(sc.get("narration_text") or sc.get("text") or ""))
+        if key:
+            by_clean.setdefault(key, []).append(sc)
+
+    for item in line_timings:
+        key = str(item.get("clean_text") or strip_emotion_tags(str(item.get("text") or "")))
+        matched = by_clean.get(key) or []
+        if not matched:
+            continue
+        line_start = float(item.get("start_sec") or 0.0)
+        line_dur = max(0.4, float(item.get("duration_sec") or 0.4))
+        per_scene = line_dur / float(len(matched))
+        for i, sc in enumerate(matched):
+            sc["start_sec"] = round(line_start + i * per_scene, 3)
+            sc["duration_sec"] = round(per_scene, 3)
+    return scenes
 
 
 def collect_narration_beats(scenes: list[dict[str, Any]]) -> list[str]:
@@ -899,6 +1067,7 @@ def synthesize_audio_orpheus(
     max_model_len: int = 4096,
     gpu_memory_utilization: float = 0.75,
     hf_token: str | None = None,
+    timings_out: Path | None = None,
     dry_run: bool = False,
 ) -> Path:
     """Synthesize master_audio.wav using Orpheus TTS (sole TTS engine; quantized 4-bit fallback only)."""
@@ -953,6 +1122,9 @@ def synthesize_audio_orpheus(
 
         out_wav.parent.mkdir(parents=True, exist_ok=True)
         pcm_chunks: list[bytes] = []
+        line_timings: list[dict[str, Any]] = []
+        bytes_per_sec = float(DEFAULT_ORPHEUS_SAMPLE_RATE * DEFAULT_ORPHEUS_SAMPLE_WIDTH * DEFAULT_ORPHEUS_CHANNELS)
+        cursor_sec = 0.0
         report_progress(f"Orpheus TTS: synthesizing 0/{total_lines} lines (voice={voice})", dry_run=dry_run)
         with _persistent_orpheus_asyncio_loop(per_line_timeout=180.0) as async_errors:
             for line_idx, line in enumerate(narration_lines, start=1):
@@ -967,16 +1139,35 @@ def synthesize_audio_orpheus(
                     errors=async_errors,
                     timeout_sec=180.0,
                 )
+                line_bytes = sum(len(c) for c in line_chunks)
+                line_dur = line_bytes / bytes_per_sec if bytes_per_sec > 0 else 0.0
+                line_timings.append(
+                    {
+                        "line_idx": line_idx,
+                        "text": line,
+                        "clean_text": strip_emotion_tags(line),
+                        "start_sec": round(cursor_sec, 4),
+                        "end_sec": round(cursor_sec + line_dur, 4),
+                        "duration_sec": round(line_dur, 4),
+                        "pcm_bytes": line_bytes,
+                    }
+                )
+                cursor_sec += line_dur
                 pcm_chunks.extend(line_chunks)
                 if line_idx % 10 == 0 or line_idx == total_lines:
                     report_progress(f"Orpheus TTS: synthesized {line_idx}/{total_lines} lines", dry_run=dry_run)
 
         with wave.open(str(out_wav), "wb") as wf:
-            wf.setnchannels(1)
-            wf.setsampwidth(2)
-            wf.setframerate(24000)
+            wf.setnchannels(DEFAULT_ORPHEUS_CHANNELS)
+            wf.setsampwidth(DEFAULT_ORPHEUS_SAMPLE_WIDTH)
+            wf.setframerate(DEFAULT_ORPHEUS_SAMPLE_RATE)
             for chunk in pcm_chunks:
                 wf.writeframes(chunk)
+
+        if timings_out is not None:
+            timings_out.parent.mkdir(parents=True, exist_ok=True)
+            timings_out.write_text(json.dumps(line_timings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            print(f"Wrote exact per-line Orpheus timings ({len(line_timings)} lines, {cursor_sec:.2f}s) -> {timings_out}")
 
         print(f"Synthesized Orpheus TTS ({active_model}, voice={voice}, repetition_penalty={repetition_penalty}) -> {out_wav}")
         report_progress(f"Orpheus TTS: complete ({active_model}, {total_lines} lines)", dry_run=dry_run)
@@ -993,20 +1184,30 @@ def assemble_final_1080p(
     audio_path: Path | None,
     final_mp4: Path,
     *,
+    captions_ass: Path | None = None,
     dry_run: bool = False,
 ) -> Path:
-    """Concatenate rendered 1080p segments and mux Orpheus TTS audio."""
+    """Concatenate rendered 1080p segments, mux Orpheus TTS audio, and burn ASS captions."""
     if dry_run:
-        print(f"[DRY RUN] Would concat {len(segment_paths)} segments and mux {audio_path or '(no audio)'} -> {final_mp4}")
+        cap_note = f" + burn {captions_ass}" if captions_ass else ""
+        print(f"[DRY RUN] Would concat {len(segment_paths)} segments and mux {audio_path or '(no audio)'}{cap_note} -> {final_mp4}")
         return final_mp4
 
     concat_list = final_mp4.parent / "concat_list.txt"
     concat_list.write_text("\n".join(f"file '{p.resolve()}'" for p in segment_paths) + "\n", encoding="utf-8")
     cmd = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list)]
     if audio_path and audio_path.exists():
-        cmd.extend(["-i", str(audio_path), "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest"])
+        cmd.extend(["-i", str(audio_path)])
+    if captions_ass and captions_ass.exists() and "Dialogue:" in captions_ass.read_text(encoding="utf-8", errors="ignore"):
+        escaped = _escape_ffmpeg_filter_path(captions_ass)
+        cmd.extend([
+            "-vf", f"ass={escaped}",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+        ])
     else:
         cmd.extend(["-c:v", "copy"])
+    if audio_path and audio_path.exists():
+        cmd.extend(["-c:a", "aac", "-b:a", "192k", "-shortest"])
     cmd.append(str(final_mp4))
     subprocess.run(cmd, check=True)
     return final_mp4
@@ -1054,6 +1255,8 @@ def main() -> int:
 
         # Fail fast on missing Orpheus package/narration BEFORE heavy GPU frame generation.
         ensure_orpheus_installed(dry_run=args.dry_run)
+        timings_path = args.output_dir / "orpheus_line_timings.json"
+        captions_ass_path = args.output_dir / "captions.ass"
         audio_path = synthesize_audio_orpheus(
             scenes,
             args.output_dir / "master_audio_orpheus.wav",
@@ -1063,9 +1266,17 @@ def main() -> int:
             repetition_penalty=args.repetition_penalty,
             dtype="half",
             hf_token=resolve_hf_token(meta) if hf_authed else None,
+            timings_out=timings_path,
             dry_run=args.dry_run,
         )
         print(f"Audio engine: orpheus ({args.orpheus_model}, voice={args.orpheus_voice})")
+
+        line_timings: list[dict[str, Any]] = []
+        if not args.dry_run and timings_path.exists():
+            line_timings = json.loads(timings_path.read_text(encoding="utf-8"))
+            assign_exact_scene_durations(scenes, line_timings)
+            write_orpheus_ass_captions(line_timings, captions_ass_path)
+            report_progress(f"Audio sync: exact durations mapped for {len(scenes)} scenes + ASS captions ready", dry_run=args.dry_run)
 
         frame_paths = generate_static_frames(scenes, style_lock, frames_dir, model_id=args.model_id, dry_run=args.dry_run)
         generated_clips = generate_animated_clips(scenes, frames_dir, clips_dir, video_model_id=args.video_model_id, dry_run=args.dry_run)
@@ -1082,7 +1293,13 @@ def main() -> int:
                 subprocess.run(cmd, check=True)
             seg_paths.append(out_seg)
 
-        final_mp4 = assemble_final_1080p(seg_paths, audio_path, args.output_dir / "final_1080p.mp4", dry_run=args.dry_run)
+        final_mp4 = assemble_final_1080p(
+            seg_paths,
+            audio_path,
+            args.output_dir / "final_1080p.mp4",
+            captions_ass=captions_ass_path if captions_ass_path.exists() else None,
+            dry_run=args.dry_run,
+        )
         report_progress(f"Finish: {final_mp4.name} ready ({len(scenes)} scenes, {len(generated_clips)} SVD clips)", dry_run=args.dry_run)
         return 0
     except Exception as exc:

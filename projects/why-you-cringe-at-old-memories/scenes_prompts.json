@@ -1,7 +1,7 @@
 {
-  "style_lock": "clean minimalist 2D hand-drawn explainer comic illustration, thick black ink outlines, flat solid warm colors from a cohesive palette (soft sky blue #89DCFF, warm cream #FFF3D1, muted sand #F2C14E, sage green #8CD4B0, coral #EF476F, teal #45B7B8), ONE simple logical flat-colored setting per scene with minimal props and plenty of open breathing room around the character, expressive round-head stickman character with simple facial features, 16:9 widescreen composition, NO cluttered object mashups, NO floating thought bubbles, NO plain white void background, NO dark blue background shifts, no shadows, no gradients",
-  "light_background": "simple logical flat-colored setting with minimal props and open breathing room",
-  "dark_background": "simple logical flat-colored setting with minimal props and open breathing room",
+  "style_lock": "flat 2D minimalist stickman animation frame, Ink Explainer YouTube style, bold uniform black ink outlines, character has a perfectly round solid white circle head, two simple black dot eyes, single-line expressive mouth, thin straight black stick-figure arms and legs with no fingers and no shading, simple flat solid-color clothing and props, clean flat solid-color full-frame background with zero gradients and zero shadows",
+  "light_background": "clean flat solid-color full-frame background",
+  "dark_background": "clean flat solid-color full-frame background",
   "seed": 1287242614,
   "scenes": [
     {
@@ -9,70 +9,70 @@
       "beat_id": 1,
       "filename": "scene_01.png",
       "bg": "light",
-      "prompt": "Round-head stickman lying wide awake under a flat teal blanket in a warm pastel teal bedroom, staring up at the ceiling while a small glowing coral bedside alarm clock sits on a nightstand, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "stickman lying awake in bed under a teal blanket in a soft teal flat bedroom, looking up at the ceiling next to a small round red bedside clock"
     },
     {
       "scene_id": 2,
       "beat_id": 2,
       "filename": "scene_02.png",
       "bg": "light",
-      "prompt": "Extreme closeup of a round-head stickman head popping up off a white pillow with tiny sweat drops, stiff clenched grin, and jagged orange surprise lines radiating around the head, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "stickman sitting upright in bed holding one hand to its forehead looking embarrassed in a flat warm-cream bedroom"
     },
     {
       "scene_id": 3,
       "beat_id": 3,
       "filename": "scene_03.png",
       "bg": "light",
-      "prompt": "Tiny stickman in pajamas shrinking beneath a giant spinning black film reel beaming a bright pale-yellow projector cone showing a miniature embarrassed stickman waving awkwardly, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "stickman standing on a flat light-blue sidewalk raising one hand in an awkward stiff wave with a nervous flat line smile"
     },
     {
       "scene_id": 4,
       "beat_id": 4,
       "filename": "scene_04.png",
       "bg": "light",
-      "prompt": "Calm round-head stickman standing beside a flat pastel bathroom sink holding a bright mint toothbrush, framed by a simple pale-blue wall mirror and white countertop, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "stickman standing at a simple flat pastel bathroom sink brushing teeth with a mint toothbrush beside a plain mirror"
     },
     {
       "scene_id": 5,
       "beat_id": 5,
       "filename": "scene_05.png",
       "bg": "light",
-      "prompt": "Split widescreen panel showing a peaceful stickman holding a lamp switch on the left side and the same stickman ducking away from expressive reaction lines on the right side, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "stickman reaching one stick arm out to switch off a small yellow bedside lamp next to a simple bed in a warm cream room"
     },
     {
       "scene_id": 6,
       "beat_id": 6,
       "filename": "scene_06.png",
       "bg": "light",
-      "prompt": "Two round-head stickmen at a minimalist pastel cafe table, one serving stickman holding a steaming red plate while the seated stickman waves stiffly with blushing pink cheeks, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "two stickmen at a simple flat cafe table, one holding a plate of food and the seated stickman waving nervously with pink cheeks"
     },
     {
       "scene_id": 7,
       "beat_id": 7,
       "filename": "scene_07.png",
       "bg": "light",
-      "prompt": "Closeup of a round-head stickman burying its face behind both stick hands while three small flat gray storm clouds drift politely above its head, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "stickman standing awkwardly in a flat sage-green living room shrugging with both stick arms while a second stickman blinks silently on a simple couch"
     },
     {
       "scene_id": 8,
       "beat_id": 8,
       "filename": "scene_08.png",
       "bg": "light",
-      "prompt": "Round-head stickman curled tightly into a ball pulling a white pillow over its face in a flat midnight-blue bedroom while tiny motion lines vibrate around the shoulders, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "stickman sitting on the edge of a bed with shoulders hunched up near its ears and both hands gripping its knees in a flat warm-teal bedroom"
     },
     {
       "scene_id": 9,
       "beat_id": 9,
       "filename": "scene_09.png",
       "bg": "light",
-      "prompt": "Round-head stickman floating next to a giant heavy iron anchor plunging downward inside a swirling coral spiral ring, eyes squeezed tightly shut in embarrassment, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "stickman lying face down on a simple white pillow on a bed with one stick arm draped over the pillow in a quiet flat pastel bedroom"
     },
     {
       "scene_id": 10,
       "beat_id": 10,
       "filename": "scene_10.png",
       "bg": "light",
-      "prompt": "Round-head stickman standing beside a neat tall stack of torn flat cream calendar pages fluttering gently toward the right edge across a minimalist tan room, simple flat-colored setting with open breathing room, thick clean black ink outlines, flat solid colors, zero text, no words, no letters, no numbers, no labels, no gradients, no shadows"
+      "prompt": "stickman standing calmly on a flat sunny yellow sidewalk smiling slightly next to a small potted green plant"
     },
     {
       "scene_id": 11,
