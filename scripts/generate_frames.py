@@ -411,11 +411,35 @@ def _decode_and_save_png(
 
 
 class FatalImageProviderError(RuntimeError):
-    """Raised on non-recoverable auth/billing errors (e.g. HTTP 401/402) in strict mode."""
+    """Raised on non-recoverable auth/billing/quota errors (e.g. HTTP 401/402 or CF 4006) in strict mode."""
 
     def __init__(self, message: str, status_code: int | None = None) -> None:
         super().__init__(message)
         self.status_code = status_code
+
+
+def _is_cloudflare_quota_4006(err_body: str) -> bool:
+    """Return True if an HTTP 429 error body indicates Cloudflare error code 4006 (daily neuron quota)."""
+    if not err_body:
+        return False
+    try:
+        payload = json.loads(err_body)
+    except (json.JSONDecodeError, TypeError, ValueError):
+        payload = None
+    if isinstance(payload, dict):
+        errors = payload.get("errors")
+        if isinstance(errors, list):
+            for entry in errors:
+                if not isinstance(entry, dict):
+                    continue
+                if str(entry.get("code")) == "4006":
+                    return True
+                if "10,000 neurons" in str(entry.get("message", "")).lower():
+                    return True
+    return bool(
+        re.search(r'"code"\s*:\s*4006\b', err_body)
+        or "daily free allocation of 10,000 neurons" in err_body.lower()
+    )
 
 
 def download_frame_with_retry(
@@ -436,6 +460,7 @@ def download_frame_with_retry(
     fetch = opener or urllib_request.urlopen
     last_err: Exception | None = None
     last_status: int | None = None
+    fatal_4006_msg: str | None = None
 
     for attempt in range(1, max_retries + 1):
         req = request_obj or urllib_request.Request(
@@ -486,6 +511,12 @@ def download_frame_with_retry(
                 file=sys.stderr,
                 flush=True,
             )
+            if err.code == 429 and _is_cloudflare_quota_4006(err_body):
+                fatal_4006_msg = (
+                    f"Cloudflare error 4006 (daily free allocation of 10,000 neurons exhausted) "
+                    f"on {dest_path.name}: {err_body}"
+                )
+                break
             if err.code in {401, 402} or err.code not in RETRIABLE_HTTP_CODES or attempt >= max_retries:
                 break
         except (urllib_error.URLError, TimeoutError, OSError, ValueError) as err:
@@ -500,6 +531,9 @@ def download_frame_with_retry(
             flush=True,
         )
         sleep_fn(wait)
+
+    if fatal_4006_msg is not None:
+        raise FatalImageProviderError(fatal_4006_msg, status_code=429)
 
     if last_status in {401, 402}:
         raise FatalImageProviderError(
