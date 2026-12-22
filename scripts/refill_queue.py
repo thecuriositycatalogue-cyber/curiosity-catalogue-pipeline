@@ -244,12 +244,15 @@ def build_episode_prompt(topic: dict[str, Any]) -> str:
         "  * scene_prompt: ONE simple logical flat-colored 2D comic setting (e.g. simple pastel bedroom, sunny sidewalk, cozy cafe, calm studio) "
         "with expressive round-head stickman action and minimal props. NO text, NO words, NO letters, NO numbers, NO speech bubbles, "
         "NO thought bubbles, NO white void backgrounds, NO dark blue backgrounds, NO split panels.\n"
+        "  * animate: boolean (true | false). Set true ONLY on scenes where a character or subject physically moves, gestures, or interacts, "
+        "spread roughly evenly across the video (~1 per minute, capped at min(15, max(1, int(estimated_duration_minutes)))). "
+        "Set false on all other scenes (they render with crisp 1920x1080 Ken Burns / punch-in crops).\n"
         "- Chapters: 5 chapters with exact verbatim 'match' phrases copied from the sentences.\n"
         "- SEO: description_hook (first 2 lines MUST contain every word from all 3 target_queries), 12-15 tags (<450 chars total), "
         "comment_hook, and 3 ab_variants with 2-4 word uppercase headlines.\n\n"
         "Return ONLY valid JSON matching:\n"
         "{\n"
-        '  "sentences": [{"act": 1, "sfx": "thud", "text": "...", "beats": [{"action": "thinking_scratch", "prop_type": "clock", "label": "SHORT TAG", "scene_prompt": "..."}]}],\n'
+        '  "sentences": [{"act": 1, "sfx": "thud", "text": "...", "beats": [{"action": "thinking_scratch", "prop_type": "clock", "label": "SHORT TAG", "scene_prompt": "...", "animate": false}]}],\n'
         '  "metadata": {\n'
         '    "description_hook": "...",\n'
         '    "chapters": [{"timestamp": "00:00", "title": "...", "match": "..."}],\n'
@@ -392,6 +395,7 @@ def normalize_episode_package(
                     "filename": gf.format_scene_filename(beat_id),
                     "bg": "light",
                     "prompt": clean_scene,
+                    "animate": bool(rb.get("animate", False)),
                 }
             )
 
@@ -413,6 +417,16 @@ def normalize_episode_package(
         if REGION_CHECK_PATTERN.search(s["text"]):
             raise ValueError(f"Region mention remained in {slug} sentence {s['sentence_id']}: {s['text']}")
 
+    est_duration_min = gf.estimate_duration_minutes(beats_out, total_words=total_words)
+    scenes_out, anim_report = gf.enforce_animate_budget(
+        scenes_out,
+        estimated_duration_minutes=est_duration_min,
+        beats=beats_out,
+    )
+    anim_by_beat = {int(sc["beat_id"]): bool(sc["animate"]) for sc in scenes_out}
+    for b in beats_out:
+        b["animate"] = anim_by_beat.get(int(b["beat_id"]), False)
+
     script_payload = {
         "slug": slug,
         "channel": "The Curiosity Catalogue",
@@ -431,6 +445,8 @@ def normalize_episode_package(
         "light_background": gf.VISUAL_BIBLE_LIGHT_BG,
         "dark_background": gf.VISUAL_BIBLE_DARK_BG,
         "seed": seed,
+        "estimated_duration_minutes": anim_report["estimated_duration_minutes"],
+        "max_animated": anim_report["max_animated"],
         "scenes": scenes_out,
     }
 

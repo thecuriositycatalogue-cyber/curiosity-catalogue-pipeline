@@ -251,27 +251,228 @@ def format_scene_filename(scene_id: int) -> str:
     return f"scene_{scene_id:02d}.png"
 
 
-def generate_prompts_from_beats(beats: list[dict[str, Any]], seed: int = DEFAULT_SEED) -> dict[str, Any]:
-    """Generate a reproducible scenes_prompts.json payload from project beats."""
+MAX_ANIMATED_HARD_CAP = 15
+DEFAULT_ESTIMATED_WPM = 150.0
+ANIMATED_ACTION_PRIORITY: dict[str, int] = {
+    "walking_in": 3,
+    "walking": 3,
+    "frantic_typing": 3,
+    "shocked_recoil": 3,
+    "shocked_lean": 3,
+    "pointing_chart": 2,
+    "thinking_scratch": 2,
+    "talking_explain": 2,
+    "talking_gesture": 2,
+    "slumped_exhausted": 1,
+    "slumped_tired": 1,
+}
+PHYSICAL_MOTION_PATTERN = re.compile(
+    r"\b(walk\w*|run\w*|typ\w*|jump\w*|point\w*|reach\w*|grab\w*|turn\w*|wav\w*|"
+    r"fall\w*|rac\w*|chas\w*|recoil\w*|nod\w*|slam\w*|sprint\w*|step\w*|scratch\w*|"
+    r"gestur\w*|throw\w*|push\w*|pull\w*|open\w*|clos\w*|stand\w*|leap\w*|rush\w*|"
+    r"shrug\w*|pac\w*|run\w*|moving|interact\w*)\b",
+    flags=re.IGNORECASE,
+)
+
+
+def compute_max_animated(estimated_duration_minutes: float) -> int:
+    """Compute allowed animated-scene budget: ~1 per minute, clamped to [1, 15]."""
+    return min(MAX_ANIMATED_HARD_CAP, max(1, int(estimated_duration_minutes)))
+
+
+def estimate_duration_minutes(
+    beats: list[dict[str, Any]] | None = None,
+    *,
+    total_words: int | None = None,
+    wpm: float = DEFAULT_ESTIMATED_WPM,
+) -> float:
+    """Estimate script duration in minutes from explicit word count, beat durations, or beat text."""
+    if total_words is not None and total_words > 0:
+        return total_words / max(1.0, float(wpm))
+    if not beats:
+        return 1.0
+    durations = [float(b["duration_sec"]) for b in beats if b.get("duration_sec") is not None]
+    if len(durations) == len(beats) and sum(durations) > 0:
+        return sum(durations) / 60.0
+    seen_sids: set[Any] = set()
+    words = 0
+    for idx, b in enumerate(beats):
+        sid = b.get("sentence_id", idx)
+        if sid in seen_sids:
+            continue
+        seen_sids.add(sid)
+        words += len(str(b.get("text") or "").split())
+    if words > 0:
+        return words / max(1.0, float(wpm))
+    return (len(beats) * 3.0) / 60.0
+
+
+def _animate_priority_score(scene: dict[str, Any], beat: dict[str, Any] | None = None) -> int:
+    """Score how strongly a scene depicts physical movement, gesture, or interaction."""
+    action = str((beat or {}).get("action") or scene.get("action") or "").strip().lower()
+    score = ANIMATED_ACTION_PRIORITY.get(action, 0)
+    prompt_text = str(scene.get("prompt") or "")
+    motion_hits = len(PHYSICAL_MOTION_PATTERN.findall(prompt_text))
+    return score * 2 + min(motion_hits, 4)
+
+
+def _select_evenly_spaced_indices(
+    candidate_indices: list[int],
+    scores: dict[int, int],
+    *,
+    total_scenes: int,
+    max_animated: int,
+) -> set[int]:
+    """Select up to max_animated candidate indices spread evenly across the video, preferring higher action."""
+    if len(candidate_indices) <= max_animated:
+        return set(candidate_indices)
+    if max_animated <= 0 or total_scenes <= 0:
+        return set()
+
+    selected: list[int] = []
+    used: set[int] = set()
+    bucket_size = total_scenes / float(max_animated)
+
+    # Pass 1: pick the highest-action candidate closest to each equal-width slot center.
+    for slot in range(max_animated):
+        slot_start = slot * bucket_size
+        slot_end = (slot + 1) * bucket_size
+        slot_center = (slot_start + slot_end) * 0.5
+        in_slot = [i for i in candidate_indices if i not in used and slot_start <= i < slot_end]
+        if not in_slot:
+            continue
+        best = max(in_slot, key=lambda i: (scores.get(i, 0), -abs(i - slot_center)))
+        selected.append(best)
+        used.add(best)
+
+    # Pass 2: if some slots had no candidates, fill remaining budget with highest-action candidates
+    # farthest from already-selected indices.
+    remaining = [i for i in candidate_indices if i not in used]
+    while len(selected) < max_animated and remaining:
+        def _rank(idx: int) -> tuple[float, int]:
+            min_dist = min((abs(idx - s) for s in selected), default=float(total_scenes))
+            return (min_dist, scores.get(idx, 0))
+
+        best = max(remaining, key=_rank)
+        selected.append(best)
+        used.add(best)
+        remaining.remove(best)
+
+    return set(selected)
+
+
+def enforce_animate_budget(
+    scenes: list[dict[str, Any]],
+    *,
+    estimated_duration_minutes: float,
+    beats: list[dict[str, Any]] | None = None,
+    auto_select_when_missing: bool = False,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Validate and enforce the dynamic animate cap across a list of scene dicts.
+
+    Guarantees every scene contains a boolean `"animate"` field. If more than
+    `max_animated = min(15, max(1, int(estimated_duration_minutes)))` scenes are
+    marked True, keeps the most evenly spaced / highest-action scenes and flips the
+    rest to False.
+    """
+    max_animated = compute_max_animated(estimated_duration_minutes)
+    beat_by_id: dict[int, dict[str, Any]] = {}
+    for b in beats or []:
+        try:
+            beat_by_id[int(b["beat_id"])] = b
+        except (KeyError, TypeError, ValueError):
+            continue
+
+    scores: dict[int, int] = {}
+    for idx, sc in enumerate(scenes):
+        bid = sc.get("beat_id")
+        beat = beat_by_id.get(int(bid)) if bid is not None else None
+        scores[idx] = _animate_priority_score(sc, beat)
+
+    has_explicit_flags = any("animate" in sc for sc in scenes)
+    if auto_select_when_missing and not has_explicit_flags:
+        eligible = [idx for idx, sc in enumerate(scenes) if scores[idx] >= 3]
+        keep = _select_evenly_spaced_indices(
+            eligible,
+            scores,
+            total_scenes=len(scenes),
+            max_animated=max_animated,
+        )
+        for idx, sc in enumerate(scenes):
+            sc["animate"] = idx in keep
+        marked_before = len(eligible)
+        flipped_to_false = max(0, marked_before - len(keep))
+    else:
+        marked = [idx for idx, sc in enumerate(scenes) if bool(sc.get("animate", False))]
+        marked_before = len(marked)
+        if marked_before > max_animated:
+            keep = _select_evenly_spaced_indices(
+                marked,
+                scores,
+                total_scenes=len(scenes),
+                max_animated=max_animated,
+            )
+            for idx, sc in enumerate(scenes):
+                sc["animate"] = idx in keep
+            flipped_to_false = marked_before - len(keep)
+        else:
+            keep = set(marked)
+            for idx, sc in enumerate(scenes):
+                sc["animate"] = bool(sc.get("animate", False))
+            flipped_to_false = 0
+
+    report = {
+        "estimated_duration_minutes": round(float(estimated_duration_minutes), 2),
+        "max_animated": max_animated,
+        "total_scenes": len(scenes),
+        "marked_before": marked_before,
+        "animated_count": len(keep),
+        "flipped_to_false": flipped_to_false,
+    }
+    return scenes, report
+
+
+def generate_prompts_from_beats(
+    beats: list[dict[str, Any]],
+    seed: int = DEFAULT_SEED,
+    *,
+    estimated_duration_minutes: float | None = None,
+) -> dict[str, Any]:
+    """Generate a reproducible scenes_prompts.json payload from project beats with dynamic animate budget."""
+    est_min = (
+        float(estimated_duration_minutes)
+        if estimated_duration_minutes is not None
+        else estimate_duration_minutes(beats)
+    )
     scenes: list[dict[str, Any]] = []
     for idx, beat in enumerate(beats, start=1):
         beat_id = int(beat.get("beat_id") or idx)
         bg_mode = _infer_bg_mode(beat)
         raw_prompt = _describe_beat_scene(beat)
-        scenes.append(
-            {
-                "scene_id": beat_id,
-                "beat_id": beat_id,
-                "filename": format_scene_filename(beat_id),
-                "bg": bg_mode,
-                "prompt": raw_prompt,
-            }
-        )
+        scene_entry: dict[str, Any] = {
+            "scene_id": beat_id,
+            "beat_id": beat_id,
+            "filename": format_scene_filename(beat_id),
+            "bg": bg_mode,
+            "prompt": raw_prompt,
+        }
+        if "animate" in beat:
+            scene_entry["animate"] = bool(beat["animate"])
+        scenes.append(scene_entry)
+
+    scenes, anim_report = enforce_animate_budget(
+        scenes,
+        estimated_duration_minutes=est_min,
+        beats=beats,
+        auto_select_when_missing=True,
+    )
     return {
         "style_lock": VISUAL_BIBLE_BASE,
         "light_background": VISUAL_BIBLE_LIGHT_BG,
         "dark_background": VISUAL_BIBLE_DARK_BG,
         "seed": seed,
+        "estimated_duration_minutes": anim_report["estimated_duration_minutes"],
+        "max_animated": anim_report["max_animated"],
         "scenes": scenes,
     }
 
@@ -299,6 +500,7 @@ def _normalize_scene_entries(raw: Any) -> tuple[list[dict[str, Any]], int | None
                     "filename": format_scene_filename(idx),
                     "bg": "light",
                     "prompt": item.strip(),
+                    "animate": False,
                 }
             )
         elif isinstance(item, dict):
@@ -312,6 +514,7 @@ def _normalize_scene_entries(raw: Any) -> tuple[list[dict[str, Any]], int | None
                 "filename": filename,
                 "bg": "dark" if bg_mode in {"dark", "navy", "night", "moody"} else "light",
                 "prompt": prompt,
+                "animate": bool(item.get("animate", False)),
             }
             if isinstance(item.get("beat_ids"), list):
                 entry["beat_ids"] = [int(b) for b in item["beat_ids"]]
