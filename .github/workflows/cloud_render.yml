@@ -2,8 +2,8 @@ name: Cloud Render & YouTube Upload
 
 on:
   schedule:
-    # 1:00 PM UTC / 6:30 PM IST daily hands-free run
-    - cron: '0 13 * * *'
+    # 9:30 PM UTC / 3:00 AM IST off-peak daily hands-free run
+    - cron: '30 21 * * *'
   workflow_dispatch:
     inputs:
       slug:
@@ -406,6 +406,36 @@ jobs:
               )
               tmp.replace(src)
           PY
+
+      - name: Generate growth packaging, SEO metadata & 1280x720 thumbnail
+        env:
+          SLUG: ${{ steps.target.outputs.slug }}
+        run: |
+          TIMINGS_ARG=""
+          if [ -f "kaggle_out/${SLUG}/output/orpheus_line_timings.json" ]; then
+            TIMINGS_ARG="--timings kaggle_out/${SLUG}/output/orpheus_line_timings.json"
+          elif [ -f "kaggle_out/${SLUG}/orpheus_line_timings.json" ]; then
+            TIMINGS_ARG="--timings kaggle_out/${SLUG}/orpheus_line_timings.json"
+          fi
+          python scripts/packaging.py \
+            --slug "${SLUG}" \
+            --out-dir "output/${SLUG}" \
+            ${TIMINGS_ARG}
+
+      - name: Run pre-flight QA gate before YouTube upload
+        env:
+          SLUG: ${{ steps.target.outputs.slug }}
+        run: |
+          ASS_PATH="output/${SLUG}_captions.ass"
+          if [ ! -s "${ASS_PATH}" ] && [ -f "kaggle_out/${SLUG}/output/captions.ass" ]; then
+            ASS_PATH="kaggle_out/${SLUG}/output/captions.ass"
+          fi
+          python scripts/qa_gate.py \
+            --scenes "projects/${SLUG}/scenes_prompts.json" \
+            --packaging "output/${SLUG}/packaging.json" \
+            --video "output/${SLUG}_final.mp4" \
+            --captions-ass "${ASS_PATH}" \
+            --thumbnail "output/${SLUG}/thumbnail_1280x720.png"
 
       - name: Upload, schedule, link playlist, comment hook & verify
         id: upload
