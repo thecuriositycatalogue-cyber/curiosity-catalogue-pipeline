@@ -191,15 +191,6 @@ jobs:
             exit 1
           fi
 
-      - name: Synthesize Kokoro-ONNX audio (locked af_heart voice)
-        run: |
-          SLUG="${{ steps.target.outputs.slug }}"
-          python scripts/build_audio.py \
-            --slug "${SLUG}" \
-            --tts-engine kokoro \
-            --voice af_heart \
-            --threads "$(nproc)"
-
       - name: Generate Pollinations.ai body frames
         if: ${{ steps.target.outputs.use_pollinations != 'false' }}
         env:
@@ -210,6 +201,33 @@ jobs:
           SLUG="${{ steps.target.outputs.slug }}"
           python scripts/generate_frames.py --slug "${SLUG}" --strict --timeout 25 --max-retries 5
           python scripts/upscale_and_resize.py "projects/${SLUG}/frames" 1280 720
+
+      - name: Cache generated Kokoro-ONNX audio
+        id: cache-audio
+        uses: actions/cache@v4
+        with:
+          path: |
+            projects/${{ steps.target.outputs.slug }}/audio
+            projects/${{ steps.target.outputs.slug }}/narration.wav
+            projects/${{ steps.target.outputs.slug }}/master_audio.wav
+            projects/${{ steps.target.outputs.slug }}/beats.json
+            projects/${{ steps.target.outputs.slug }}/audio_cues.json
+            output/${{ steps.target.outputs.slug }}_captions.srt
+          key: kokoro-audio-${{ steps.target.outputs.slug }}-${{ hashFiles(format('projects/{0}/script.json', steps.target.outputs.slug)) }}
+          save-always: true
+
+      - name: Synthesize Kokoro-ONNX audio (locked af_heart voice)
+        run: |
+          SLUG="${{ steps.target.outputs.slug }}"
+          if [ "${{ steps.cache-audio.outputs.cache-hit }}" = "true" ] && [ -s "projects/${SLUG}/master_audio.wav" ] && [ -s "projects/${SLUG}/beats.json" ] && [ -s "output/${SLUG}_captions.srt" ]; then
+            echo "Kokoro-ONNX audio cache hit for ${SLUG}; skipping synthesis."
+            exit 0
+          fi
+          python scripts/build_audio.py \
+            --slug "${SLUG}" \
+            --tts-engine kokoro \
+            --voice af_heart \
+            --threads "$(nproc)"
 
       - name: Generate Ink Explainer-style thumbnails (Cloudflare FLUX + Pillow hook text)
         env:
