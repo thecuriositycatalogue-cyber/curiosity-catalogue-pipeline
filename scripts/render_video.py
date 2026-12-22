@@ -1031,7 +1031,7 @@ def _stream_hook_video_frames(video_path: str, n_frames: int, out_pipe: Any) -> 
     frame_bytes = 1920 * 1080 * 4
     cmd = [
         "ffmpeg", "-v", "error", "-i", video_path,
-        "-vf", f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps={FPS}",
+        "-vf", f"scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080,unsharp=5:5:0.7:3:3:0.0,fps={FPS}",
         "-f", "rawvideo", "-pix_fmt", "bgr0", "-",
     ]
     dec = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -1295,7 +1295,7 @@ def _render_segment_worker(args: tuple[int, list[dict[str, Any]], str, int]) -> 
         "-threads", str(ffmpeg_threads),
         "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", "1920x1080", "-r", str(FPS),
         "-i", "-",
-        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
         str(tmp_seg),
     ]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
@@ -1541,8 +1541,8 @@ def mux_final_video(
             "ffmpeg", "-y", "-threads", "0",
             "-i", str(video_only),
             "-i", str(master_wav),
-            "-vf", f"ass={escaped_ass}",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+            "-vf", f"scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080,unsharp=5:5:0.7:3:3:0.0,ass={escaped_ass}",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest",
             str(final_mp4),
         ]
