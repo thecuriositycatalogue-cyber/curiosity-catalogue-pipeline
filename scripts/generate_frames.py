@@ -41,10 +41,10 @@ DEFAULT_SEED = 42
 DEFAULT_WIDTH = 512
 DEFAULT_HEIGHT = 288
 DEFAULT_MODEL = "flux"
-DEFAULT_MAX_RETRIES = 2
+DEFAULT_MAX_RETRIES = 5
 DEFAULT_TIMEOUT_SEC = 25.0
-DEFAULT_BASE_BACKOFF_SEC = 2.0
-DEFAULT_REQUEST_DELAY_SEC = 0.5
+DEFAULT_BASE_BACKOFF_SEC = 10.0
+DEFAULT_REQUEST_DELAY_SEC = 5.0
 STRICT_MAX_FAILURE_RATIO = 0.20
 
 VISUAL_BIBLE_BASE = (
@@ -489,7 +489,7 @@ def download_frame_with_retry(
             f"Provider '{provider_name}' returned HTTP {last_status} on {dest_path.name} ({last_err}). "
             "Set POLLINATIONS_API_KEY (from https://enter.pollinations.ai/keys) or "
             "CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (free ~200 FLUX images/day) in GitHub Secrets, "
-            "or run with use_pollinations=false for SVG-only.",
+            "",
             status_code=last_status,
         )
     raise RuntimeError(f"Failed to download {dest_path.name} after {max_retries} attempts: {last_err}")

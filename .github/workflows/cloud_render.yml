@@ -17,7 +17,7 @@ on:
         default: true
         type: boolean
       use_pollinations:
-        description: "Generate AI comic frames & thumbnail backgrounds via Cloudflare FLUX / Pollinations (uncheck for SVG-only fallback)"
+        description: "Generate AI comic frames & thumbnail backgrounds via Cloudflare FLUX / Pollinations"
         required: false
         default: true
         type: boolean
@@ -200,7 +200,7 @@ jobs:
             --voice af_heart \
             --threads "$(nproc)"
 
-      - name: Generate Pollinations.ai body frames (default enabled; set use_pollinations=false for SVG-only)
+      - name: Generate Pollinations.ai body frames
         if: ${{ steps.target.outputs.use_pollinations != 'false' }}
         env:
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
