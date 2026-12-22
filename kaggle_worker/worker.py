@@ -14,7 +14,9 @@ Run with `--dry-run` locally to validate a `scenes.json` plan without GPU weight
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import gc
+import inspect
 import json
 import multiprocessing
 import os
@@ -479,6 +481,84 @@ def release_orpheus_vllm(engine: Any) -> None:
     print("Released Orpheus/vLLM engine and cleared CUDA cache.")
 
 
+@contextmanager
+def _patch_vllm_engine_args(
+    *,
+    dtype: str = "half",
+    max_model_len: int = 4096,
+    gpu_memory_utilization: float = 0.75,
+):
+    """Temporarily forward dtype, max_model_len, and gpu_memory_utilization into vLLM AsyncEngineArgs."""
+    patched_targets: list[tuple[Any, Any]] = []
+    seen_cls: set[int] = set()
+    candidates: list[Any] = []
+    try:
+        import vllm.engine.arg_utils as vllm_arg_utils  # type: ignore[import-not-found]
+
+        if hasattr(vllm_arg_utils, "AsyncEngineArgs"):
+            candidates.append(vllm_arg_utils.AsyncEngineArgs)
+    except Exception:
+        pass
+    try:
+        import orpheus_tts.engine_class as orpheus_engine_cls  # type: ignore[import-not-found]
+
+        if hasattr(orpheus_engine_cls, "AsyncEngineArgs"):
+            candidates.append(orpheus_engine_cls.AsyncEngineArgs)
+    except Exception:
+        pass
+
+    for cls in candidates:
+        if id(cls) in seen_cls:
+            continue
+        seen_cls.add(id(cls))
+        orig_init = cls.__init__
+
+        def _make_wrapped(orig: Any) -> Any:
+            def _wrapped_init(self: Any, *args: Any, **kwargs: Any) -> Any:
+                kwargs["dtype"] = dtype
+                kwargs["max_model_len"] = max_model_len
+                kwargs["gpu_memory_utilization"] = gpu_memory_utilization
+                return orig(self, *args, **kwargs)
+
+            return _wrapped_init
+
+        cls.__init__ = _make_wrapped(orig_init)
+        patched_targets.append((cls, orig_init))
+
+    try:
+        yield
+    finally:
+        for cls, orig_init in patched_targets:
+            cls.__init__ = orig_init
+
+
+def _instantiate_orpheus_model(
+    orpheus_cls: Any,
+    *,
+    model_name: str,
+    dtype: str = "half",
+    max_model_len: int = 4096,
+    gpu_memory_utilization: float = 0.75,
+) -> Any:
+    """Instantiate OrpheusModel across versions while enforcing T4-safe vLLM engine args."""
+    init_kwargs: dict[str, Any] = {"model_name": model_name}
+    try:
+        sig = inspect.signature(orpheus_cls.__init__)
+        params = sig.parameters
+        accepts_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+        if "dtype" in params or accepts_var_kw:
+            init_kwargs["dtype"] = dtype
+    except Exception:
+        pass
+
+    with _patch_vllm_engine_args(
+        dtype=dtype,
+        max_model_len=max_model_len,
+        gpu_memory_utilization=gpu_memory_utilization,
+    ):
+        return orpheus_cls(**init_kwargs)
+
+
 def synthesize_audio_orpheus(
     scenes: list[dict[str, Any]],
     out_wav: Path,
@@ -521,7 +601,8 @@ def synthesize_audio_orpheus(
     engine: Any = None
     try:
         try:
-            engine = OrpheusModel(
+            engine = _instantiate_orpheus_model(
+                OrpheusModel,
                 model_name=active_model,
                 dtype=dtype,
                 max_model_len=max_model_len,
@@ -534,7 +615,8 @@ def synthesize_audio_orpheus(
                 dry_run=dry_run,
             )
             active_model = quant_model_id
-            engine = OrpheusModel(
+            engine = _instantiate_orpheus_model(
+                OrpheusModel,
                 model_name=active_model,
                 dtype=dtype,
                 max_model_len=max_model_len,
