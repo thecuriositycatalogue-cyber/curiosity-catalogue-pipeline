@@ -150,7 +150,7 @@ def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
         print("Installing orpheus-speech for Orpheus TTS...")
         report_progress("Startup: installing orpheus-speech", dry_run=dry_run)
         subprocess.run(
-            [sys.executable, "-m", "pip", "install", "-q", "orpheus-speech"],
+            [sys.executable, "-m", "pip", "install", "-q", "orpheus-speech", "bitsandbytes>=0.48.1"],
             check=True,
         )
         import orpheus_tts  # noqa: F401
@@ -441,6 +441,7 @@ def synthesize_audio_orpheus(
     voice: str = DEFAULT_ORPHEUS_VOICE,
     repetition_penalty: float = DEFAULT_ORPHEUS_REPETITION_PENALTY,
     dtype: str = "half",
+    max_model_len: int = 4096,
     hf_token: str | None = None,
     dry_run: bool = False,
 ) -> Path:
@@ -454,8 +455,8 @@ def synthesize_audio_orpheus(
         auth_note = "hf_auth=on" if hf_authed else "hf_auth=off"
         print(
             f"[DRY RUN] Would synthesize {len(narration_lines)} tagged narration line(s) via Orpheus TTS "
-            f"(model={model_id}, quant_fallback={quant_model_id}, dtype={dtype}, {auth_note}, "
-            f"voice={voice}, repetition_penalty={repetition_penalty})."
+            f"(model={model_id}, quant_fallback={quant_model_id}, dtype={dtype}, max_model_len={max_model_len}, "
+            f"{auth_note}, voice={voice}, repetition_penalty={repetition_penalty})."
         )
         return out_wav
 
@@ -465,20 +466,20 @@ def synthesize_audio_orpheus(
     total_lines = len(narration_lines)
     auth_note = "HF auth on" if hf_authed else "no HF token"
     report_progress(
-        f"Orpheus TTS: loading {model_id} (dtype={dtype}, {auth_note}, {total_lines} lines)",
+        f"Orpheus TTS: loading {model_id} (dtype={dtype}, max_model_len={max_model_len}, {auth_note}, {total_lines} lines)",
         dry_run=dry_run,
     )
     active_model = model_id
     try:
-        engine = OrpheusModel(model_name=active_model, dtype=dtype)
+        engine = OrpheusModel(model_name=active_model, dtype=dtype, max_model_len=max_model_len)
     except Exception as load_exc:
         print(f"Warning: Orpheus '{active_model}' failed ({load_exc}); trying quantized fallback '{quant_model_id}'...")
         report_progress(
-            f"Orpheus TTS: switching to 4-bit fallback {quant_model_id} (dtype={dtype})",
+            f"Orpheus TTS: switching to 4-bit fallback {quant_model_id} (dtype={dtype}, max_model_len={max_model_len})",
             dry_run=dry_run,
         )
         active_model = quant_model_id
-        engine = OrpheusModel(model_name=active_model, dtype=dtype)
+        engine = OrpheusModel(model_name=active_model, dtype=dtype, max_model_len=max_model_len)
 
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     pcm_chunks: list[bytes] = []
