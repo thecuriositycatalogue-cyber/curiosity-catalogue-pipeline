@@ -44,6 +44,7 @@ ORPHEUS_EMOTION_TAG_PATTERN = re.compile(
 
 _PROGRESS_TOPIC: str = ""
 _PROGRESS_DRY_RUN: bool = False
+_HF_TOKEN: str = ""
 
 
 def set_progress_context(*, topic: str | None = None, dry_run: bool = False) -> None:
@@ -51,6 +52,55 @@ def set_progress_context(*, topic: str | None = None, dry_run: bool = False) -> 
     global _PROGRESS_TOPIC, _PROGRESS_DRY_RUN
     _PROGRESS_TOPIC = str(topic or "").strip()
     _PROGRESS_DRY_RUN = bool(dry_run)
+
+
+def resolve_hf_token(meta: dict[str, Any] | None = None) -> str:
+    """Resolve HF_TOKEN from env, private scenes.json metadata, or Kaggle Secrets (never logged)."""
+    for env_name in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"):
+        val = str(os.environ.get(env_name) or "").strip()
+        if val:
+            return val
+    if meta:
+        val = str(meta.get("hf_token") or "").strip()
+        if val:
+            return val
+    if _HF_TOKEN:
+        return _HF_TOKEN
+    try:
+        from kaggle_secrets import UserSecretsClient  # type: ignore[import-not-found]
+
+        val = str(UserSecretsClient().get_secret("HF_TOKEN") or "").strip()
+        if val:
+            return val
+    except Exception:
+        pass
+    return ""
+
+
+def configure_hf_auth(
+    token: str | None = None,
+    *,
+    meta: dict[str, Any] | None = None,
+    dry_run: bool = False,
+) -> bool:
+    """Authenticate huggingface_hub and export HF_TOKEN/HUGGING_FACE_HUB_TOKEN for vLLM/Orpheus."""
+    global _HF_TOKEN
+    resolved = str(token or "").strip() or resolve_hf_token(meta)
+    if not resolved:
+        return False
+    _HF_TOKEN = resolved
+    os.environ["HF_TOKEN"] = resolved
+    os.environ["HUGGING_FACE_HUB_TOKEN"] = resolved
+    if dry_run:
+        return True
+    try:
+        from huggingface_hub import login  # type: ignore[import-not-found]
+
+        login(token=resolved, add_to_git_credential=False)
+    except Exception as exc:
+        print(f"Warning: huggingface_hub.login() failed ({type(exc).__name__}); relying on HF_TOKEN env var.")
+    print("Hugging Face authentication configured via HF_TOKEN.")
+    return True
 
 
 def report_progress(msg: str, *, topic: str | None = None, dry_run: bool | None = None) -> bool:
@@ -390,6 +440,8 @@ def synthesize_audio_orpheus(
     quant_model_id: str = DEFAULT_ORPHEUS_QUANT_MODEL,
     voice: str = DEFAULT_ORPHEUS_VOICE,
     repetition_penalty: float = DEFAULT_ORPHEUS_REPETITION_PENALTY,
+    dtype: str = "half",
+    hf_token: str | None = None,
     dry_run: bool = False,
 ) -> Path:
     """Synthesize master_audio.wav using Orpheus TTS (sole TTS engine; quantized 4-bit fallback only)."""
@@ -397,10 +449,13 @@ def synthesize_audio_orpheus(
     if not narration_lines:
         raise ValueError("scenes.json contains no narration_text/text lines for Orpheus TTS.")
 
+    hf_authed = configure_hf_auth(token=hf_token, dry_run=dry_run)
     if dry_run:
+        auth_note = "hf_auth=on" if hf_authed else "hf_auth=off"
         print(
             f"[DRY RUN] Would synthesize {len(narration_lines)} tagged narration line(s) via Orpheus TTS "
-            f"(model={model_id}, quant_fallback={quant_model_id}, voice={voice}, repetition_penalty={repetition_penalty})."
+            f"(model={model_id}, quant_fallback={quant_model_id}, dtype={dtype}, {auth_note}, "
+            f"voice={voice}, repetition_penalty={repetition_penalty})."
         )
         return out_wav
 
@@ -408,15 +463,22 @@ def synthesize_audio_orpheus(
     import wave
 
     total_lines = len(narration_lines)
-    report_progress(f"Orpheus TTS: loading model ({total_lines} lines)", dry_run=dry_run)
+    auth_note = "HF auth on" if hf_authed else "no HF token"
+    report_progress(
+        f"Orpheus TTS: loading {model_id} (dtype={dtype}, {auth_note}, {total_lines} lines)",
+        dry_run=dry_run,
+    )
     active_model = model_id
     try:
-        engine = OrpheusModel(model_name=active_model)
+        engine = OrpheusModel(model_name=active_model, dtype=dtype)
     except Exception as load_exc:
         print(f"Warning: Orpheus '{active_model}' failed ({load_exc}); trying quantized fallback '{quant_model_id}'...")
-        report_progress("Orpheus TTS: switching to 4-bit quantized fallback", dry_run=dry_run)
+        report_progress(
+            f"Orpheus TTS: switching to 4-bit fallback {quant_model_id} (dtype={dtype})",
+            dry_run=dry_run,
+        )
         active_model = quant_model_id
-        engine = OrpheusModel(model_name=active_model)
+        engine = OrpheusModel(model_name=active_model, dtype=dtype)
 
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     pcm_chunks: list[bytes] = []
@@ -483,6 +545,7 @@ def main() -> int:
 
     meta, scenes = load_scenes_plan(args.input_dir)
     set_progress_context(topic=str(meta.get("progress_topic") or ""), dry_run=args.dry_run)
+    hf_authed = configure_hf_auth(meta=meta, dry_run=args.dry_run)
     style_lock = str(meta.get("style_lock") or "")
     est_min = float(meta.get("estimated_duration_minutes") or max(1.0, len(scenes) * 3.0 / 60.0))
     max_anim = compute_max_animated(est_min)
@@ -516,6 +579,8 @@ def main() -> int:
             quant_model_id=args.orpheus_quant_model,
             voice=args.orpheus_voice,
             repetition_penalty=args.repetition_penalty,
+            dtype="half",
+            hf_token=resolve_hf_token(meta) if hf_authed else None,
             dry_run=args.dry_run,
         )
         print(f"Audio engine: orpheus ({args.orpheus_model}, voice={args.orpheus_voice})")

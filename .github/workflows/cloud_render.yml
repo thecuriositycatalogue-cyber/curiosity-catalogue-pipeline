@@ -194,6 +194,7 @@ jobs:
       - name: Stage private Kaggle input dataset (scenes.json + script.json)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           SLUG: ${{ steps.target.outputs.slug }}
           MAX_SCENES: ${{ inputs.max_scenes }}
           PROGRESS_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
@@ -269,6 +270,9 @@ jobs:
           progress_topic = os.environ.get("PROGRESS_TOPIC", "").strip()
           if progress_topic:
               prompts_data["progress_topic"] = progress_topic
+          hf_token = os.environ.get("HF_TOKEN", "").strip()
+          if hf_token:
+              prompts_data["hf_token"] = hf_token
           Path(".kaggle_job/scenes.json").write_text(
               json.dumps(prompts_data, indent=2, ensure_ascii=False) + "\n",
               encoding="utf-8",
