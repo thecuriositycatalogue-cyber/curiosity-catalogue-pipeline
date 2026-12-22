@@ -38,8 +38,8 @@ CLOUDFLARE_AI_URL_TEMPLATE = (
 )
 
 DEFAULT_SEED = 42
-DEFAULT_WIDTH = 512
-DEFAULT_HEIGHT = 288
+DEFAULT_WIDTH = 1024
+DEFAULT_HEIGHT = 576
 DEFAULT_MODEL = "flux"
 DEFAULT_MAX_RETRIES = 5
 DEFAULT_TIMEOUT_SEC = 25.0
@@ -762,8 +762,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--slug", required=True, help="Project slug inside projects/<slug>/")
     parser.add_argument("--project-dir", type=Path, help="Override project directory path")
     parser.add_argument("--seed", type=int, default=None, help="Fixed generation seed (default: file seed or deterministic project seed)")
-    parser.add_argument("--width", type=int, default=DEFAULT_WIDTH, help="Frame width in pixels (default: 1280)")
-    parser.add_argument("--height", type=int, default=DEFAULT_HEIGHT, help="Frame height in pixels (default: 720)")
+    parser.add_argument("--width", type=int, default=DEFAULT_WIDTH, help="Frame width in pixels (default: 1024)")
+    parser.add_argument("--height", type=int, default=DEFAULT_HEIGHT, help="Frame height in pixels (default: 576)")
     parser.add_argument("--model", default=DEFAULT_MODEL, help=f"Image model name (default: {DEFAULT_MODEL})")
     parser.add_argument("--provider", choices=["auto", "cloudflare", "pollinations"], default="auto", help="Image provider (default: auto)")
     parser.add_argument("--max-retries", type=int, default=DEFAULT_MAX_RETRIES)
