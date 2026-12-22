@@ -9,7 +9,8 @@
   "enable_tpu": false,
   "enable_internet": true,
   "dataset_sources": [
-    "shivendradudhepatil/curiosity-job-input"
+    "shivendradudhepatil/curiosity-job-input",
+    "shivendradudhepatil/orpheus-wheels"
   ],
   "competition_sources": [],
   "kernel_sources": [],

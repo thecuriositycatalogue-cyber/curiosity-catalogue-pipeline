@@ -143,8 +143,12 @@ def compute_max_animated(estimated_duration_minutes: float) -> int:
     return min(MAX_ANIMATED_HARD_CAP, max(1, int(estimated_duration_minutes)))
 
 
+ORPHEUS_WHEELS_DIR = Path("/kaggle/input/orpheus-wheels")
+ORPHEUS_PIP_PACKAGES = ("orpheus-speech", "bitsandbytes>=0.48.1", "snac")
+
+
 def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
-    """Verify `orpheus_tts` is importable, installing `orpheus-speech` on Kaggle if missing."""
+    """Verify `orpheus_tts` is importable, installing offline wheels first when available."""
     if dry_run:
         return
     try:
@@ -152,11 +156,36 @@ def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
         return
     except ModuleNotFoundError:
         print("Installing orpheus-speech for Orpheus TTS...")
-        report_progress("Startup: installing orpheus-speech", dry_run=dry_run)
-        subprocess.run(
-            [sys.executable, "-m", "pip", "install", "-q", "orpheus-speech", "bitsandbytes>=0.48.1"],
-            check=True,
-        )
+        installed_offline = False
+        if ORPHEUS_WHEELS_DIR.is_dir():
+            report_progress("Startup: installing orpheus-speech from offline wheels", dry_run=dry_run)
+            try:
+                subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "pip",
+                        "install",
+                        "-q",
+                        "--no-index",
+                        "--find-links",
+                        str(ORPHEUS_WHEELS_DIR),
+                        *ORPHEUS_PIP_PACKAGES,
+                    ],
+                    check=True,
+                )
+                installed_offline = True
+            except subprocess.CalledProcessError as exc:
+                print(
+                    f"Warning: offline wheel install from {ORPHEUS_WHEELS_DIR} failed ({exc}); "
+                    "falling back to online pip."
+                )
+        if not installed_offline:
+            report_progress("Startup: installing orpheus-speech", dry_run=dry_run)
+            subprocess.run(
+                [sys.executable, "-m", "pip", "install", "-q", *ORPHEUS_PIP_PACKAGES],
+                check=True,
+            )
         import orpheus_tts  # noqa: F401
 
 
