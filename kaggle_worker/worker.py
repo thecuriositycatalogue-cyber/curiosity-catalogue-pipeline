@@ -21,6 +21,7 @@ import re
 import subprocess
 import sys
 from typing import Any
+import urllib.request
 
 DEFAULT_IMAGE_MODEL = os.environ.get("SDXL_MODEL_ID", "stabilityai/sdxl-turbo")
 DEFAULT_VIDEO_MODEL = os.environ.get("VIDEO_MODEL_ID", "stabilityai/stable-video-diffusion-img2vid-xt-1-1")
@@ -40,6 +41,35 @@ ORPHEUS_EMOTION_TAG_PATTERN = re.compile(
     r"<\s*(?:chuckle|sigh|gasp|laugh|groan)\s*>",
     flags=re.IGNORECASE,
 )
+
+_PROGRESS_TOPIC: str = ""
+_PROGRESS_DRY_RUN: bool = False
+
+
+def set_progress_context(*, topic: str | None = None, dry_run: bool = False) -> None:
+    """Configure default ntfy progress topic and dry-run suppression for this process."""
+    global _PROGRESS_TOPIC, _PROGRESS_DRY_RUN
+    _PROGRESS_TOPIC = str(topic or "").strip()
+    _PROGRESS_DRY_RUN = bool(dry_run)
+
+
+def report_progress(msg: str, *, topic: str | None = None, dry_run: bool | None = None) -> bool:
+    """Send a best-effort, non-blocking live progress update to ntfy.sh (3s timeout, silent errors)."""
+    is_dry = _PROGRESS_DRY_RUN if dry_run is None else bool(dry_run)
+    resolved_topic = str(topic if topic is not None else (os.environ.get("PROGRESS_TOPIC") or _PROGRESS_TOPIC)).strip()
+    if is_dry or not resolved_topic:
+        return False
+    try:
+        req = urllib.request.Request(
+            f"https://ntfy.sh/{resolved_topic}",
+            data=str(msg).strip().encode("utf-8"),
+            method="POST",
+            headers={"Title": "Curiosity Kaggle Worker"},
+        )
+        with urllib.request.urlopen(req, timeout=3):
+            return True
+    except Exception:
+        return False
 
 
 def strip_emotion_tags(text: str) -> str:
@@ -68,6 +98,7 @@ def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
         return
     except ModuleNotFoundError:
         print("Installing orpheus-speech for Orpheus TTS...")
+        report_progress("Startup: installing orpheus-speech", dry_run=dry_run)
         subprocess.run(
             [sys.executable, "-m", "pip", "install", "-q", "orpheus-speech"],
             check=True,
@@ -140,6 +171,8 @@ def generate_static_frames(
         pipe.enable_attention_slicing()
 
     seed = int(os.environ.get("RENDER_SEED", "42"))
+    total_frames = len(scenes)
+    report_progress(f"Frames: starting SDXL generation (0/{total_frames})", dry_run=dry_run)
     for idx, sc in enumerate(scenes, start=1):
         filename = str(sc.get("filename") or f"scene_{idx:02d}.png")
         dest = frames_dir / filename
@@ -159,6 +192,8 @@ def generate_static_frames(
         image.save(dest, format="PNG")
         outputs.append(dest)
         print(f"Generated static frame {dest.name} ({width}x{height})")
+        if idx % 20 == 0 or idx == total_frames:
+            report_progress(f"Frames: generated {idx}/{total_frames}", dry_run=dry_run)
 
     return outputs
 
@@ -246,7 +281,8 @@ def generate_animated_clips(
         return produced
 
     seed = int(os.environ.get("RENDER_SEED", "42"))
-    for sc in animated:
+    total_anim = len(animated)
+    for anim_idx, sc in enumerate(animated, start=1):
         sid = int(sc.get("scene_id") or sc.get("beat_id") or 0)
         frame_path = frames_dir / str(sc.get("filename") or f"scene_{sid:02d}.png")
         clip_path = clips_dir / f"clip_{sid:02d}.mp4"
@@ -257,6 +293,7 @@ def generate_animated_clips(
             produced[sid] = clip_path
             continue
 
+        report_progress(f"SVD-XT: starting clip {anim_idx}/{total_anim} (scene {sid})", dry_run=dry_run)
         try:
             with Image.open(frame_path) as img:
                 init_image = img.convert("RGB").resize((DEFAULT_SVD_WIDTH, DEFAULT_SVD_HEIGHT), Image.Resampling.LANCZOS)
@@ -273,6 +310,7 @@ def generate_animated_clips(
             _export_svd_clip_1080p(raw_path, clip_path, duration_sec=duration_sec, fps=fps)
             produced[sid] = clip_path
             print(f"Generated SVD-XT 1080p clip {clip_path.name} ({duration_sec:.2f}s)")
+            report_progress(f"SVD-XT: completed clip {anim_idx}/{total_anim} (scene {sid})", dry_run=dry_run)
         except Exception as exc:
             if clip_path.exists():
                 clip_path.unlink()
@@ -281,6 +319,7 @@ def generate_animated_clips(
                 "falling back to static frame with Ken Burns zoompan.",
                 file=sys.stderr,
             )
+            report_progress(f"SVD-XT fallback on scene {sid}: {type(exc).__name__}", dry_run=dry_run)
             if torch_mod is not None and torch_mod.cuda.is_available():
                 torch_mod.cuda.empty_cache()
         finally:
@@ -368,17 +407,21 @@ def synthesize_audio_orpheus(
     from orpheus_tts import OrpheusModel  # type: ignore[import-not-found]
     import wave
 
+    total_lines = len(narration_lines)
+    report_progress(f"Orpheus TTS: loading model ({total_lines} lines)", dry_run=dry_run)
     active_model = model_id
     try:
         engine = OrpheusModel(model_name=active_model)
     except Exception as load_exc:
         print(f"Warning: Orpheus '{active_model}' failed ({load_exc}); trying quantized fallback '{quant_model_id}'...")
+        report_progress("Orpheus TTS: switching to 4-bit quantized fallback", dry_run=dry_run)
         active_model = quant_model_id
         engine = OrpheusModel(model_name=active_model)
 
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     pcm_chunks: list[bytes] = []
-    for line in narration_lines:
+    report_progress(f"Orpheus TTS: synthesizing 0/{total_lines} lines (voice={voice})", dry_run=dry_run)
+    for line_idx, line in enumerate(narration_lines, start=1):
         syn_tokens = engine.generate_speech(
             prompt=line,
             voice=voice,
@@ -386,6 +429,8 @@ def synthesize_audio_orpheus(
         )
         for chunk in syn_tokens:
             pcm_chunks.append(chunk)
+        if line_idx % 10 == 0 or line_idx == total_lines:
+            report_progress(f"Orpheus TTS: synthesized {line_idx}/{total_lines} lines", dry_run=dry_run)
 
     with wave.open(str(out_wav), "wb") as wf:
         wf.setnchannels(1)
@@ -395,6 +440,7 @@ def synthesize_audio_orpheus(
             wf.writeframes(chunk)
 
     print(f"Synthesized Orpheus TTS ({active_model}, voice={voice}, repetition_penalty={repetition_penalty}) -> {out_wav}")
+    report_progress(f"Orpheus TTS: complete ({active_model}, {total_lines} lines)", dry_run=dry_run)
     return out_wav
 
 
@@ -436,6 +482,7 @@ def main() -> int:
     args = parser.parse_args()
 
     meta, scenes = load_scenes_plan(args.input_dir)
+    set_progress_context(topic=str(meta.get("progress_topic") or ""), dry_run=args.dry_run)
     style_lock = str(meta.get("style_lock") or "")
     est_min = float(meta.get("estimated_duration_minutes") or max(1.0, len(scenes) * 3.0 / 60.0))
     max_anim = compute_max_animated(est_min)
@@ -452,41 +499,48 @@ def main() -> int:
         f"tts=orpheus ({args.orpheus_voice})"
     )
 
-    frames_dir = args.output_dir / "frames"
-    clips_dir = args.output_dir / "clips"
-    segs_dir = args.output_dir / "segments"
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    segs_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        report_progress(f"Startup: loaded {len(scenes)} scenes ({anim_count} animated)", dry_run=args.dry_run)
+        frames_dir = args.output_dir / "frames"
+        clips_dir = args.output_dir / "clips"
+        segs_dir = args.output_dir / "segments"
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        segs_dir.mkdir(parents=True, exist_ok=True)
 
-    # Fail fast on missing Orpheus package/narration BEFORE heavy GPU frame generation.
-    ensure_orpheus_installed(dry_run=args.dry_run)
-    audio_path = synthesize_audio_orpheus(
-        scenes,
-        args.output_dir / "master_audio_orpheus.wav",
-        model_id=args.orpheus_model,
-        quant_model_id=args.orpheus_quant_model,
-        voice=args.orpheus_voice,
-        repetition_penalty=args.repetition_penalty,
-        dry_run=args.dry_run,
-    )
-    print(f"Audio engine: orpheus ({args.orpheus_model}, voice={args.orpheus_voice})")
+        # Fail fast on missing Orpheus package/narration BEFORE heavy GPU frame generation.
+        ensure_orpheus_installed(dry_run=args.dry_run)
+        audio_path = synthesize_audio_orpheus(
+            scenes,
+            args.output_dir / "master_audio_orpheus.wav",
+            model_id=args.orpheus_model,
+            quant_model_id=args.orpheus_quant_model,
+            voice=args.orpheus_voice,
+            repetition_penalty=args.repetition_penalty,
+            dry_run=args.dry_run,
+        )
+        print(f"Audio engine: orpheus ({args.orpheus_model}, voice={args.orpheus_voice})")
 
-    frame_paths = generate_static_frames(scenes, style_lock, frames_dir, model_id=args.model_id, dry_run=args.dry_run)
-    generated_clips = generate_animated_clips(scenes, frames_dir, clips_dir, video_model_id=args.video_model_id, dry_run=args.dry_run)
+        frame_paths = generate_static_frames(scenes, style_lock, frames_dir, model_id=args.model_id, dry_run=args.dry_run)
+        generated_clips = generate_animated_clips(scenes, frames_dir, clips_dir, video_model_id=args.video_model_id, dry_run=args.dry_run)
 
-    seg_paths: list[Path] = []
-    for idx, (sc, frame_path) in enumerate(zip(scenes, frame_paths), start=1):
-        sid = int(sc.get("scene_id") or sc.get("beat_id") or idx)
-        clip_path = generated_clips.get(sid) if sc.get("animate") else None
-        out_seg = segs_dir / f"seg_{sid:03d}.mp4"
-        dur = float(sc.get("duration_sec") or 3.0)
-        cmd = build_scene_ffmpeg_cmd(scene=sc, frame_path=frame_path, clip_path=clip_path, duration_sec=dur, out_seg=out_seg)
-        if not args.dry_run:
-            subprocess.run(cmd, check=True)
-        seg_paths.append(out_seg)
+        report_progress(f"FFmpeg: assembling {len(scenes)} scenes to 1080p", dry_run=args.dry_run)
+        seg_paths: list[Path] = []
+        for idx, (sc, frame_path) in enumerate(zip(scenes, frame_paths), start=1):
+            sid = int(sc.get("scene_id") or sc.get("beat_id") or idx)
+            clip_path = generated_clips.get(sid) if sc.get("animate") else None
+            out_seg = segs_dir / f"seg_{sid:03d}.mp4"
+            dur = float(sc.get("duration_sec") or 3.0)
+            cmd = build_scene_ffmpeg_cmd(scene=sc, frame_path=frame_path, clip_path=clip_path, duration_sec=dur, out_seg=out_seg)
+            if not args.dry_run:
+                subprocess.run(cmd, check=True)
+            seg_paths.append(out_seg)
 
-    assemble_final_1080p(seg_paths, audio_path, args.output_dir / "final_1080p.mp4", dry_run=args.dry_run)
-    return 0
+        final_mp4 = assemble_final_1080p(seg_paths, audio_path, args.output_dir / "final_1080p.mp4", dry_run=args.dry_run)
+        report_progress(f"Finish: {final_mp4.name} ready ({len(scenes)} scenes, {len(generated_clips)} SVD clips)", dry_run=args.dry_run)
+        return 0
+    except Exception as exc:
+        report_progress(f"ERROR: {type(exc).__name__}: {str(exc)[:200]}", dry_run=args.dry_run)
+        raise
 
 
 if __name__ == "__main__":

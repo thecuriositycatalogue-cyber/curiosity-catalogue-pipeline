@@ -196,6 +196,7 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           SLUG: ${{ steps.target.outputs.slug }}
           MAX_SCENES: ${{ inputs.max_scenes }}
+          PROGRESS_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
         run: |
           rm -rf .kaggle_job
           mkdir -p .kaggle_job
@@ -265,6 +266,9 @@ jobs:
           prompts_data["scenes"] = scenes
           prompts_data["estimated_duration_minutes"] = anim_report["estimated_duration_minutes"]
           prompts_data["max_animated"] = anim_report["max_animated"]
+          progress_topic = os.environ.get("PROGRESS_TOPIC", "").strip()
+          if progress_topic:
+              prompts_data["progress_topic"] = progress_topic
           Path(".kaggle_job/scenes.json").write_text(
               json.dumps(prompts_data, indent=2, ensure_ascii=False) + "\n",
               encoding="utf-8",
@@ -307,12 +311,39 @@ jobs:
       - name: Run Kaggle T4 x2 render worker (Orpheus TTS) & download 1080p MP4
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          PROGRESS_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
           SLUG: ${{ steps.target.outputs.slug }}
         run: |
           kaggle kernels push -p kaggle_worker
           while true; do
             STATUS="$(kaggle kernels status shivendradudhepatil/curiosity-render-worker)"
-            echo "${STATUS}"
+            NTFY_MSG=""
+            if [ -n "${PROGRESS_TOPIC}" ]; then
+              NTFY_MSG="$(python - <<'PY'
+          import json, os, urllib.request
+          topic = os.environ.get("PROGRESS_TOPIC", "").strip()
+          if topic:
+              try:
+                  url = f"https://ntfy.sh/{topic}/json?poll=1&since=30s"
+                  with urllib.request.urlopen(url, timeout=5) as resp:
+                      lines = [ln.strip() for ln in resp.read().decode("utf-8", errors="ignore").splitlines() if ln.strip()]
+                  msgs = []
+                  for ln in lines:
+                      obj = json.loads(ln)
+                      if obj.get("event") == "message" and obj.get("message"):
+                          msgs.append(str(obj["message"]).strip())
+                  if msgs:
+                      print(msgs[-1])
+              except Exception:
+                  pass
+          PY
+              )"
+            fi
+            if [ -n "${NTFY_MSG}" ]; then
+              echo "${STATUS} | ${NTFY_MSG}"
+            else
+              echo "${STATUS}"
+            fi
             if echo "${STATUS}" | grep -qi "complete"; then
               break
             fi
