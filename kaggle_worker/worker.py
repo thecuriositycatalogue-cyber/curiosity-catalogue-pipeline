@@ -359,7 +359,7 @@ STYLE_REF_REL_PATHS: tuple[str, ...] = tuple(
     _STYLE_SPEC.get("style_ref_paths")
     or ("assets/style_ref.png", "assets/style_ref2.png", "assets/style_ref3.png")
 )
-DEFAULT_IP_ADAPTER_SCALE = float(_STYLE_SPEC.get("ip_adapter_scale") or 0.65)
+DEFAULT_IP_ADAPTER_SCALE = float(_STYLE_SPEC.get("ip_adapter_scale") or 0.85)
 STYLE_POSITIVE_PREFIX = str(_STYLE_SPEC.get("positive_prefix") or "")
 STYLE_POSITIVE_SUFFIX = str(
     _STYLE_SPEC.get("positive_suffix")
@@ -375,6 +375,7 @@ DEFAULT_NEGATIVE_PROMPT = str(
         "floating heads, disembodied, icon set, diagram, infographic, comic, multi-panel, panel, grid, "
         "split screen, collage, storyboard, speech bubble, thought bubble, watermark, logo, signature, "
         "corner mark, sparkle icon, star icon, badge, brand mark, text, words, letters, stamp, "
+        "oversized prop, giant toothbrush, distorted proportions, exaggerated size, "
         "realistic, 3d render, photo, anime, detailed anatomy, shading, gradient, drop shadow, blurry"
     )
 )
@@ -519,14 +520,29 @@ def generate_static_frames(
     if device == "cuda":
         pipe.enable_attention_slicing()
 
-    # Optional IP-Adapter style lock using watermark-cropped style_ref*.png (graceful fallback to prompt-only)
+    # Loud IP-Adapter style lock using watermark-cropped style_ref*.png
+    import traceback
+
     ip_adapter_img: Any = None
     style_ref_paths = _resolve_style_ref_paths()
-    if style_ref_paths and hasattr(pipe, "load_ip_adapter"):
+    print(
+        f"IP-ADAPTER CHECK: found {len(style_ref_paths)} style ref(s): {[str(p) for p in style_ref_paths]} "
+        f"| has load_ip_adapter={hasattr(pipe, 'load_ip_adapter')} | target_scale={DEFAULT_IP_ADAPTER_SCALE}",
+        flush=True,
+    )
+    if not style_ref_paths:
+        print("IP-ADAPTER WARNING: NO style_ref*.png FOUND at runtime — running prompt-only SDXL-Turbo!", file=sys.stderr, flush=True)
+        report_progress("Frames WARNING: NO style_ref*.png found; IP-Adapter OFF", dry_run=dry_run)
+    elif not hasattr(pipe, "load_ip_adapter"):
+        print("IP-ADAPTER WARNING: pipeline does not expose load_ip_adapter() — running prompt-only SDXL-Turbo!", file=sys.stderr, flush=True)
+        report_progress("Frames WARNING: load_ip_adapter missing; IP-Adapter OFF", dry_run=dry_run)
+    else:
         try:
             loaded = False
+            last_exc: Exception | None = None
             for weight_name in ("ip-adapter-plus_sdxl_vit-h.safetensors", "ip-adapter_sdxl_vit-h.safetensors"):
                 try:
+                    print(f"IP-ADAPTER: loading h94/IP-Adapter sdxl_models/{weight_name} ...", flush=True)
                     pipe.load_ip_adapter(
                         "h94/IP-Adapter",
                         subfolder="sdxl_models",
@@ -535,19 +551,35 @@ def generate_static_frames(
                     pipe.set_ip_adapter_scale(DEFAULT_IP_ADAPTER_SCALE)
                     loaded = True
                     names = ", ".join(p.name for p in style_ref_paths)
-                    print(f"Loaded IP-Adapter style lock ({weight_name}, scale={DEFAULT_IP_ADAPTER_SCALE}) from [{names}] (bottom-right 12% watermark cropped)")
-                    report_progress(f"Frames: IP-Adapter active ({len(style_ref_paths)} refs, scale={DEFAULT_IP_ADAPTER_SCALE})", dry_run=dry_run)
+                    print(
+                        f"IP-ADAPTER ACTIVE: {weight_name} | scale={DEFAULT_IP_ADAPTER_SCALE} | "
+                        f"refs=[{names}] (bottom-right 12% watermark cropped)",
+                        flush=True,
+                    )
+                    report_progress(
+                        f"Frames: IP-Adapter ACTIVE ({len(style_ref_paths)} refs, scale={DEFAULT_IP_ADAPTER_SCALE})",
+                        dry_run=dry_run,
+                    )
                     break
                 except Exception as w_exc:
-                    print(f"Note: IP-Adapter weight '{weight_name}' unavailable ({w_exc}); trying next...")
+                    last_exc = w_exc
+                    print(f"IP-ADAPTER ERROR for '{weight_name}': {type(w_exc).__name__}: {w_exc}", file=sys.stderr, flush=True)
+                    traceback.print_exc()
             if loaded:
                 cleaned_refs = [_load_clean_style_ref_image(p, (width, height)) for p in style_ref_paths]
                 ip_adapter_img = cleaned_refs[0] if len(cleaned_refs) == 1 else cleaned_refs
+            else:
+                print(
+                    f"IP-ADAPTER FAILED: all weights failed (last error: {last_exc}); falling back to prompt-only!",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                report_progress(f"Frames ERROR: IP-Adapter FAILED ({type(last_exc).__name__})", dry_run=dry_run)
         except Exception as ipa_exc:
-            print(f"Warning: IP-Adapter init failed ({ipa_exc}); falling back to prompt-only SDXL-Turbo.", file=sys.stderr)
+            print(f"IP-ADAPTER FAILED: {type(ipa_exc).__name__}: {ipa_exc}", file=sys.stderr, flush=True)
+            traceback.print_exc()
+            report_progress(f"Frames ERROR: IP-Adapter FAILED ({type(ipa_exc).__name__})", dry_run=dry_run)
             ip_adapter_img = None
-    else:
-        print("Note: style_ref*.png not found or IP-Adapter unsupported; running prompt-only SDXL-Turbo.")
 
     seed = int(os.environ.get("RENDER_SEED", "42"))
     total_frames = len(scenes)

@@ -9,11 +9,11 @@
       "assets/style_ref2.png",
       "assets/style_ref3.png"
     ],
-    "ip_adapter_scale": 0.65,
+    "ip_adapter_scale": 0.85,
     "positive_prefix": "",
     "positive_suffix": "simple 2D flat cartoon illustration in Ink Explainer style, clean bold black outlines, flat solid-color room background, single unobstructed wide shot, clean unobstructed corners with no logos or watermarks, 16:9",
     "positive_template": "{action}, {positive_suffix}",
-    "negative_prompt": "character sheet, reference sheet, sprite sheet, turnaround, model sheet, lineup, multiple poses, floating heads, disembodied, icon set, diagram, infographic, comic, multi-panel, panel, grid, split screen, collage, storyboard, speech bubble, thought bubble, watermark, logo, signature, corner mark, sparkle icon, star icon, badge, brand mark, text, words, letters, stamp, realistic, 3d render, photo, anime, detailed anatomy, shading, gradient, drop shadow, blurry",
+    "negative_prompt": "character sheet, reference sheet, sprite sheet, turnaround, model sheet, lineup, multiple poses, floating heads, disembodied, icon set, diagram, infographic, comic, multi-panel, panel, grid, split screen, collage, storyboard, speech bubble, thought bubble, watermark, logo, signature, corner mark, sparkle icon, star icon, badge, brand mark, text, words, letters, stamp, oversized prop, giant toothbrush, distorted proportions, exaggerated size, realistic, 3d render, photo, anime, detailed anatomy, shading, gradient, drop shadow, blurry",
     "forbidden_triggers": [
       "character sheet",
       "reference sheet",

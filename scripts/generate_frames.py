@@ -61,7 +61,7 @@ _RENDER_SPEC = _load_render_spec()
 _STYLE_SPEC = _RENDER_SPEC.get("style") or {}
 
 STYLE_REF_PATH = str(_STYLE_SPEC.get("style_ref_path") or "assets/style_ref.png")
-IP_ADAPTER_SCALE = float(_STYLE_SPEC.get("ip_adapter_scale") or 0.65)
+IP_ADAPTER_SCALE = float(_STYLE_SPEC.get("ip_adapter_scale") or 0.85)
 VISUAL_BIBLE_BASE = str(_STYLE_SPEC.get("positive_prefix") or "")
 VISUAL_BIBLE_LIGHT_BG = "flat solid-color room background"
 VISUAL_BIBLE_DARK_BG = VISUAL_BIBLE_LIGHT_BG
@@ -76,6 +76,7 @@ NEGATIVE_PROMPT = str(
         "floating heads, disembodied, icon set, diagram, infographic, comic, multi-panel, panel, grid, "
         "split screen, collage, storyboard, speech bubble, thought bubble, watermark, logo, signature, "
         "corner mark, sparkle icon, star icon, badge, brand mark, text, words, letters, stamp, "
+        "oversized prop, giant toothbrush, distorted proportions, exaggerated size, "
         "realistic, 3d render, photo, anime, detailed anatomy, shading, gradient, drop shadow, blurry"
     )
 )
