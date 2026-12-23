@@ -26,6 +26,11 @@ on:
         required: false
         default: ""
         type: string
+      wait_for_kaggle:
+        description: "Wait & poll Kaggle inline (false = fire-and-forget; finish_upload.yml handles completion callback)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -218,8 +223,11 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           SLUG: ${{ steps.target.outputs.slug }}
+          SCHEDULE: ${{ steps.target.outputs.schedule }}
           MAX_SCENES: ${{ inputs.max_scenes }}
           PROGRESS_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_RUN_ID: ${{ github.run_id }}
         run: |
           rm -rf .kaggle_job
           mkdir -p .kaggle_job .kaggle_job/assets .kaggle_job/config
@@ -297,6 +305,11 @@ jobs:
           prompts_data["scenes"] = scenes
           prompts_data["estimated_duration_minutes"] = anim_report["estimated_duration_minutes"]
           prompts_data["max_animated"] = anim_report["max_animated"]
+          prompts_data["slug"] = slug
+          prompts_data["schedule"] = os.environ.get("SCHEDULE", "true").strip().lower()
+          prompts_data["max_scenes"] = os.environ.get("MAX_SCENES", "").strip()
+          prompts_data["source_run_id"] = os.environ.get("SOURCE_RUN_ID", "").strip()
+          prompts_data["gh_repo"] = os.environ.get("GH_REPO", "").strip()
           progress_topic = os.environ.get("PROGRESS_TOPIC", "").strip()
           if progress_topic:
               prompts_data["progress_topic"] = progress_topic
@@ -342,13 +355,29 @@ jobs:
             exit 1
           fi
 
+      - name: Push Kaggle T4 render worker (curiosity-render-worker)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          PROGRESS_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
+          SLUG: ${{ steps.target.outputs.slug }}
+          WAIT_FOR_KAGGLE: ${{ inputs.wait_for_kaggle }}
+        run: |
+          kaggle kernels push -p kaggle_worker
+          if [ "${WAIT_FOR_KAGGLE}" != "true" ]; then
+            MSG="Dispatched Kaggle render for ${SLUG} (run ${GITHUB_RUN_ID}); waiting for kaggle_render_complete callback."
+            echo "${MSG}"
+            if [ -n "${PROGRESS_TOPIC}" ]; then
+              curl -fsS -m 5 -H "Title: Curiosity Render Dispatched" -d "${MSG}" "https://ntfy.sh/${PROGRESS_TOPIC}" || true
+            fi
+          fi
+
       - name: Run Kaggle T4 x2 render worker (Orpheus TTS) & download 1080p MP4
+        if: ${{ inputs.wait_for_kaggle == true }}
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           PROGRESS_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
           SLUG: ${{ steps.target.outputs.slug }}
         run: |
-          kaggle kernels push -p kaggle_worker
           while true; do
             STATUS="$(kaggle kernels status shivendradudhepatil/curiosity-render-worker)"
             NTFY_MSG=""
@@ -405,6 +434,7 @@ jobs:
           ls -lh "output/${SLUG}_final.mp4"
 
       - name: Burn Faster-Whisper word-level ASS captions onto final 1080p MP4
+        if: ${{ inputs.wait_for_kaggle == true }}
         env:
           SLUG: ${{ steps.target.outputs.slug }}
         run: |
@@ -438,6 +468,7 @@ jobs:
           PY
 
       - name: Generate growth packaging, SEO metadata & 1280x720 thumbnail
+        if: ${{ inputs.wait_for_kaggle == true }}
         env:
           SLUG: ${{ steps.target.outputs.slug }}
         run: |
@@ -453,6 +484,7 @@ jobs:
             ${TIMINGS_ARG}
 
       - name: Run pre-flight QA gate before YouTube upload
+        if: ${{ inputs.wait_for_kaggle == true }}
         env:
           SLUG: ${{ steps.target.outputs.slug }}
           MAX_SCENES: ${{ inputs.max_scenes }}
@@ -484,7 +516,7 @@ jobs:
 
       - name: Upload, schedule, link playlist, comment hook & verify
         id: upload
-        if: ${{ inputs.max_scenes == '' }}
+        if: ${{ inputs.wait_for_kaggle == true && inputs.max_scenes == '' }}
         env:
           INPUT_SLUG: ${{ steps.target.outputs.slug }}
           INPUT_SCHEDULE: ${{ steps.target.outputs.schedule }}
@@ -559,7 +591,7 @@ jobs:
           PY
 
       - name: Mark topic done and push updated topics.json and new episodes to main
-        if: ${{ success() && inputs.max_scenes == '' }}
+        if: ${{ success() && inputs.wait_for_kaggle == true && inputs.max_scenes == '' }}
         env:
           SLUG: ${{ steps.target.outputs.slug }}
           VIDEO_ID: ${{ steps.upload.outputs.video_id }}
@@ -580,7 +612,7 @@ jobs:
           git push origin HEAD:main
 
       - name: Upload render deliverables & upload report
-        if: always()
+        if: ${{ always() && inputs.wait_for_kaggle == true }}
         uses: actions/upload-artifact@v4
         with:
           name: render-deliverables-${{ steps.target.outputs.slug || inputs.slug || 'run' }}

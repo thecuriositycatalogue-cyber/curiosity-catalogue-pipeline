@@ -1424,6 +1424,84 @@ def assemble_final_1080p(
     return final_mp4
 
 
+def resolve_gh_dispatch_token() -> str:
+    """Resolve GH_DISPATCH_TOKEN from env or Kaggle Secrets (never logged)."""
+    val = str(os.environ.get("GH_DISPATCH_TOKEN") or "").strip()
+    if val:
+        return val
+    try:
+        from kaggle_secrets import UserSecretsClient  # type: ignore[import-not-found]
+
+        val = str(UserSecretsClient().get_secret("GH_DISPATCH_TOKEN") or "").strip()
+        if val:
+            return val
+    except Exception as exc:
+        print(f"Note: GH_DISPATCH_TOKEN unavailable via Kaggle Secrets ({type(exc).__name__}).", file=sys.stderr, flush=True)
+    return ""
+
+
+def send_gh_dispatch_callback(
+    *,
+    status: str,
+    slug: str,
+    schedule: str,
+    max_scenes: str,
+    source_run_id: str,
+    gh_repo: str,
+    error_msg: str = "",
+    dry_run: bool = False,
+) -> bool:
+    """Best-effort repository_dispatch callback to trigger finish_upload.yml (timeout=15s, never raises)."""
+    if dry_run:
+        return False
+    repo = str(gh_repo or os.environ.get("GH_REPO") or "thecuriositycatalogue-cyber/curiosity-catalogue-pipeline").strip()
+    token = resolve_gh_dispatch_token()
+    if not token:
+        print(
+            "Warning: GH_DISPATCH_TOKEN not set; skipping GitHub repository_dispatch callback.",
+            file=sys.stderr,
+            flush=True,
+        )
+        return False
+    payload = {
+        "event_type": "kaggle_render_complete",
+        "client_payload": {
+            "status": "success" if status == "success" else "failed",
+            "slug": str(slug or "").strip(),
+            "schedule": str(schedule or "false").strip().lower(),
+            "max_scenes": str(max_scenes or "").strip(),
+            "source_run_id": str(source_run_id or "").strip(),
+            "kernel_ref": "shivendradudhepatil/curiosity-render-worker",
+            "error": str(error_msg or "")[:300],
+        },
+    }
+    try:
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/dispatches",
+            data=json.dumps(payload).encode("utf-8"),
+            method="POST",
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+                "User-Agent": "curiosity-kaggle-worker/1.0",
+                "X-GitHub-Api-Version": "2022-11-28",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            code = getattr(resp, "status", 204)
+            print(f"Sent repository_dispatch callback 'kaggle_render_complete' (status={status}, http={code}).", flush=True)
+            return True
+    except Exception as exc:
+        print(
+            f"Warning: repository_dispatch callback failed ({type(exc).__name__}: {exc}); "
+            "preserving original render exit status.",
+            file=sys.stderr,
+            flush=True,
+        )
+        return False
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Kaggle T4 x2 hybrid render worker for The Curiosity Catalogue.")
     parser.add_argument("--input-dir", type=Path, default=Path("/kaggle/input/curiosity-job-input"))
@@ -1441,6 +1519,11 @@ def main() -> int:
     set_progress_context(topic=str(meta.get("progress_topic") or ""), dry_run=args.dry_run)
     hf_authed = configure_hf_auth(meta=meta, dry_run=args.dry_run)
     style_lock = str(meta.get("style_lock") or "")
+    job_slug = str(meta.get("slug") or os.environ.get("JOB_SLUG") or "").strip()
+    job_schedule = str(meta.get("schedule") if meta.get("schedule") is not None else "true").strip().lower()
+    job_max_scenes = str(meta.get("max_scenes") or "").strip()
+    job_source_run_id = str(meta.get("source_run_id") or "").strip()
+    job_gh_repo = str(meta.get("gh_repo") or os.environ.get("GH_REPO") or "thecuriositycatalogue-cyber/curiosity-catalogue-pipeline").strip()
     est_min = float(meta.get("estimated_duration_minutes") or max(1.0, len(scenes) * 3.0 / 60.0))
     max_anim = compute_max_animated(est_min)
     anim_count = sum(1 for sc in scenes if sc.get("animate"))
@@ -1456,6 +1539,8 @@ def main() -> int:
         f"tts=orpheus ({args.orpheus_voice})"
     )
 
+    callback_status = "failed"
+    callback_error = ""
     try:
         report_progress(f"Startup: loaded {len(scenes)} scenes ({anim_count} animated)", dry_run=args.dry_run)
         frames_dir = args.output_dir / "frames"
@@ -1512,10 +1597,24 @@ def main() -> int:
             dry_run=args.dry_run,
         )
         report_progress(f"Finish: {final_mp4.name} ready ({len(scenes)} scenes, {len(generated_clips)} SVD clips)", dry_run=args.dry_run)
+        callback_status = "success"
         return 0
     except Exception as exc:
+        callback_status = "failed"
+        callback_error = f"{type(exc).__name__}: {str(exc)[:240]}"
         report_progress(f"ERROR: {type(exc).__name__}: {str(exc)[:200]}", dry_run=args.dry_run)
         raise
+    finally:
+        send_gh_dispatch_callback(
+            status=callback_status,
+            slug=job_slug,
+            schedule=job_schedule,
+            max_scenes=job_max_scenes,
+            source_run_id=job_source_run_id,
+            gh_repo=job_gh_repo,
+            error_msg=callback_error,
+            dry_run=args.dry_run,
+        )
 
 
 if __name__ == "__main__":
