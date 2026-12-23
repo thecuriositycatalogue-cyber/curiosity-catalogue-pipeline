@@ -60,10 +60,23 @@ jobs:
           cache: "pip"
           cache-dependency-path: requirements.txt
 
+      - name: Cache resvg binary
+        uses: actions/cache@v4
+        with:
+          path: /tmp/resvg_cache
+          key: resvg-linux-x86_64-v1
+
       - name: Install system dependencies (ffmpeg, libcairo2, fonts, resvg)
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          if [ -f /etc/apt/sources.list ]; then
+            sudo sed -i 's|azure\.archive\.ubuntu\.com|archive.ubuntu.com|g' /etc/apt/sources.list || true
+          fi
+          sudo find /etc/apt/sources.list.d -type f \( -name '*.list' -o -name '*.sources' \) \
+            -exec sed -i 's|azure\.archive\.ubuntu\.com|archive.ubuntu.com|g' {} + 2>/dev/null || true
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
             ffmpeg \
             libcairo2 \
             libpango-1.0-0 \
@@ -73,11 +86,15 @@ jobs:
             fonts-liberation \
             curl \
             ca-certificates
-          if ! command -v resvg >/dev/null 2>&1; then
+          mkdir -p /tmp/resvg_cache
+          if [ -f /tmp/resvg_cache/resvg ]; then
+            sudo install -m 0755 /tmp/resvg_cache/resvg /usr/local/bin/resvg
+          elif ! command -v resvg >/dev/null 2>&1; then
             TMP_RESVG="$(mktemp -d)"
             if curl -fsSL "https://github.com/RazrFalcon/resvg/releases/latest/download/resvg-linux-x86_64.tar.gz" -o "${TMP_RESVG}/resvg.tar.gz"; then
               tar -xzf "${TMP_RESVG}/resvg.tar.gz" -C "${TMP_RESVG}"
               if [ -f "${TMP_RESVG}/resvg" ]; then
+                cp -f "${TMP_RESVG}/resvg" /tmp/resvg_cache/resvg
                 sudo install -m 0755 "${TMP_RESVG}/resvg" /usr/local/bin/resvg
               fi
             else
