@@ -166,12 +166,30 @@ CACHE_WHEEL_PACKAGES = (
 
 
 def _activate_offline_hf_cache() -> bool:
-    """Point HF_HOME / HUGGINGFACE_HUB_CACHE at curiosity-pipeline-cache when mounted."""
-    if CACHE_HF_HOME_DIR.is_dir():
-        os.environ["HF_HOME"] = str(CACHE_HF_HOME_DIR)
-        os.environ["HUGGINGFACE_HUB_CACHE"] = str(CACHE_HF_HOME_DIR / "hub")
-        print(f"Activated offline HF cache: HF_HOME={CACHE_HF_HOME_DIR}", flush=True)
+    """Use writable /tmp/hf_cache for runtime downloads and symlink any cached models from the read-only dataset."""
+    os.environ["HF_HUB_DISABLE_XET"] = "1"
+    runtime_hf_home = Path("/tmp/hf_cache")
+    runtime_hub = runtime_hf_home / "hub"
+    runtime_hub.mkdir(parents=True, exist_ok=True)
+    os.environ["HF_HOME"] = str(runtime_hf_home)
+    os.environ["HUGGINGFACE_HUB_CACHE"] = str(runtime_hub)
+
+    linked: list[str] = []
+    ds_hub = CACHE_HF_HOME_DIR / "hub"
+    if ds_hub.is_dir():
+        for entry in ds_hub.iterdir():
+            if entry.name.startswith("models--"):
+                dest = runtime_hub / entry.name
+                if not dest.exists():
+                    try:
+                        dest.symlink_to(entry)
+                        linked.append(entry.name)
+                    except OSError:
+                        pass
+    if linked:
+        print(f"Activated HF_HOME={runtime_hf_home} with symlinked offline cache(s): {linked}", flush=True)
         return True
+    print(f"Activated writable HF_HOME={runtime_hf_home} (HF_HUB_DISABLE_XET=1; downloading missing models to /tmp).", flush=True)
     return False
 ORPHEUS_RUNTIME_DEPS: tuple[tuple[str, str], ...] = (
     ("vllm", "vllm"),
