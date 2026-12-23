@@ -433,13 +433,28 @@ jobs:
       - name: Run pre-flight QA gate before YouTube upload
         env:
           SLUG: ${{ steps.target.outputs.slug }}
+          MAX_SCENES: ${{ inputs.max_scenes }}
         run: |
           ASS_PATH="output/${SLUG}_captions.ass"
           if [ ! -s "${ASS_PATH}" ] && [ -f "kaggle_out/${SLUG}/output/captions.ass" ]; then
             ASS_PATH="kaggle_out/${SLUG}/output/captions.ass"
           fi
+          QA_SCENES_PATH="projects/${SLUG}/scenes_prompts.json"
+          if [ -n "${MAX_SCENES}" ]; then
+            QA_SCENES_PATH="output/${SLUG}_scenes_qa.json"
+            python - <<'PY'
+          import json, os
+          from pathlib import Path
+          slug = os.environ["SLUG"]
+          cap = max(1, int(os.environ["MAX_SCENES"]))
+          src = json.loads(Path(f"projects/{slug}/scenes_prompts.json").read_text(encoding="utf-8"))
+          src["scenes"] = list(src.get("scenes") or [])[:cap]
+          Path(f"output/{slug}_scenes_qa.json").write_text(json.dumps(src, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"QA gate scoped to staged smoke-test slice: {len(src['scenes'])} scene(s).")
+          PY
+          fi
           python scripts/qa_gate.py \
-            --scenes "projects/${SLUG}/scenes_prompts.json" \
+            --scenes "${QA_SCENES_PATH}" \
             --packaging "output/${SLUG}/packaging.json" \
             --video "output/${SLUG}_final.mp4" \
             --captions-ass "${ASS_PATH}" \

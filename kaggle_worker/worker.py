@@ -149,8 +149,30 @@ def compute_max_animated(estimated_duration_minutes: float) -> int:
     return min(MAX_ANIMATED_HARD_CAP, max(1, int(estimated_duration_minutes)))
 
 
+CACHE_DATASET_DIR = Path("/kaggle/input/curiosity-pipeline-cache")
+CACHE_WHEELS_DIR = CACHE_DATASET_DIR / "wheels"
+CACHE_HF_HOME_DIR = CACHE_DATASET_DIR / "hf_home"
 ORPHEUS_WHEELS_DIR = Path("/kaggle/input/orpheus-wheels")
 ORPHEUS_PIP_PACKAGES = ("orpheus-speech", "bitsandbytes>=0.48.1", "snac")
+CACHE_WHEEL_PACKAGES = (
+    "vllm",
+    "orpheus-speech",
+    "snac",
+    "bitsandbytes",
+    "einops",
+    "huggingface_hub",
+    "packaging",
+)
+
+
+def _activate_offline_hf_cache() -> bool:
+    """Point HF_HOME / HUGGINGFACE_HUB_CACHE at curiosity-pipeline-cache when mounted."""
+    if CACHE_HF_HOME_DIR.is_dir():
+        os.environ["HF_HOME"] = str(CACHE_HF_HOME_DIR)
+        os.environ["HUGGINGFACE_HUB_CACHE"] = str(CACHE_HF_HOME_DIR / "hub")
+        print(f"Activated offline HF cache: HF_HOME={CACHE_HF_HOME_DIR}", flush=True)
+        return True
+    return False
 ORPHEUS_RUNTIME_DEPS: tuple[tuple[str, str], ...] = (
     ("vllm", "vllm"),
     ("snac", "snac"),
@@ -249,10 +271,35 @@ def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
     """Verify `orpheus_tts` and required runtime deps (incl. `vllm` & `huggingface_hub`) are importable."""
     if dry_run:
         return
+    _activate_offline_hf_cache()
+    installed_offline = False
+    if CACHE_WHEELS_DIR.is_dir():
+        print(f"Installing cached wheels offline (--no-deps) from {CACHE_WHEELS_DIR}...")
+        report_progress("Startup: installing wheels from curiosity-pipeline-cache", dry_run=dry_run)
+        try:
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "pip",
+                    "install",
+                    "-q",
+                    "--no-index",
+                    "--no-deps",
+                    "--find-links",
+                    str(CACHE_WHEELS_DIR),
+                    *CACHE_WHEEL_PACKAGES,
+                ],
+                check=True,
+            )
+            installed_offline = True
+            print(f"Offline wheel install SUCCEEDED (--no-deps) from {CACHE_WHEELS_DIR}.")
+            report_progress("Startup: curiosity-pipeline-cache wheels OK", dry_run=dry_run)
+        except subprocess.CalledProcessError as exc:
+            print(f"Warning: offline wheel install from {CACHE_WHEELS_DIR} FAILED ({exc}); checking fallback.")
     need_orpheus = importlib.util.find_spec("orpheus_tts") is None
-    if need_orpheus:
+    if need_orpheus and not installed_offline:
         print("Installing orpheus-speech for Orpheus TTS...")
-        installed_offline = False
         if ORPHEUS_WHEELS_DIR.is_dir():
             print(f"Installing {' '.join(ORPHEUS_PIP_PACKAGES)} offline (--no-deps) from {ORPHEUS_WHEELS_DIR}...")
             report_progress("Startup: installing orpheus-speech from offline wheels", dry_run=dry_run)

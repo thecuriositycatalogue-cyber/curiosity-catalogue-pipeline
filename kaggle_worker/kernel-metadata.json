@@ -10,7 +10,7 @@
   "enable_internet": true,
   "dataset_sources": [
     "shivendradudhepatil/curiosity-job-input",
-    "shivendradudhepatil/orpheus-wheels"
+    "shivendradudhepatil/curiosity-pipeline-cache"
   ],
   "competition_sources": [],
   "kernel_sources": [],
