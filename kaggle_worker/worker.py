@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import base64
 from contextlib import contextmanager
 import gc
 import importlib.util
@@ -113,8 +114,24 @@ def configure_hf_auth(
     return True
 
 
-def report_progress(msg: str, *, topic: str | None = None, dry_run: bool | None = None) -> bool:
-    """Send a best-effort, non-blocking live progress update to ntfy.sh (3s timeout, silent errors)."""
+def _encode_http_header_value(value: str) -> str:
+    """Ensure HTTP header values are latin-1 safe (RFC 2047 UTF-8 base64 when non-ASCII)."""
+    text = str(value).strip()
+    if text.isascii():
+        return text
+    encoded = base64.b64encode(text.encode("utf-8")).decode("ascii")
+    return f"=?UTF-8?B?{encoded}?="
+
+
+def report_progress(
+    msg: str,
+    *,
+    title: str = "Curiosity Kaggle Worker",
+    topic: str | None = None,
+    dry_run: bool | None = None,
+    timeout: float = 3,
+) -> bool:
+    """Send a best-effort, non-blocking live progress update to ntfy.sh (silent errors)."""
     is_dry = _PROGRESS_DRY_RUN if dry_run is None else bool(dry_run)
     resolved_topic = str(topic if topic is not None else (os.environ.get("PROGRESS_TOPIC") or _PROGRESS_TOPIC)).strip()
     if is_dry or not resolved_topic:
@@ -124,9 +141,9 @@ def report_progress(msg: str, *, topic: str | None = None, dry_run: bool | None 
             f"https://ntfy.sh/{resolved_topic}",
             data=str(msg).strip().encode("utf-8"),
             method="POST",
-            headers={"Title": "Curiosity Kaggle Worker"},
+            headers={"Title": _encode_http_header_value(title)},
         )
-        with urllib.request.urlopen(req, timeout=3):
+        with urllib.request.urlopen(req, timeout=timeout):
             return True
     except Exception:
         return False
@@ -1517,13 +1534,24 @@ def main() -> int:
 
     meta, scenes = load_scenes_plan(args.input_dir)
     set_progress_context(topic=str(meta.get("progress_topic") or ""), dry_run=args.dry_run)
-    hf_authed = configure_hf_auth(meta=meta, dry_run=args.dry_run)
     style_lock = str(meta.get("style_lock") or "")
     job_slug = str(meta.get("slug") or os.environ.get("JOB_SLUG") or "").strip()
     job_schedule = str(meta.get("schedule") if meta.get("schedule") is not None else "true").strip().lower()
     job_max_scenes = str(meta.get("max_scenes") or "").strip()
     job_source_run_id = str(meta.get("source_run_id") or "").strip()
     job_gh_repo = str(meta.get("gh_repo") or os.environ.get("GH_REPO") or "thecuriositycatalogue-cyber/curiosity-catalogue-pipeline").strip()
+
+    try:
+        report_progress(
+            f"Exited queue for {job_slug or 'unknown'} (max_scenes={job_max_scenes or len(scenes)}). Cold start & rendering now.",
+            title="Kaggle GPU Assigned — Render Started",
+            dry_run=args.dry_run,
+            timeout=10,
+        )
+    except Exception:
+        pass
+
+    hf_authed = configure_hf_auth(meta=meta, dry_run=args.dry_run)
     est_min = float(meta.get("estimated_duration_minutes") or max(1.0, len(scenes) * 3.0 / 60.0))
     max_anim = compute_max_animated(est_min)
     anim_count = sum(1 for sc in scenes if sc.get("animate"))
