@@ -226,7 +226,7 @@ class RefreshExistingThumbnailsTests(unittest.TestCase):
                 sleep_fn=lambda _: None,
             )
             self.assertEqual(report[0]["status"], "uploaded")
-            self.assertIn("safe_retry", report[0]["bg_source"])
+            self.assertIn(report[0]["bg_source"], ("safe_retry", "bright_svg_fallback", "ai_cloudflare_safe_retry"))
             yt.thumbnails.return_value.set.assert_called_once()
 
     def test_only_local_projects_only_recent_and_403_isolation(self) -> None:

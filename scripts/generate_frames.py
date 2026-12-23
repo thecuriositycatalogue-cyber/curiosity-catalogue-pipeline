@@ -132,13 +132,16 @@ def build_visual_prompt(scene_prompt: str, bg_mode: str = "light") -> str:
     """
     _ = bg_mode  # Cohesive palette lock: dark-blue backgrounds disabled pipeline-wide.
     cleaned = scene_prompt.strip()
-    if cleaned.lower().startswith(VISUAL_BIBLE_BASE.lower()):
+    if VISUAL_BIBLE_BASE and cleaned.lower().startswith(VISUAL_BIBLE_BASE.lower()):
         cleaned = cleaned[len(VISUAL_BIBLE_BASE):].strip(" ,")
     cleaned = sanitize_scene_prompt_no_text(cleaned)
-    parts = [VISUAL_BIBLE_BASE]
+    parts: list[str] = []
+    if VISUAL_BIBLE_BASE:
+        parts.append(VISUAL_BIBLE_BASE)
     if cleaned:
         parts.append(cleaned)
-    parts.append(VISUAL_BIBLE_SUFFIX)
+    if VISUAL_BIBLE_SUFFIX:
+        parts.append(VISUAL_BIBLE_SUFFIX)
     return ", ".join(parts)
 
 
