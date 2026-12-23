@@ -370,8 +370,20 @@ def generate_thumbnail_background(
         with Image.open(dest_path) as generated:
             return generated.convert("RGB"), f"ai_{provider['name']}"
     except Exception as exc:
-        if not allow_fallback:
+        err_text = str(exc)
+        is_http_4xx_5xx = any(
+            token in err_text
+            for token in ("HTTP Error 400", "HTTP Error 500", "HTTP Error 502", "HTTP Error 503", "HTTP Error 504")
+        )
+        if not allow_fallback and not is_http_4xx_5xx:
             raise
+        if not allow_fallback and is_http_4xx_5xx:
+            print(
+                f"Warning: AI thumbnail background '{dest_path.name}' hit {err_text}; "
+                "falling back to local Pillow/SVG background.",
+                file=sys.stderr,
+                flush=True,
+            )
         print(
             f"Warning: thumbnail AI background failed ({exc}); using bright comic SVG fallback for {dest_path.name}.",
             file=sys.stderr,
