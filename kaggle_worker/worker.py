@@ -37,6 +37,19 @@ def patched_image_projection_forward(self, image_embeds):
     return original_image_projection_forward(self, image_embeds)
 diffusers.models.embeddings.ImageProjection.forward = patched_image_projection_forward
 
+
+import diffusers
+import torch
+import torch.nn as nn
+
+original_image_projection_forward = diffusers.models.embeddings.ImageProjection.forward
+def patched_image_projection_forward(self, image_embeds):
+    if hasattr(self, 'proj_in') and isinstance(self.proj_in, nn.Linear):
+        if image_embeds.shape[-1] != self.proj_in.in_features:
+            self.proj_in = nn.Linear(image_embeds.shape[-1], self.proj_in.out_features).to(image_embeds.device, dtype=image_embeds.dtype)
+    return original_image_projection_forward(self, image_embeds)
+diffusers.models.embeddings.ImageProjection.forward = patched_image_projection_forward
+
 #!/usr/bin/env python3
 """Kaggle T4 x2 hybrid render worker for The Curiosity Catalogue.
 
@@ -1686,6 +1699,15 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+try:
+    import shutil, os
+    slug_val = os.environ.get('SLUG', 'default')
+    shutil.rmtree(f"/content/drive/MyDrive/colab_cache/audio/{slug_val}", ignore_errors=True)
+    print("Successfully cleaned up temporary video audio cache from Google Drive.")
+except Exception:
+    pass
 
 
 try:
