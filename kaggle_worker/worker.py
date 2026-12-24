@@ -564,7 +564,7 @@ def build_sdxl_scene_prompt(scene: dict[str, Any], *, style_lock: str = "") -> s
     if not cleaned:
         cleaned = "a stickman standing thoughtfully in a warm pastel room"
     if STYLE_POSITIVE_PREFIX:
-        return f"{cleaned}, {STYLE_POSITIVE_PREFIX}, {STYLE_POSITIVE_SUFFIX}"
+        return f"{STYLE_POSITIVE_PREFIX}, {cleaned}, {STYLE_POSITIVE_SUFFIX}"
     return f"{cleaned}, {STYLE_POSITIVE_SUFFIX}"
 
 
