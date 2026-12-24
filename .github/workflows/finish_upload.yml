@@ -59,6 +59,8 @@ jobs:
           CP_MAX_SCENES: ${{ github.event.client_payload.max_scenes }}
           CP_SOURCE_RUN_ID: ${{ github.event.client_payload.source_run_id }}
           CP_ERROR: ${{ github.event.client_payload.error }}
+          CP_ASSET_URL: ${{ github.event.client_payload.asset_url }}
+          CP_SOURCE: ${{ github.event.client_payload.source }}
           IN_STATUS: ${{ inputs.status }}
           IN_SLUG: ${{ inputs.slug }}
           IN_SCHEDULE: ${{ inputs.schedule }}
@@ -69,6 +71,8 @@ jobs:
             STATUS="${CP_STATUS:-failed}"
             SLUG="${CP_SLUG:-}"
             SCHEDULE="${CP_SCHEDULE:-true}"
+          echo "asset_url=${CP_ASSET_URL:-}" >> "$GITHUB_OUTPUT"
+          echo "source=${CP_SOURCE:-}" >> "$GITHUB_OUTPUT
             MAX_SCENES="${CP_MAX_SCENES:-}"
             SOURCE_RUN_ID="${CP_SOURCE_RUN_ID:-}"
             ERROR_MSG="${CP_ERROR:-}"
@@ -93,6 +97,9 @@ jobs:
         env:
           PROGRESS_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
           SLUG: ${{ steps.payload.outputs.slug }}
+          ASSET_URL: ${{ steps.payload.outputs.asset_url }}
+          SOURCE: ${{ steps.payload.outputs.source }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SOURCE_RUN_ID: ${{ steps.payload.outputs.source_run_id }}
           ERROR_MSG: ${{ steps.payload.outputs.error }}
         run: |
@@ -192,6 +199,12 @@ jobs:
           SLUG: ${{ steps.payload.outputs.slug }}
         run: |
           mkdir -p "kaggle_out/${SLUG}" output
+          if [ -n "${ASSET_URL:-}" ] || [ "${SOURCE:-}" = "colab" ]; then
+            echo "Downloading Colab release MP4 for ${SLUG}..."
+            curl -fsSL -L -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/octet-stream" "${ASSET_URL}" -o "output/${SLUG}_final.mp4"
+            ls -lh "output/${SLUG}_final.mp4"
+            exit 0
+          fi
           kaggle kernels output shivendradudhepatil/curiosity-render-worker -p "kaggle_out/${SLUG}"
           if [ -f "kaggle_out/${SLUG}/output/final_1080p.mp4" ]; then
             cp -f "kaggle_out/${SLUG}/output/final_1080p.mp4" "output/${SLUG}_final.mp4"
