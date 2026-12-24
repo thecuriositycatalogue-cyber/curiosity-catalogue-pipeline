@@ -1,3 +1,4 @@
+from __future__ import annotations
 
 import diffusers
 import torch
@@ -63,7 +64,7 @@ crisp 1080p MP4 render (Lanczos + unsharp + CRF 18).
 Run with `--dry-run` locally to validate a `scenes.json` plan without GPU weights.
 """
 
-from __future__ import annotations
+
 
 import argparse
 import asyncio
