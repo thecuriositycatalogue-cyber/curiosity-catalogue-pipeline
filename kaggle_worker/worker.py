@@ -269,10 +269,6 @@ def _ensure_huggingface_hub_compatible(*, dry_run: bool = False) -> None:
         report_progress("Startup: upgrading huggingface_hub for vllm compatibility", dry_run=dry_run)
         print("Skipping online huggingface_hub upgrade (preserving pinned offline wheel).")
         return
-        # Clear cached huggingface_hub submodules so the upgraded package is imported fresh.
-        for mod_name in [m for m in list(sys.modules) if m == "huggingface_hub" or m.startswith("huggingface_hub.")]:
-            sys.modules.pop(mod_name, None)
-        print("Upgraded huggingface_hub.")
 
 
 def _smoke_import_runtime_stack(*, dry_run: bool = False) -> None:
@@ -1700,7 +1696,12 @@ def main() -> int:
     style_lock = str(meta.get("style_lock") or "")
     job_slug = str(meta.get("slug") or os.environ.get("JOB_SLUG") or "").strip()
     job_schedule = str(meta.get("schedule") if meta.get("schedule") is not None else "true").strip().lower()
-    job_max_scenes = str(meta.get("max_scenes") or "").strip()
+    job_max_scenes = str(meta.get("max_scenes") or os.environ.get("MAX_SCENES") or "").strip()
+    if job_max_scenes.isdigit() and int(job_max_scenes) > 0:
+        cap = int(job_max_scenes)
+        if len(scenes) > cap:
+            scenes = scenes[:cap]
+            print(f"Capped scenes to MAX_SCENES={cap} inside worker.py", flush=True)
     job_source_run_id = str(meta.get("source_run_id") or "").strip()
     job_gh_repo = str(meta.get("gh_repo") or os.environ.get("GH_REPO") or "thecuriositycatalogue-cyber/curiosity-catalogue-pipeline").strip()
 

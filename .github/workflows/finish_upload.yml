@@ -72,7 +72,7 @@ jobs:
             SLUG="${CP_SLUG:-}"
             SCHEDULE="${CP_SCHEDULE:-true}"
           echo "asset_url=${CP_ASSET_URL:-}" >> "$GITHUB_OUTPUT"
-          echo "source=${CP_SOURCE:-}" >> "$GITHUB_OUTPUT
+          echo "source=${CP_SOURCE:-}" >> "${GITHUB_OUTPUT}"
             MAX_SCENES="${CP_MAX_SCENES:-}"
             SOURCE_RUN_ID="${CP_SOURCE_RUN_ID:-}"
             ERROR_MSG="${CP_ERROR:-}"
