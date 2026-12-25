@@ -772,6 +772,7 @@ def generate_static_frames(
                         pipe_kwargs.pop('ip_adapter_image', None)
                         if device == 'cuda':
                             pipe.enable_attention_slicing()
+                            torch.cuda.empty_cache()
                         image = pipe(**pipe_kwargs).images[0]
                 elif isinstance(ip_adapter_img, list) and ip_adapter_img:
                     print(f'Note: multi-ref IP-Adapter failed ({gen_exc}); retrying with primary style_ref.png.', flush=True)
@@ -1380,7 +1381,8 @@ def _synthesize_audio_chatterbox(
     import subprocess, sys, wave, re
 
     if importlib.util.find_spec("chatterbox") is None:
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "chatterbox-tts", "onnx", "onnxruntime"], check=True)
+        env = dict(os.environ, HF_HUB_OFFLINE="0")
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "chatterbox-tts", "onnx", "onnxruntime"], check=True, env=env)
 
     import torch
     import torchaudio as ta
@@ -1498,7 +1500,7 @@ def synthesize_audio_orpheus(
         auth_note = "hf_auth=on" if hf_authed else "hf_auth=off"
         print(
             f"[DRY RUN] Would synthesize {len(narration_lines)} tagged narration line(s) via {'Orpheus TTS' if importlib.util.find_spec('vllm') else 'Chatterbox-Turbo'} "
-            f"(engine={'orpheus' if importlib.util.find_spec('vllm') else 'chatterbox-tts'}, model={model_id}, quant_fallback={quant_model_id}, dtype={dtype}, max_model_len={max_model_len}, "
+            f"(engine={'orpheus' if importlib.util.find_spec('vllm') else 'chatterbox-tts'}, model={model_id if importlib.util.find_spec('vllm') else 'resemble-ai/chatterbox-turbo'}, quant_fallback={quant_model_id}, dtype={dtype}, max_model_len={max_model_len}, "
             f"gpu_memory_utilization={gpu_memory_utilization}, {auth_note}, voice={voice}, repetition_penalty={repetition_penalty})."
         )
         return out_wav
