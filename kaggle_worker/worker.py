@@ -1698,7 +1698,26 @@ def main() -> int:
         )
 
 
+# AUTO_GPU_SMOKE_TEST
+def _auto_gpu_smoke_test():
+    import os, subprocess, sys
+    from pathlib import Path
+    if os.environ.get("SKIP_GPU_SMOKE_TEST") == "1":
+        print("[SKIP] SKIP_GPU_SMOKE_TEST=1 set; skipping automatic GPU smoke test.")
+        return
+    test_script = Path(__file__).resolve().parent.parent / "gpu_smoke_test.py"
+    if not test_script.exists():
+        test_script = Path("gpu_smoke_test.py")
+    if test_script.exists():
+        print(f"[PRE-RUN] Running automatic GPU smoke test: {test_script}")
+        res = subprocess.run([sys.executable, str(test_script)])
+        if res.returncode != 0:
+            raise RuntimeError("Automatic GPU smoke test failed. Aborting before full render.")
+    else:
+        print("[WARN] gpu_smoke_test.py not found; continuing without pre-run GPU check.")
+
 if __name__ == "__main__":
+    _auto_gpu_smoke_test()
     raise SystemExit(main())
 
 
