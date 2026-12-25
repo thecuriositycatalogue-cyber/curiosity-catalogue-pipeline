@@ -235,6 +235,9 @@ jobs:
           if [ -f "config/render_spec.json" ]; then
             cp -f "config/render_spec.json" .kaggle_job/config/render_spec.json
           fi
+          if [ -d "assets/components" ]; then cp -r assets/components .kaggle_job/assets/; fi
+          if [ -d "assets/sfx" ]; then cp -r assets/sfx .kaggle_job/assets/; fi
+          if [ -f "assets/voice_ref.wav" ]; then cp -f assets/voice_ref.wav .kaggle_job/assets/; fi
           for ref in assets/style_ref.png assets/style_ref2.png assets/style_ref3.png; do
             if [ -f "${ref}" ]; then
               cp -f "${ref}" ".kaggle_job/${ref}"
@@ -432,40 +435,6 @@ jobs:
             exit 1
           fi
           ls -lh "output/${SLUG}_final.mp4"
-
-      - name: Burn Faster-Whisper word-level ASS captions onto final 1080p MP4
-        if: ${{ inputs.wait_for_kaggle == true }}
-        env:
-          SLUG: ${{ steps.target.outputs.slug }}
-        run: |
-          python scripts/generate_captions.py \
-            --slug "${SLUG}" \
-            --audio "output/${SLUG}_final.mp4" \
-            --out "output/${SLUG}_captions.ass"
-          python - <<'PY'
-          import os, subprocess
-          from pathlib import Path
-          import sys
-          sys.path.insert(0, "scripts")
-          import generate_captions as gc
-          slug = os.environ["SLUG"]
-          src = Path(f"output/{slug}_final.mp4")
-          ass = Path(f"output/{slug}_captions.ass")
-          tmp = Path(f"output/{slug}_final_captioned.mp4")
-          if ass.exists() and "Dialogue:" in ass.read_text(encoding="utf-8", errors="ignore"):
-              escaped = gc.escape_ffmpeg_ass_path(ass)
-              subprocess.run(
-                  [
-                      "ffmpeg", "-y", "-i", str(src),
-                      "-vf", f"ass={escaped}",
-                      "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
-                      "-c:a", "copy", "-movflags", "+faststart",
-                      str(tmp),
-                  ],
-                  check=True,
-              )
-              tmp.replace(src)
-          PY
 
       - name: Generate growth packaging, SEO metadata & 1280x720 thumbnail
         if: ${{ inputs.wait_for_kaggle == true }}

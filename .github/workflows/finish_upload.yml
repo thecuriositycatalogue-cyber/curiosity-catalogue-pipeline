@@ -74,6 +74,7 @@ jobs:
           echo "asset_url=${CP_ASSET_URL:-}" >> "${GITHUB_OUTPUT}"
           echo "source=${CP_SOURCE:-}" >> "${GITHUB_OUTPUT}"
             MAX_SCENES="${CP_MAX_SCENES:-}"
+          if [ "${MAX_SCENES}" = "0" ] || [ "${MAX_SCENES}" = "null" ]; then MAX_SCENES=""; fi
             SOURCE_RUN_ID="${CP_SOURCE_RUN_ID:-}"
             ERROR_MSG="${CP_ERROR:-}"
           else
@@ -198,6 +199,7 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           SLUG: ${{ steps.payload.outputs.slug }}
+          ASSET_URL: ${{ steps.payload.outputs.asset_url }}
         run: |
           mkdir -p "kaggle_out/${SLUG}" output
           if [ -n "${ASSET_URL:-}" ]; then
