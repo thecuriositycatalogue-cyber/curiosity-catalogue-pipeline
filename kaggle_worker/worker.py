@@ -219,19 +219,23 @@ def ensure_cpu_deps(*, dry_run: bool = False) -> None:
     os.environ.setdefault("HUGGINGFACE_HUB_CACHE", "/tmp/hf_cache/hub")
     Path(os.environ["HUGGINGFACE_HUB_CACHE"]).mkdir(parents=True, exist_ok=True)
 
-    missing: list[str] = []
-    for mod, pkg in (
+    # Install Chatterbox-Turbo deps with --no-deps so Kaggle's torch & transformers stay intact
+    pkgs = [
         ("chatterbox", "chatterbox-tts"),
+        ("conformer", "conformer"),
+        ("s3tokenizer", "s3tokenizer"),
+        ("perth", "resemble-perth"),
+        ("pyloudnorm", "pyloudnorm"),
+        ("omegaconf", "omegaconf"),
+        ("antlr4", "antlr4-python3-runtime==4.9.3"),
         ("onnx", "onnx"),
         ("onnxruntime", "onnxruntime"),
-        ("cairosvg", "cairosvg"),
-    ):
-        if importlib.util.find_spec(mod) is None:
-            missing.append(pkg)
+    ]
+    missing = [pkg for mod, pkg in pkgs if importlib.util.find_spec(mod) is None]
     if missing:
-        print(f"Installing CPU packages: {', '.join(missing)}...", flush=True)
-        report_progress(f"Startup: installing {', '.join(missing)}", dry_run=dry_run)
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--prefer-binary", *missing], check=True)
+        print(f"Installing CPU packages (--no-deps): {', '.join(missing)}...", flush=True)
+        report_progress(f"Startup: installing {len(missing)} CPU packages (--no-deps)", dry_run=dry_run)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "--prefer-binary", *missing], check=True)
 
     if not shutil.which("resvg"):
         try:
@@ -251,8 +255,9 @@ def ensure_cpu_deps(*, dry_run: bool = False) -> None:
                 os.environ["PATH"] = f"/tmp:{os.environ.get('PATH', '')}"
                 print("Installed resvg binary into /tmp/resvg", flush=True)
         except Exception as exc:
-            print(f"Note: resvg download skipped ({exc}); using CairoSVG fallback.", flush=True)
-
+            print(f"Note: resvg download skipped ({exc}); trying CairoSVG fallback.", flush=True)
+            if importlib.util.find_spec("cairosvg") is None:
+                subprocess.run([sys.executable, "-m", "pip", "install", "-q", "cairosvg"], check=True)
 
 def _map_chatterbox_tags(text: str) -> str:
     t = re.sub(r"<\s*chuckle\s*>", "[chuckle]", text, flags=re.IGNORECASE)
