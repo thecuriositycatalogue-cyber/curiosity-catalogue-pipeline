@@ -1347,7 +1347,10 @@ def _synthesize_audio_chatterbox(
         raw_wav = tmp_dir / f"line_{line_idx:04d}_raw.wav"
         std_wav = tmp_dir / f"line_{line_idx:04d}.wav"
 
-        wav_tensor = model.generate(tagged_line, exaggeration=exaggeration, cfg_weight=cfg_weight)
+        try:
+            wav_tensor = model.generate(tagged_line, exaggeration=exaggeration, cfg_weight=cfg_weight)
+        except TypeError:
+            wav_tensor = model.generate(tagged_line)
         ta.save(str(raw_wav), wav_tensor, model.sr)
 
         subprocess.run(
@@ -1680,7 +1683,7 @@ def main() -> int:
     print(
         f"Loaded {len(scenes)} scenes | est_duration={est_min:.2f}m | "
         f"max_animated={max_anim} | animate=true: {anim_count} | static: {len(scenes) - anim_count} | "
-        f"tts=orpheus ({args.orpheus_voice})"
+        f"tts={'orpheus' if importlib.util.find_spec('vllm') else 'chatterbox-tts'} ({args.orpheus_voice})"
     )
 
     callback_status = "failed"
