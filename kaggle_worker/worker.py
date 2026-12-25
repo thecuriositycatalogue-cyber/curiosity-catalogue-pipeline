@@ -739,32 +739,44 @@ def generate_static_frames(
             except Exception as gen_exc:
                 err_s = str(gen_exc)
                 is_proj_mismatch = (
-                    "shapes cannot be multiplied" in err_s
-                    or ("1664" in err_s and "1280" in err_s)
-                    or ("1280" in err_s and "8192" in err_s)
+                    'shapes cannot be multiplied' in err_s
+                    or ('1664' in err_s and '1280' in err_s)
+                    or ('1280' in err_s and '8192' in err_s)
                 )
-                if is_proj_mismatch and hasattr(pipe, "unload_ip_adapter"):
-                    print(f"Note: IP-Adapter projection mismatch ({err_s}); reloading ip-adapter_sdxl_vit-h.safetensors.", flush=True)
+                if is_proj_mismatch and hasattr(pipe, 'unload_ip_adapter'):
+                    print(f'Note: IP-Adapter projection mismatch ({err_s}); reloading single-ref ip-adapter_sdxl_vit-h.safetensors.', flush=True)
                     try:
                         pipe.unload_ip_adapter()
                     except Exception:
                         pass
-                    pipe.load_ip_adapter(
-                        "h94/IP-Adapter",
-                        subfolder="sdxl_models",
-                        weight_name="ip-adapter_sdxl_vit-h.safetensors",
-                        cache_dir=str(_ensure_ip_adapter_cache_dir()),
-                        force_download=False,
-                    )
-                    pipe.set_ip_adapter_scale(DEFAULT_IP_ADAPTER_SCALE)
-                    if isinstance(ip_adapter_img, list) and ip_adapter_img:
-                        ip_adapter_img = ip_adapter_img[0]
-                        pipe_kwargs["ip_adapter_image"] = ip_adapter_img
-                    image = pipe(**pipe_kwargs).images[0]
+                    try:
+                        pipe.load_ip_adapter(
+                            'h94/IP-Adapter',
+                            subfolder='sdxl_models',
+                            weight_name='ip-adapter_sdxl_vit-h.safetensors',
+                            cache_dir=str(_ensure_ip_adapter_cache_dir()),
+                            force_download=False,
+                        )
+                        pipe.set_ip_adapter_scale(DEFAULT_IP_ADAPTER_SCALE)
+                        if isinstance(ip_adapter_img, list) and ip_adapter_img:
+                            ip_adapter_img = ip_adapter_img[0]
+                            pipe_kwargs['ip_adapter_image'] = ip_adapter_img
+                        image = pipe(**pipe_kwargs).images[0]
+                    except Exception as reload_exc:
+                        print(f'Note: IP-Adapter reload still failed ({reload_exc}); disabling IP-Adapter for remaining frames.', flush=True)
+                        try:
+                            pipe.unload_ip_adapter()
+                        except Exception:
+                            pass
+                        ip_adapter_img = None
+                        pipe_kwargs.pop('ip_adapter_image', None)
+                        if device == 'cuda':
+                            pipe.enable_attention_slicing()
+                        image = pipe(**pipe_kwargs).images[0]
                 elif isinstance(ip_adapter_img, list) and ip_adapter_img:
-                    print(f"Note: multi-ref IP-Adapter failed ({gen_exc}); retrying with primary style_ref.png.", flush=True)
+                    print(f'Note: multi-ref IP-Adapter failed ({gen_exc}); retrying with primary style_ref.png.', flush=True)
                     ip_adapter_img = ip_adapter_img[0]
-                    pipe_kwargs["ip_adapter_image"] = ip_adapter_img
+                    pipe_kwargs['ip_adapter_image'] = ip_adapter_img
                     image = pipe(**pipe_kwargs).images[0]
                 else:
                     raise
