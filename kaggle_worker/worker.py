@@ -331,7 +331,7 @@ def synthesize_audio_chatterbox_cpu(
             wav_cpu = wav_tensor.detach().cpu().float()
             pad_samples = int(sr * 0.20)
             padded = torch.cat([wav_cpu, torch.zeros((wav_cpu.shape[0], pad_samples))], dim=1)
-            torchaudio.save(str(seg_wav), padded, sr)
+            import soundfile as _sf; _sf.write(str(seg_wav), padded.detach().cpu().numpy().T, sr)
 
         dur = max(1.4, _get_wav_duration(seg_wav))
         sc["duration_sec"] = round(dur, 3)
