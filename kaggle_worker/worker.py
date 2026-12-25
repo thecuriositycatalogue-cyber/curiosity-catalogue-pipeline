@@ -688,6 +688,11 @@ def generate_static_frames(
                     break
                 except Exception as w_exc:
                     last_exc = w_exc
+                    if hasattr(pipe, "unload_ip_adapter"):
+                        try:
+                            pipe.unload_ip_adapter()
+                        except Exception:
+                            pass
                     print(f"IP-ADAPTER ERROR for '{weight_name}': {type(w_exc).__name__}: {w_exc}", file=sys.stderr, flush=True)
                     traceback.print_exc()
             if loaded:
@@ -740,7 +745,7 @@ def generate_static_frames(
                 if "1664" in err_s and "1280" in err_s and hasattr(pipe, "unload_ip_adapter"):
                     print(f"Note: IP-Adapter projection mismatch ({err_s}); reloading ip-adapter_sdxl_vit-h.safetensors.")
                     pipe.unload_ip_adapter()
-                    pipe.load_ip_adapter("h94/IP-Adapter", subfolder="sdxl_models", weight_name="ip-adapter_sdxl_vit-h.safetensors")
+                    pipe.load_ip_adapter("h94/IP-Adapter", subfolder="sdxl_models", weight_name="ip-adapter_sdxl_vit-h.safetensors", cache_dir=str(_ensure_ip_adapter_cache_dir()), force_download=False)
                     pipe.set_ip_adapter_scale(DEFAULT_IP_ADAPTER_SCALE)
                     image = pipe(**pipe_kwargs).images[0]
                 elif isinstance(ip_adapter_img, list) and ip_adapter_img:
