@@ -795,3 +795,10 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+VISUAL_ACTION_RULES = (
+    "Write every beat with concrete physical character actions and vivid environments "
+    "(sleeping -> jolting awake, awkwardly waving in a hallway, cringing and clutching head, "
+    "scrolling a phone at night, running, typing at a desk, tossing money, or inspecting a glowing brain) "
+    "so the 30fps animation engine changes pose, expression, and camera every 2-3 seconds."
+)

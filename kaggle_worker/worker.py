@@ -30,7 +30,7 @@ import wave
 from pathlib import Path
 from typing import Any
 
-FPS = 20
+FPS = 30
 VIEW_W = 960
 VIEW_H = 540
 SAMPLE_RATE = 24000
@@ -396,436 +396,842 @@ def _extract_label(scene: dict[str, Any], text: str) -> str:
     return ""
 
 
+def _split_into_visual_subbeats(text: str, start: float, end: float) -> list[dict[str, Any]]:
+    """Split longer narration lines into 2.0-3.5s interactive visual sub-beats."""
+    dur = max(0.8, end - start)
+    clean = re.sub(r"\s+", " ", str(text or "")).strip()
+    if dur < 4.2 or len(clean.split()) < 10:
+        return [{"text": clean, "start": round(start, 3), "end": round(end, 3)}]
+
+    raw_parts = re.split(
+        r"(?<=,)\s+|\s+(?=(?:and your brain|and then|suddenly|but then|while |when |replays |an awkward|until |because ))",
+        clean,
+        flags=re.IGNORECASE,
+    )
+    parts: list[str] = []
+    for seg in raw_parts:
+        s = seg.strip(" ,")
+        if not s:
+            continue
+        if parts and len(s.split()) < 3:
+            parts[-1] = (parts[-1] + " " + s).strip()
+        else:
+            parts.append(s)
+
+    max_parts = min(3, max(2, int(dur // 2.2)))
+    while len(parts) > max_parts:
+        best_i = min(range(len(parts) - 1), key=lambda i: len(parts[i]) + len(parts[i + 1]))
+        parts[best_i : best_i + 2] = [parts[best_i] + ", " + parts[best_i + 1]]
+
+    if len(parts) <= 1:
+        return [{"text": clean, "start": round(start, 3), "end": round(end, 3)}]
+
+    weights = [max(5, len(p)) for p in parts]
+    tot_w = float(sum(weights))
+    out: list[dict[str, Any]] = []
+    cur = start
+    for i, (p, w) in enumerate(zip(parts, weights)):
+        nxt = end if i == len(parts) - 1 else round(cur + dur * (w / tot_w), 3)
+        out.append({"text": p, "start": round(cur, 3), "end": round(nxt, 3)})
+        cur = nxt
+    return out
+
+
+def _detect_subbeat_direction(
+    clause: str,
+    full_scene: str,
+    idx_in_scene: int,
+    sc_hints: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    sc_hints = sc_hints or {}
+    low = clause.lower()
+    full_low = full_scene.lower()
+
+    tm = re.search(r"\b(\d{1,2}:\d{2})(?:\s*(am|pm))?\b", full_scene, flags=re.I)
+    if tm:
+        ampm = (tm.group(2) or "").upper()
+        if not ampm:
+            ampm = "AM" if any(k in full_low for k in ("morning", "midnight", "2:", "3:", "4:")) else "PM"
+        clock_text = f"{tm.group(1)} {ampm}".strip()
+    else:
+        clock_text = "2:14 AM"
+
+    yr = re.search(r"\b(five|ten|three|two|four|six|seven|eight|nine|\d+)\s+years?\s+ago\b", low, flags=re.I)
+    is_flashback = bool(
+        yr or any(k in low for k in ("replay", "years ago", "high school", "childhood", "awkward wave", "five years", "flashback", "high definition"))
+    )
+    is_bedroom_ctx = any(k in full_low for k in ("bed", "2:14", "3:00", "morning", "pitch black", "night", "sleep", "room", "pillow"))
+    is_sudden = any(k in low for k in ("suddenly", "jolt", "wakes", "snaps", "bolt", "panics", "alert", "replays"))
+
+    action = "explain_gesture"
+    face = "talking"
+    env = "studio_explainer"
+    camera = "wide_zoom_in"
+    prop = ""
+    label = ""
+
+    if any(k in low for k in ("wave", "waving", "waved", "greet", "hello")):
+        action = "awkward_wave"
+        face = "awkward"
+        env = "flashback_hallway" if is_flashback else "social_spotlight"
+        camera = "flashback_zoom"
+        label = yr.group(0).upper() if yr else ("CRISP HD" if "high definition" in low else "AWKWARD WAVE")
+    elif any(k in low for k in ("amygdala", "hippocampus", "cortisol", "dopamine", "prefrontal cortex", "neuron", "synapse")):
+        action = "chin_think"
+        face = "thinking"
+        env = "brain_lab"
+        camera = "wide_zoom_in"
+    elif any(k in low for k in ("cringe", "embarrass", "shame", "regret", "humiliat", "hide", "mortif", "stomach drops", "wince")):
+        action = "clutch_head"
+        face = "cringe"
+        env = "bedroom_night" if is_bedroom_ctx else "social_spotlight"
+        camera = "shake_cringe"
+    elif is_sudden and is_bedroom_ctx and not any(k in low for k in ("wave", "waving")):
+        action = "bolt_awake"
+        face = "shock"
+        env = "bedroom_night"
+        camera = "punch_closeup"
+        prop = "brain_ping"
+        label = "MEMORY REPLAY" if "replay" in low or "brain" in low else ""
+    elif any(k in low for k in ("pitch black", "asleep", "sleep", "2:14", "midnight", "dark room")) and is_bedroom_ctx:
+        action = "sleeping"
+        face = "sleeping"
+        env = "bedroom_night"
+        camera = "wide_zoom_in"
+        prop = "lamp_off" if any(k in low for k in ("pitch black", "dark", "asleep", "sleep")) else "lamp_on"
+    elif any(k in low for k in ("phone", "scroll", "text", "screen", "notification", "social media", "app", "doomscroll")):
+        action = "phone_scroll"
+        face = "worried" if any(k in low for k in ("anxiet", "bad", "doom", "late", "stress")) else "neutral"
+        env = "bedroom_night" if is_bedroom_ctx else "desk_work"
+        camera = "punch_closeup"
+    elif any(k in low for k in ("run", "running", "flee", "chase", "escape", "predator", "hunt", "sprint")):
+        action = "running"
+        face = "shock"
+        env = "ancient_world" if any(k in full_low for k in ("ancient", "ice age", "tribe", "ancestor", "cave", "evolution", "survival")) else "studio_explainer"
+        camera = "pan_right"
+    elif any(k in low for k in ("type", "typing", "laptop", "computer", "work", "study", "desk", "email", "office", "deadline")):
+        action = "typing"
+        face = "thinking"
+        env = "desk_work"
+        camera = "wide_zoom_in"
+    elif any(k in low for k in ("money", "dollar", "cost", "price", "rich", "poor", "economy", "pay", "salary", "bank", "invest")):
+        action = "money_toss"
+        face = "worried" if any(k in low for k in ("cost", "poor", "debt", "lose", "broke")) else "happy"
+        env = "money_economy"
+        camera = "pan_right"
+    elif any(k in low for k in ("brain", "cortex", "chemical", "signal", "memory")):
+        action = "chin_think"
+        face = "thinking"
+        env = "brain_lab"
+        camera = "wide_zoom_in"
+    elif any(k in low for k in ("percent", "%", "million", "billion", "most people", "everyone", "crowd", "study found", "research", "tribe", "group")):
+        action = "explain_gesture"
+        face = "talking"
+        env = "crowd_stat"
+        camera = "dolly_out"
+    elif any(k in low for k in ("versus", " vs ", "compared to", "on the other hand", "instead of", "difference", "two types")):
+        action = "explain_gesture"
+        face = "talking"
+        env = "split_compare"
+        camera = "wide_zoom_in"
+    elif any(k in low for k in ("ancient", "ice age", "evolution", "ancestor", "savanna", "cave", "mammoth", "fire")):
+        action = "walking"
+        face = "worried"
+        env = "ancient_world"
+        camera = "pan_left"
+    elif any(k in low for k in ("walk", "walking", "stroll", "enter", "leave", "hallway", "street")):
+        action = "walking"
+        face = "neutral"
+        env = "flashback_hallway" if is_flashback else "studio_explainer"
+        camera = "pan_right"
+    elif any(k in low for k in ("laugh", "smile", "happy", "joy", "excited", "win", "relief")):
+        action = "explain_gesture"
+        face = "happy"
+        env = "studio_explainer"
+        camera = "wide_zoom_in"
+    elif any(k in low for k in ("angry", "mad", "furious", "rage", "hate", "annoy")):
+        action = "clutch_head"
+        face = "angry"
+        env = "social_spotlight"
+        camera = "shake_cringe"
+    elif any(k in low for k in ("think", "wonder", "question", "why", "realize", "idea", "secret")):
+        action = "chin_think"
+        face = "thinking"
+        env = "studio_explainer"
+        camera = "punch_closeup"
+    elif is_bedroom_ctx:
+        action = "bolt_awake"
+        face = "shock"
+        env = "bedroom_night"
+        camera = "punch_closeup"
+
+    if idx_in_scene == 0:
+        if sc_hints.get("action"):
+            action = str(sc_hints["action"])
+        if sc_hints.get("face"):
+            face = str(sc_hints["face"])
+        if sc_hints.get("env"):
+            env = str(sc_hints["env"])
+        if sc_hints.get("camera"):
+            camera = str(sc_hints["camera"])
+
+    if not label:
+        pct = re.search(r"\b\d+(?:\.\d+)?%\b", clause)
+        if pct:
+            label = pct.group(0)
+        elif "high definition" in low:
+            label = "CRISP HD"
+        elif env == "brain_lab":
+            for term in ("amygdala", "dopamine", "cortisol", "hippocampus", "prefrontal cortex", "threat system"):
+                if term in low:
+                    label = term.upper()
+                    break
+
+    return {
+        "action": action,
+        "face": face,
+        "env": env,
+        "camera": camera,
+        "prop": prop,
+        "clock_text": clock_text,
+        "label": label,
+        "is_flashback": is_flashback,
+    }
+
+
+def _chunk_captions(text: str, start: float, end: float) -> list[dict[str, Any]]:
+    words = [w for w in re.sub(r"\s+", " ", str(text or "")).strip().split(" ") if w]
+    if not words:
+        return []
+    chunks: list[str] = []
+    cur: list[str] = []
+    for w in words:
+        cur.append(w)
+        if len(cur) >= 5 or (len(cur) >= 3 and w.endswith((",", ".", "!", "?", ";"))):
+            chunks.append(" ".join(cur))
+            cur = []
+    if cur:
+        if chunks and len(cur) == 1:
+            chunks[-1] = chunks[-1] + " " + cur[0]
+        else:
+            chunks.append(" ".join(cur))
+    dur = max(0.4, end - start)
+    weights = [max(3, len(c)) for c in chunks]
+    tot = float(sum(weights))
+    out: list[dict[str, Any]] = []
+    t = start
+    for i, (c, w) in enumerate(zip(chunks, weights)):
+        nxt = end if i == len(chunks) - 1 else round(t + dur * (w / tot), 3)
+        out.append({"text": c, "start": round(t, 3), "end": round(nxt, 3)})
+        t = nxt
+    return out
+
+
 def build_director_plan(scenes: list[dict[str, Any]], timings: list[dict[str, Any]]) -> list[dict[str, Any]]:
     plan: list[dict[str, Any]] = []
-    for idx, (sc, tm) in enumerate(zip(scenes, timings)):
-        text = str(tm.get("text") or sc.get("narration_text") or "").strip()
-        blob = " ".join([
-            text,
-            str(sc.get("visual_prompt") or ""),
-            str(sc.get("prompt") or ""),
-            str(sc.get("overlay_text") or ""),
-            str(sc.get("environment") or ""),
-        ]).lower()
-
-        if any(k in blob for k in ("2:14", "two fourteen", "midnight", "3 am", "2 am", "in bed", "bedroom", "pillow", "pitch black", "falling asleep", "insomnia", "sleep")):
-            env = "bedroom_night"
-        elif any(k in blob for k in ("ancient", "caveman", "savanna", "tribe", "hunter", "50,000", "20,000", "10,000", "ice age", "prehistoric", "campfire", "mammoth", "evolution", "ancestor")):
-            env = "ancient_world"
-        elif any(k in blob for k in ("replay", "memory", "memories", "flashback", "awkward wave", "remember", "embarrassing", "cringe", "five years ago")):
-            env = "memory_replay"
-        elif any(k in blob for k in ("brain", "neuron", "amygdala", "prefrontal", "dopamine", "cortisol", "neuroscience", "hippocampus", "subconscious", "disorder", "adhd")):
-            env = "brain_lab"
-        elif any(k in blob for k in ("vs", "versus", "myth", "reality", "compare", "instead of", "difference between", "today", "wrong")):
-            env = "split_compare"
-        elif any(k in blob for k in ("one in", "percent", "%", "everyone", "population", "crowd", "thousand", "million", "studies")):
-            env = "crowd_stat"
-        elif any(k in blob for k in ("spotlight", "watching", "judging", "party", "room full", "social", "stranger", "audience")):
-            env = "social_spotlight"
-        elif any(k in blob for k in ("desk", "laptop", "office", "email", "study", "homework", "deadline", "work", "browser", "tabs", "coffee")):
-            env = "desk_work"
-        elif any(k in blob for k in ("money", "dollar", "cost", "price", "economy", "chart", "graph", "profit", "stat")):
-            env = "money_economy"
-        else:
-            env = "studio_explainer"
-
-        if any(k in blob for k in ("cringe", "awkward", "embarrass", "shame", "regret")):
-            mood = "cringe"
-        elif any(k in blob for k in ("shock", "suddenly", "terrified", "alarm", "panic", "gasp", "insane", "pitch black", "2:14", "two fourteen")):
-            mood = "shocked"
-        elif any(k in blob for k in ("stress", "overwhelm", "anxious", "worry", "tired")):
-            mood = "stressed"
-        elif any(k in blob for k in ("celebrat", "win", "relief", "happy", "finally", "solved", "calm")):
-            mood = "happy"
-        elif any(k in blob for k in ("smug", "secret", "clever", "trick", "plan")):
-            mood = "smug"
-        else:
-            mood = ("curious", "neutral", "curious", "smug")[idx % 4]
-
-        words = text.split()
-        chunks: list[dict[str, Any]] = []
-        if words:
-            raw_chunks: list[str] = []
-            w_i = 0
-            while w_i < len(words):
-                sz = len(words) - w_i if (len(words) - w_i <= 5) else 4
-                raw_chunks.append(" ".join(words[w_i : w_i + sz]))
-                w_i += sz
-            total_c = max(1, sum(len(c) for c in raw_chunks))
-            st = float(tm["start_sec"])
-            en = float(tm["end_sec"])
-            dur = max(0.3, en - st)
-            cur = st
-            for c_i, ch in enumerate(raw_chunks):
-                ce = en if c_i == len(raw_chunks) - 1 else cur + dur * (len(ch) / total_c)
-                chunks.append({"s": round(cur, 3), "e": round(ce, 3), "t": ch})
-                cur = ce
-
-        plan.append({
-            "id": idx,
-            "start": float(tm["start_sec"]),
-            "end": float(tm["end_sec"]),
-            "dur": float(tm["duration_sec"]),
-            "env": env,
-            "mood": mood,
-            "label": _extract_label(sc, text),
-            "chunks": chunks,
-        })
+    for i, sc in enumerate(scenes):
+        tm = timings[i] if i < len(timings) else {"start": i * 4.0, "end": (i + 1) * 4.0}
+        st = float(tm.get("start", i * 4.0))
+        en = float(tm.get("end", st + 4.0))
+        raw_text = strip_emotion_tags_for_captions(str(sc.get("narration_text") or sc.get("text") or ""))
+        subbeats = _split_into_visual_subbeats(raw_text, st, en)
+        for j, sb in enumerate(subbeats):
+            d = _detect_subbeat_direction(sb["text"], raw_text, j, sc_hints=sc)
+            plan.append({
+                "scene_id": int(sc.get("scene_id") or (i + 1)),
+                "sub_id": j,
+                "start": float(sb["start"]),
+                "end": float(sb["end"]),
+                "text": sb["text"],
+                "env": d["env"],
+                "action": d["action"],
+                "face": d["face"],
+                "camera": d["camera"],
+                "prop": d["prop"],
+                "clock_text": d["clock_text"],
+                "label": d["label"],
+                "is_flashback": d["is_flashback"],
+                "captions": _chunk_captions(sb["text"], float(sb["start"]), float(sb["end"])),
+            })
     return plan
 
 
 INK_ENGINE_JS = r"""
-const S = Math.sin, C = Math.cos;
-const cl = x => Math.max(0, Math.min(1, x));
-const ease = x => 1 - Math.pow(1 - cl(x), 3);
-const easeIO = x => { x = cl(x); return x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2; };
-const back = x => { x = cl(x); return 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2); };
+const S = document.getElementById('s');
+const PLAN = window.__PLAN__ || [];
 
-const INK = '#141414';
-const g = (x, y, sc, body, o=1, r=0) =>
-  `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)}) scale(${Math.max(sc, 0.001).toFixed(3)})" opacity="${cl(o).toFixed(3)}">${body}</g>`;
-const p = (d, f='none', st='none', w=0, e='') =>
-  `<path d="${d}" fill="${f}" stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
-const ci = (x, y, r, f, e='') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
-const el = (x, y, a, b, f, e='') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
-const rc = (x, y, w, h, rx, f, e='') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${e}/>`;
-const tx = (x, y, str, sz, f=INK, e='') =>
-  `<text x="${x}" y="${y}" font-family="DejaVu Sans, FreeSans, sans-serif" font-size="${sz}" font-weight="800" text-anchor="middle" fill="${f}" ${e}>${str}</text>`;
-
+function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function pr(t, a, b) { return cl((t - a) / Math.max(0.001, b - a), 0, 1); }
+function easeOut(x) { return 1 - Math.pow(1 - cl(x, 0, 1), 3); }
+function easeInOut(x) { x = cl(x, 0, 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+function back(x) { x = cl(x, 0, 1); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
 function esc(str) {
-  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function paperBox(t, at, x, y, text, tilt=-1.5, redCircle=false) {
-  if (!text || t < at) return '';
-  const sc = back((t - at) / 0.35);
-  const w = Math.max(170, Math.min(440, text.length * 14 + 44));
-  let body = rc(-w/2 + 4, -24 + 4, w, 48, 5, 'rgba(20,20,20,0.14)')
-           + rc(-w/2, -24, w, 48, 5, '#ffffff', `stroke="${INK}" stroke-width="3.5"`)
-           + tx(0, 8, esc(text), 21, INK);
-  if (redCircle && t > at + 0.35) {
-    const draw = ease((t - at - 0.35) / 0.55);
-    body += `<ellipse cx="0" cy="0" rx="${w/2 + 12}" ry="31" fill="none" stroke="#e63946" stroke-width="4.5" stroke-linecap="round" pathLength="100" stroke-dasharray="${(draw*100).toFixed(1)} 100"/>`;
+const DEFS = `<defs>
+  <linearGradient id="nightWall" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0b1020"/><stop offset="65%" stop-color="#131c31"/><stop offset="100%" stop-color="#1b2640"/>
+  </linearGradient>
+  <linearGradient id="nightFloor" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#141a29"/><stop offset="100%" stop-color="#0a0e18"/>
+  </linearGradient>
+  <linearGradient id="woodDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#6b4c38"/><stop offset="50%" stop-color="#563c2b"/><stop offset="100%" stop-color="#3f2b1e"/>
+  </linearGradient>
+  <linearGradient id="blanketBlue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#4e89c9"/><stop offset="55%" stop-color="#3568a3"/><stop offset="100%" stop-color="#224775"/>
+  </linearGradient>
+  <linearGradient id="pillowGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#eef3fa"/><stop offset="100%" stop-color="#c4cfdf"/>
+  </linearGradient>
+  <radialGradient id="moonCone" cx="76%" cy="24%" r="65%">
+    <stop offset="0%" stop-color="#b8d4ff" stop-opacity="0.22"/>
+    <stop offset="50%" stop-color="#7aa2e3" stop-opacity="0.07"/>
+    <stop offset="100%" stop-color="#0b1020" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="lampGlow" cx="50%" cy="45%" r="55%">
+    <stop offset="0%" stop-color="#ffe580" stop-opacity="0.48"/>
+    <stop offset="45%" stop-color="#f5b942" stop-opacity="0.16"/>
+    <stop offset="100%" stop-color="#f5b942" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="hallWall" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f2efe6"/><stop offset="68%" stop-color="#e5dfd0"/><stop offset="100%" stop-color="#d4ccb8"/>
+  </linearGradient>
+  <linearGradient id="hallFloor" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#cfc7b4"/><stop offset="100%" stop-color="#b5ac96"/>
+  </linearGradient>
+  <linearGradient id="brainBg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d1324"/><stop offset="100%" stop-color="#18223d"/>
+  </linearGradient>
+  <radialGradient id="brainGlow" cx="50%" cy="45%" r="50%">
+    <stop offset="0%" stop-color="#ff6b9d" stop-opacity="0.28"/><stop offset="100%" stop-color="#0d1324" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="skyWarm" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3a4c7a"/><stop offset="50%" stop-color="#d47a57"/><stop offset="100%" stop-color="#f2c47c"/>
+  </linearGradient>
+  <linearGradient id="paperBg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fcfaf5"/><stop offset="100%" stop-color="#f0ebe0"/>
+  </linearGradient>
+  <radialGradient id="spotCone" cx="50%" cy="10%" r="75%">
+    <stop offset="0%" stop-color="#fff9db" stop-opacity="0.34"/>
+    <stop offset="65%" stop-color="#ffe066" stop-opacity="0.08"/>
+    <stop offset="100%" stop-color="#090b12" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="deskWall" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e8edf5"/><stop offset="100%" stop-color="#d3dce8"/>
+  </linearGradient>
+  <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+    <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000000" flood-opacity="0.25"/>
+  </filter>
+  <filter id="paperShadow" x="-10%" y="-10%" width="125%" height="125%">
+    <feDropShadow dx="3" dy="4" stdDeviation="3" flood-color="#000000" flood-opacity="0.22"/>
+  </filter>
+</defs>`;
+
+function drawFace(cx, cy, r, t, lt, face, action) {
+  let o = '';
+  o += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#141414" stroke-width="3.6"/>`;
+  o += `<path d="M${cx + r*0.28} ${cy - r*0.88} A${r*0.95} ${r*0.95} 0 0 1 ${cx + r*0.18} ${cy + r*0.92} A${r*0.72} ${r*0.82} 0 0 0 ${cx + r*0.28} ${cy - r*0.88} Z" fill="#dbe3ee" opacity="0.72"/>`;
+
+  const blink = (Math.sin(t * 2.1 + 0.7) > 0.965);
+  const dart = Math.sin(t * 3.1) * 2.2;
+  const ex = r * 0.34;
+  const ey = cy - r * 0.08;
+
+  if (face === 'sleeping') {
+    o += `<path d="M${cx-ex-7} ${ey} Q${cx-ex} ${ey+6} ${cx-ex+7} ${ey}" fill="none" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
+    o += `<path d="M${cx+ex-7} ${ey} Q${cx+ex} ${ey+6} ${cx+ex+7} ${ey}" fill="none" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
+    o += `<ellipse cx="${cx}" cy="${cy + r*0.34}" rx="${3.5 + Math.sin(t*1.6)*1.2}" ry="${2.4 + Math.sin(t*1.6)*0.9}" fill="#141414" opacity="0.8"/>`;
+    const z1 = (t * 0.55) % 1;
+    const z2 = (t * 0.55 + 0.5) % 1;
+    o += `<text x="${cx + r*0.95 + z1*26}" y="${cy - r*0.5 - z1*42}" font-family="DejaVu Sans,sans-serif" font-weight="800" font-size="${14 + z1*8}" fill="#a9c6f0" opacity="${(1-z1)*0.9}">Z</text>`;
+    o += `<text x="${cx + r*1.15 + z2*24}" y="${cy - r*0.7 - z2*40}" font-family="DejaVu Sans,sans-serif" font-weight="800" font-size="${11 + z2*7}" fill="#a9c6f0" opacity="${(1-z2)*0.8}">z</text>`;
+    return o;
   }
-  return g(x, y, sc, body, 1, tilt);
-}
 
-function stickman(t, mood='curious', pose='idle', facing=1, outfit='none') {
-  const f = facing >= 0 ? 1 : -1;
-  const breath = S(t * 2.8) * 2.5;
-  const shiver = pose === 'shiver' ? S(t * 36) * 2.5 : 0;
-  const blink = (t % 3.1) < 0.11;
-  const headY = -205 + breath;
-  const shY = -148 + breath;
-  const hipY = -75;
-  const lean = (mood === 'cringe' || mood === 'shocked') ? -8 * f : (pose === 'point' ? 7 * f : 0);
-
-  let s = '';
-  if (pose !== 'bed') s += el(0, 4, 48, 9, 'rgba(20,20,20,0.14)');
-
-  if (pose !== 'bed') {
-    const walk = pose === 'walk' ? S(t * 9) * 20 : 0;
-    const legCol = outfit === 'hoodie' ? '#3a6690' : INK;
-    const legW = outfit === 'hoodie' ? 11 : 6.5;
-    s += p(`M0 ${hipY} Q${-18+walk*0.5} -38 ${-24+walk} 0`, 'none', legCol, legW);
-    s += p(`M0 ${hipY} Q${18-walk*0.5} -38 ${24-walk} 0`, 'none', legCol, legW);
-    if (outfit === 'hoodie') {
-      s += el(-26+walk, 2, 13, 6, '#ffffff', `stroke="${INK}" stroke-width="3"`);
-      s += el(26-walk, 2, 13, 6, '#ffffff', `stroke="${INK}" stroke-width="3"`);
+  if (face === 'shock') {
+    const pop = back(pr(lt, 0, 0.25));
+    const er = 8.2 * cl(pop, 0.7, 1.15);
+    o += `<path d="M${cx-ex-9} ${ey-15} Q${cx-ex} ${ey-21} ${cx-ex+8} ${ey-14}" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>`;
+    o += `<path d="M${cx+ex-8} ${ey-14} Q${cx+ex} ${ey-21} ${cx+ex+9} ${ey-15}" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>`;
+    o += `<circle cx="${cx-ex}" cy="${ey}" r="${er}" fill="#ffffff" stroke="#141414" stroke-width="2.6"/>`;
+    o += `<circle cx="${cx+ex}" cy="${ey}" r="${er}" fill="#ffffff" stroke="#141414" stroke-width="2.6"/>`;
+    o += `<circle cx="${cx-ex+dart*0.5}" cy="${ey}" r="2.6" fill="#141414"/>`;
+    o += `<circle cx="${cx+ex+dart*0.5}" cy="${ey}" r="2.6" fill="#141414"/>`;
+    o += `<ellipse cx="${cx}" cy="${cy + r*0.4}" rx="7" ry="${9.5 + Math.sin(t*14)*1.2}" fill="#141414"/>`;
+    const flash = 0.65 + 0.35 * Math.sin(t * 22);
+    for (let a = -150; a <= -30; a += 30) {
+      const rad = a * Math.PI / 180;
+      const x1 = cx + Math.cos(rad) * (r + 7), y1 = cy + Math.sin(rad) * (r + 7);
+      const x2 = cx + Math.cos(rad) * (r + 20), y2 = cy + Math.sin(rad) * (r + 20);
+      o += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#e63946" stroke-width="3.2" stroke-linecap="round" opacity="${flash.toFixed(2)}"/>`;
     }
+    return o;
   }
 
-  if (outfit === 'hoodie') {
-    s += p(`M${lean-24} ${shY+4} L${lean+24} ${shY+4} L22 ${hipY+6} L-22 ${hipY+6} Z`, '#4a7fb5', INK, 4);
-    s += p(`M${lean-8} ${shY+6} L${lean-8} ${shY+28} M${lean+8} ${shY+6} L${lean+8} ${shY+28}`, 'none', INK, 2.5);
-  } else if (outfit === 'cave') {
-    s += p(`M${lean-22} ${shY+4} L${lean+22} ${shY+4} L28 ${hipY+8} L-28 ${hipY+8} Z`, '#8b5e3c', INK, 4);
-  } else {
-    s += p(`M0 ${hipY} Q${lean*0.4} ${(hipY+shY)/2} ${lean} ${shY}`, 'none', INK, 6.5);
+  if (face === 'cringe') {
+    o += `<ellipse cx="${cx-ex-4}" cy="${cy+r*0.18}" rx="8" ry="4.5" fill="#ff7b89" opacity="0.45"/>`;
+    o += `<ellipse cx="${cx+ex+4}" cy="${cy+r*0.18}" rx="8" ry="4.5" fill="#ff7b89" opacity="0.45"/>`;
+    o += `<path d="M${cx-ex-8} ${ey-6} L${cx-ex+4} ${ey} L${cx-ex-8} ${ey+6}" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += `<path d="M${cx+ex+8} ${ey-6} L${cx+ex-4} ${ey} L${cx+ex+8} ${ey+6}" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += `<path d="M${cx-14} ${cy+r*0.38} Q${cx-7} ${cy+r*0.26} ${cx} ${cy+r*0.38} Q${cx+7} ${cy+r*0.50} ${cx+14} ${cy+r*0.38}" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/>`;
+    const sw = (t * 1.4) % 1;
+    o += `<path d="M${cx+r*0.82} ${cy-r*0.35 + sw*20} Q${cx+r*0.82+5} ${cy-r*0.35+sw*20+9} ${cx+r*0.82} ${cy-r*0.35+sw*20+12} Q${cx+r*0.82-5} ${cy-r*0.35+sw*20+9} ${cx+r*0.82} ${cy-r*0.35+sw*20} Z" fill="#5bc0eb" stroke="#141414" stroke-width="1.6" opacity="${(1-sw*0.7).toFixed(2)}"/>`;
+    return o;
   }
 
-  const armW = outfit === 'hoodie' ? 9.5 : 6;
-  const armCol = outfit === 'hoodie' ? '#4a7fb5' : INK;
-  const sx = lean, sy = shY + 10;
-  if (pose === 'wave') {
-    const wx = sx + 64 * f + S(t * 11) * 14 * f;
-    const wy = headY - 22 + C(t * 11) * 6;
-    s += p(`M${sx} ${sy} Q${sx-32*f} ${sy+34} ${sx-26*f} ${sy+68}`, 'none', armCol, armW);
-    s += p(`M${sx} ${sy} Q${sx+45*f} ${sy-10} ${wx} ${wy}`, 'none', armCol, armW);
-    s += p(`M${wx+14*f} ${wy-12} Q${wx+24*f} ${wy} ${wx+12*f} ${wy+14}`, 'none', '#e63946', 3.5, `opacity="${(0.5+0.5*S(t*14)).toFixed(2)}"`);
-  } else if (pose === 'cringe') {
-    const j = S(t * 22) * 2;
-    s += p(`M${sx} ${sy} Q${sx-44} ${sy-6} ${sx-24+j} ${headY+12}`, 'none', armCol, armW);
-    s += p(`M${sx} ${sy} Q${sx+44} ${sy-6} ${sx+24-j} ${headY+12}`, 'none', armCol, armW);
-  } else if (pose === 'point') {
-    const pt = S(t * 4.5) * 4;
-    s += p(`M${sx} ${sy} Q${sx-34*f} ${sy+28} ${sx-10*f} ${hipY-12}`, 'none', armCol, armW);
-    s += p(`M${sx} ${sy} L${sx+84*f} ${sy-14+pt}`, 'none', armCol, armW);
-    s += p(`M${sx+84*f} ${sy-14+pt} L${sx+102*f} ${sy-22+pt}`, 'none', '#2563eb', 5);
-  } else if (pose === 'shiver') {
-    s += p(`M${sx} ${sy} Q${sx-30} ${sy+28} ${sx+16} ${sy+22}`, 'none', armCol, armW);
-    s += p(`M${sx} ${sy} Q${sx+30} ${sy+28} ${sx-16} ${sy+22}`, 'none', armCol, armW);
-  } else if (pose === 'bed') {
-    s += p(`M${sx} ${sy} Q${sx-38} ${sy+22} ${sx-48} ${hipY-8}`, 'none', armCol, armW);
-    s += p(`M${sx} ${sy} Q${sx+38} ${sy+22} ${sx+48} ${hipY-8}`, 'none', armCol, armW);
-  } else if (pose === 'celebrate') {
-    const bnc = S(t * 8) * 8;
-    s += p(`M${sx} ${sy} Q${sx-38} ${sy-25} ${sx-60} ${headY-36+bnc}`, 'none', armCol, armW);
-    s += p(`M${sx} ${sy} Q${sx+38} ${sy-25} ${sx+60} ${headY-36-bnc}`, 'none', armCol, armW);
-  } else {
-    const sw = S(t * 2.5) * 4;
-    s += p(`M${sx} ${sy} Q${sx-36} ${sy+30} ${sx-32} ${sy+68+sw}`, 'none', armCol, armW);
-    s += p(`M${sx} ${sy} Q${sx+38} ${sy+26} ${sx+50} ${sy+48-sw}`, 'none', armCol, armW);
-  }
-
-  const hx = lean + shiver, hy = headY, r = 44;
-  s += ci(hx, hy, r, '#ffffff', `stroke="${INK}" stroke-width="5.5"`);
-  s += p(`M${hx+14} ${hy+r-4} A${r-3} ${r-3} 0 0 0 ${hx+r-4} ${hy-10} A${r+4} ${r+4} 0 0 1 ${hx+14} ${hy+r-4}Z`, '#dce5f0', 'none', 0, 'opacity="0.65"');
-
-  const dart = (mood === 'cringe' || mood === 'shocked') ? S(t * 3.5) * 4.5 : (f * 3);
-  const lx = hx - 14 + dart, rx = hx + 14 + dart, ey = hy - 4, my = hy + 16;
-
-  if (mood === 'shocked') {
-    s += ci(lx, ey, 7.5, '#ffffff', `stroke="${INK}" stroke-width="3"`) + ci(lx + dart*0.3, ey, 2.8, INK);
-    s += ci(rx, ey, 7.5, '#ffffff', `stroke="${INK}" stroke-width="3"`) + ci(rx + dart*0.3, ey, 2.8, INK);
-    s += el(hx + dart*0.4, my + 2, 7, 9 + S(t*12)*1.5, INK);
-    for (let k = -2; k <= 2; k++) {
-      if (k === 0) continue;
-      const a = (-90 + k * 24) * Math.PI / 180;
-      const pulse = 52 + S(t * 14 + k) * 5;
-      s += p(`M${(hx+C(a)*pulse).toFixed(1)} ${(hy+S(a)*pulse).toFixed(1)} L${(hx+C(a)*(pulse+14)).toFixed(1)} ${(hy+S(a)*(pulse+14)).toFixed(1)}`, 'none', '#e63946', 4);
-    }
-  } else if (mood === 'cringe') {
-    s += el(lx - 7, ey + 10, 9, 4.5, '#e63946', 'opacity="0.35"') + el(rx + 7, ey + 10, 9, 4.5, '#e63946', 'opacity="0.35"');
-    s += p(`M${lx-6} ${ey-6} L${lx+5} ${ey} L${lx-6} ${ey+6}`, 'none', INK, 3.8);
-    s += p(`M${rx+6} ${ey-6} L${rx-5} ${ey} L${rx+6} ${ey+6}`, 'none', INK, 3.8);
-    s += p(`M${hx-13} ${my} Q${hx-6} ${my-6} ${hx} ${my} T${hx+13} ${my}`, 'none', INK, 3.5);
-    const swY = hy - 22 + ((t * 18) % 26);
-    s += p(`M${hx+34} ${swY-8} Q${hx+41} ${swY+3} ${hx+34} ${swY+8} Q${hx+27} ${swY+3} ${hx+34} ${swY-8}Z`, '#7dd3fc', INK, 2.2);
-  } else if (mood === 'smug') {
-    s += p(`M${lx-7} ${ey-3} L${lx+7} ${ey-1} M${rx-7} ${ey-1} L${rx+7} ${ey-3}`, 'none', INK, 3.2);
-    s += ci(lx+2, ey+2, 3.5, INK) + ci(rx+2, ey+2, 3.5, INK);
-    s += p(`M${hx-10} ${my} Q${hx+4} ${my+8} ${hx+16} ${my-4}`, 'none', INK, 3.5);
-  } else if (mood === 'happy') {
-    s += p(`M${lx-7} ${ey+2} Q${lx} ${ey-8} ${lx+7} ${ey+2} M${rx-7} ${ey+2} Q${rx} ${ey-8} ${rx+7} ${ey+2}`, 'none', INK, 3.8);
-    s += p(`M${hx-14} ${my-2} Q${hx} ${my+13} ${hx+14} ${my-2}`, 'none', INK, 3.8);
-  } else if (mood === 'stressed') {
-    s += p(`M${lx-8} ${ey-12} L${lx+6} ${ey-6} M${rx+8} ${ey-12} L${rx-6} ${ey-6}`, 'none', INK, 3.2);
-    s += ci(lx, ey, 4, INK) + ci(rx, ey, 4, INK);
-    s += p(`M${hx-12} ${my+4} Q${hx} ${my-6} ${hx+12} ${my+4}`, 'none', INK, 3.5);
-    s += g(hx, hy - 62, 0.85, p('M-18 0 C-24 -16 -4 -22 2 -8 C10 -24 28 -14 18 4 C26 14 -10 16 -18 0', 'none', '#e63946', 3.5), 1, S(t*12)*10);
-  } else {
+  if (face === 'awkward') {
+    o += `<ellipse cx="${cx-ex-3}" cy="${cy+r*0.18}" rx="7.5" ry="4" fill="#ff7b89" opacity="0.5"/>`;
+    o += `<ellipse cx="${cx+ex+3}" cy="${cy+r*0.18}" rx="7.5" ry="4" fill="#ff7b89" opacity="0.5"/>`;
+    o += `<path d="M${cx-ex-8} ${ey-10} L${cx-ex+7} ${ey-15}" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>`;
+    o += `<path d="M${cx+ex-7} ${ey-15} L${cx+ex+8} ${ey-10}" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>`;
     if (blink) {
-      s += p(`M${lx-6} ${ey} L${lx+6} ${ey} M${rx-6} ${ey} L${rx+6} ${ey}`, 'none', INK, 3.5);
+      o += `<line x1="${cx-ex-6}" y1="${ey}" x2="${cx-ex+6}" y2="${ey}" stroke="#141414" stroke-width="2.8"/>`;
+      o += `<line x1="${cx+ex-6}" y1="${ey}" x2="${cx+ex+6}" y2="${ey}" stroke="#141414" stroke-width="2.8"/>`;
     } else {
-      s += ci(lx, ey, 4.5, INK) + ci(rx, ey, 4.5, INK);
+      o += `<circle cx="${cx-ex}" cy="${ey}" r="6" fill="#ffffff" stroke="#141414" stroke-width="2.2"/>`;
+      o += `<circle cx="${cx+ex}" cy="${ey}" r="6" fill="#ffffff" stroke="#141414" stroke-width="2.2"/>`;
+      o += `<circle cx="${cx-ex+2.4}" cy="${ey}" r="2.5" fill="#141414"/>`;
+      o += `<circle cx="${cx+ex+2.4}" cy="${ey}" r="2.5" fill="#141414"/>`;
     }
-    s += p(`M${hx-10} ${my} Q${hx+2} ${my+7} ${hx+12} ${my}`, 'none', INK, 3.5);
-    if (mood === 'curious') {
-      s += g(hx + 46*f, hy - 34 + S(t*4)*4, 1, tx(0, 0, '?', 36, '#e63946', `stroke="${INK}" stroke-width="1.5"`));
-    }
+    o += `<rect x="${cx-13}" y="${cy+r*0.27}" width="26" height="10" rx="5" fill="#ffffff" stroke="#141414" stroke-width="2.4"/>`;
+    o += `<line x1="${cx-12}" y1="${cy+r*0.27+5}" x2="${cx+12}" y2="${cy+r*0.27+5}" stroke="#141414" stroke-width="1.5"/>`;
+    o += `<line x1="${cx-4}" y1="${cy+r*0.27}" x2="${cx-4}" y2="${cy+r*0.27+10}" stroke="#141414" stroke-width="1.4"/>`;
+    o += `<line x1="${cx+4}" y1="${cy+r*0.27}" x2="${cx+4}" y2="${cy+r*0.27+10}" stroke="#141414" stroke-width="1.4"/>`;
+    const sw = (t * 1.1) % 1;
+    o += `<path d="M${cx-r*0.82} ${cy-r*0.42 + sw*22} Q${cx-r*0.82+5} ${cy-r*0.42+sw*22+9} ${cx-r*0.82} ${cy-r*0.42+sw*22+12} Q${cx-r*0.82-5} ${cy-r*0.42+sw*22+9} ${cx-r*0.82} ${cy-r*0.42+sw*22} Z" fill="#5bc0eb" stroke="#141414" stroke-width="1.6" opacity="${(1-sw*0.65).toFixed(2)}"/>`;
+    return o;
   }
-  return s;
-}
 
-function drawScene(sc, t) {
-  const env = sc.env, dur = Math.max(1.5, sc.dur);
-  let world = '';
-  let camX = 0, camY = 0, camZ = 1.0;
+  if (face === 'angry') {
+    o += `<line x1="${cx-ex-8}" y1="${ey-15}" x2="${cx-ex+8}" y2="${ey-8}" stroke="#141414" stroke-width="3" stroke-linecap="round"/>`;
+    o += `<line x1="${cx+ex+8}" y1="${ey-15}" x2="${cx+ex-8}" y2="${ey-8}" stroke="#141414" stroke-width="3" stroke-linecap="round"/>`;
+  } else if (face === 'thinking') {
+    o += `<line x1="${cx-ex-7}" y1="${ey-12}" x2="${cx-ex+7}" y2="${ey-12}" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>`;
+    o += `<path d="M${cx+ex-7} ${ey-14} Q${cx+ex} ${ey-20} ${cx+ex+7} ${ey-14}" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>`;
+  } else if (face === 'worried') {
+    o += `<line x1="${cx-ex-7}" y1="${ey-10}" x2="${cx-ex+7}" y2="${ey-15}" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>`;
+    o += `<line x1="${cx+ex-7}" y1="${ey-15}" x2="${cx+ex+7}" y2="${ey-10}" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>`;
+  }
 
-  if (env === 'bedroom_night') {
-    const punch = easeIO((t - dur * 0.35) / (dur * 0.45));
-    camZ = 1.0 + 0.28 * punch;
-    camX = -45 * punch;
-    camY = 25 * punch;
-
-    const blinkColon = Math.floor(t * 2) % 2 === 0 ? ':' : ' ';
-    const clockTxt = (sc.label && sc.label.includes(':')) ? sc.label.replace(':', blinkColon) : `2${blinkColon}14 AM`;
-    world += rc(0, 0, 960, 540, 0, '#182238')
-           + rc(0, 415, 960, 125, 0, '#111827')
-           + p('M0 415 H960', 'none', INK, 5)
-           + rc(650, 55, 220, 190, 10, '#0b1120', `stroke="${INK}" stroke-width="6"`)
-           + p('M650 55 L420 430 L580 430 L870 245 Z', '#fef08a', 'none', 0, `opacity="${(0.06+0.02*S(t*2)).toFixed(3)}"`)
-           + ci(805, 112, 28, '#fef08a') + ci(818, 104, 24, '#0b1120')
-           + ci(700, 100, 2.5 + S(t*4)*1, '#fff') + ci(745, 84, 2 + C(t*5)*1, '#fff') + ci(690, 165, 2, '#fff')
-           + p('M760 55 V245 M650 150 H870', 'none', INK, 5)
-           + rc(210, 195, 340, 225, 14, '#795548', `stroke="${INK}" stroke-width="6"`)
-           + rc(245, 232, 270, 120, 20, '#e2e8f0', `stroke="${INK}" stroke-width="5"`)
-           + g(380, 465, 1.08, stickman(t, 'shocked', 'bed', 1, 'none'))
-           + rc(195, 345, 370, 110, 22, '#5b9bd5', `stroke="${INK}" stroke-width="6"`)
-           + p('M195 374 Q380 356 565 374', 'none', '#ffffff', 6)
-           + rc(605, 315, 175, 115, 10, '#8d6e63', `stroke="${INK}" stroke-width="5.5"`)
-           + p('M605 372 H780', 'none', INK, 4.5) + ci(692, 344, 5, '#fde68a', `stroke="${INK}" stroke-width="2.5"`)
-           + p('M705 240 L755 240 L768 286 L692 286 Z', '#fde047', INK, 4.5)
-           + rc(724, 286, 12, 29, 2, '#cbd5e1', `stroke="${INK}" stroke-width="4"`)
-           + rc(616, 272, 92, 44, 8, '#0f172a', `stroke="${INK}" stroke-width="4"`)
-           + tx(662, 302, clockTxt, 17, '#ef4444');
-  } else if (env === 'memory_replay') {
-    camZ = 1.0 + 0.06 * ease(t / dur);
-    world += rc(0, 0, 960, 540, 0, '#fbf8f1')
-           + rc(0, 430, 960, 110, 0, '#f0e7d5')
-           + p('M0 430 H960', 'none', INK, 4.5)
-           + g(235, 430, 1.12, stickman(t, 'cringe', 'cringe', 1, 'none'));
-    if (t > 0.2) world += g(340, 240, back((t-0.2)/0.3), ci(0, 0, 11, '#fff', `stroke="${INK}" stroke-width="4"`));
-    if (t > 0.35) world += g(378, 205, back((t-0.35)/0.3), ci(0, 0, 17, '#fff', `stroke="${INK}" stroke-width="4"`));
-    if (t > 0.45) {
-      const bsc = back((t - 0.45) / 0.42);
-      const inner = rc(-230, -155, 460, 310, 34, '#fef2f2', `stroke="${INK}" stroke-width="5.5" stroke-dasharray="14 8"`)
-                  + rc(-205, -135, 132, 32, 16, '#e63946', `stroke="${INK}" stroke-width="3"`)
-                  + tx(-139, -113, '● REPLAY HD', 14, '#ffffff')
-                  + p('M-195 118 H195', 'none', INK, 3.5)
-                  + g(-68, 118, 0.72, stickman(t, 'cringe', 'wave', 1, 'none'))
-                  + g(88, 118, 0.68, stickman(t, 'curious', 'idle', -1, 'none'));
-      world += g(650, 225, bsc, inner);
-    }
-  } else if (env === 'brain_lab') {
-    camZ = 1.0 + 0.08 * ease(t / dur);
-    const draw = ease((t - 0.5) / 1.1);
-    const pulse = 1 + 0.04 * S(t * 7);
-    world += rc(0, 0, 960, 540, 0, '#f3f7fb')
-           + rc(0, 430, 960, 110, 0, '#e2ecf5')
-           + p('M0 430 H960', 'none', INK, 4.5)
-           + g(265, 430, 1.12, stickman(t, sc.mood, 'point', 1, 'none'));
-    const bx = 650, by = 225;
-    const brain = rc(-175, -145, 350, 290, 12, '#ffffff', `stroke="${INK}" stroke-width="5"`)
-                + g(0, 5, pulse,
-                    p('M-85 30 C-125 25 -130 -45 -80 -65 C-70 -115 -5 -120 10 -88 C45 -122 112 -102 108 -48 C142 -22 130 48 78 48 C60 72 -10 72 -30 52 C-60 68 -92 55 -85 30Z', '#f7a8b8', INK, 5.5)
-                  + p('M-68 -18 Q-32 -48 -8 -15 T48 -28', 'none', INK, 4, `pathLength="100" stroke-dasharray="${(draw*100).toFixed(1)} 100"`)
-                  + p('M-55 18 Q-12 -5 22 20 T82 8', 'none', INK, 4, `pathLength="100" stroke-dasharray="${(draw*100).toFixed(1)} 100"`))
-                + g(-115, -90, 0.8 + 0.25*S(t*10), p('M0 -22 L18 -18 L8 2 L28 0 L-4 28 L4 6 L-14 8 Z', '#f4c430', INK, 3))
-                + g(118, -80, 0.8 + 0.25*C(t*10), p('M0 -22 L18 -18 L8 2 L28 0 L-4 28 L4 6 L-14 8 Z', '#e63946', INK, 3));
-    world += g(bx, by, back(t / 0.4), brain);
-  } else if (env === 'ancient_world') {
-    camX = -25 * ease(t / dur);
-    camZ = 1.03 + 0.05 * ease(t / dur);
-    const fl = S(t * 14) * 6;
-    world += rc(0, 0, 960, 540, 0, '#dbeafe')
-           + ci(790, 105, 48, '#fde047', `stroke="${INK}" stroke-width="4.5"`)
-           + p('M0 365 Q220 295 480 355 T960 335 L960 540 L0 540 Z', '#e5cba8', INK, 4.5)
-           + p('M0 420 Q320 395 640 425 T960 412 L960 540 L0 540 Z', '#d4a373', INK, 5)
-           + el(680, 440, 72, 13, 'rgba(20,20,20,0.16)')
-           + p('M635 442 L725 422 M635 422 L725 442', 'none', '#5d4037', 12)
-           + p(`M680 ${332+fl} Q722 380 704 428 Q680 438 656 428 Q638 380 680 ${332+fl}Z`, '#ef4444', INK, 4.5)
-           + p(`M680 ${366+fl*0.6} Q702 396 692 425 Q680 432 668 425 Q658 396 680 ${366+fl*0.6}Z`, '#facc15', 'none', 0)
-           + g(340, 432, 1.1, stickman(t, sc.mood, 'shiver', 1, 'hoodie'));
-  } else if (env === 'split_compare') {
-    const div = ease(t / 0.45);
-    world += rc(0, 0, 480, 540, 0, '#fef2f2')
-           + rc(480, 0, 480, 540, 0, '#ecfdf5')
-           + p('M0 430 H960', 'none', INK, 4.5)
-           + p(`M480 0 V${(540*div).toFixed(1)}`, 'none', INK, 6, 'stroke-dasharray="16 10"')
-           + g(240, 430, 1.02, stickman(t, 'stressed', 'cringe', 1, 'none'))
-           + g(720, 430, 1.02, stickman(t, 'happy', 'celebrate', -1, 'none'));
-    if (t > 0.3) world += g(240, 115, back((t-0.3)/0.35), ci(0,0,36,'#e63946',`stroke="${INK}" stroke-width="5"`)+p('M-16 -16 L16 16 M16 -16 L-16 16','none','#fff',8));
-    if (t > 0.65) world += g(720, 115, back((t-0.65)/0.35), ci(0,0,36,'#52b788',`stroke="${INK}" stroke-width="5"`)+p('M-18 2 L-4 16 L20 -14','none','#fff',8));
-  } else if (env === 'crowd_stat') {
-    camZ = 1.0 + 0.06 * ease(t / dur);
-    world += rc(0, 0, 960, 540, 0, '#ffffff');
-    const highlight = new Set([4, 15, 28, 37]);
-    let idx = 0;
-    for (let row = 0; row < 4; row++) {
-      for (let col = 0; col < 11; col++) {
-        idx++;
-        const cx = 80 + col * 80 + (row % 2) * 20;
-        const cy = 125 + row * 95;
-        const isHi = highlight.has(idx) && t > 0.7;
-        const bob = isHi ? S(t * 10 + idx) * 6 : S(t * 2 + idx) * 1.5;
-        const colFill = isHi ? '#f97316' : '#ffffff';
-        const popS = back((t - idx * 0.012) / 0.25);
-        const mini = ci(0, -32, 13, colFill, `stroke="${INK}" stroke-width="3"`)
-                   + p('M0 -19 V6 M0 -12 L-11 2 M0 -12 L11 2 M0 6 L-9 26 M0 6 L9 26', 'none', INK, 3);
-        world += g(cx, cy + bob, popS, mini);
-      }
-    }
-  } else if (env === 'desk_work') {
-    camZ = 1.0 + 0.08 * ease(t / dur);
-    world += rc(0, 0, 960, 540, 0, '#f5e6d3')
-           + p('M0 390 L960 445 L960 540 L0 540 Z', '#e2c29d', INK, 4.5)
-           + rc(30, 40, 155, 250, 8, '#bae6fd', `stroke="${INK}" stroke-width="5.5"`)
-           + p('M30 165 H185', 'none', INK, 4.5)
-           + g(565, 425, 1.05, stickman(t, sc.mood, 'idle', -1, 'none'))
-           + p('M240 310 L760 340 L720 455 L210 420 Z', '#a47148', INK, 5.5)
-           + p('M360 215 L525 225 L545 322 L385 312 Z', '#94a3b8', INK, 5)
-           + p('M375 228 L514 236 L530 308 L396 300 Z', '#e0f2fe', INK, 3)
-           + rc(610, 275, 38, 44, 6, '#ffffff', `stroke="${INK}" stroke-width="4"`)
-           + p(`M622 ${266 - (t*16)%18} Q616 250 624 238`, 'none', '#94a3b8', 3, 'opacity="0.7"')
-           + p(`M636 ${266 - ((t+0.5)*16)%18} Q642 250 634 238`, 'none', '#94a3b8', 3, 'opacity="0.7"');
-  } else if (env === 'money_economy') {
-    world += rc(0, 0, 960, 540, 0, '#fbf8f1')
-           + rc(0, 430, 960, 110, 0, '#f0e7d5')
-           + p('M0 430 H960', 'none', INK, 4.5)
-           + g(255, 430, 1.1, stickman(t, 'curious', 'point', 1, 'none'))
-           + rc(470, 95, 400, 275, 14, '#ffffff', `stroke="${INK}" stroke-width="5.5"`);
-    const bars = [[520, 75, '#8ecae6'], [600, 130, '#f4c430'], [680, 180, '#52b788'], [760, 225, '#e63946']];
-    bars.forEach(([bx, bh, col], k) => {
-      const h = bh * ease((t - 0.25 - k * 0.18) / 0.45);
-      world += rc(bx, 340 - h, 56, Math.max(2, h), 5, col, `stroke="${INK}" stroke-width="4"`);
-    });
-    world += p('M500 340 H840', 'none', INK, 5);
-  } else if (env === 'social_spotlight') {
-    const sway = S(t * 1.8) * 18;
-    world += rc(0, 0, 960, 540, 0, '#cbd5e1')
-           + p(`M${480+sway} 0 L280 480 L680 480 Z`, '#fef9c3', 'none', 0, 'opacity="0.65"')
-           + rc(0, 430, 960, 110, 0, '#94a3b8')
-           + p('M0 430 H960', 'none', INK, 4.5)
-           + g(175, 415, 0.82, stickman(t, 'curious', 'idle', 1, 'none'))
-           + g(785, 415, 0.82, stickman(t, 'curious', 'idle', -1, 'none'))
-           + g(480, 442, 1.15, stickman(t, sc.mood, 'cringe', 1, 'none'));
+  if (blink) {
+    o += `<line x1="${cx-ex-6}" y1="${ey}" x2="${cx-ex+6}" y2="${ey}" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
+    o += `<line x1="${cx+ex-6}" y1="${ey}" x2="${cx+ex+6}" y2="${ey}" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
   } else {
-    camZ = 1.0 + 0.05 * ease(t / dur);
-    world += rc(0, 0, 960, 540, 0, '#fbf8f1')
-           + rc(0, 430, 960, 110, 0, '#f0e7d5')
-           + p('M0 430 H960', 'none', INK, 4.5)
-           + g(290, 430, 1.14, stickman(t, sc.mood, 'point', 1, 'none'));
-    const propS = back((t - 0.25) / 0.4);
-    const bulb = [0,45,90,135,180,225,270,315].map(a =>
-      g(0, -15, 1, p('M0 -56 L0 -78', 'none', '#f4c430', 6), 1, a + t * 28)
-    ).join('')
-      + ci(0, -15, 44, '#f4c430', `stroke="${INK}" stroke-width="5.5"`)
-      + rc(-20, 26, 40, 24, 6, '#cbd5e1', `stroke="${INK}" stroke-width="4.5"`);
-    world += g(665, 240 + S(t * 2.5) * 6, propS, bulb);
+    o += `<circle cx="${cx-ex+dart*0.6}" cy="${ey}" r="4.2" fill="#141414"/>`;
+    o += `<circle cx="${cx+ex+dart*0.6}" cy="${ey}" r="4.2" fill="#141414"/>`;
   }
 
-  const txX = 480 * (1 - camZ) + camX;
-  const txY = 270 * (1 - camZ) + camY;
-  let out = `<g transform="translate(${txX.toFixed(1)} ${txY.toFixed(1)}) scale(${camZ.toFixed(4)})">${world}</g>`;
-
-  if (sc.label) {
-    out += paperBox(t, 0.3, 210, 58, sc.label, -1.8, env === 'memory_replay' || env === 'brain_lab');
+  if (face === 'happy') {
+    o += `<path d="M${cx-12} ${cy+r*0.28} Q${cx} ${cy+r*0.56} ${cx+12} ${cy+r*0.28}" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/>`;
+  } else if (face === 'worried' || face === 'angry') {
+    o += `<path d="M${cx-11} ${cy+r*0.44} Q${cx} ${cy+r*0.28} ${cx+11} ${cy+r*0.44}" fill="none" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
+  } else if (face === 'thinking') {
+    o += `<line x1="${cx-8}" y1="${cy+r*0.36}" x2="${cx+9}" y2="${cy+r*0.33}" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
+  } else {
+    const open = 2.5 + Math.abs(Math.sin(t * 11.5)) * 6.5;
+    o += `<ellipse cx="${cx}" cy="${cy+r*0.36}" rx="7.5" ry="${open.toFixed(1)}" fill="#141414"/>`;
   }
-  return out;
+  return o;
 }
 
-function render(T) {
-  const scenes = window.__PLAN__ || [];
-  if (!scenes.length) return '';
-  let i = 0;
-  while (i < scenes.length - 1 && T >= scenes[i].end) i++;
-  const sc = scenes[i];
-  const localT = Math.max(0, T - sc.start);
-  let html = drawScene(sc, localT);
+function drawCharacter(x, y, scale, t, lt, action, face, opts) {
+  opts = opts || {};
+  const hoodie = !!opts.hoodie;
+  const inBed = !!opts.inBed;
+  const breath = Math.sin(t * 2.6) * 2.5;
+  const shiver = (action === 'clutch_head') ? Math.sin(t * 36) * 2.2 : 0;
+  const walkBob = (action === 'walking' || action === 'running') ? Math.abs(Math.sin(t * (action === 'running' ? 11 : 6))) * -9 : 0;
+  const joltY = (action === 'bolt_awake') ? (1 - back(pr(lt, 0, 0.35))) * 28 : 0;
 
-  const fade = cl(localT / 0.25);
-  if (i > 0 && fade < 1) {
-    const prev = scenes[i - 1];
-    html = drawScene(prev, T - prev.start) + `<g opacity="${fade.toFixed(3)}">${html}</g>`;
+  let o = `<g transform="translate(${(x + shiver).toFixed(1)},${(y + walkBob + joltY).toFixed(1)}) scale(${scale})">`;
+  if (!inBed) o += `<ellipse cx="0" cy="118" rx="34" ry="8" fill="#000000" opacity="0.18"/>`;
+
+  const neckY = -28 + breath * 0.5;
+  const hipY = 48;
+
+  if (!inBed) {
+    if (action === 'running') {
+      const ph = t * 11, l1 = Math.sin(ph) * 26, l2 = Math.sin(ph + Math.PI) * 26;
+      o += `<path d="M0 ${hipY} L${l1.toFixed(1)} ${hipY+36} L${(l1-14).toFixed(1)} ${hipY+66}" fill="none" stroke="#141414" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      o += `<path d="M0 ${hipY} L${l2.toFixed(1)} ${hipY+36} L${(l2-14).toFixed(1)} ${hipY+66}" fill="none" stroke="#141414" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    } else if (action === 'walking') {
+      const l1 = Math.sin(t * 6) * 18, l2 = -l1;
+      o += `<line x1="0" y1="${hipY}" x2="${l1.toFixed(1)}" y2="114" stroke="#141414" stroke-width="5.2" stroke-linecap="round"/>`;
+      o += `<line x1="0" y1="${hipY}" x2="${l2.toFixed(1)}" y2="114" stroke="#141414" stroke-width="5.2" stroke-linecap="round"/>`;
+    } else {
+      o += `<line x1="0" y1="${hipY}" x2="-16" y2="114" stroke="#141414" stroke-width="5.2" stroke-linecap="round"/>`;
+      o += `<line x1="0" y1="${hipY}" x2="16" y2="114" stroke="#141414" stroke-width="5.2" stroke-linecap="round"/>`;
+    }
   }
 
-  let cap = '';
-  for (const ch of (sc.chunks || [])) {
-    if (T >= ch.s && T <= ch.e + 0.08) { cap = ch.t; break; }
-  }
-  if (cap) {
-    const w = Math.max(220, Math.min(820, cap.length * 16.5 + 48));
-    html += rc(480 - w/2, 468, w, 48, 24, 'rgba(20,20,20,0.84)')
-          + tx(480, 500, esc(cap), 24, '#ffffff');
+  if (hoodie) {
+    o += `<path d="M-24 ${neckY+8} Q0 ${neckY-2} 24 ${neckY+8} L28 ${hipY+4} L-28 ${hipY+4} Z" fill="#4678b8" stroke="#141414" stroke-width="3.6" stroke-linejoin="round"/>`;
+    o += `<line x1="-6" y1="${neckY+8}" x2="-6" y2="${neckY+28}" stroke="#eef3fa" stroke-width="2" stroke-linecap="round"/>`;
+    o += `<line x1="6" y1="${neckY+8}" x2="6" y2="${neckY+28}" stroke="#eef3fa" stroke-width="2" stroke-linecap="round"/>`;
+  } else {
+    o += `<line x1="0" y1="${neckY}" x2="0" y2="${hipY}" stroke="#141414" stroke-width="5.4" stroke-linecap="round"/>`;
   }
 
-  if (typeof document !== 'undefined') {
-    document.getElementById('s').innerHTML = html;
+  const shY = neckY + 12;
+  if (action === 'awkward_wave') {
+    o += `<path d="M0 ${shY} L-24 ${shY+28} L-18 ${shY+52}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const wave = Math.sin(t * 10.5) * 18;
+    const hx = 44 + wave, hy = shY - 46 + Math.abs(wave) * 0.25;
+    o += `<path d="M0 ${shY} L30 ${shY-14} L${hx.toFixed(1)} ${hy.toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="6" fill="#ffffff" stroke="#141414" stroke-width="2.4"/>`;
+    o += `<path d="M${(hx+11).toFixed(1)} ${(hy-10).toFixed(1)} Q${(hx+18).toFixed(1)} ${hy.toFixed(1)} ${(hx+11).toFixed(1)} ${(hy+10).toFixed(1)}" fill="none" stroke="#141414" stroke-width="2.2" opacity="0.6"/>`;
+    o += `<path d="M${(hx-11).toFixed(1)} ${(hy-10).toFixed(1)} Q${(hx-18).toFixed(1)} ${hy.toFixed(1)} ${(hx-11).toFixed(1)} ${(hy+10).toFixed(1)}" fill="none" stroke="#141414" stroke-width="2.2" opacity="0.6"/>`;
+  } else if (action === 'clutch_head') {
+    o += `<path d="M0 ${shY} L-42 ${shY-12} L-34 ${neckY-34}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += `<path d="M0 ${shY} L42 ${shY-12} L34 ${neckY-34}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+  } else if (action === 'chin_think') {
+    o += `<path d="M0 ${shY} L-26 ${shY+30} L-14 ${shY+50}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += `<path d="M0 ${shY} L28 ${shY+16} L12 ${neckY-4}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+  } else if (action === 'phone_scroll') {
+    const thumb = Math.sin(t * 8) * 3;
+    o += `<path d="M0 ${shY} L-16 ${shY+24} L12 ${shY+18}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += `<path d="M0 ${shY} L24 ${shY+22} L18 ${(shY+16+thumb).toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += `<rect x="12" y="${shY-4}" width="16" height="28" rx="3" fill="#74c0fc" stroke="#141414" stroke-width="2.6"/>`;
+  } else if (action === 'typing') {
+    const ty1 = Math.sin(t * 22) * 4, ty2 = Math.cos(t * 22) * 4;
+    o += `<path d="M0 ${shY} L-22 ${shY+22} L-12 ${(shY+32+ty1).toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
+    o += `<path d="M0 ${shY} L22 ${shY+22} L14 ${(shY+32+ty2).toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
+  } else if (action === 'running') {
+    const ph = t * 11, a1 = Math.sin(ph + Math.PI) * 28, a2 = Math.sin(ph) * 28;
+    o += `<path d="M0 ${shY} L${a1.toFixed(1)} ${shY+20} L${(a1+16).toFixed(1)} ${shY+6}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
+    o += `<path d="M0 ${shY} L${a2.toFixed(1)} ${shY+20} L${(a2+16).toFixed(1)} ${shY+6}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
+  } else if (action === 'money_toss') {
+    const toss = Math.sin(t * 5) * 10;
+    o += `<path d="M0 ${shY} L-28 ${shY+16} L-36 ${shY-6}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
+    o += `<path d="M0 ${shY} L30 ${shY+12} L42 ${(shY-14+toss).toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
+    o += `<rect x="34" y="${(shY-34+toss).toFixed(1)}" width="26" height="14" rx="2" fill="#51cf66" stroke="#141414" stroke-width="2.2"/>`;
+  } else if (action === 'bolt_awake') {
+    o += `<path d="M0 ${shY} L-32 ${shY+18}" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
+    o += `<path d="M0 ${shY} L32 ${shY+18}" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
+  } else if (action === 'sleeping') {
+    o += `<path d="M0 ${shY} L-20 ${shY+20}" stroke="#141414" stroke-width="4.6" stroke-linecap="round"/>`;
+    o += `<path d="M0 ${shY} L20 ${shY+20}" stroke="#141414" stroke-width="4.6" stroke-linecap="round"/>`;
+  } else {
+    const g1 = Math.sin(t * 4.2) * 12, g2 = Math.cos(t * 3.6) * 14;
+    o += `<path d="M0 ${shY} L-28 ${shY+18} L-38 ${(shY+4+g1).toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += `<path d="M0 ${shY} L30 ${shY+10} L46 ${(shY-10+g2).toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
-  return html;
+
+  o += drawFace(0, neckY - 34, 34, t, lt, face, action);
+  o += `</g>`;
+  return o;
 }
+
+function drawPaperLabel(text, x, y, lt, tilt) {
+  if (!text) return '';
+  const sc = back(pr(lt, 0.12, 0.48));
+  const w = Math.max(120, text.length * 13 + 38);
+  return `<g transform="translate(${x},${y}) rotate(${tilt || -2}) scale(${sc.toFixed(3)})" filter="url(#paperShadow)">
+    <rect x="${-w/2}" y="-24" width="${w}" height="48" rx="6" fill="#fffdf8" stroke="#141414" stroke-width="3.2"/>
+    <text x="0" y="7" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="900" font-size="21" fill="#141414">${esc(text)}</text>
+  </g>`;
+}
+
+function drawBedroom(sc, t, lt) {
+  const lampOff = sc.prop === 'lamp_off' || sc.action === 'sleeping';
+  const curtainSway = Math.sin(t * 1.4) * 5;
+  let o = '';
+  o += `<rect width="960" height="540" fill="url(#nightWall)"/>`;
+  o += `<rect x="0" y="330" width="960" height="100" fill="#0f1628" opacity="0.7"/>`;
+  o += `<line x1="0" y1="330" x2="960" y2="330" stroke="#223050" stroke-width="3"/>`;
+  o += `<rect x="0" y="420" width="960" height="120" fill="url(#nightFloor)"/>`;
+  o += `<line x1="0" y1="420" x2="960" y2="420" stroke="#090d16" stroke-width="3.5"/>`;
+
+  o += `<g opacity="0.65">
+    <rect x="74" y="94" width="112" height="140" rx="4" fill="#1b2640" stroke="#0b0f1a" stroke-width="4"/>
+    <rect x="86" y="106" width="88" height="116" fill="#253456"/>
+    <path d="M86 196 L116 154 L142 184 L156 168 L174 196 Z" fill="#17223a"/>
+    <circle cx="150" cy="130" r="10" fill="#5e76a6" opacity="0.7"/>
+  </g>`;
+
+  o += `<g>
+    <rect x="640" y="56" width="218" height="186" rx="4" fill="#070b15" stroke="#1f2c47" stroke-width="6"/>
+    <circle cx="678" cy="96" r="2.2" fill="#e6f0ff" opacity="${(0.5+0.4*Math.sin(t*2.1)).toFixed(2)}"/>
+    <circle cx="718" cy="138" r="1.8" fill="#e6f0ff" opacity="${(0.5+0.4*Math.cos(t*1.7)).toFixed(2)}"/>
+    <circle cx="818" cy="196" r="2" fill="#e6f0ff" opacity="${(0.5+0.4*Math.sin(t*2.8)).toFixed(2)}"/>
+    <circle cx="784" cy="112" r="24" fill="#ffe885"/>
+    <circle cx="796" cy="105" r="22" fill="#070b15"/>
+    <line x1="749" y1="56" x2="749" y2="242" stroke="#1f2c47" stroke-width="5"/>
+    <line x1="640" y1="149" x2="858" y2="149" stroke="#1f2c47" stroke-width="5"/>
+    <path d="M634 52 L666 52 Q${(670+curtainSway).toFixed(1)} 148 656 248 L634 248 Z" fill="#253352" stroke="#0d121f" stroke-width="2.5"/>
+    <path d="M864 52 L832 52 Q${(828-curtainSway).toFixed(1)} 148 842 248 L864 248 Z" fill="#253352" stroke="#0d121f" stroke-width="2.5"/>
+    <rect x="628" y="46" width="242" height="8" rx="4" fill="#3a281d" stroke="#141414" stroke-width="2"/>
+    <rect x="630" y="240" width="238" height="10" rx="3" fill="#2b3a5c" stroke="#141414" stroke-width="2"/>
+  </g>`;
+
+  o += `<polygon points="642,242 856,242 620,540 240,540" fill="url(#moonCone)"/>`;
+  for (let i = 0; i < 6; i++) {
+    const mx = 420 + ((i * 73 + t * 14) % 340);
+    const my = 180 + ((i * 49 + Math.sin(t + i) * 18) % 210);
+    o += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="1.8" fill="#cfe2ff" opacity="0.35"/>`;
+  }
+
+  o += `<g filter="url(#softShadow)">
+    <rect x="614" y="328" width="184" height="114" rx="6" fill="url(#woodDark)" stroke="#141414" stroke-width="3.5"/>
+    <rect x="626" y="342" width="160" height="40" rx="3" fill="#4c3425" stroke="#141414" stroke-width="2.4"/>
+    <rect x="626" y="390" width="160" height="40" rx="3" fill="#4c3425" stroke="#141414" stroke-width="2.4"/>
+    <circle cx="706" cy="362" r="5" fill="#d9a760" stroke="#141414" stroke-width="1.8"/>
+    <circle cx="706" cy="410" r="5" fill="#d9a760" stroke="#141414" stroke-width="1.8"/>
+    <rect x="624" y="290" width="92" height="38" rx="6" fill="#171b26" stroke="#141414" stroke-width="2.8"/>
+    <text x="670" y="315" text-anchor="middle" font-family="DejaVu Sans Mono,monospace" font-weight="900" font-size="16" fill="#ff5964">${esc(sc.clock_text || '2:14 AM')}</text>
+    <rect x="744" y="316" width="24" height="12" rx="3" fill="#3a3f4d" stroke="#141414" stroke-width="2.2"/>
+    <rect x="752" y="294" width="8" height="24" fill="#5c6478" stroke="#141414" stroke-width="2"/>
+    <polygon points="736,296 776,296 768,258 744,258" fill="${lampOff ? '#3d4559' : '#ffe066'}" stroke="#141414" stroke-width="2.8"/>
+  </g>`;
+  if (!lampOff) o += `<circle cx="756" cy="285" r="145" fill="url(#lampGlow)"/>`;
+
+  o += `<g filter="url(#softShadow)">
+    <rect x="182" y="196" width="352" height="186" rx="14" fill="url(#woodDark)" stroke="#141414" stroke-width="4"/>
+    <rect x="200" y="212" width="316" height="130" rx="8" fill="#4b3426" stroke="#2d1e15" stroke-width="2"/>
+    <rect x="220" y="232" width="276" height="124" rx="18" fill="url(#pillowGrad)" stroke="#141414" stroke-width="3.2"/>
+    <path d="M234 295 Q358 308 482 295" fill="none" stroke="#adb9cc" stroke-width="2.5"/>
+  </g>`;
+
+  const charY = (sc.action === 'sleeping') ? 324 : 298;
+  o += drawCharacter(358, charY, 1.05, t, lt, sc.action, sc.face, { inBed: true });
+
+  o += `<g filter="url(#softShadow)">
+    <path d="M168 352 Q358 326 548 352 L554 468 Q358 482 162 468 Z" fill="url(#blanketBlue)" stroke="#141414" stroke-width="4"/>
+    <path d="M170 366 Q358 340 546 366" fill="none" stroke="#85b4e8" stroke-width="4" opacity="0.65"/>
+    <path d="M220 408 Q358 394 496 412" fill="none" stroke="#204470" stroke-width="3" opacity="0.55"/>
+  </g>`;
+
+  if (lampOff) o += `<rect width="960" height="540" fill="#040710" opacity="0.28"/>`;
+
+  if (sc.prop === 'brain_ping') {
+    const bp = back(pr(lt, 0.1, 0.45));
+    o += `<g transform="translate(505,152) scale(${bp.toFixed(3)})" filter="url(#paperShadow)">
+      <ellipse cx="0" cy="0" rx="58" ry="42" fill="#fffdf8" stroke="#141414" stroke-width="3.2"/>
+      <circle cx="-44" cy="40" r="9" fill="#fffdf8" stroke="#141414" stroke-width="2.6"/>
+      <circle cx="-62" cy="56" r="5.5" fill="#fffdf8" stroke="#141414" stroke-width="2.2"/>
+      <path d="M-24 6 C-30 -16 -6 -24 2 -12 C12 -24 32 -14 24 6 C28 18 10 22 0 14 C-10 22 -28 18 -24 6 Z" fill="#ff8fab" stroke="#141414" stroke-width="2.6"/>
+      <path d="M0 -12 L0 14" stroke="#141414" stroke-width="2"/>
+    </g>`;
+  }
+
+  if (sc.label) o += drawPaperLabel(sc.label, 196, 86, lt, -3);
+  return o;
+}
+
+function drawFlashbackHallway(sc, t, lt) {
+  let o = '';
+  o += `<rect width="960" height="540" fill="url(#hallWall)"/>`;
+  o += `<rect x="0" y="388" width="960" height="152" fill="url(#hallFloor)"/>`;
+  o += `<line x1="0" y1="388" x2="960" y2="388" stroke="#141414" stroke-width="3"/>`;
+  for (let gx = -120; gx <= 1080; gx += 120) {
+    o += `<line x1="${gx}" y1="540" x2="${480 + (gx - 480) * 0.45}" y2="388" stroke="#9e9580" stroke-width="1.8" opacity="0.55"/>`;
+  }
+  for (let lx = 50; lx <= 250; lx += 66) {
+    o += `<rect x="${lx}" y="128" width="60" height="260" fill="#8ca3ba" stroke="#141414" stroke-width="2.8"/>`;
+    o += `<line x1="${lx+12}" y1="150" x2="${lx+48}" y2="150" stroke="#141414" stroke-width="2.2"/>`;
+    o += `<line x1="${lx+12}" y1="160" x2="${lx+48}" y2="160" stroke="#141414" stroke-width="2.2"/>`;
+    o += `<rect x="${lx+44}" y="240" width="6" height="18" rx="2" fill="#e9ecef" stroke="#141414" stroke-width="1.8"/>`;
+  }
+  o += `<rect x="350" y="28" width="260" height="14" rx="4" fill="#ffffff" stroke="#141414" stroke-width="2.4"/>`;
+  o += `<polygon points="360,42 600,42 740,388 220,388" fill="#ffffff" opacity="0.16"/>`;
+
+  o += drawCharacter(370, 316, 1.18, t, lt, sc.action, sc.face, { hoodie: true });
+
+  const walkX = 640 + Math.sin(t * 0.7) * 28;
+  o += drawCharacter(walkX, 318, 1.12, t + 1.2, lt, 'walking', 'thinking', { hoodie: false });
+  const qBob = Math.sin(t * 4.5) * 4;
+  o += `<g transform="translate(${(walkX - 42).toFixed(1)},${(198 + qBob).toFixed(1)})">
+    <circle cx="0" cy="0" r="18" fill="#fffdf8" stroke="#141414" stroke-width="2.6"/>
+    <text x="0" y="7" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="900" font-size="22" fill="#e63946">?</text>
+  </g>`;
+
+  o += `<path d="M26 56 L26 26 L62 26 M934 56 L934 26 L898 26 M26 484 L26 514 L62 514 M934 484 L934 514 L898 514" fill="none" stroke="#141414" stroke-width="3.5" opacity="0.45"/>`;
+  const recBlink = Math.sin(t * 6) > 0 ? 1 : 0.25;
+  o += `<g transform="translate(808,56)">
+    <rect x="-58" y="-18" width="116" height="36" rx="6" fill="#141414" opacity="0.82"/>
+    <circle cx="-38" cy="0" r="6" fill="#ff4d4d" opacity="${recBlink}"/>
+    <text x="8" y="6" text-anchor="middle" font-family="DejaVu Sans Mono,monospace" font-weight="800" font-size="15" fill="#ffffff">HD REPLAY</text>
+  </g>`;
+
+  if (sc.label) o += drawPaperLabel(sc.label, 178, 72, lt, -2);
+  return o;
+}
+
+function drawBrainLab(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="url(#brainBg)"/><circle cx="620" cy="240" r="240" fill="url(#brainGlow)"/>`;
+  for (let gx = 40; gx < 960; gx += 60) o += `<line x1="${gx}" y1="0" x2="${gx}" y2="540" stroke="#2c3e66" stroke-width="1" opacity="0.28"/>`;
+  for (let gy = 40; gy < 540; gy += 60) o += `<line x1="0" y1="${gy}" x2="960" y2="${gy}" stroke="#2c3e66" stroke-width="1" opacity="0.28"/>`;
+  const pulse = 1 + Math.sin(t * 3.8) * 0.03;
+  o += `<g transform="translate(640,235) scale(${pulse.toFixed(3)})">
+    <path d="M-95 25 C-118 -58 -24 -105 8 -60 C46 -108 128 -55 96 25 C112 78 36 96 0 64 C-36 96 -112 78 -95 25 Z" fill="#ff8fab" fill-opacity="0.24" stroke="#ff8fab" stroke-width="4"/>
+    <path d="M-56 -20 Q-20 -46 0 -10 Q28 -44 58 -16" fill="none" stroke="#ffd166" stroke-width="3.2" stroke-dasharray="14 8" stroke-dashoffset="${(-t*42).toFixed(1)}"/>
+    <path d="M-46 24 Q0 0 48 22" fill="none" stroke="#74c0fc" stroke-width="3.2" stroke-dasharray="12 8" stroke-dashoffset="${(t*36).toFixed(1)}"/>
+    <circle cx="-38" cy="-12" r="7" fill="#ffd166"/><circle cx="34" cy="-16" r="7" fill="#74c0fc"/><circle cx="0" cy="18" r="8" fill="#ff5964"/>
+  </g>`;
+  o += drawCharacter(260, 326, 1.15, t, lt, sc.action, sc.face, { hoodie: true });
+  if (sc.label) o += drawPaperLabel(sc.label, 640, 84, lt, 2);
+  return o;
+}
+
+function drawDeskWork(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="url(#deskWall)"/><rect x="640" y="54" width="240" height="190" fill="#ffffff" stroke="#141414" stroke-width="3.5"/>`;
+  for (let by = 72; by < 240; by += 18) o += `<line x1="640" y1="${by}" x2="880" y2="${by}" stroke="#b8c4d4" stroke-width="3"/>`;
+  o += `<polygon points="640,244 880,244 720,540 420,540" fill="#ffffff" opacity="0.22"/>`;
+  o += drawCharacter(390, 294, 1.12, t, lt, sc.action, sc.face, { hoodie: true, inBed: true });
+  o += `<g filter="url(#softShadow)">
+    <rect x="130" y="346" width="700" height="24" rx="4" fill="url(#woodDark)" stroke="#141414" stroke-width="3.5"/>
+    <rect x="166" y="370" width="24" height="150" fill="#4a3325" stroke="#141414" stroke-width="3"/>
+    <rect x="770" y="370" width="24" height="150" fill="#4a3325" stroke="#141414" stroke-width="3"/>
+    <polygon points="468,346 592,346 614,256 490,256" fill="#343a40" stroke="#141414" stroke-width="3"/>
+    <polygon points="480,336 584,336 602,266 498,266" fill="#74c0fc" opacity="0.88"/>
+    <rect x="250" y="302" width="38" height="44" rx="5" fill="#fffdf8" stroke="#141414" stroke-width="2.8"/>
+    <path d="M288 312 Q304 312 304 324 Q304 336 288 336" fill="none" stroke="#141414" stroke-width="2.8"/>
+  </g>`;
+  const st = (t * 0.9) % 1;
+  o += `<path d="M262 ${(296-st*18).toFixed(1)} Q270 ${(284-st*18).toFixed(1)} 262 ${(272-st*18).toFixed(1)}" fill="none" stroke="#868e96" stroke-width="2.4" opacity="${(1-st).toFixed(2)}"/>`;
+  if (sc.label) o += drawPaperLabel(sc.label, 210, 86, lt, -2);
+  return o;
+}
+
+function drawAncientWorld(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="url(#skyWarm)"/><circle cx="720" cy="180" r="56" fill="#fff3bf" opacity="0.88"/>`;
+  o += `<path d="M0 360 L190 230 L380 340 L590 210 L820 330 L960 270 L960 540 L0 540 Z" fill="#8c4a3e" opacity="0.65"/>`;
+  o += `<path d="M0 400 Q260 365 540 398 T960 385 L960 540 L0 540 Z" fill="#5c3d2e" stroke="#141414" stroke-width="3.5"/>`;
+  o += drawCharacter(380, 324, 1.15, t, lt, sc.action, sc.face, { hoodie: false });
+  if (sc.label) o += drawPaperLabel(sc.label, 210, 84, lt, -2);
+  return o;
+}
+
+function drawCrowdStat(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="url(#paperBg)"/>`;
+  for (let i = 0; i < 12; i++) {
+    const px = 420 + (i % 6) * 76, py = 188 + Math.floor(i / 6) * 124;
+    const pop = back(pr(lt, 0.06 * i, 0.06 * i + 0.35));
+    o += `<g transform="translate(${px},${py}) scale(${(0.55 * pop).toFixed(3)})">
+      <circle cx="0" cy="-32" r="24" fill="${i === 2 ? '#ff6b6b' : '#ffffff'}" stroke="#141414" stroke-width="4"/>
+      <line x1="0" y1="-8" x2="0" y2="44" stroke="#141414" stroke-width="5"/>
+      <line x1="-22" y1="12" x2="22" y2="12" stroke="#141414" stroke-width="5"/>
+      <line x1="0" y1="44" x2="-16" y2="82" stroke="#141414" stroke-width="5"/>
+      <line x1="0" y1="44" x2="16" y2="82" stroke="#141414" stroke-width="5"/>
+    </g>`;
+  }
+  o += drawCharacter(195, 326, 1.15, t, lt, sc.action, sc.face, { hoodie: true });
+  if (sc.label) o += drawPaperLabel(sc.label, 620, 76, lt, 2);
+  return o;
+}
+
+function drawSplitCompare(sc, t, lt) {
+  let o = `<rect width="480" height="540" fill="#eef4fc"/><rect x="480" width="480" height="540" fill="#fdf2e9"/><line x1="480" y1="0" x2="480" y2="540" stroke="#141414" stroke-width="5"/>`;
+  o += drawCharacter(240, 326, 1.1, t, lt, sc.action, sc.face, { hoodie: true });
+  o += drawCharacter(720, 326, 1.1, t + 1.1, lt, 'chin_think', 'thinking', { hoodie: false });
+  o += drawPaperLabel(sc.label || 'VS', 480, 76, lt, 0);
+  return o;
+}
+
+function drawSocialSpotlight(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="#0d101b"/><polygon points="360,0 600,0 740,540 220,540" fill="url(#spotCone)"/><ellipse cx="480" cy="442" rx="180" ry="30" fill="#ffe066" opacity="0.16"/>`;
+  for (let i = 0; i < 6; i++) {
+    const ex = i < 3 ? 75 + i * 70 : 695 + (i - 3) * 70, ey = 360 + (i % 2) * 32;
+    o += `<circle cx="${ex}" cy="${ey}" r="4.5" fill="#ffffff" opacity="0.75"/><circle cx="${ex+16}" cy="${ey}" r="4.5" fill="#ffffff" opacity="0.75"/>`;
+  }
+  o += drawCharacter(480, 324, 1.2, t, lt, sc.action, sc.face, { hoodie: true });
+  if (sc.label) o += drawPaperLabel(sc.label, 480, 78, lt, -2);
+  return o;
+}
+
+function drawMoneyEconomy(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="url(#paperBg)"/>`;
+  const prog = easeOut(pr(lt, 0.1, 1.4));
+  o += `<polyline points="420,390 520,340 620,360 730,240 860,150" fill="none" stroke="#2f9e44" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="700" stroke-dashoffset="${(700 * (1 - prog)).toFixed(1)}"/>`;
+  o += `<line x1="400" y1="410" x2="890" y2="410" stroke="#141414" stroke-width="3"/><line x1="400" y1="120" x2="400" y2="410" stroke="#141414" stroke-width="3"/>`;
+  o += drawCharacter(230, 326, 1.15, t, lt, sc.action, sc.face, { hoodie: true });
+  if (sc.label) o += drawPaperLabel(sc.label, 650, 84, lt, 2);
+  return o;
+}
+
+function drawStudioExplainer(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="url(#paperBg)"/><line x1="0" y1="444" x2="960" y2="444" stroke="#d8d0c0" stroke-width="3"/>`;
+  const wp = back(pr(lt, 0.08, 0.45));
+  o += `<g transform="translate(650,240) scale(${wp.toFixed(3)})" filter="url(#paperShadow)">
+    <rect x="-180" y="-115" width="360" height="230" rx="10" fill="#ffffff" stroke="#141414" stroke-width="3.5"/>
+    <line x1="-140" y1="-60" x2="120" y2="-60" stroke="#141414" stroke-width="4" stroke-linecap="round" opacity="0.2"/>
+    <line x1="-140" y1="-20" x2="80" y2="-20" stroke="#141414" stroke-width="4" stroke-linecap="round" opacity="0.18"/>
+    <path d="M-110 60 Q-20 -10 95 45" fill="none" stroke="#e63946" stroke-width="4.5" stroke-linecap="round"/>
+  </g>`;
+  o += drawCharacter(265, 326, 1.18, t, lt, sc.action, sc.face, { hoodie: true });
+  if (sc.label) o += drawPaperLabel(sc.label, 650, 84, lt, -1.5);
+  return o;
+}
+
+function drawCaption(sc, t) {
+  const caps = sc.captions || [];
+  let active = null;
+  for (let i = 0; i < caps.length; i++) {
+    if (t >= caps[i].start - 0.02 && t <= caps[i].end + 0.05) { active = caps[i]; break; }
+  }
+  if (!active || !active.text) return '';
+  const txt = active.text;
+  const w = Math.min(820, Math.max(210, txt.length * 11.4 + 44));
+  return `<g transform="translate(480,492)">
+    <rect x="${(-w/2).toFixed(1)}" y="-23" width="${w.toFixed(1)}" height="42" rx="14" fill="#0d111a" fill-opacity="0.86" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
+    <text x="0" y="5" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="19" fill="#ffffff">${esc(txt)}</text>
+  </g>`;
+}
+
+function render(t) {
+  let sc = PLAN[PLAN.length - 1] || {};
+  for (let i = 0; i < PLAN.length; i++) {
+    if (t >= PLAN[i].start && t < PLAN[i].end) { sc = PLAN[i]; break; }
+  }
+  const dur = Math.max(0.2, (sc.end || 3) - (sc.start || 0));
+  const lt = Math.max(0, t - (sc.start || 0));
+  const p = cl(lt / dur, 0, 1);
+
+  let zoom = 1.0, tx = 0, ty = 0;
+  if (sc.camera === 'punch_closeup') {
+    zoom = 1.04 + 0.14 * easeOut(pr(lt, 0, 0.45));
+    tx = (sc.env === 'bedroom_night') ? 68 * easeOut(pr(lt, 0, 0.45)) : 0;
+    ty = 18 * easeOut(pr(lt, 0, 0.45));
+  } else if (sc.camera === 'flashback_zoom') {
+    zoom = 1.0 + 0.08 * easeInOut(p);
+    tx = -16 * easeInOut(p);
+  } else if (sc.camera === 'shake_cringe') {
+    zoom = 1.12;
+    tx = Math.sin(t * 42) * 3.5;
+    ty = Math.cos(t * 38) * 2.5;
+  } else if (sc.camera === 'pan_right') {
+    zoom = 1.06;
+    tx = 22 - 44 * easeInOut(p);
+  } else if (sc.camera === 'pan_left') {
+    zoom = 1.06;
+    tx = -22 + 44 * easeInOut(p);
+  } else if (sc.camera === 'dolly_out') {
+    zoom = 1.10 - 0.10 * easeInOut(p);
+  } else {
+    zoom = 1.0 + 0.06 * easeInOut(p);
+  }
+
+  let body = '';
+  if (sc.env === 'bedroom_night') body = drawBedroom(sc, t, lt);
+  else if (sc.env === 'flashback_hallway') body = drawFlashbackHallway(sc, t, lt);
+  else if (sc.env === 'brain_lab') body = drawBrainLab(sc, t, lt);
+  else if (sc.env === 'desk_work') body = drawDeskWork(sc, t, lt);
+  else if (sc.env === 'ancient_world') body = drawAncientWorld(sc, t, lt);
+  else if (sc.env === 'crowd_stat') body = drawCrowdStat(sc, t, lt);
+  else if (sc.env === 'split_compare') body = drawSplitCompare(sc, t, lt);
+  else if (sc.env === 'social_spotlight') body = drawSocialSpotlight(sc, t, lt);
+  else if (sc.env === 'money_economy') body = drawMoneyEconomy(sc, t, lt);
+  else body = drawStudioExplainer(sc, t, lt);
+
+  const cutAlpha = cl(lt / 0.18, 0, 1);
+  const camTf = `translate(${(480 + tx).toFixed(1)},${(270 + ty).toFixed(1)}) scale(${zoom.toFixed(4)}) translate(-480,-270)`;
+  S.innerHTML = DEFS
+    + `<g transform="${camTf}" opacity="${cutAlpha.toFixed(3)}">${body}</g>`
+    + drawCaption(sc, t);
+}
+window.render = render;
 """
 
 

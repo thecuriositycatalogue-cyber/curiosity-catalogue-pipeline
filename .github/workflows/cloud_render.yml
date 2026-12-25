@@ -26,6 +26,14 @@ on:
         required: false
         default: ""
         type: string
+      render_backend:
+        description: "github_actions = Public GitHub Actions CPU (default, unlimited free, 0s queue) | modal = Modal CPU backup ($30/mo free, 0s queue)"
+        required: false
+        default: "github_actions"
+        type: choice
+        options:
+          - github_actions
+          - modal
       wait_for_kaggle:
         description: "Wait & poll Kaggle inline (false = fire-and-forget; finish_upload.yml handles completion callback)"
         required: false
@@ -180,6 +188,8 @@ jobs:
           INPUT_SLUG: ${{ inputs.slug }}
           INPUT_SCHEDULE: ${{ inputs.schedule }}
           INPUT_USE_POLLINATIONS: ${{ inputs.use_pollinations }}
+          INPUT_RENDER_BACKEND: ${{ inputs.render_backend }}
+          INPUT_MAX_SCENES: ${{ inputs.max_scenes }}
         run: |
           if [ "${EVENT_NAME}" = "schedule" ] || [ -z "${INPUT_SLUG}" ]; then
             echo "Auto-picking next unique topic from topics.json (cross-checking live YouTube channel)..."
@@ -205,6 +215,13 @@ jobs:
             fi
             echo "from_queue=false" >> "${GITHUB_OUTPUT}"
           fi
+          if [ "${INPUT_RENDER_BACKEND}" = "modal" ]; then
+            BACKEND="modal"
+          else
+            BACKEND="github_actions"
+          fi
+          echo "backend=${BACKEND}" >> "${GITHUB_OUTPUT}"
+          echo "Resolved render backend: ${BACKEND}"
 
       - name: Verify project script exists before rendering
         run: |
@@ -340,6 +357,8 @@ jobs:
               f"max_animated={anim_report['max_animated']}, animated={anim_report['animated_count']})"
           )
           PY
+          echo "Local job staged in .kaggle_job/ (Kaggle retired)."
+          exit 0
           cat > .kaggle_job/dataset-metadata.json <<'JSON'
           {
             "title": "Curiosity Job Input",
@@ -386,7 +405,7 @@ jobs:
           fi
 
       - name: Run Kaggle T4 x2 render worker (Orpheus TTS) & download 1080p MP4
-        if: ${{ inputs.wait_for_kaggle == true }}
+        if: ${{ steps.target.outputs.backend == 'github_actions' || steps.target.outputs.backend == 'modal' }}
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           PROGRESS_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
@@ -447,8 +466,76 @@ jobs:
           fi
           ls -lh "output/${SLUG}_final.mp4"
 
+      - name: Cache GitHub Actions CPU render stack (venv + Chromium + Chatterbox)
+        id: gha-render-cache
+        if: ${{ steps.target.outputs.backend == 'github_actions' }}
+        uses: actions/cache@v4
+        with:
+          path: |
+            .render_venv
+            ~/.cache/ms-playwright
+            ~/.cache/huggingface
+          key: ${{ runner.os }}-gha-cpu-render-v1
+
+      - name: Prepare GitHub Actions CPU render stack
+        if: ${{ steps.target.outputs.backend == 'github_actions' }}
+        run: |
+          if [ ! -x ".render_venv/bin/python" ]; then
+            python3 -m venv .render_venv
+            .render_venv/bin/python -m pip install -q --upgrade pip
+            .render_venv/bin/python -m pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+            .render_venv/bin/python -m pip install -q --prefer-binary playwright numpy
+            .render_venv/bin/python -m pip install -q --no-deps --prefer-binary chatterbox-tts
+            .render_venv/bin/python -m pip install -q --prefer-binary \
+              conformer s3tokenizer resemble-perth pyloudnorm omegaconf \
+              antlr4-python3-runtime==4.9.3 onnx onnxruntime diffusers \
+              safetensors einops librosa soundfile transformers
+          fi
+          if [ ! -d "${HOME}/.cache/ms-playwright" ] || [ -z "$(ls -A "${HOME}/.cache/ms-playwright" 2>/dev/null)" ]; then
+            .render_venv/bin/python -m playwright install --with-deps chromium
+          else
+            .render_venv/bin/python -m playwright install-deps chromium || true
+          fi
+
+      - name: Render 30fps Playwright CPU video on GitHub Actions
+        if: ${{ steps.target.outputs.backend == 'github_actions' }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
+          SLUG: ${{ steps.target.outputs.slug }}
+          SKIP_GH_CALLBACK: "1"
+          SKIP_ENSURE_DEPS: "1"
+        run: |
+          mkdir -p "kaggle_out/${SLUG}/output" output
+          .render_venv/bin/python kaggle_worker/worker.py \
+            --input-dir .kaggle_job \
+            --output-dir "kaggle_out/${SLUG}/output"
+          cp -f "kaggle_out/${SLUG}/output/final_1080p.mp4" "output/${SLUG}_final.mp4"
+          if [ -f "kaggle_out/${SLUG}/output/captions.ass" ]; then
+            cp -f "kaggle_out/${SLUG}/output/captions.ass" "output/${SLUG}_captions.ass"
+          fi
+
+      - name: Render 30fps Playwright CPU video on Modal (Backup)
+        if: ${{ steps.target.outputs.backend == 'modal' }}
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
+          SLUG: ${{ steps.target.outputs.slug }}
+        run: |
+          python -m pip install -q modal
+          mkdir -p "kaggle_out/${SLUG}/output" output
+          modal run modal_worker/render_modal.py \
+            --input-dir .kaggle_job \
+            --output-dir "kaggle_out/${SLUG}/output"
+          cp -f "kaggle_out/${SLUG}/output/final_1080p.mp4" "output/${SLUG}_final.mp4"
+          if [ -f "kaggle_out/${SLUG}/output/captions.ass" ]; then
+            cp -f "kaggle_out/${SLUG}/output/captions.ass" "output/${SLUG}_captions.ass"
+          fi
+
       - name: Generate growth packaging, SEO metadata & 1280x720 thumbnail
-        if: ${{ inputs.wait_for_kaggle == true }}
+        if: ${{ steps.target.outputs.backend == 'github_actions' || steps.target.outputs.backend == 'modal' }}
         env:
           SLUG: ${{ steps.target.outputs.slug }}
         run: |
@@ -464,7 +551,7 @@ jobs:
             ${TIMINGS_ARG}
 
       - name: Run pre-flight QA gate before YouTube upload
-        if: ${{ inputs.wait_for_kaggle == true }}
+        if: ${{ steps.target.outputs.backend == 'github_actions' || steps.target.outputs.backend == 'modal' }}
         env:
           SLUG: ${{ steps.target.outputs.slug }}
           MAX_SCENES: ${{ inputs.max_scenes }}
@@ -496,7 +583,7 @@ jobs:
 
       - name: Upload, schedule, link playlist, comment hook & verify
         id: upload
-        if: ${{ inputs.wait_for_kaggle == true && inputs.max_scenes == '' }}
+        if: ${{ (steps.target.outputs.backend == 'github_actions' || steps.target.outputs.backend == 'modal') && inputs.max_scenes == '' }}
         env:
           INPUT_SLUG: ${{ steps.target.outputs.slug }}
           INPUT_SCHEDULE: ${{ steps.target.outputs.schedule }}
@@ -571,7 +658,7 @@ jobs:
           PY
 
       - name: Mark topic done and push updated topics.json and new episodes to main
-        if: ${{ success() && inputs.wait_for_kaggle == true && inputs.max_scenes == '' }}
+        if: ${{ success() && (steps.target.outputs.backend == 'github_actions' || steps.target.outputs.backend == 'modal') && inputs.max_scenes == '' }}
         env:
           SLUG: ${{ steps.target.outputs.slug }}
           VIDEO_ID: ${{ steps.upload.outputs.video_id }}
@@ -592,7 +679,7 @@ jobs:
           git push origin HEAD:main
 
       - name: Upload render deliverables & upload report
-        if: ${{ always() && inputs.wait_for_kaggle == true }}
+        if: ${{ always() && (steps.target.outputs.backend == 'github_actions' || steps.target.outputs.backend == 'modal') }}
         uses: actions/upload-artifact@v4
         with:
           name: render-deliverables-${{ steps.target.outputs.slug || inputs.slug || 'run' }}
