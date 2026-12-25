@@ -1205,7 +1205,7 @@ function drawCaption(sc, t) {
   ).join('');
   return `<g transform="translate(480,492) scale(${popSc.toFixed(3)})">
     <rect x="${(-w/2).toFixed(1)}" y="-24" width="${w.toFixed(1)}" height="46" rx="15" fill="#0b0f19" fill-opacity="0.90" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.6"/>
-    <text x="0" y="6" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="20">${spans}</text>
+    <text x="0" y="6" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="22">${spans}</text>
   </g>`;
 }
 
@@ -1322,6 +1322,28 @@ def generate_procedural_pop_sfx(plan: list[dict[str, Any]], total_dur: float, ou
         end = min(n_samples, pos + len(pop))
         if pos >= 0 and end > pos:
             buf[pos:end] += pop[: end - pos]
+
+    # Layer soft scene-cut whoosh & dramatic shock thud + warm subtle ambient pad
+    rng = np.random.default_rng(42)
+    t_all = np.arange(n_samples) / float(SAMPLE_RATE)
+    pad = (
+        np.sin(2.0 * np.pi * 110.0 * t_all) * 0.012
+        + np.sin(2.0 * np.pi * 164.8 * t_all) * 0.008
+        + np.sin(2.0 * np.pi * 220.0 * t_all) * 0.006
+    )
+    pad *= 0.75 + 0.25 * np.sin(2.0 * np.pi * 0.18 * t_all)
+    buf += pad
+    w_len = int(0.18 * SAMPLE_RATE)
+    wt = np.arange(w_len) / float(SAMPLE_RATE)
+    whoosh = rng.normal(0.0, 1.0, w_len) * (np.sin(np.pi * wt / 0.18) ** 2) * 0.045
+    thud = np.sin(2.0 * np.pi * (115.0 * np.exp(-wt * 18.0)) * wt) * np.exp(-wt * 22.0) * 0.22
+    for idx, sc in enumerate(plan):
+        st = float(sc["start"])
+        s0 = int(st * SAMPLE_RATE)
+        if idx > 0 and 0 <= s0 and s0 + w_len < n_samples:
+            buf[s0 : s0 + w_len] += whoosh
+        if sc.get("action") in ("bolt_awake", "clutch_head") and 0 <= s0 and s0 + w_len < n_samples:
+            buf[s0 : s0 + w_len] += thud
 
     buf = np.clip(buf, -0.95, 0.95)
     with wave.open(str(out_wav), "wb") as wf:
