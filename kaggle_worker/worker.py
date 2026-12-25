@@ -1116,11 +1116,13 @@ def assign_exact_scene_durations(
         total_audio_s = max(0.4, float(line_timings[-1].get("end_sec") or 0.0))
         unused = [sc for sc in scenes if id(sc) not in used_ids]
         if unused:
-            step_s = total_audio_s / float(len(scenes))
-            for idx, sc in enumerate(scenes):
+            cursor_fb = 0.0
+            step_s = total_audio_s / float(len(unused))
+            for sc in scenes:
                 if id(sc) not in used_ids:
-                    sc["start_sec"] = round(idx * step_s, 3)
+                    sc["start_sec"] = round(cursor_fb, 3)
                     sc["duration_sec"] = round(step_s, 3)
+                    cursor_fb += step_s
     return scenes
 
 
@@ -1655,8 +1657,11 @@ def assemble_final_1080p(
     if audio_path and audio_path.exists():
         cmd.extend(["-c:a", "aac", "-b:a", "192k", "-shortest"])
     cmd.append(str(final_mp4))
-    subprocess.run(cmd, check=True)
-    return final_mp4
+    try:
+        subprocess.run(cmd, check=True)
+        return final_mp4
+    finally:
+        concat_list.unlink(missing_ok=True)
 
 
 def resolve_gh_dispatch_token() -> str:
