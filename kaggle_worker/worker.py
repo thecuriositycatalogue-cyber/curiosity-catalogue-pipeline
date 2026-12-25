@@ -1313,7 +1313,7 @@ def _synthesize_audio_chatterbox(
     import subprocess, sys, wave, re
 
     if importlib.util.find_spec("chatterbox") is None:
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "chatterbox-tts"], check=True)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "chatterbox-tts", "onnx", "onnxruntime"], check=True)
 
     import torch
     import torchaudio as ta
