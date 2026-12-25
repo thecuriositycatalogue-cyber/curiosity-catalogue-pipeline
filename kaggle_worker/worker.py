@@ -1396,6 +1396,10 @@ def _synthesize_audio_chatterbox(
         print(f"Wrote exact per-line Chatterbox timings ({len(line_timings)} lines, {cursor_sec:.2f}s) -> {timings_out}")
 
     print(f"Synthesized Chatterbox-Turbo audio -> {out_wav}")
+    del model
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
     return out_wav
 
 
@@ -1423,7 +1427,7 @@ def synthesize_audio_orpheus(
     if dry_run:
         auth_note = "hf_auth=on" if hf_authed else "hf_auth=off"
         print(
-            f"[DRY RUN] Would synthesize {len(narration_lines)} tagged narration line(s) via Orpheus TTS "
+            f"[DRY RUN] Would synthesize {len(narration_lines)} tagged narration line(s) via {'Orpheus TTS' if importlib.util.find_spec('vllm') else 'Chatterbox-Turbo'} "
             f"(model={model_id}, quant_fallback={quant_model_id}, dtype={dtype}, max_model_len={max_model_len}, "
             f"gpu_memory_utilization={gpu_memory_utilization}, {auth_note}, voice={voice}, repetition_penalty={repetition_penalty})."
         )
