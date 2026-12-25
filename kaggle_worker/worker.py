@@ -1075,7 +1075,7 @@ def assign_exact_scene_durations(
     scenes: list[dict[str, Any]],
     line_timings: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Assign exact per-scene durations from synthesized Orpheus TTS sentence timings."""
+    """Assign exact per-scene durations from synthesized TTS sentence timings without clobbering used scenes."""
     if not line_timings:
         return scenes
     by_clean: dict[str, list[dict[str, Any]]] = {}
@@ -1087,7 +1087,7 @@ def assign_exact_scene_durations(
     used_ids: set[int] = set()
     for item in line_timings:
         key = str(item.get("clean_text") or strip_emotion_tags(str(item.get("text") or "")))
-        matched = [sc for sc in (by_clean.get(key) or []) if id(sc) not in used_ids] or (by_clean.get(key) or [])
+        matched = [sc for sc in (by_clean.get(key) or []) if id(sc) not in used_ids]
         if not matched:
             continue
         line_start = float(item.get("start_sec") or 0.0)
@@ -1462,13 +1462,15 @@ def _synthesize_audio_chatterbox(
         timings_out.write_text(json.dumps(line_timings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"Wrote exact per-line Chatterbox timings ({len(line_timings)} lines, {cursor_sec:.2f}s) -> {timings_out}")
 
-    shutil.rmtree(tmp_dir, ignore_errors=True)
-    print(f"Synthesized Chatterbox-Turbo audio -> {out_wav}")
-    del model
-    gc.collect()
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
-    return out_wav
+    try:
+        print(f"Synthesized Chatterbox-Turbo audio -> {out_wav}")
+        return out_wav
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        del model
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
 
 def synthesize_audio_orpheus(
@@ -1728,8 +1730,13 @@ def main() -> int:
     style_lock = str(meta.get("style_lock") or "")
     job_slug = str(meta.get("slug") or os.environ.get("JOB_SLUG") or "").strip()
     job_schedule = str(meta.get("schedule") if meta.get("schedule") is not None else "true").strip().lower()
-    job_max_scenes = str(meta.get("max_scenes") or os.environ.get("MAX_SCENES") or "").strip()
-    if job_max_scenes.isdigit() and int(job_max_scenes) > 0:
+    raw_max = str(
+        meta.get("max_scenes")
+        if meta.get("max_scenes") is not None
+        else (os.environ.get("MAX_SCENES") or "")
+    ).strip()
+    job_max_scenes = raw_max if raw_max.isdigit() and int(raw_max) > 0 else ""
+    if job_max_scenes:
         cap = int(job_max_scenes)
         if len(scenes) > cap:
             scenes = scenes[:cap]
