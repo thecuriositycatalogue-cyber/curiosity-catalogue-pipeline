@@ -164,12 +164,24 @@ jobs:
             sudo install -m 0755 /tmp/resvg_cache/resvg /usr/local/bin/resvg
           fi
 
+      - name: Cache Python virtualenv
+        id: cache-venv
+        if: ${{ steps.payload.outputs.status == 'success' }}
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: venv-py311-${{ runner.os }}-${{ hashFiles('requirements.txt') }}-v1
+
       - name: Install Python dependencies
         if: ${{ steps.payload.outputs.status == 'success' }}
         run: |
-          python -m pip install --no-cache-dir --upgrade pip
-          python -m pip install --no-cache-dir -r requirements.txt
-          python -m pip install --no-cache-dir kaggle
+          if [ "${{ steps.cache-venv.outputs.cache-hit }}" != "true" ] || ! .venv/bin/python -c "import kaggle" 2>/dev/null; then
+            rm -rf .venv
+            python -m venv .venv
+            .venv/bin/python -m pip install -q --upgrade pip
+            .venv/bin/python -m pip install -q --prefer-binary -r requirements.txt kaggle
+          fi
+          echo "${{ github.workspace }}/.venv/bin" >> "$GITHUB_PATH"
 
       - name: Write YouTube OAuth credentials from GitHub Secrets
         if: ${{ steps.payload.outputs.status == 'success' && steps.payload.outputs.max_scenes == '' }}
