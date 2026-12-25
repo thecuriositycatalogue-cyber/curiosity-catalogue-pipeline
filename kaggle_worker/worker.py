@@ -262,21 +262,6 @@ def synthesize_audio_chatterbox_cpu(
     timings_out: Path,
     dry_run: bool = False,
 ) -> Path:
-    rng = np.random.default_rng(42)
-    t_all = np.arange(n_samples) / float(SAMPLE_RATE)
-    # Subtle warm -28dB ambient pad so silence never feels flat
-    pad = (np.sin(2.0 * np.pi * 110.0 * t_all) * 0.012 + np.sin(2.0 * np.pi * 164.8 * t_all) * 0.008 + np.sin(2.0 * np.pi * 220.0 * t_all) * 0.006) * (0.75 + 0.25 * np.sin(2.0 * np.pi * 0.18 * t_all))
-    buf += pad
-    w_len = int(0.18 * SAMPLE_RATE)
-    wt = np.arange(w_len) / float(SAMPLE_RATE)
-    whoosh = rng.normal(0.0, 1.0, w_len) * np.sin(np.pi * wt / 0.18) ** 2 * 0.045
-    thud = np.sin(2.0 * np.pi * (115.0 * np.exp(-wt * 18.0)) * wt) * np.exp(-wt * 22.0) * 0.22
-    for idx, sc in enumerate(plan):
-        s0 = int(float(sc["start"]) * SAMPLE_RATE)
-        if idx > 0 and s0 + w_len < n_samples:
-            buf[s0 : s0 + w_len] += whoosh
-        if sc.get("action") in ("bolt_awake", "clutch_head") and s0 + w_len < n_samples:
-            buf[s0 : s0 + w_len] += thud
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     if dry_run:
         timings = []
