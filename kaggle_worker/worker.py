@@ -222,7 +222,7 @@ def compute_max_animated(estimated_duration_minutes: float) -> int:
 CACHE_DATASET_DIR = Path("/kaggle/input/curiosity-pipeline-cache")
 CACHE_WHEELS_DIR = CACHE_DATASET_DIR / "wheels"
 CACHE_HF_HOME_DIR = CACHE_DATASET_DIR / "hf_home"
-ORPHEUS_WHEELS_DIR = Path("/kaggle/input/orpheus-wheels")
+ORPHEUS_WHEELS_DIR = Path(("/kaggle/input/orpheus-wheels" if os.path.isdir("/kaggle/input/orpheus-wheels") else "/content/drive/MyDrive/curiosity_cache/orpheus_wheels"))
 ORPHEUS_PIP_PACKAGES = (\"orpheus-speech\", \"bitsandbytes>=0.48.1\", \"snac\", \"torch<2.7\", \"transformers<5.0\")
 CACHE_WHEEL_PACKAGES = (
     "vllm",
