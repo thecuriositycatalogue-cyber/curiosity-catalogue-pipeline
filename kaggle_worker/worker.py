@@ -736,7 +736,14 @@ def generate_static_frames(
             try:
                 image = pipe(**pipe_kwargs).images[0]
             except Exception as gen_exc:
-                if isinstance(ip_adapter_img, list) and ip_adapter_img:
+                err_s = str(gen_exc)
+                if "1664" in err_s and "1280" in err_s and hasattr(pipe, "unload_ip_adapter"):
+                    print(f"Note: IP-Adapter projection mismatch ({err_s}); reloading ip-adapter_sdxl_vit-h.safetensors.")
+                    pipe.unload_ip_adapter()
+                    pipe.load_ip_adapter("h94/IP-Adapter", subfolder="sdxl_models", weight_name="ip-adapter_sdxl_vit-h.safetensors")
+                    pipe.set_ip_adapter_scale(DEFAULT_IP_ADAPTER_SCALE)
+                    image = pipe(**pipe_kwargs).images[0]
+                elif isinstance(ip_adapter_img, list) and ip_adapter_img:
                     print(f"Note: multi-ref IP-Adapter failed ({gen_exc}); retrying with primary style_ref.png.")
                     ip_adapter_img = ip_adapter_img[0]
                     pipe_kwargs["ip_adapter_image"] = ip_adapter_img
