@@ -1313,7 +1313,7 @@ def _synthesize_audio_chatterbox(
     import subprocess, sys, wave, re
 
     if importlib.util.find_spec("chatterbox") is None:
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "chatterbox-tts"], check=True)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "chatterbox-tts"], check=True)
 
     import torch
     import torchaudio as ta
@@ -1709,7 +1709,7 @@ def main() -> int:
             timings_out=timings_path,
             dry_run=args.dry_run,
         )
-        print(f"Audio engine: orpheus ({args.orpheus_model}, voice={args.orpheus_voice})")
+        print(f"Audio engine: {'orpheus' if importlib.util.find_spec('vllm') else 'chatterbox-tts'} ({args.orpheus_model}, voice={args.orpheus_voice})")
 
         line_timings: list[dict[str, Any]] = []
         if not args.dry_run and timings_path.exists():
