@@ -1296,22 +1296,32 @@ def _instantiate_orpheus_model(
 
 
 
-def _synthesize_audio_edge_tts_fallback(
+
+
+def _synthesize_audio_chatterbox(
     narration_lines: list[str],
     out_wav: Path,
     *,
     timings_out: Path | None = None,
-    edge_voice: str = "en-US-AriaNeural",
+    exaggeration: float = 0.65,
+    cfg_weight: float = 0.4,
 ) -> Path:
-    """Zero-vLLM fallback TTS using edge-tts + ffmpeg, producing 24kHz mono WAV + exact per-line timings."""
-    import asyncio, subprocess, sys, wave
+    """Zero-vLLM emotional TTS using Chatterbox-Turbo (supports [chuckle], [laugh], [sigh], [cough])."""
+    import subprocess, sys, wave, re
 
-    if importlib.util.find_spec("edge_tts") is None:
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "edge-tts"], check=True)
-    import edge_tts
+    if importlib.util.find_spec("chatterbox") is None:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "chatterbox-tts"], check=True)
+
+    import torch
+    import torchaudio as ta
+    from chatterbox.tts_turbo import ChatterboxTurboTTS
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    print(f"Loading Chatterbox-Turbo on {device} (zero vllm required)...")
+    model = ChatterboxTurboTTS.from_pretrained(device=device)
 
     out_wav.parent.mkdir(parents=True, exist_ok=True)
-    tmp_dir = out_wav.parent / "_edge_tts_tmp"
+    tmp_dir = out_wav.parent / "_chatterbox_tmp"
     tmp_dir.mkdir(parents=True, exist_ok=True)
 
     pcm_chunks: list[bytes] = []
@@ -1319,27 +1329,36 @@ def _synthesize_audio_edge_tts_fallback(
     bytes_per_sec = float(DEFAULT_ORPHEUS_SAMPLE_RATE * DEFAULT_ORPHEUS_SAMPLE_WIDTH * DEFAULT_ORPHEUS_CHANNELS)
     cursor_sec = 0.0
 
-    async def _gen(text: str, mp3_path: Path) -> None:
-        comm = edge_tts.Communicate(text, edge_voice)
-        await comm.save(str(mp3_path))
+    # Convert Orpheus <tag> emotion tags into Chatterbox [tag] paralinguistic tags
+    def _map_tags(text: str) -> str:
+        t = re.sub(r"<\s*chuckle\s*>", "[chuckle]", text, flags=re.IGNORECASE)
+        t = re.sub(r"<\s*laugh\s*>", "[laugh]", t, flags=re.IGNORECASE)
+        t = re.sub(r"<\s*sigh\s*>", "[sigh]", t, flags=re.IGNORECASE)
+        t = re.sub(r"<\s*gasp\s*>", "[sigh]", t, flags=re.IGNORECASE)
+        t = re.sub(r"<\s*groan\s*>", "[sigh]", t, flags=re.IGNORECASE)
+        return t.strip()
 
     for line_idx, raw_line in enumerate(narration_lines, start=1):
+        tagged_line = _map_tags(raw_line)
         clean_line = strip_emotion_tags(raw_line) or raw_line
-        mp3_path = tmp_dir / f"line_{line_idx:04d}.mp3"
-        wav_path = tmp_dir / f"line_{line_idx:04d}.wav"
-        asyncio.run(_gen(clean_line, mp3_path))
+        raw_wav = tmp_dir / f"line_{line_idx:04d}_raw.wav"
+        std_wav = tmp_dir / f"line_{line_idx:04d}.wav"
+
+        wav_tensor = model.generate(tagged_line, exaggeration=exaggeration, cfg_weight=cfg_weight)
+        ta.save(str(raw_wav), wav_tensor, model.sr)
+
         subprocess.run(
             [
-                "ffmpeg", "-y", "-i", str(mp3_path),
+                "ffmpeg", "-y", "-i", str(raw_wav),
                 "-ar", str(DEFAULT_ORPHEUS_SAMPLE_RATE),
                 "-ac", str(DEFAULT_ORPHEUS_CHANNELS),
                 "-sample_fmt", "s16",
-                str(wav_path),
+                str(std_wav),
             ],
             check=True,
             capture_output=True,
         )
-        with wave.open(str(wav_path), "rb") as wf:
+        with wave.open(str(std_wav), "rb") as wf:
             frames = wf.readframes(wf.getnframes())
         dur = len(frames) / bytes_per_sec if bytes_per_sec > 0 else 0.0
         line_timings.append(
@@ -1355,6 +1374,8 @@ def _synthesize_audio_edge_tts_fallback(
         )
         cursor_sec += dur
         pcm_chunks.append(frames)
+        if line_idx % 10 == 0 or line_idx == len(narration_lines):
+            print(f"Chatterbox-Turbo: synthesized {line_idx}/{len(narration_lines)} lines")
 
     with wave.open(str(out_wav), "wb") as wf:
         wf.setnchannels(DEFAULT_ORPHEUS_CHANNELS)
@@ -1366,9 +1387,9 @@ def _synthesize_audio_edge_tts_fallback(
     if timings_out is not None:
         timings_out.parent.mkdir(parents=True, exist_ok=True)
         timings_out.write_text(json.dumps(line_timings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"Wrote exact per-line fallback timings ({len(line_timings)} lines, {cursor_sec:.2f}s) -> {timings_out}")
+        print(f"Wrote exact per-line Chatterbox timings ({len(line_timings)} lines, {cursor_sec:.2f}s) -> {timings_out}")
 
-    print(f"Synthesized edge-tts fallback audio ({edge_voice}) -> {out_wav}")
+    print(f"Synthesized Chatterbox-Turbo audio -> {out_wav}")
     return out_wav
 
 
@@ -1403,8 +1424,8 @@ def synthesize_audio_orpheus(
         return out_wav
 
     if importlib.util.find_spec("vllm") is None:
-        print("vllm not available on this runtime; using automatic edge-tts fallback (no vllm required).")
-        return _synthesize_audio_edge_tts_fallback(narration_lines, out_wav, timings_out=timings_out)
+        print("vllm not available on this runtime; using automatic chatterbox-tts fallback (no vllm required).")
+        return _synthesize_audio_chatterbox(narration_lines, out_wav, timings_out=timings_out)
     from orpheus_tts import OrpheusModel  # type: ignore[import-not-found]
     import wave
 
