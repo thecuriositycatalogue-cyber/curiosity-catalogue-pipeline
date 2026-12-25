@@ -1,56 +1,5 @@
 from __future__ import annotations
 
-import diffusers
-import torch
-import torch.nn as nn
-
-original_image_projection_forward = diffusers.models.embeddings.ImageProjection.forward
-def patched_image_projection_forward(self, image_embeds):
-    if hasattr(self, 'proj_in') and isinstance(self.proj_in, nn.Linear):
-        if image_embeds.shape[-1] != self.proj_in.in_features:
-            self.proj_in = nn.Linear(image_embeds.shape[-1], self.proj_in.out_features).to(image_embeds.device, dtype=image_embeds.dtype)
-    return original_image_projection_forward(self, image_embeds)
-diffusers.models.embeddings.ImageProjection.forward = patched_image_projection_forward
-
-
-import diffusers
-import torch
-import torch.nn as nn
-
-original_image_projection_forward = diffusers.models.embeddings.ImageProjection.forward
-def patched_image_projection_forward(self, image_embeds):
-    if hasattr(self, 'proj_in') and isinstance(self.proj_in, nn.Linear):
-        if image_embeds.shape[-1] != self.proj_in.in_features:
-            self.proj_in = nn.Linear(image_embeds.shape[-1], self.proj_in.out_features).to(image_embeds.device, dtype=image_embeds.dtype)
-    return original_image_projection_forward(self, image_embeds)
-diffusers.models.embeddings.ImageProjection.forward = patched_image_projection_forward
-
-
-import diffusers
-import torch
-import torch.nn as nn
-
-original_image_projection_forward = diffusers.models.embeddings.ImageProjection.forward
-def patched_image_projection_forward(self, image_embeds):
-    if hasattr(self, 'proj_in') and isinstance(self.proj_in, nn.Linear):
-        if image_embeds.shape[-1] != self.proj_in.in_features:
-            self.proj_in = nn.Linear(image_embeds.shape[-1], self.proj_in.out_features).to(image_embeds.device, dtype=image_embeds.dtype)
-    return original_image_projection_forward(self, image_embeds)
-diffusers.models.embeddings.ImageProjection.forward = patched_image_projection_forward
-
-
-import diffusers
-import torch
-import torch.nn as nn
-
-original_image_projection_forward = diffusers.models.embeddings.ImageProjection.forward
-def patched_image_projection_forward(self, image_embeds):
-    if hasattr(self, 'proj_in') and isinstance(self.proj_in, nn.Linear):
-        if image_embeds.shape[-1] != self.proj_in.in_features:
-            self.proj_in = nn.Linear(image_embeds.shape[-1], self.proj_in.out_features).to(image_embeds.device, dtype=image_embeds.dtype)
-    return original_image_projection_forward(self, image_embeds)
-diffusers.models.embeddings.ImageProjection.forward = patched_image_projection_forward
-
 #!/usr/bin/env python3
 """Kaggle T4 x2 hybrid render worker for The Curiosity Catalogue.
 
@@ -223,7 +172,7 @@ CACHE_DATASET_DIR = Path("/kaggle/input/curiosity-pipeline-cache")
 CACHE_WHEELS_DIR = CACHE_DATASET_DIR / "wheels"
 CACHE_HF_HOME_DIR = CACHE_DATASET_DIR / "hf_home"
 ORPHEUS_WHEELS_DIR = Path(("/kaggle/input/orpheus-wheels" if os.path.isdir("/kaggle/input/orpheus-wheels") else "/content/drive/MyDrive/curiosity_cache/orpheus_wheels"))
-ORPHEUS_PIP_PACKAGES = ("orpheus-speech", "bitsandbytes>=0.48.1", "snac", "torch<2.7", "transformers<5.0", "tokenizers>=0.22.0,<=0.23.0")
+ORPHEUS_PIP_PACKAGES = ("orpheus-speech", "bitsandbytes>=0.48.1", "snac", "torch<2.7", "transformers<5.0", "tokenizers>=0.22.0,<=0.23.0", "huggingface-hub>=0.34.0,<1.0")
 CACHE_WHEEL_PACKAGES = (
     "vllm",
     "orpheus-speech",
@@ -311,10 +260,8 @@ def _ensure_huggingface_hub_compatible(*, dry_run: bool = False) -> None:
     if need_upgrade:
         print("Upgrading huggingface_hub (missing EgressLimitError required by vllm)...")
         report_progress("Startup: upgrading huggingface_hub for vllm compatibility", dry_run=dry_run)
-        subprocess.run(
-            [sys.executable, "-m", "pip", "install", "-q", "-U", "huggingface_hub"],
-            check=True,
-        )
+        print("Skipping online huggingface_hub upgrade (preserving pinned offline wheel).")
+        return
         # Clear cached huggingface_hub submodules so the upgraded package is imported fresh.
         for mod_name in [m for m in list(sys.modules) if m == "huggingface_hub" or m.startswith("huggingface_hub.")]:
             sys.modules.pop(mod_name, None)
@@ -1723,39 +1670,3 @@ def _auto_gpu_smoke_test():
 if __name__ == "__main__":
     _auto_gpu_smoke_test()
     raise SystemExit(main())
-
-
-try:
-    import shutil, os
-    slug_val = os.environ.get('SLUG', 'default')
-    shutil.rmtree(f"/content/drive/MyDrive/colab_cache/audio/{slug_val}", ignore_errors=True)
-    print("Successfully cleaned up temporary video audio cache from Google Drive.")
-except Exception:
-    pass
-
-
-try:
-    import shutil, os
-    slug_val = os.environ.get('SLUG', 'default')
-    shutil.rmtree(f"/content/drive/MyDrive/colab_cache/audio/{slug_val}", ignore_errors=True)
-    print("Successfully cleaned up temporary video audio cache from Google Drive.")
-except Exception:
-    pass
-
-
-try:
-    import shutil, os
-    slug_val = os.environ.get('SLUG', 'default')
-    shutil.rmtree(f"/content/drive/MyDrive/colab_cache/audio/{slug_val}", ignore_errors=True)
-    print("Successfully cleaned up temporary video audio cache from Google Drive.")
-except Exception:
-    pass
-
-
-try:
-    import shutil, os
-    slug_val = os.environ.get('SLUG', 'default')
-    shutil.rmtree(f"/content/drive/MyDrive/colab_cache/audio/{slug_val}", ignore_errors=True)
-    print("Successfully cleaned up temporary video audio cache from Google Drive.")
-except Exception:
-    pass
