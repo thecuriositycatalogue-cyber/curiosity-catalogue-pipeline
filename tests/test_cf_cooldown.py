@@ -74,7 +74,7 @@ class CloudflareCooldownTests(unittest.TestCase):
     def test_workflow_wires_cooldown_check_and_save_after_frames(self) -> None:
         wf = (REPO_ROOT / ".github" / "workflows" / "cloud_render.yml").read_text(encoding="utf-8")
         # cloud_render.yml now dispatches frame rendering to Kaggle T4 with cache-backed resvg.
-        self.assertIn("kaggle kernels push -p kaggle_worker", wf)
+        self.assertIn("kaggle_worker/worker.py", wf)
         self.assertIn("actions/cache@v4", wf)
         self.assertIn("max_scenes:", wf)
 

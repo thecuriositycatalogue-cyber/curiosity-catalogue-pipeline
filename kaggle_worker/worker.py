@@ -101,7 +101,7 @@ def resolve_secret(name: str, meta: dict[str, Any] | None = None) -> str:
 
 def ensure_cpu_deps(*, dry_run: bool = False) -> None:
     """Install chatterbox-tts (--no-deps) and Playwright Chromium on Kaggle CPU."""
-    if dry_run:
+    if dry_run or str(os.environ.get("SKIP_ENSURE_DEPS", "")).strip() == "1":
         return
     need_chatterbox = importlib.util.find_spec("chatterbox") is None
     need_playwright = importlib.util.find_spec("playwright") is None
@@ -631,8 +631,8 @@ def build_director_plan(scenes: list[dict[str, Any]], timings: list[dict[str, An
     plan: list[dict[str, Any]] = []
     for i, sc in enumerate(scenes):
         tm = timings[i] if i < len(timings) else {"start": i * 4.0, "end": (i + 1) * 4.0}
-        st = float(tm.get("start", i * 4.0))
-        en = float(tm.get("end", st + 4.0))
+        st = float(tm.get("start_sec", tm.get("start", i * 4.0)))
+        en = float(tm.get("end_sec", tm.get("end", st + 4.0)))
         raw_text = strip_emotion_tags_for_captions(str(sc.get("narration_text") or sc.get("text") or ""))
         subbeats = _split_into_visual_subbeats(raw_text, st, en)
         for j, sb in enumerate(subbeats):
@@ -1441,7 +1441,7 @@ def send_gh_dispatch_callback(
     error_msg: str = "",
     dry_run: bool = False,
 ) -> bool:
-    if dry_run:
+    if dry_run or str(os.environ.get("SKIP_GH_CALLBACK", "")).strip() == "1":
         return False
     repo = str(gh_repo or os.environ.get("GH_REPO") or "thecuriositycatalogue-cyber/curiosity-catalogue-pipeline").strip()
     token = resolve_secret("GH_DISPATCH_TOKEN", meta)
@@ -1550,25 +1550,6 @@ def main() -> int:
         plan = build_director_plan(scenes, timings)
         write_captions_ass(plan, args.output_dir / "captions.ass")
         total_dur = max(1.5, float(plan[-1]["end"]) if plan else 3.0)
-        ass_lines = [
-            "[Script Info]", "ScriptType: v4.00+", "PlayResX: 1920", "PlayResY: 1080", "",
-            "[V4+ Styles]",
-            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-            "Style: Default,DejaVu Sans,60,&H00FFFFFF,&H0000FFFF,&H00141414,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,2,90,90,68,1", "",
-            "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
-        ]
-        def _at(sec: float) -> str:
-            sec = max(0.0, float(sec))
-            h, r = divmod(int(sec), 3600)
-            m, s = divmod(r, 60)
-            cs = min(99, int(round((sec - int(sec)) * 100)))
-            return f"{h}:{m:02d}:{s:02d}.{cs:02d}"
-        for sc in plan:
-            for ch in sc.get("chunks") or []:
-                txt = str(ch.get("t") or "").replace("{", "(").replace("}", ")")
-                if txt:
-                    ass_lines.append(f"Dialogue: 0,{_at(ch['s'])},{_at(ch['e'])},Default,,0,0,0,,{txt}")
-        (args.output_dir / "captions.ass").write_text("\n".join(ass_lines) + "\n", encoding="utf-8")
 
         work_dir = args.output_dir / "pw_render"
         work_dir.mkdir(parents=True, exist_ok=True)

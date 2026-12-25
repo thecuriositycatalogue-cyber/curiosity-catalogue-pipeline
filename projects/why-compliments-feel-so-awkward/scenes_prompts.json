@@ -205,7 +205,7 @@
       "beat_id": 29,
       "filename": "scene_29.png",
       "bg": "light",
-      "prompt": "Two bright flat bumper cars shaped like a smiley star and a gray storm cloud bump nose-to-nose emitting harmless comic starbursts"
+      "prompt": "Two bright flat bumper cars shaped like a smiley star and a gray storm cloud bump nose-to-nose emitting harmless hand-drawn starbursts"
     },
     {
       "scene_id": 30,
@@ -380,7 +380,7 @@
       "beat_id": 54,
       "filename": "scene_54.png",
       "bg": "light",
-      "prompt": "Single harsh yellow cone spotlight hits a round-head stickman clutching a simple wooden sign-free briefcase while peering nervously around"
+      "prompt": "Single harsh yellow cone spotlight hits a round-head stickman clutching a simple wooden placard-free briefcase while peering nervously around"
     },
     {
       "scene_id": 55,
@@ -604,7 +604,7 @@
       "beat_id": 86,
       "filename": "scene_86.png",
       "bg": "light",
-      "prompt": "Three bright orange comic traffic cones lined up across a clean white stage while a stickman holds a wooden pointer"
+      "prompt": "Three bright orange hand-drawn traffic cones lined up across a clean white stage while a stickman holds a wooden pointer"
     },
     {
       "scene_id": 87,

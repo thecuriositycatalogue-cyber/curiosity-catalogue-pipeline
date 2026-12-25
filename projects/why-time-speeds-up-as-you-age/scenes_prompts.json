@@ -9,14 +9,14 @@
       "beat_id": 1,
       "filename": "scene_01.png",
       "bg": "light",
-      "prompt": "A small cheerful round-head stickman child sprinting down a bright pastel yellow lane under a giant smiling flat orange sun, kites floating above green hills, spacious airy comic composition"
+      "prompt": "A small cheerful round-head stickman child sprinting down a bright pastel yellow lane under a giant smiling flat orange sun, kites floating above green hills, spacious airy hand-drawn composition"
     },
     {
       "scene_id": 2,
       "beat_id": 2,
       "filename": "scene_02.png",
       "bg": "light",
-      "prompt": "A grown round-head stickman staring wide-eyed as dozens of blank pastel calendar sheets blast off a wall hook in a swirling gust of flat blue wind streaks"
+      "prompt": "A grown round-head stickman staring wide-eyed as dozens of blank pastel wall planner sheets blast off a wall hook in a swirling gust of flat blue wind streaks"
     },
     {
       "scene_id": 3,
@@ -37,7 +37,7 @@
       "beat_id": 5,
       "filename": "scene_05.png",
       "bg": "light",
-      "prompt": "Close-up of a stunned round-head stickman tangled lightly in unlit round multicolored bulb garlands with wide comic dot eyes and raised eyebrows"
+      "prompt": "Close-up of a stunned round-head stickman tangled lightly in unlit round multicolored bulb garlands with wide hand-drawn dot eyes and raised eyebrows"
     },
     {
       "scene_id": 6,
@@ -135,7 +135,7 @@
       "beat_id": 19,
       "filename": "scene_19.png",
       "bg": "light",
-      "prompt": "A split minimalist panel showing a stickman glancing at a live round wristwatch on the left and inspecting a curled translucent film strip on the right"
+      "prompt": "A split minimalist frame showing a stickman glancing at a live round wristwatch on the left and inspecting a curled translucent film strip on the right"
     },
     {
       "scene_id": 20,
@@ -394,7 +394,7 @@
       "beat_id": 56,
       "filename": "scene_56.png",
       "bg": "light",
-      "prompt": "Two flat film strips stacked vertically: the top strip packed tightly with bright little comic frames and the bottom strip spaced sparsely with wide blank gaps"
+      "prompt": "Two flat film strips stacked vertically: the top strip packed tightly with bright little hand-drawn frames and the bottom strip spaced sparsely with wide blank gaps"
     },
     {
       "scene_id": 57,
@@ -576,7 +576,7 @@
       "beat_id": 82,
       "filename": "scene_82.png",
       "bg": "light",
-      "prompt": "Two interlocking bright coral and yellow flat comic gears spinning furiously together while a stickman watches from a tidy dark navy observation rail"
+      "prompt": "Two interlocking bright coral and yellow flat hand-drawn gears spinning furiously together while a stickman watches from a tidy dark navy observation rail"
     },
     {
       "scene_id": 83,
@@ -604,7 +604,7 @@
       "beat_id": 86,
       "filename": "scene_86.png",
       "bg": "light",
-      "prompt": "A hopeful round-head stickman dragging a giant overstuffed coral suitcase past a tall wall of three hundred flat dull gray daily calendar blocks"
+      "prompt": "A hopeful round-head stickman dragging a giant overstuffed coral suitcase past a tall wall of three hundred flat dull gray daily wall planner blocks"
     },
     {
       "scene_id": 87,
@@ -618,7 +618,7 @@
       "beat_id": 88,
       "filename": "scene_88.png",
       "bg": "light",
-      "prompt": "A tiny bright tropical palm island floating at the edge of an enormous calm flat gray ocean stretched all the way across the widescreen panel"
+      "prompt": "A tiny bright tropical palm island floating at the edge of an enormous calm flat gray ocean stretched all the way across the widescreen frame"
     },
     {
       "scene_id": 89,
@@ -660,7 +660,7 @@
       "beat_id": 94,
       "filename": "scene_94.png",
       "bg": "light",
-      "prompt": "An upbeat round-head stickman flipping up three chunky glowing flat levers colored coral, mint, and golden yellow mounted along a sleek navy panel"
+      "prompt": "An upbeat round-head stickman flipping up three chunky glowing flat levers colored coral, mint, and golden yellow mounted along a sleek navy frame"
     },
     {
       "scene_id": 95,
@@ -807,7 +807,7 @@
       "beat_id": 115,
       "filename": "scene_115.png",
       "bg": "light",
-      "prompt": "A serene round-head stickman gently flipping a crisp pastel calendar page without panic while warm mint firefly dots drift slowly past"
+      "prompt": "A serene round-head stickman gently flipping a crisp pastel wall planner page without panic while warm mint firefly dots drift slowly past"
     },
     {
       "scene_id": 116,
@@ -912,7 +912,7 @@
       "beat_id": 130,
       "filename": "scene_130.png",
       "bg": "light",
-      "prompt": "A calm confident stickman holding a flat coral magnifying glass beside a neatly organized grid of glowing pastel clock gears and bright stars"
+      "prompt": "A calm confident stickman holding a flat coral magnifying glass beside a neatly organized layout of glowing pastel clock gears and bright stars"
     },
     {
       "scene_id": 131,

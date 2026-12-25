@@ -9,7 +9,7 @@ Behavior:
      exits cleanly (status 0) without calling YouTube or Gemini APIs.
   2. Fetches ALL existing video titles from The Curiosity Catalogue via YouTube Data API
      (reusing pick_next_topic.fetch_channel_videos) plus all local titles/slugs in topics.json.
-  3. Calls Gemini Developer API (gemini-3.8-flash, falling back to gemini-3.5-flash-lite
+  3. Calls Gemini Developer API (gemini-2.5-flash, falling back to gemini-2.0-flash
      on 429/errors) to propose brand-new high-CTR human psychology / evolutionary behavior
      topics that pass our two-layer duplicate check (SequenceMatcher < 0.70 + low keyword overlap).
   4. For each accepted topic (up to --count, default 5), generates and validates:
@@ -59,8 +59,8 @@ DEFAULT_TOKEN_FILE = BASE_DIR / "token.json"
 
 DEFAULT_MIN_PENDING = 2
 DEFAULT_REFILL_COUNT = 5
-DEFAULT_PRIMARY_MODEL = "gemini-3.8-flash"
-DEFAULT_FALLBACK_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_PRIMARY_MODEL = "gemini-2.5-flash"
+DEFAULT_FALLBACK_MODEL = "gemini-2.0-flash"
 GEMINI_ENDPOINT_TEMPLATE = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 VALID_LAYOUTS = (
@@ -231,6 +231,15 @@ def build_ideas_prompt(existing_titles: list[str], request_count: int) -> str:
     )
 
 
+VISUAL_ACTION_RULES = (
+    (SCREENWRITER_BLUEPRINT + "\n" if SCREENWRITER_BLUEPRINT else "")
+    + "Write every beat with concrete physical character actions and vivid environments "
+    "(sleeping -> jolting awake, awkwardly waving in a hallway, cringing and clutching head, "
+    "scrolling a phone at night, running, typing at a desk, tossing money, or inspecting a glowing brain) "
+    "so the 30fps animation engine changes pose, expression, and camera every 2-3 seconds."
+)
+
+
 def build_episode_prompt(topic: dict[str, Any]) -> str:
     return (
         "Write a complete YouTube script + visual storyboard + SEO metadata package for "
@@ -274,7 +283,8 @@ def build_episode_prompt(topic: dict[str, Any]) -> str:
         '    "comment_hook": "...",\n'
         '    "ab_variants": [{"variant": "A", "title": "...", "headline": "..."}, {"variant": "B", "title": "...", "headline": "..."}, {"variant": "C", "title": "...", "headline": "..."}]\n'
         "  }\n"
-        "}"
+        "}\n\n"
+        f"{VISUAL_ACTION_RULES}"
     )
 
 
@@ -717,6 +727,13 @@ def refill_queue(
             raw_ep,
             projects_dir=projects_dir,
         )
+        if doctor_script_data is not None and key:
+            try:
+                script_payload, _doc_rep = doctor_script_data(
+                    script_payload, title=meta_payload.get("title", ""), api_key=key
+                )
+            except Exception as _doc_exc:
+                print(f"Warning: script_doctor skipped during refill for {slug}: {_doc_exc}", file=sys.stderr)
 
         proj_dir.mkdir(parents=True, exist_ok=True)
         (proj_dir / "script.json").write_text(json.dumps(script_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -806,9 +823,3 @@ def main() -> int:
 if __name__ == "__main__":
     raise SystemExit(main())
 
-VISUAL_ACTION_RULES = SCREENWRITER_BLUEPRINT + '\n' + (
-    "Write every beat with concrete physical character actions and vivid environments "
-    "(sleeping -> jolting awake, awkwardly waving in a hallway, cringing and clutching head, "
-    "scrolling a phone at night, running, typing at a desk, tossing money, or inspecting a glowing brain) "
-    "so the 30fps animation engine changes pose, expression, and camera every 2-3 seconds."
-)

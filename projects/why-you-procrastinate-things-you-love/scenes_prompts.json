@@ -37,7 +37,7 @@
       "beat_id": 5,
       "filename": "scene_05.png",
       "bg": "light",
-      "prompt": "Grimacing stickman holds a bulky gray paper folder at arm's length with tiny comic stink lines drifting politely off it"
+      "prompt": "Grimacing stickman holds a bulky gray paper folder at arm's length with tiny hand-drawn stink lines drifting politely off it"
     },
     {
       "scene_id": 6,
@@ -170,7 +170,7 @@
       "beat_id": 24,
       "filename": "scene_24.png",
       "bg": "light",
-      "prompt": "Stickman tosses a dusty tangled wall calendar cheerfully out of frame over a clean flat dark navy floor"
+      "prompt": "Stickman tosses a dusty tangled wall wall planner cheerfully out of frame over a clean flat dark navy floor"
     },
     {
       "scene_id": 25,
@@ -191,7 +191,7 @@
       "beat_id": 27,
       "filename": "scene_27.png",
       "bg": "light",
-      "prompt": "Simple split panel: left shows a crossed-out stopwatch icon; right shows a bouncing red and blue emotion wave icon"
+      "prompt": "Simple split frame: left shows a crossed-out stopwatch icon; right shows a bouncing red and blue emotion wave icon"
     },
     {
       "scene_id": 28,
@@ -625,7 +625,7 @@
       "beat_id": 89,
       "filename": "scene_89.png",
       "bg": "light",
-      "prompt": "Row of seven crisp pastel calendar squares sits totally blank while a tiny sad paintbrush leans sideways beside them"
+      "prompt": "Row of seven crisp pastel wall planner squares sits totally blank while a tiny sad paintbrush leans sideways beside them"
     },
     {
       "scene_id": 90,
@@ -786,7 +786,7 @@
       "beat_id": 112,
       "filename": "scene_112.png",
       "bg": "light",
-      "prompt": "Before-and-after flat comic: stickman lowers stiff high hunched shoulders smoothly down into a soft relaxed exhale"
+      "prompt": "Before-and-after flat hand-drawn: stickman lowers stiff high hunched shoulders smoothly down into a soft relaxed exhale"
     },
     {
       "scene_id": 113,

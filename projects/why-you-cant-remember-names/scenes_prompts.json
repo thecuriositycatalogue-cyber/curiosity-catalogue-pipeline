@@ -23,7 +23,7 @@
       "beat_id": 3,
       "filename": "scene_03.png",
       "bg": "light",
-      "prompt": "Tight comic closeup of a panicked stickman's wide staring eyes with a gentle swirling puff of empty pale white smoke floating above his head"
+      "prompt": "Tight hand-drawn closeup of a panicked stickman's wide staring eyes with a gentle swirling puff of empty pale white smoke floating above his head"
     },
     {
       "scene_id": 4,
@@ -51,7 +51,7 @@
       "beat_id": 7,
       "filename": "scene_07.png",
       "bg": "light",
-      "prompt": "Comical split panel showing a sparkling crisp portrait of a happy dog beside a glowing heart on the left and a sad blank gray empty peel-off name badge floating off the right"
+      "prompt": "Comical split frame showing a sparkling crisp portrait of a happy dog beside a glowing heart on the left and a sad blank gray empty peel-off name badge floating off the right"
     },
     {
       "scene_id": 8,
@@ -212,7 +212,7 @@
       "beat_id": 30,
       "filename": "scene_30.png",
       "bg": "light",
-      "prompt": "Side-by-side comic showing a gorgeous framed glowing golden portrait hanging proudly inside a tidy vault on the left versus a tiny floating fuzzy gray lint ball drifting away on the right"
+      "prompt": "Side-by-side hand-drawn showing a gorgeous framed glowing golden portrait hanging proudly inside a tidy vault on the left versus a tiny floating fuzzy gray lint ball drifting away on the right"
     },
     {
       "scene_id": 31,
@@ -233,14 +233,14 @@
       "beat_id": 33,
       "filename": "scene_33.png",
       "bg": "light",
-      "prompt": "Two nearly identical floating comic panels drifting in navy space—one holding a plain pale smooth marble badge and the other holding a bright puffy white chef's hat"
+      "prompt": "Two nearly identical floating hand-drawn panels drifting in navy space—one holding a plain pale smooth marble badge and the other holding a bright puffy white chef's hat"
     },
     {
       "scene_id": 34,
       "beat_id": 34,
       "filename": "scene_34.png",
       "bg": "light",
-      "prompt": "Crisp side-by-side comic showing a friendly round-head stickman wearing a tall white baker hat holding a warm baguette on the left versus the exact same stickman wearing a plain gray suit with a blank white badge on the right"
+      "prompt": "Crisp side-by-side hand-drawn showing a friendly round-head stickman wearing a tall white baker hat holding a warm baguette on the left versus the exact same stickman wearing a plain gray suit with a blank white badge on the right"
     },
     {
       "scene_id": 35,
@@ -373,7 +373,7 @@
       "beat_id": 53,
       "filename": "scene_53.png",
       "bg": "light",
-      "prompt": "Clean comic panel comparing a sprawling messy cluster of seven faded gray blocks on the left with four crisp bright glowing amber blocks on the right"
+      "prompt": "Clean hand-drawn frame comparing a sprawling messy cluster of seven faded gray blocks on the left with four crisp bright glowing amber blocks on the right"
     },
     {
       "scene_id": 54,
@@ -394,7 +394,7 @@
       "beat_id": 56,
       "filename": "scene_56.png",
       "bg": "light",
-      "prompt": "Overhead whimsical comic view of a tiny red vinyl diner booth tucked snugly inside a cheerful cartoon head outline with four bright round colorful pillows taking every seat"
+      "prompt": "Overhead whimsical hand-drawn view of a tiny red vinyl diner booth tucked snugly inside a cheerful cartoon head outline with four bright round colorful pillows taking every seat"
     },
     {
       "scene_id": 57,
@@ -464,7 +464,7 @@
       "beat_id": 66,
       "filename": "scene_66.png",
       "bg": "light",
-      "prompt": "Split comic panel showing a stickman speaking smoothly on the left while on the right the waiting listener has comical cartoon foam plugs popped into both ears rehearsing with a megaphone"
+      "prompt": "Split hand-drawn frame showing a stickman speaking smoothly on the left while on the right the waiting listener has comical cartoon foam plugs popped into both ears rehearsing with a megaphone"
     },
     {
       "scene_id": 67,
@@ -562,7 +562,7 @@
       "beat_id": 80,
       "filename": "scene_80.png",
       "bg": "light",
-      "prompt": "Vivid side-by-side comic showing one lonely gray fading syllable dot on the left next to an exploding bright miniature movie reel sparkling with colorful tiny cars and laughing stickmen on the right"
+      "prompt": "Vivid side-by-side hand-drawn showing one lonely gray fading syllable dot on the left next to an exploding bright miniature movie reel sparkling with colorful tiny cars and laughing stickmen on the right"
     },
     {
       "scene_id": 81,
@@ -625,7 +625,7 @@
       "beat_id": 89,
       "filename": "scene_89.png",
       "bg": "light",
-      "prompt": "Two-panel visual contrasting a tangled noisy knotted yarn ball inside a head silhouette on the left with a breezy serene tidy bright golden shelf on the right"
+      "prompt": "Two-frame visual contrasting a tangled noisy knotted yarn ball inside a head silhouette on the left with a breezy serene tidy bright golden shelf on the right"
     },
     {
       "scene_id": 90,
@@ -870,7 +870,7 @@
       "beat_id": 124,
       "filename": "scene_124.png",
       "bg": "light",
-      "prompt": "Split navy panel contrasting a tiny blank disappearing name bubble on the left with a joyful sparkling stickman shivering beneath a dazzling golden musical ribbon on the right"
+      "prompt": "Split navy frame contrasting a tiny blank disappearing name bubble on the left with a joyful sparkling stickman shivering beneath a dazzling golden musical ribbon on the right"
     },
     {
       "scene_id": 125,

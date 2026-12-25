@@ -125,11 +125,11 @@ jobs:
 
       - name: Install Python dependencies
         run: |
-          if [ "${{ steps.cache-venv.outputs.cache-hit }}" != "true" ] || ! .venv/bin/python -c "import kaggle" 2>/dev/null; then
+          if [ "${{ steps.cache-venv.outputs.cache-hit }}" != "true" ] || [ ! -x ".venv/bin/python" ]; then
             rm -rf .venv
             python -m venv .venv
             .venv/bin/python -m pip install -q --upgrade pip
-            .venv/bin/python -m pip install -q --prefer-binary -r requirements.txt kaggle
+            .venv/bin/python -m pip install -q --prefer-binary -r requirements.txt
           fi
           echo "${{ github.workspace }}/.venv/bin" >> "$GITHUB_PATH"
 
@@ -367,18 +367,6 @@ jobs:
           )
           PY
           echo "Local job staged in .kaggle_job/ (Kaggle retired)."
-          exit 0
-          cat > .kaggle_job/dataset-metadata.json <<'JSON'
-          {
-            "title": "Curiosity Job Input",
-            "id": "shivendradudhepatil/curiosity-job-input",
-            "licenses": [{"name": "CC0-1.0"}]
-          }
-          JSON
-          if ! kaggle datasets version -p .kaggle_job -m "job ${SLUG} (${GITHUB_RUN_ID})" --dir-mode zip; then
-            echo "Dataset not yet created; creating private dataset shivendradudhepatil/curiosity-job-input..."
-            kaggle datasets create -p .kaggle_job --dir-mode zip
-          fi
           rm -rf .kaggle_job
 
           echo "Waiting for Kaggle dataset shivendradudhepatil/curiosity-job-input to reach 'ready' status..."
@@ -444,6 +432,7 @@ jobs:
           cp -f "kaggle_out/${SLUG}/output/final_1080p.mp4" "output/${SLUG}_final.mp4"
           if [ -f "kaggle_out/${SLUG}/output/captions.ass" ]; then
             cp -f "kaggle_out/${SLUG}/output/captions.ass" "output/${SLUG}_captions.ass"
+            ffmpeg -y -v error -i "output/${SLUG}_captions.ass" "output/${SLUG}_captions.srt" || true
           fi
 
       - name: Render 30fps Playwright CPU video on Modal (Backup)
@@ -463,6 +452,7 @@ jobs:
           cp -f "kaggle_out/${SLUG}/output/final_1080p.mp4" "output/${SLUG}_final.mp4"
           if [ -f "kaggle_out/${SLUG}/output/captions.ass" ]; then
             cp -f "kaggle_out/${SLUG}/output/captions.ass" "output/${SLUG}_captions.ass"
+            ffmpeg -y -v error -i "output/${SLUG}_captions.ass" "output/${SLUG}_captions.srt" || true
           fi
 
       - name: Generate growth packaging, SEO metadata & 1280x720 thumbnail

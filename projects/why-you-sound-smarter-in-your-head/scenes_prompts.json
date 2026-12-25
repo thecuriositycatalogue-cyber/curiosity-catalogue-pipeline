@@ -58,14 +58,14 @@
       "beat_id": 8,
       "filename": "scene_08.png",
       "bg": "light",
-      "prompt": "expressive stickman frantic typing, simple flat prop: bucket, scene depicting: Then someone asks what you think, your heart jumps, and out comes a tangled loop of filler words and half-finished sentences"
+      "prompt": "expressive stickman frantic typing, simple flat prop: bucket, scene depicting: Then someone asks what you think, your heart jumps, and out comes a tangled loop of filler and half-finished sentences"
     },
     {
       "scene_id": 9,
       "beat_id": 9,
       "filename": "scene_09.png",
       "bg": "light",
-      "prompt": "expressive stickman slumped exhausted, simple flat prop: if then, scene depicting: Then someone asks what you think, your heart jumps, and out comes a tangled loop of filler words and half-finished sentences"
+      "prompt": "expressive stickman slumped exhausted, simple flat prop: if then, scene depicting: Then someone asks what you think, your heart jumps, and out comes a tangled loop of filler and half-finished sentences"
     },
     {
       "scene_id": 10,
@@ -310,14 +310,14 @@
       "beat_id": 44,
       "filename": "scene_44.png",
       "bg": "light",
-      "prompt": "expressive stickman shocked recoil, simple flat prop: alarm, . MONITOR, scene depicting: And stage four is the Self-Monitor, an internal listener scanning your words in real time for mistakes or awkward phrasing"
+      "prompt": "expressive stickman shocked recoil, simple flat prop: alarm, . MONITOR, scene depicting: And stage four is the Self-Monitor, an internal listener scanning your in real time for mistakes or awkward phrasing"
     },
     {
       "scene_id": 45,
       "beat_id": 45,
       "filename": "scene_45.png",
       "bg": "light",
-      "prompt": "expressive stickman talking explain, simple flat prop: if then, scene depicting: And stage four is the Self-Monitor, an internal listener scanning your words in real time for mistakes or awkward phrasing"
+      "prompt": "expressive stickman talking explain, simple flat prop: if then, scene depicting: And stage four is the Self-Monitor, an internal listener scanning your in real time for mistakes or awkward phrasing"
     },
     {
       "scene_id": 46,
@@ -380,56 +380,56 @@
       "beat_id": 54,
       "filename": "scene_54.png",
       "bg": "light",
-      "prompt": "expressive stickman shocked recoil, simple flat prop: shadow, scene depicting: Worse yet, similar-sounding wrong words—called interlopers—rush into the gap and physically crowd out the real word you want"
+      "prompt": "expressive stickman shocked recoil, simple flat prop: shadow, scene depicting: Worse yet, similar-sounding wrong —called interlopers—rush into the gap and physically crowd out the real word you want"
     },
     {
       "scene_id": 55,
       "beat_id": 55,
       "filename": "scene_55.png",
       "bg": "light",
-      "prompt": "expressive stickman frantic typing, simple flat prop: alarm, scene depicting: Worse yet, similar-sounding wrong words—called interlopers—rush into the gap and physically crowd out the real word you want"
+      "prompt": "expressive stickman frantic typing, simple flat prop: alarm, scene depicting: Worse yet, similar-sounding wrong —called interlopers—rush into the gap and physically crowd out the real word you want"
     },
     {
       "scene_id": 56,
       "beat_id": 56,
       "filename": "scene_56.png",
       "bg": "light",
-      "prompt": "expressive stickman pointing chart, simple flat prop: spike curve, scene depicting: So the harder you panic and dig for that one perfect fancy word, the louder those wrong words echo inside your head"
+      "prompt": "expressive stickman pointing chart, simple flat prop: spike curve, scene depicting: So the harder you panic and dig for that one perfect fancy word, the louder those wrong echo inside your head"
     },
     {
       "scene_id": 57,
       "beat_id": 57,
       "filename": "scene_57.png",
       "bg": "light",
-      "prompt": "expressive stickman slumped exhausted, simple flat prop: desk, scene depicting: So the harder you panic and dig for that one perfect fancy word, the louder those wrong words echo inside your head"
+      "prompt": "expressive stickman slumped exhausted, simple flat prop: desk, scene depicting: So the harder you panic and dig for that one perfect fancy word, the louder those wrong echo inside your head"
     },
     {
       "scene_id": 58,
       "beat_id": 58,
       "filename": "scene_58.png",
       "bg": "light",
-      "prompt": "expressive stickman talking explain, simple flat prop: myth vs fix, scene depicting: That is also why switching from a complex label to plain words unlocks the sentence instantly—you bypass the jammed sound lookup"
+      "prompt": "expressive stickman talking explain, simple flat prop: myth vs fix, scene depicting: That is also why switching from a complex to plain unlocks the sentence instantly—you bypass the jammed sound lookup"
     },
     {
       "scene_id": 59,
       "beat_id": 59,
       "filename": "scene_59.png",
       "bg": "light",
-      "prompt": "expressive stickman talking explain, simple flat prop: spark, scene depicting: That is also why switching from a complex label to plain words unlocks the sentence instantly—you bypass the jammed sound lookup"
+      "prompt": "expressive stickman talking explain, simple flat prop: spark, scene depicting: That is also why switching from a complex to plain unlocks the sentence instantly—you bypass the jammed sound lookup"
     },
     {
       "scene_id": 60,
       "beat_id": 60,
       "filename": "scene_60.png",
       "bg": "light",
-      "prompt": "expressive stickman thinking scratch, simple flat prop: question, scene depicting: Still, a stuck word only explains half the mess—what causes the rambling, filler words, and sudden blanking when stakes rise?"
+      "prompt": "expressive stickman thinking scratch, simple flat prop: question, scene depicting: Still, a stuck word only explains half the mess—what causes the rambling, filler, and sudden blanking when stakes rise?"
     },
     {
       "scene_id": 61,
       "beat_id": 61,
       "filename": "scene_61.png",
       "bg": "light",
-      "prompt": "expressive stickman walking in, simple flat prop: laptop, scene depicting: Still, a stuck word only explains half the mess—what causes the rambling, filler words, and sudden blanking when stakes rise?"
+      "prompt": "expressive stickman walking in, simple flat prop: laptop, scene depicting: Still, a stuck word only explains half the mess—what causes the rambling, filler, and sudden blanking when stakes rise?"
     },
     {
       "scene_id": 62,
@@ -520,14 +520,14 @@
       "beat_id": 74,
       "filename": "scene_74.png",
       "bg": "light",
-      "prompt": "expressive stickman talking explain, simple flat prop: myth vs fix, scene depicting: And that is where filler words enter—not as laziness, but as real-time traffic signals managed by your brain"
+      "prompt": "expressive stickman talking explain, simple flat prop: myth vs fix, scene depicting: And that is where filler enter—not as laziness, but as real-time traffic signals managed by your brain"
     },
     {
       "scene_id": 75,
       "beat_id": 75,
       "filename": "scene_75.png",
       "bg": "light",
-      "prompt": "expressive stickman talking explain, simple flat prop: spark, scene depicting: And that is where filler words enter—not as laziness, but as real-time traffic signals managed by your brain"
+      "prompt": "expressive stickman talking explain, simple flat prop: spark, scene depicting: And that is where filler enter—not as laziness, but as real-time traffic signals managed by your brain"
     },
     {
       "scene_id": 76,
@@ -786,14 +786,14 @@
       "beat_id": 112,
       "filename": "scene_112.png",
       "bg": "light",
-      "prompt": "expressive stickman talking explain, simple flat prop: if then, scene depicting: Your mind just runs in wide parallel while speech travels single-file—anchor the headline, pause half a second, and keep the words plain"
+      "prompt": "expressive stickman talking explain, simple flat prop: if then, scene depicting: Your mind just runs in wide parallel while speech travels single-file—anchor the headline, pause half a second, and keep the plain"
     },
     {
       "scene_id": 113,
       "beat_id": 113,
       "filename": "scene_113.png",
       "bg": "light",
-      "prompt": "expressive stickman walking in, simple flat prop: desk, scene depicting: Your mind just runs in wide parallel while speech travels single-file—anchor the headline, pause half a second, and keep the words plain"
+      "prompt": "expressive stickman walking in, simple flat prop: desk, scene depicting: Your mind just runs in wide parallel while speech travels single-file—anchor the headline, pause half a second, and keep the plain"
     },
     {
       "scene_id": 114,
