@@ -238,10 +238,10 @@ CACHE_WHEEL_PACKAGES = (
 def _activate_offline_hf_cache() -> bool:
     """Use writable /tmp/hf_cache for runtime downloads and symlink any cached models from the read-only dataset."""
     os.environ["HF_HUB_DISABLE_XET"] = "1"
-    runtime_hf_home = Path("/tmp/hf_cache")
+    runtime_hf_home = Path(os.environ.get("HF_HOME", "/content/drive/MyDrive/curiosity_cache/hf_cache"))
     runtime_hub = runtime_hf_home / "hub"
     runtime_hub.mkdir(parents=True, exist_ok=True)
-    os.environ["HF_HOME"] = str(runtime_hf_home)
+    os.environ.setdefault("HF_HOME", str(runtime_hf_home))
     os.environ["HUGGINGFACE_HUB_CACHE"] = str(runtime_hub)
 
     linked: list[str] = []
