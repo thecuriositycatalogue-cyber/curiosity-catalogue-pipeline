@@ -778,7 +778,21 @@ def generate_static_frames(
                     print(f'Note: multi-ref IP-Adapter failed ({gen_exc}); retrying with primary style_ref.png.', flush=True)
                     ip_adapter_img = ip_adapter_img[0]
                     pipe_kwargs['ip_adapter_image'] = ip_adapter_img
-                    image = pipe(**pipe_kwargs).images[0]
+                    try:
+                        image = pipe(**pipe_kwargs).images[0]
+                    except Exception as single_exc:
+                        print(f'Note: single-ref retry failed ({single_exc}); disabling IP-Adapter.', flush=True)
+                        if hasattr(pipe, 'unload_ip_adapter'):
+                            try:
+                                pipe.unload_ip_adapter()
+                            except Exception:
+                                pass
+                        ip_adapter_img = None
+                        pipe_kwargs.pop('ip_adapter_image', None)
+                        if device == 'cuda':
+                            pipe.enable_attention_slicing()
+                            torch.cuda.empty_cache()
+                        image = pipe(**pipe_kwargs).images[0]
                 else:
                     raise
             image.save(dest, format="PNG")
@@ -1098,6 +1112,15 @@ def assign_exact_scene_durations(
             used_ids.add(id(sc))
             sc["start_sec"] = round(line_start + i * per_scene, 3)
             sc["duration_sec"] = round(per_scene, 3)
+    if len(used_ids) < len(scenes) and line_timings:
+        total_audio_s = max(0.4, float(line_timings[-1].get("end_sec") or 0.0))
+        unused = [sc for sc in scenes if id(sc) not in used_ids]
+        if unused:
+            step_s = total_audio_s / float(len(scenes))
+            for idx, sc in enumerate(scenes):
+                if id(sc) not in used_ids:
+                    sc["start_sec"] = round(idx * step_s, 3)
+                    sc["duration_sec"] = round(step_s, 3)
     return scenes
 
 
@@ -1382,7 +1405,7 @@ def _synthesize_audio_chatterbox(
 
     if importlib.util.find_spec("chatterbox") is None:
         env = dict(os.environ, HF_HUB_OFFLINE="0")
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "chatterbox-tts", "onnx", "onnxruntime"], check=True, env=env)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "--no-build-isolation", "chatterbox-tts", "onnx", "onnxruntime"], check=True, env=env)
 
     import torch
     import torchaudio as ta
@@ -1798,7 +1821,9 @@ def main() -> int:
             timings_out=timings_path,
             dry_run=args.dry_run,
         )
-        print(f"Audio engine: {'orpheus' if importlib.util.find_spec('vllm') else 'chatterbox-tts'} ({args.orpheus_model}, voice={args.orpheus_voice})")
+        active_tts = "orpheus" if importlib.util.find_spec("vllm") else "chatterbox-tts"
+        active_model_label = args.orpheus_model if active_tts == "orpheus" else "resemble-ai/chatterbox-turbo"
+        print(f"Audio engine: {active_tts} ({active_model_label}, voice={args.orpheus_voice})", flush=True)
 
         line_timings: list[dict[str, Any]] = []
         if not args.dry_run and timings_path.exists():
