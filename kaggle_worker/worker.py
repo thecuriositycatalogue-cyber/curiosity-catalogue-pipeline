@@ -262,6 +262,21 @@ def synthesize_audio_chatterbox_cpu(
     timings_out: Path,
     dry_run: bool = False,
 ) -> Path:
+    rng = np.random.default_rng(42)
+    t_all = np.arange(n_samples) / float(SAMPLE_RATE)
+    # Subtle warm -28dB ambient pad so silence never feels flat
+    pad = (np.sin(2.0 * np.pi * 110.0 * t_all) * 0.012 + np.sin(2.0 * np.pi * 164.8 * t_all) * 0.008 + np.sin(2.0 * np.pi * 220.0 * t_all) * 0.006) * (0.75 + 0.25 * np.sin(2.0 * np.pi * 0.18 * t_all))
+    buf += pad
+    w_len = int(0.18 * SAMPLE_RATE)
+    wt = np.arange(w_len) / float(SAMPLE_RATE)
+    whoosh = rng.normal(0.0, 1.0, w_len) * np.sin(np.pi * wt / 0.18) ** 2 * 0.045
+    thud = np.sin(2.0 * np.pi * (115.0 * np.exp(-wt * 18.0)) * wt) * np.exp(-wt * 22.0) * 0.22
+    for idx, sc in enumerate(plan):
+        s0 = int(float(sc["start"]) * SAMPLE_RATE)
+        if idx > 0 and s0 + w_len < n_samples:
+            buf[s0 : s0 + w_len] += whoosh
+        if sc.get("action") in ("bolt_awake", "clutch_head") and s0 + w_len < n_samples:
+            buf[s0 : s0 + w_len] += thud
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     if dry_run:
         timings = []
@@ -404,7 +419,7 @@ def _split_into_visual_subbeats(text: str, start: float, end: float) -> list[dic
         return [{"text": clean, "start": round(start, 3), "end": round(end, 3)}]
 
     raw_parts = re.split(
-        r"(?<=,)\s+|\s+(?=(?:and your brain|and then|suddenly|but then|while |when |replays |an awkward|until |because ))",
+        r"(?<=,)\s+|\s+(?=(?:and your brain|and then|but then|while |when |an awkward|until |because ))",
         clean,
         flags=re.IGNORECASE,
     )
@@ -878,8 +893,8 @@ function drawCharacter(x, y, scale, t, lt, action, face, opts) {
   if (action === 'awkward_wave') {
     o += `<path d="M0 ${shY} L-24 ${shY+28} L-18 ${shY+52}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
     const wave = Math.sin(t * 10.5) * 18;
-    const hx = 44 + wave, hy = shY - 46 + Math.abs(wave) * 0.25;
-    o += `<path d="M0 ${shY} L30 ${shY-14} L${hx.toFixed(1)} ${hy.toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const hx = 56 + wave * 0.85, hy = shY - 44 + Math.abs(wave) * 0.22;
+    o += `<path d="M0 ${shY} L36 ${shY-12} L${hx.toFixed(1)} ${hy.toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
     o += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="6" fill="#ffffff" stroke="#141414" stroke-width="2.4"/>`;
     o += `<path d="M${(hx+11).toFixed(1)} ${(hy-10).toFixed(1)} Q${(hx+18).toFixed(1)} ${hy.toFixed(1)} ${(hx+11).toFixed(1)} ${(hy+10).toFixed(1)}" fill="none" stroke="#141414" stroke-width="2.2" opacity="0.6"/>`;
     o += `<path d="M${(hx-11).toFixed(1)} ${(hy-10).toFixed(1)} Q${(hx-18).toFixed(1)} ${hy.toFixed(1)} ${(hx-11).toFixed(1)} ${(hy+10).toFixed(1)}" fill="none" stroke="#141414" stroke-width="2.2" opacity="0.6"/>`;
@@ -995,7 +1010,7 @@ function drawBedroom(sc, t, lt) {
   </g>`;
 
   const charY = (sc.action === 'sleeping') ? 324 : 298;
-  o += drawCharacter(358, charY, 1.05, t, lt, sc.action, sc.face, { inBed: true });
+  o += drawCharacter(358, charY - 8, 1.24, t, lt, sc.action, sc.face, { inBed: true });
 
   o += `<g filter="url(#softShadow)">
     <path d="M168 352 Q358 326 548 352 L554 468 Q358 482 162 468 Z" fill="url(#blanketBlue)" stroke="#141414" stroke-width="4"/>
@@ -1035,12 +1050,19 @@ function drawFlashbackHallway(sc, t, lt) {
     o += `<rect x="${lx+44}" y="240" width="6" height="18" rx="2" fill="#e9ecef" stroke="#141414" stroke-width="1.8"/>`;
   }
   o += `<rect x="350" y="28" width="260" height="14" rx="4" fill="#ffffff" stroke="#141414" stroke-width="2.4"/>`;
+  o += `<rect x="448" y="138" width="124" height="250" rx="3" fill="#c79e72" stroke="#141414" stroke-width="2.8"/>`;
+  o += `<rect x="468" y="162" width="84" height="72" rx="2" fill="#d9e8f5" stroke="#141414" stroke-width="2.2"/>`;
+  o += `<circle cx="556" cy="272" r="5" fill="#495057" stroke="#141414" stroke-width="1.8"/>`;
+  o += `<rect x="642" y="148" width="166" height="114" rx="4" fill="#b8895a" stroke="#141414" stroke-width="2.8"/>`;
+  o += `<rect x="654" y="160" width="142" height="90" fill="#d9b382"/>`;
+  o += `<rect x="666" y="172" width="44" height="34" fill="#fffdf8" stroke="#141414" stroke-width="1.5"/>`;
+  o += `<rect x="722" y="176" width="56" height="44" fill="#fff3bf" stroke="#141414" stroke-width="1.5"/>`;
   o += `<polygon points="360,42 600,42 740,388 220,388" fill="#ffffff" opacity="0.16"/>`;
 
-  o += drawCharacter(370, 316, 1.18, t, lt, sc.action, sc.face, { hoodie: true });
+  o += drawCharacter(340, 304, 1.38, t, lt, sc.action, sc.face, { hoodie: true });
 
-  const walkX = 640 + Math.sin(t * 0.7) * 28;
-  o += drawCharacter(walkX, 318, 1.12, t + 1.2, lt, 'walking', 'thinking', { hoodie: false });
+  const walkX = 595 + cl(lt / Math.max(0.5, (sc.end || 3) - (sc.start || 0)), 0, 1) * 145;
+  o += drawCharacter(walkX, 308, 1.28, t + 1.2, lt, 'walking', 'thinking', { hoodie: false });
   const qBob = Math.sin(t * 4.5) * 4;
   o += `<g transform="translate(${(walkX - 42).toFixed(1)},${(198 + qBob).toFixed(1)})">
     <circle cx="0" cy="0" r="18" fill="#fffdf8" stroke="#141414" stroke-width="2.6"/>
@@ -1051,8 +1073,8 @@ function drawFlashbackHallway(sc, t, lt) {
   const recBlink = Math.sin(t * 6) > 0 ? 1 : 0.25;
   o += `<g transform="translate(808,56)">
     <rect x="-58" y="-18" width="116" height="36" rx="6" fill="#141414" opacity="0.82"/>
-    <circle cx="-38" cy="0" r="6" fill="#ff4d4d" opacity="${recBlink}"/>
-    <text x="8" y="6" text-anchor="middle" font-family="DejaVu Sans Mono,monospace" font-weight="800" font-size="15" fill="#ffffff">HD REPLAY</text>
+    <circle cx="-46" cy="0" r="5.5" fill="#ff4d4d" opacity="${recBlink}"/>
+    <text x="10" y="6" text-anchor="middle" font-family="DejaVu Sans Mono,monospace" font-weight="800" font-size="15" fill="#ffffff">HD REPLAY</text>
   </g>`;
 
   if (sc.label) o += drawPaperLabel(sc.label, 178, 72, lt, -2);
@@ -1070,7 +1092,7 @@ function drawBrainLab(sc, t, lt) {
     <path d="M-46 24 Q0 0 48 22" fill="none" stroke="#74c0fc" stroke-width="3.2" stroke-dasharray="12 8" stroke-dashoffset="${(t*36).toFixed(1)}"/>
     <circle cx="-38" cy="-12" r="7" fill="#ffd166"/><circle cx="34" cy="-16" r="7" fill="#74c0fc"/><circle cx="0" cy="18" r="8" fill="#ff5964"/>
   </g>`;
-  o += drawCharacter(260, 326, 1.15, t, lt, sc.action, sc.face, { hoodie: true });
+  o += drawCharacter(255, 312, 1.34, t, lt, sc.action, sc.face, { hoodie: true });
   if (sc.label) o += drawPaperLabel(sc.label, 640, 84, lt, 2);
   return o;
 }
@@ -1079,7 +1101,7 @@ function drawDeskWork(sc, t, lt) {
   let o = `<rect width="960" height="540" fill="url(#deskWall)"/><rect x="640" y="54" width="240" height="190" fill="#ffffff" stroke="#141414" stroke-width="3.5"/>`;
   for (let by = 72; by < 240; by += 18) o += `<line x1="640" y1="${by}" x2="880" y2="${by}" stroke="#b8c4d4" stroke-width="3"/>`;
   o += `<polygon points="640,244 880,244 720,540 420,540" fill="#ffffff" opacity="0.22"/>`;
-  o += drawCharacter(390, 294, 1.12, t, lt, sc.action, sc.face, { hoodie: true, inBed: true });
+  o += drawCharacter(390, 286, 1.30, t, lt, sc.action, sc.face, { hoodie: true, inBed: true });
   o += `<g filter="url(#softShadow)">
     <rect x="130" y="346" width="700" height="24" rx="4" fill="url(#woodDark)" stroke="#141414" stroke-width="3.5"/>
     <rect x="166" y="370" width="24" height="150" fill="#4a3325" stroke="#141414" stroke-width="3"/>
@@ -1099,7 +1121,7 @@ function drawAncientWorld(sc, t, lt) {
   let o = `<rect width="960" height="540" fill="url(#skyWarm)"/><circle cx="720" cy="180" r="56" fill="#fff3bf" opacity="0.88"/>`;
   o += `<path d="M0 360 L190 230 L380 340 L590 210 L820 330 L960 270 L960 540 L0 540 Z" fill="#8c4a3e" opacity="0.65"/>`;
   o += `<path d="M0 400 Q260 365 540 398 T960 385 L960 540 L0 540 Z" fill="#5c3d2e" stroke="#141414" stroke-width="3.5"/>`;
-  o += drawCharacter(380, 324, 1.15, t, lt, sc.action, sc.face, { hoodie: false });
+  o += drawCharacter(360, 310, 1.34, t, lt, sc.action, sc.face, { hoodie: false });
   if (sc.label) o += drawPaperLabel(sc.label, 210, 84, lt, -2);
   return o;
 }
@@ -1117,15 +1139,15 @@ function drawCrowdStat(sc, t, lt) {
       <line x1="0" y1="44" x2="16" y2="82" stroke="#141414" stroke-width="5"/>
     </g>`;
   }
-  o += drawCharacter(195, 326, 1.15, t, lt, sc.action, sc.face, { hoodie: true });
+  o += drawCharacter(195, 312, 1.34, t, lt, sc.action, sc.face, { hoodie: true });
   if (sc.label) o += drawPaperLabel(sc.label, 620, 76, lt, 2);
   return o;
 }
 
 function drawSplitCompare(sc, t, lt) {
   let o = `<rect width="480" height="540" fill="#eef4fc"/><rect x="480" width="480" height="540" fill="#fdf2e9"/><line x1="480" y1="0" x2="480" y2="540" stroke="#141414" stroke-width="5"/>`;
-  o += drawCharacter(240, 326, 1.1, t, lt, sc.action, sc.face, { hoodie: true });
-  o += drawCharacter(720, 326, 1.1, t + 1.1, lt, 'chin_think', 'thinking', { hoodie: false });
+  o += drawCharacter(235, 312, 1.30, t, lt, sc.action, sc.face, { hoodie: true });
+  o += drawCharacter(725, 312, 1.30, t + 1.1, lt, 'chin_think', 'thinking', { hoodie: false });
   o += drawPaperLabel(sc.label || 'VS', 480, 76, lt, 0);
   return o;
 }
@@ -1136,7 +1158,7 @@ function drawSocialSpotlight(sc, t, lt) {
     const ex = i < 3 ? 75 + i * 70 : 695 + (i - 3) * 70, ey = 360 + (i % 2) * 32;
     o += `<circle cx="${ex}" cy="${ey}" r="4.5" fill="#ffffff" opacity="0.75"/><circle cx="${ex+16}" cy="${ey}" r="4.5" fill="#ffffff" opacity="0.75"/>`;
   }
-  o += drawCharacter(480, 324, 1.2, t, lt, sc.action, sc.face, { hoodie: true });
+  o += drawCharacter(480, 306, 1.40, t, lt, sc.action, sc.face, { hoodie: true });
   if (sc.label) o += drawPaperLabel(sc.label, 480, 78, lt, -2);
   return o;
 }
@@ -1146,7 +1168,7 @@ function drawMoneyEconomy(sc, t, lt) {
   const prog = easeOut(pr(lt, 0.1, 1.4));
   o += `<polyline points="420,390 520,340 620,360 730,240 860,150" fill="none" stroke="#2f9e44" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="700" stroke-dashoffset="${(700 * (1 - prog)).toFixed(1)}"/>`;
   o += `<line x1="400" y1="410" x2="890" y2="410" stroke="#141414" stroke-width="3"/><line x1="400" y1="120" x2="400" y2="410" stroke="#141414" stroke-width="3"/>`;
-  o += drawCharacter(230, 326, 1.15, t, lt, sc.action, sc.face, { hoodie: true });
+  o += drawCharacter(225, 312, 1.34, t, lt, sc.action, sc.face, { hoodie: true });
   if (sc.label) o += drawPaperLabel(sc.label, 650, 84, lt, 2);
   return o;
 }
@@ -1160,7 +1182,7 @@ function drawStudioExplainer(sc, t, lt) {
     <line x1="-140" y1="-20" x2="80" y2="-20" stroke="#141414" stroke-width="4" stroke-linecap="round" opacity="0.18"/>
     <path d="M-110 60 Q-20 -10 95 45" fill="none" stroke="#e63946" stroke-width="4.5" stroke-linecap="round"/>
   </g>`;
-  o += drawCharacter(265, 326, 1.18, t, lt, sc.action, sc.face, { hoodie: true });
+  o += drawCharacter(255, 310, 1.36, t, lt, sc.action, sc.face, { hoodie: true });
   if (sc.label) o += drawPaperLabel(sc.label, 650, 84, lt, -1.5);
   return o;
 }
@@ -1173,10 +1195,17 @@ function drawCaption(sc, t) {
   }
   if (!active || !active.text) return '';
   const txt = active.text;
-  const w = Math.min(820, Math.max(210, txt.length * 11.4 + 44));
-  return `<g transform="translate(480,492)">
-    <rect x="${(-w/2).toFixed(1)}" y="-23" width="${w.toFixed(1)}" height="42" rx="14" fill="#0d111a" fill-opacity="0.86" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
-    <text x="0" y="5" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="19" fill="#ffffff">${esc(txt)}</text>
+  const words = txt.split(/\s+/).filter(Boolean);
+  const cp = pr(t, active.start, active.end);
+  const activeIdx = Math.min(words.length - 1, Math.floor(cp * words.length));
+  const popSc = 0.94 + 0.06 * back(pr(t, active.start, active.start + 0.14));
+  const w = Math.min(840, Math.max(220, txt.length * 12.2 + 52));
+  const spans = words.map((wd, idx) =>
+    `<tspan fill="${idx === activeIdx ? '#ffd43b' : '#ffffff'}" font-weight="${idx === activeIdx ? '900' : '700'}">${esc(wd)}${idx < words.length - 1 ? ' ' : ''}</tspan>`
+  ).join('');
+  return `<g transform="translate(480,492) scale(${popSc.toFixed(3)})">
+    <rect x="${(-w/2).toFixed(1)}" y="-24" width="${w.toFixed(1)}" height="46" rx="15" fill="#0b0f19" fill-opacity="0.90" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.6"/>
+    <text x="0" y="6" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="20">${spans}</text>
   </g>`;
 }
 
@@ -1445,6 +1474,30 @@ def send_gh_dispatch_callback(
         return False
 
 
+
+def write_captions_ass(plan: list[dict[str, Any]], out_ass: Path) -> Path:
+    def _fmt(sec: float) -> str:
+        s = max(0.0, float(sec))
+        h, m = int(s // 3600), int((s % 3600) // 60)
+        return f"{h}:{m:02d}:{(s - h * 3600 - m * 60):05.2f}"
+    lines = [
+        "[Script Info]", "ScriptType: v4.00+", "PlayResX: 1920", "PlayResY: 1080", "",
+        "[V4+ Styles]",
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+        "Style: Default,DejaVu Sans,54,&H00FFFFFF,&H003BD4FF,&H00141414,&H80000000,-1,0,0,0,100,100,0,0,1,3,1,2,40,40,60,1", "",
+        "[Events]",
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+    ]
+    for sc in plan:
+        for c in (sc.get("captions") or [{"text": sc.get("text", ""), "start": sc.get("start", 0.0), "end": sc.get("end", 1.0)}]):
+            txt = str(c.get("text") or "").replace("\n", " ").strip()
+            if txt:
+                lines.append(f"Dialogue: 0,{_fmt(c['start'])},{_fmt(c['end'])},Default,,0,0,0,,{txt}")
+    out_ass.parent.mkdir(parents=True, exist_ok=True)
+    out_ass.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return out_ass
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="100% CPU Playwright 20fps Ink Explainer Worker.")
     parser.add_argument("--input-dir", type=Path, default=Path("/kaggle/input/curiosity-job-input"))
@@ -1488,6 +1541,7 @@ def main() -> int:
         )
         timings = json.loads(timings_path.read_text(encoding="utf-8")) if timings_path.exists() else []
         plan = build_director_plan(scenes, timings)
+        write_captions_ass(plan, args.output_dir / "captions.ass")
         total_dur = max(1.5, float(plan[-1]["end"]) if plan else 3.0)
         ass_lines = [
             "[Script Info]", "ScriptType: v4.00+", "PlayResX: 1920", "PlayResY: 1080", "",
