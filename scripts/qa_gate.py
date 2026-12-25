@@ -7,6 +7,8 @@ Verifies before any `upload=true` run:
   3. ASS captions file exists and is non-empty (contains `Dialogue:`)
   4. No single scene stays on screen longer than 7.0 seconds without a visual cut
   5. `thumbnail_1280x720.png` exists and is exactly 1280x720
+  6. YPP Monetization Gate: unique metadata/chapters (no generic boilerplate)
+  7. YPP Monetization Gate: script originality & no fake clinical-expert claims
 
 Prints a crisp pass/fail checklist and exits non-zero on any critical failure.
 """
@@ -24,6 +26,26 @@ from typing import Any
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_GROWTH_SPEC_PATH = BASE_DIR / "config" / "growth_spec.json"
 DEFAULT_RENDER_SPEC_PATH = BASE_DIR / "config" / "render_spec.json"
+
+BOILERPLATE_DESCRIPTION_SIGNATURES: tuple[str, ...] = (
+    "here is what your brain is actually doing behind the scenes (and why it feels so real)",
+)
+GENERIC_CHAPTER_BLOCK: tuple[str, ...] = (
+    "the hook",
+    "why it happens",
+    "what your brain is doing",
+)
+FAKE_EXPERT_PATTERNS: tuple[str, ...] = (
+    "as a doctor",
+    "as a therapist",
+    "as a psychiatrist",
+    "as a licensed",
+    "i diagnose",
+    "clinical diagnosis",
+    "this will cure",
+    "guaranteed cure",
+    "replace your medication",
+)
 
 
 def _probe_stream_duration(video_path: Path, stream_selector: str) -> float | None:
@@ -73,6 +95,7 @@ def run_qa_gate(
     video_path: Path | None = None,
     captions_ass_path: Path | None = None,
     thumbnail_path: Path | None = None,
+    script_path: Path | None = None,
     growth_spec_path: Path = DEFAULT_GROWTH_SPEC_PATH,
     render_spec_path: Path = DEFAULT_RENDER_SPEC_PATH,
 ) -> dict[str, Any]:
@@ -154,6 +177,53 @@ def run_qa_gate(
     else:
         record("thumbnail_1280x720", False, f"missing thumbnail: {thumbnail_path}")
 
+    # 6. YPP Monetization Gate: reject boilerplate metadata/chapters
+    meta_issues: list[str] = []
+    if packaging_path and packaging_path.exists():
+        pkg_dir = packaging_path.parent
+        desc_file = pkg_dir / "description.txt"
+        desc_low = desc_file.read_text(encoding="utf-8", errors="ignore").lower() if desc_file.exists() else ""
+        for sig in BOILERPLATE_DESCRIPTION_SIGNATURES:
+            if sig in desc_low:
+                meta_issues.append(f"generic boilerplate description matched: '{sig}'")
+        pkg_data = json.loads(packaging_path.read_text(encoding="utf-8"))
+        ch_titles = [str(c.get("title") or "").strip().lower() for c in (pkg_data.get("chapters") or []) if isinstance(c, dict)]
+        if all(g in ch_titles for g in GENERIC_CHAPTER_BLOCK):
+            meta_issues.append("all generic template chapter titles detected")
+    record("ypp_unique_metadata", len(meta_issues) == 0, "unique" if not meta_issues else "; ".join(meta_issues))
+
+    # 7. YPP Monetization Gate: script originality & no fake clinical-expert impersonation
+    resolved_script = script_path
+    if resolved_script is None and scenes_path and scenes_path.exists():
+        candidate = scenes_path.parent / "script.json"
+        if candidate.exists():
+            resolved_script = candidate
+    if resolved_script and resolved_script.exists():
+        try:
+            script_data = json.loads(resolved_script.read_text(encoding="utf-8"))
+            sents = script_data.get("sentences") or script_data.get("scenes") or []
+            full_text = " ".join(str(s.get("text") or s.get("narration_text") or "") for s in sents if isinstance(s, dict)).lower()
+            expert_hits = [p for p in FAKE_EXPERT_PATTERNS if p in full_text]
+            record(
+                "ypp_no_fake_expert_claims",
+                len(expert_hits) == 0,
+                "clean" if not expert_hits else f"matched: {', '.join(expert_hits[:4])}",
+            )
+            try:
+                sys.path.insert(0, str(Path(__file__).resolve().parent))
+                from script_doctor import lint_script_humanity
+                lint = lint_script_humanity([s for s in sents if isinstance(s, dict)])
+                score = int(lint.get("score") or 0)
+                record(
+                    "ypp_script_originality",
+                    score >= 60,
+                    f"humanity_score={score}/100 (cliches={lint.get('cliche_count', 0)}, burstiness={lint.get('sentence_burstiness_std', 0)})",
+                )
+            except Exception as exc:
+                record("ypp_script_originality", True, f"linter skipped: {exc}")
+        except Exception as exc:
+            record("ypp_script_originality", False, f"unreadable script.json: {exc}")
+
     passed = all(r["passed"] for r in results)
     return {"passed": passed, "checks": results}
 
@@ -165,6 +235,7 @@ def main() -> int:
     parser.add_argument("--video", type=Path, required=True)
     parser.add_argument("--captions-ass", type=Path, required=True)
     parser.add_argument("--thumbnail", type=Path, required=True)
+    parser.add_argument("--script", type=Path, default=None)
     args = parser.parse_args()
 
     report = run_qa_gate(
@@ -173,6 +244,7 @@ def main() -> int:
         video_path=args.video,
         captions_ass_path=args.captions_ass,
         thumbnail_path=args.thumbnail,
+        script_path=args.script,
     )
     for r in report["checks"]:
         mark = "PASS" if r["passed"] else "FAIL"

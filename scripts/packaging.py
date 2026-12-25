@@ -12,6 +12,7 @@ Generates:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -20,6 +21,27 @@ from typing import Any
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_GROWTH_SPEC_PATH = BASE_DIR / "config" / "growth_spec.json"
 DEFAULT_RENDER_SPEC_PATH = BASE_DIR / "config" / "render_spec.json"
+
+# 6 distinct high-contrast Ink Explainer palettes so consecutive thumbnails never look like clones
+THUMBNAIL_PALETTES: tuple[tuple[tuple[int, int, int], str], ...] = (
+    ((24, 92, 102), "#FFE600"),    # Deep Teal + Electric Yellow
+    ((168, 44, 38), "#FFF4D6"),    # Vermilion Ink + Warm Cream
+    ((34, 48, 86), "#FFB703"),     # Midnight Indigo + Amber Gold
+    ((46, 98, 66), "#FFF75E"),     # Forest Sage + Lemon Pop
+    ((96, 46, 104), "#FFDF6B"),    # Plum Ink + Soft Gold
+    ((178, 92, 28), "#FFFFFF"),    # Burnt Ochre + Crisp White
+)
+
+EDUCATIONAL_DISCLAIMER = (
+    "Note: This video explores published psychology and behavioral research "
+    "for educational and entertainment purposes and is not medical or clinical advice."
+)
+
+
+def pick_thumbnail_palette(slug: str) -> tuple[tuple[int, int, int], str]:
+    """Deterministically pick a distinct Ink Explainer palette per episode slug."""
+    digest = int(hashlib.sha256(str(slug or "").encode("utf-8")).hexdigest()[:8], 16)
+    return THUMBNAIL_PALETTES[digest % len(THUMBNAIL_PALETTES)]
 
 
 def load_growth_spec(path: Path = DEFAULT_GROWTH_SPEC_PATH) -> dict[str, Any]:
@@ -128,6 +150,7 @@ def render_thumbnail_overlay(
     *,
     growth_spec: dict[str, Any] | None = None,
     bg_rgb: tuple[int, int, int] = (24, 92, 102),
+    fill_color_override: str | None = None,
 ) -> Path:
     """Render Layer 2 bold uppercase Pillow overlay onto a 1280x720 PNG outside the timestamp corner."""
     from PIL import Image, ImageDraw, ImageFont
@@ -159,7 +182,7 @@ def render_thumbnail_overlay(
     font_path = next((p for p in (ov.get("font_candidates") or []) if Path(p).exists()), None)
     stroke_w = int(ov.get("stroke_width") or 8)
     shadow_dx, shadow_dy = ov.get("shadow_offset") or [6, 6]
-    fill_color = str(ov.get("fill_color") or "#FFE600")
+    fill_color = str(fill_color_override or ov.get("fill_color") or "#FFE600")
     stroke_color = str(ov.get("stroke_color") or "#000000")
     shadow_color = str(ov.get("shadow_color") or "#000000CC")
 
@@ -260,44 +283,96 @@ def build_packaging_bundle(
     render_thumb_bg: Path | None = None,
     growth_spec: dict[str, Any] | None = None,
     render_spec: dict[str, Any] | None = None,
+    project_metadata: dict[str, Any] | None = None,
 ) -> dict[str, Path]:
     """Write packaging.json, metadata.json, description.txt, and thumbnail_1280x720.png."""
     gs = growth_spec or load_growth_spec()
     rs = render_spec or load_render_spec()
+    pmeta = project_metadata if isinstance(project_metadata, dict) else {}
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    titles = build_title_variants(topic_title, max_chars=int((gs.get("packaging") or {}).get("max_title_chars") or 55))
-    overlay_text = _pick_hook_overlay_text(titles, topic_title, preferred_overlay_text)
+    max_title = int((gs.get("packaging") or {}).get("max_title_chars") or 55)
+    effective_title = str(pmeta.get("title") or topic_title).strip()
+    titles = build_title_variants(effective_title, max_chars=max_title)
+    pref_overlay = preferred_overlay_text or str(pmeta.get("thumbnail_hook") or "").strip()
+    overlay_text = _pick_hook_overlay_text(titles, effective_title, pref_overlay)
     thumb_prompts = build_thumbnail_prompt(thumbnail_action, growth_spec=gs, render_spec=rs)
-    chapters = build_auto_chapters(line_timings)
 
-    seo_tags = [t.strip() for t in (tags or []) if t.strip()][:8]
+    # Preserve episode-specific chapter titles from projects/<slug>/metadata.json to avoid YPP boilerplate
+    raw_proj_chapters = pmeta.get("chapters") if isinstance(pmeta.get("chapters"), list) else []
+    proj_chapter_titles = [
+        str(c.get("title") or "").strip()
+        for c in raw_proj_chapters
+        if isinstance(c, dict) and str(c.get("title") or "").strip()
+    ]
+    if raw_proj_chapters and not line_timings:
+        chapters = [
+            {
+                "timestamp": str(c.get("timestamp") or "00:00"),
+                "start_sec": 0.0,
+                "title": str(c.get("title") or "Overview").strip(),
+            }
+            for c in raw_proj_chapters
+            if isinstance(c, dict) and str(c.get("title") or "").strip()
+        ]
+    else:
+        chapters = build_auto_chapters(line_timings, chapter_titles=proj_chapter_titles or None)
+
+    merged_tags = list(tags or []) + [str(t) for t in (pmeta.get("tags") or []) if str(t).strip()]
+    seo_tags: list[str] = []
+    for t in merged_tags:
+        clean_t = t.strip()
+        if clean_t and clean_t.lower() not in {x.lower() for x in seo_tags}:
+            seo_tags.append(clean_t)
+        if len(seo_tags) >= 12:
+            break
     if len(seo_tags) < 5:
+        topic_words = [w.lower() for w in re.findall(r"[A-Za-z]{4,}", effective_title)][:4]
         defaults = [
             primary_keyword.lower(),
-            "human psychology explained",
-            "why your brain does this",
-            "everyday psychology",
-            "overthinking habits",
+            " ".join(topic_words[:3]) if len(topic_words) >= 2 else "behavioral science",
+            "cognitive psychology explained",
+            "evolutionary behavior",
             "the curiosity catalogue",
         ]
         for d in defaults:
-            if d not in seo_tags and len(seo_tags) < 6:
+            if d and d.lower() not in {x.lower() for x in seo_tags} and len(seo_tags) < 8:
                 seo_tags.append(d)
 
-    comment = (pinned_comment or f"What's the most random moment your brain loves replaying? Drop yours below.").strip()
-    desc_lines = [
-        f"{primary_keyword} — {hook_line.strip()}",
-        "Here is what your brain is actually doing behind the scenes (and why it feels so real).",
-        "",
-        "Chapters:",
-        *[f"{c['timestamp']} {c['title']}" for c in chapters],
-    ]
+    comment = str(
+        pinned_comment
+        or pmeta.get("pinned_comment")
+        or pmeta.get("comment_hook")
+        or f"Have you noticed '{effective_title}' happening in your own day-to-day life? Tell us your story below."
+    ).strip()
+
+    desc_hook = str(pmeta.get("description_hook") or "").strip()
+    desc_body = str(pmeta.get("description_body") or "").strip()
+    desc_lines: list[str] = []
+    if desc_hook:
+        desc_lines.append(desc_hook)
+    else:
+        desc_lines.append(f"{effective_title} — {hook_line.strip()}")
+    if desc_body:
+        desc_lines.extend(["", desc_body])
+    desc_lines.extend(
+        [
+            "",
+            "Chapters:",
+            *[f"{c['timestamp']} {c['title']}" for c in chapters],
+            "",
+            EDUCATIONAL_DISCLAIMER,
+        ]
+    )
     description_text = "\n".join(desc_lines).strip() + "\n"
+
+    # Keep the episode's own distinct title rather than forcing every upload into 'Why You...'
+    final_title = _trim_title(effective_title, max_chars=70)
+    bg_rgb, accent_hex = pick_thumbnail_palette(slug)
 
     packaging = {
         "slug": slug,
-        "topic_title": topic_title,
+        "topic_title": effective_title,
         "primary_keyword": primary_keyword,
         "title_variants": titles,
         "winning_hook_text": overlay_text,
@@ -305,6 +380,8 @@ def build_packaging_bundle(
             "path": str(out_dir / "thumbnail_1280x720.png"),
             "size": [1280, 720],
             "overlay_text": overlay_text,
+            "palette_rgb": list(bg_rgb),
+            "accent_color": accent_hex,
             "layer1_positive_prompt": thumb_prompts["positive_prompt"],
             "layer1_negative_prompt": thumb_prompts["negative_prompt"],
         },
@@ -313,7 +390,7 @@ def build_packaging_bundle(
         "pinned_comment": comment,
     }
     metadata = {
-        "title": titles["why_you"],
+        "title": final_title,
         "title_variants": titles,
         "description": description_text,
         "chapters": chapters,
@@ -330,7 +407,14 @@ def build_packaging_bundle(
     meta_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     desc_path.write_text(description_text, encoding="utf-8")
     if render_thumb_bg is not None or not thumb_path.exists():
-        render_thumbnail_overlay(render_thumb_bg, overlay_text, thumb_path, growth_spec=gs)
+        render_thumbnail_overlay(
+            render_thumb_bg,
+            overlay_text,
+            thumb_path,
+            growth_spec=gs,
+            bg_rgb=bg_rgb,
+            fill_color_override=accent_hex,
+        )
 
     return {
         "packaging_json": pkg_path,
@@ -351,9 +435,11 @@ def main() -> int:
     proj = BASE_DIR / "projects" / args.slug
     script = json.loads((proj / "script.json").read_text(encoding="utf-8"))
     prompts = json.loads((proj / "scenes_prompts.json").read_text(encoding="utf-8"))
+    proj_meta_path = proj / "metadata.json"
+    proj_meta = json.loads(proj_meta_path.read_text(encoding="utf-8")) if proj_meta_path.exists() else {}
     out_dir = args.out_dir or (BASE_DIR / "output" / args.slug)
     timings = json.loads(args.timings.read_text(encoding="utf-8")) if (args.timings and args.timings.exists()) else []
-    title = str(script.get("title") or args.slug.replace("-", " ").title())
+    title = str(proj_meta.get("title") or script.get("title") or args.slug.replace("-", " ").title())
     first_line = str((script.get("sentences") or [{}])[0].get("text") or "")
     thumb_action = str((prompts.get("scenes") or [{}])[0].get("prompt") or "")
 
@@ -366,6 +452,7 @@ def main() -> int:
         line_timings=timings,
         out_dir=out_dir,
         render_thumb_bg=args.thumb_bg,
+        project_metadata=proj_meta,
     )
     print(json.dumps({k: str(v) for k, v in paths.items()}, indent=2))
     return 0
