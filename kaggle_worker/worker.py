@@ -1055,15 +1055,17 @@ def assign_exact_scene_durations(
         if key:
             by_clean.setdefault(key, []).append(sc)
 
+    used_ids: set[int] = set()
     for item in line_timings:
         key = str(item.get("clean_text") or strip_emotion_tags(str(item.get("text") or "")))
-        matched = by_clean.get(key) or []
+        matched = [sc for sc in (by_clean.get(key) or []) if id(sc) not in used_ids] or (by_clean.get(key) or [])
         if not matched:
             continue
         line_start = float(item.get("start_sec") or 0.0)
         line_dur = max(0.4, float(item.get("duration_sec") or 0.4))
         per_scene = line_dur / float(len(matched))
         for i, sc in enumerate(matched):
+            used_ids.add(id(sc))
             sc["start_sec"] = round(line_start + i * per_scene, 3)
             sc["duration_sec"] = round(per_scene, 3)
     return scenes
@@ -1431,6 +1433,7 @@ def _synthesize_audio_chatterbox(
         timings_out.write_text(json.dumps(line_timings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"Wrote exact per-line Chatterbox timings ({len(line_timings)} lines, {cursor_sec:.2f}s) -> {timings_out}")
 
+    shutil.rmtree(tmp_dir, ignore_errors=True)
     print(f"Synthesized Chatterbox-Turbo audio -> {out_wav}")
     del model
     gc.collect()
@@ -1464,7 +1467,7 @@ def synthesize_audio_orpheus(
         auth_note = "hf_auth=on" if hf_authed else "hf_auth=off"
         print(
             f"[DRY RUN] Would synthesize {len(narration_lines)} tagged narration line(s) via {'Orpheus TTS' if importlib.util.find_spec('vllm') else 'Chatterbox-Turbo'} "
-            f"(model={model_id}, quant_fallback={quant_model_id}, dtype={dtype}, max_model_len={max_model_len}, "
+            f"(engine={'orpheus' if importlib.util.find_spec('vllm') else 'chatterbox-tts'}, model={model_id}, quant_fallback={quant_model_id}, dtype={dtype}, max_model_len={max_model_len}, "
             f"gpu_memory_utilization={gpu_memory_utilization}, {auth_note}, voice={voice}, repetition_penalty={repetition_penalty})."
         )
         return out_wav
