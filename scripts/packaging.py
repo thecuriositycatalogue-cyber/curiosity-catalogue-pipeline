@@ -454,6 +454,28 @@ def main() -> int:
         render_thumb_bg=args.thumb_bg,
         project_metadata=proj_meta,
     )
+
+    # Automatically build a 1080x1920 vertical YouTube Short when the rendered 16:9 MP4 exists
+    final_mp4 = BASE_DIR / "output" / f"{args.slug}_final.mp4"
+    captions_srt = BASE_DIR / "output" / f"{args.slug}_captions.srt"
+    if final_mp4.exists():
+        try:
+            import sys as _sys
+            _sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from build_short import build_short
+            short_out = out_dir / "short_1080x1920.mp4"
+            overlay_txt = str(proj_meta.get("thumbnail_hook") or "").strip()
+            build_short(
+                video_path=final_mp4,
+                out_path=short_out,
+                title=title,
+                hook_text=overlay_txt,
+                srt_path=captions_srt if captions_srt.exists() else None,
+            )
+            paths["short_mp4"] = short_out
+        except Exception as exc:
+            print(f"Warning: automatic Short build skipped ({exc})", flush=True)
+
     print(json.dumps({k: str(v) for k, v in paths.items()}, indent=2))
     return 0
 
