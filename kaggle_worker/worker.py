@@ -291,7 +291,10 @@ def _smoke_import_runtime_stack(*, dry_run: bool = False) -> None:
         from snac import SNAC  # noqa: F401
         import bitsandbytes  # noqa: F401
         from diffusers import AutoPipelineForText2Image, StableVideoDiffusionPipeline  # noqa: F401
-        from orpheus_tts import OrpheusModel  # noqa: F401
+        try:
+            from orpheus_tts import OrpheusModel  # noqa: F401
+        except Exception as _o_exc:
+            print(f"Note: orpheus_tts unavailable ({type(_o_exc).__name__}); will use chatterbox-tts fallback.")
     except Exception as exc:
         msg = f"Import check FAILED: {type(exc).__name__}: {exc} | {versions}"
         print(msg, file=sys.stderr, flush=True)
