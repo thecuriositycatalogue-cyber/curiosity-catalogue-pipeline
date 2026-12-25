@@ -41,6 +41,16 @@ import pick_next_topic as pnt  # noqa: E402
 import thumbnail_builder as tb  # noqa: E402
 import upload_youtube as uy  # noqa: E402
 
+try:
+    from scripts.script_doctor import SCREENWRITER_BLUEPRINT, doctor_script_data
+except Exception:
+    try:
+        from script_doctor import SCREENWRITER_BLUEPRINT, doctor_script_data
+    except Exception:
+        SCREENWRITER_BLUEPRINT = ''
+        doctor_script_data = None
+
+
 BASE_DIR = SCRIPT_DIR.parent
 DEFAULT_TOPICS_FILE = BASE_DIR / "topics.json"
 DEFAULT_PROJECTS_DIR = BASE_DIR / "projects"
@@ -796,7 +806,7 @@ def main() -> int:
 if __name__ == "__main__":
     raise SystemExit(main())
 
-VISUAL_ACTION_RULES = (
+VISUAL_ACTION_RULES = SCREENWRITER_BLUEPRINT + '\n' + (
     "Write every beat with concrete physical character actions and vivid environments "
     "(sleeping -> jolting awake, awkwardly waving in a hallway, cringing and clutching head, "
     "scrolling a phone at night, running, typing at a desk, tossing money, or inspecting a glowing brain) "

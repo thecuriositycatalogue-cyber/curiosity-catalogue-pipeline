@@ -246,6 +246,15 @@ jobs:
             python scripts/thumbnail_builder.py --slug "${SLUG}"
           fi
 
+      - name: Screenwriter Script Doctor & Anti-AI Polish (Gemini 2-pass)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SLUG: ${{ steps.target.outputs.slug }}
+        run: |
+          if [ -f "scripts/script_doctor.py" ]; then
+            python scripts/script_doctor.py --slug "${SLUG}" --if-needed || echo "Warning: script_doctor skipped; continuing."
+          fi
+
       - name: Stage private Kaggle input dataset (scenes.json + script.json)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
