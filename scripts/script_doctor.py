@@ -13,6 +13,7 @@ Works automatically on:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -24,7 +25,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-SCRIPT_DOCTOR_VERSION = 5
+SCRIPT_DOCTOR_VERSION = 6
 
 # 55+ dead-giveaway AI clichés & essay-bot transitions (case-insensitive)
 BANNED_AI_PHRASES: tuple[str, ...] = (
@@ -88,6 +89,47 @@ BANNED_AI_PHRASES: tuple[str, ...] = (
     "in a nutshell",
 )
 
+# YPP 2026 policy guard: never impersonate a medical/clinical expert on sensitive topics
+FAKE_EXPERT_PHRASES: tuple[str, ...] = (
+    "as a doctor",
+    "as a therapist",
+    "as a psychiatrist",
+    "as a licensed",
+    "i diagnose",
+    "clinical diagnosis",
+    "this will cure",
+    "guaranteed cure",
+    "medical advice",
+    "replace your medication",
+)
+
+# 4 rotating episode narrative structures so consecutive videos never feel templated
+NARRATIVE_BLUEPRINTS: tuple[tuple[str, str], ...] = (
+    (
+        "Detective Reversal",
+        "Cold-open micro-moment -> Common wrong assumption -> Named psychology study that broke it -> Brain mechanism -> Earned callback ending.",
+    ),
+    (
+        "Experiment-First Cold Open",
+        "Drop directly into a real, bizarre lab experiment (year + researcher + surprising outcome) -> Reveal why subjects acted that way -> Connect to everyday life -> Practical reframe.",
+    ),
+    (
+        "Historical Origin Story",
+        "Open with a vivid real-world historical or evolutionary puzzle -> Contrast ancient wiring vs. modern life -> Named modern study -> Memorable final twist.",
+    ),
+    (
+        "Myth-Busting Paradox",
+        "Open with a counterintuitive paradox that contradicts popular self-help advice -> Show why the usual advice backfires -> Explain the neural mechanism -> Concrete everyday reset.",
+    ),
+)
+
+
+def pick_narrative_blueprint(title_or_slug: str) -> tuple[str, str]:
+    """Deterministically rotate narrative structure per episode to avoid repetitive templates."""
+    digest = int(hashlib.sha256(str(title_or_slug or "").encode("utf-8")).hexdigest()[:8], 16)
+    return NARRATIVE_BLUEPRINTS[digest % len(NARRATIVE_BLUEPRINTS)]
+
+
 SCREENWRITER_BLUEPRINT = """
 === HIGH-PAID YOUTUBE SCREENWRITER RULES (MANDATORY) ===
 Write like a veteran documentary & psychology screenwriter (Veritasium / Johnny Harris / Ink Explainer caliber) getting paid $5,000 per script — NEVER like an AI assistant or a Wikipedia article.
@@ -108,6 +150,8 @@ Write like a veteran documentary & psychology screenwriter (Veritasium / Johnny 
    - Use [chuckle], [sigh], [laugh], or [cough] sparingly (at most once every 4-6 scenes) ONLY where a real human narrator would genuinely react.
 7. VISUAL MOTION FOR 30FPS ANIMATION:
    - Every scene must be 18-38 words of spoken narration describing a concrete physical action, reaction, or setting change so the 2D stickman animates constantly.
+8. YPP ORIGINALITY & RESEARCH GROUNDING:
+   - Cite at least 2 real, verifiable researchers/studies by name and year. NEVER pose as a doctor, therapist, or clinical authority, and NEVER give medical diagnoses or guaranteed cure claims.
 """
 
 
@@ -135,6 +179,7 @@ def _extract_scenes(data: Any) -> list[dict[str, Any]]:
 def lint_script_humanity(scenes: list[dict[str, Any]]) -> dict[str, Any]:
     """Programmatically score how human vs. AI-generic a script sounds (0-100)."""
     cliche_hits: list[dict[str, Any]] = []
+    expert_hits: list[dict[str, Any]] = []
     sent_lengths: list[int] = []
     weak_open = False
     monotone_scenes = 0
@@ -152,6 +197,10 @@ def lint_script_humanity(scenes: list[dict[str, Any]]) -> dict[str, Any]:
             if phrase in low:
                 cliche_hits.append({"scene_index": idx, "phrase": phrase, "excerpt": clean[:90]})
 
+        for phrase in FAKE_EXPERT_PHRASES:
+            if phrase in low:
+                expert_hits.append({"scene_index": idx, "phrase": phrase, "excerpt": clean[:90]})
+
         sents = [s.strip() for s in re.split(r"[.!?]+", clean) if len(s.strip().split()) >= 2]
         for s in sents:
             sent_lengths.append(len(s.split()))
@@ -168,12 +217,14 @@ def lint_script_humanity(scenes: list[dict[str, Any]]) -> dict[str, Any]:
     if len(sent_lengths) >= 6 and burstiness < 3.5:
         score -= 15
     score -= min(15, monotone_scenes * 4)
+    score -= min(30, len(expert_hits) * 15)
     score = max(0, min(100, score))
 
     return {
         "score": score,
         "cliche_count": len(cliche_hits),
         "cliche_hits": cliche_hits,
+        "fake_expert_hits": expert_hits,
         "weak_open": weak_open,
         "sentence_burstiness_std": burstiness,
         "monotone_scenes": monotone_scenes,
@@ -250,10 +301,13 @@ def _doctor_chunk(
             f"to the opening image: \"{opening_hook_text[:140]}\""
         )
 
+    bp_name, bp_desc = pick_narrative_blueprint(title)
     prompt = f"""You are a $5,000-per-script YouTube documentary & psychology Script Doctor (Veritasium / Johnny Harris / Ink Explainer level).
 Your ONLY job is to rewrite this draft narration chunk so it sounds 100% human-written, razor-sharp, conversational, vivid, and addictive—completely stripping out every trace of AI-sounding phrasing.
 
 VIDEO TITLE: {title}
+EPISODE NARRATIVE STRUCTURE (ROTATED FOR ORIGINALITY): {bp_name} — {bp_desc}
+YPP SAFETY RULE: Write as a curious documentary narrator citing real published studies—NEVER pose as a doctor/therapist or give medical diagnoses/cures.
 PREVIOUS 2 SCENES FOR CONTINUITY: {json.dumps(prev_context, ensure_ascii=False)}
 AUTOMATED ANTI-AI LINTER FLAGS TO FIX: {json.dumps(lint_notes[:12], ensure_ascii=False)}
 {" ".join(position_note)}
@@ -393,8 +447,8 @@ def main() -> int:
     parser.add_argument("--all-queued", action="store_true", help="Doctor all pending topics in topics.json")
     parser.add_argument("--projects-dir", type=Path, default=Path("projects"))
     parser.add_argument("--topics-file", type=Path, default=Path("topics.json"))
-    parser.add_argument("--if-needed", action="store_true", help="Skip if already doctored at v5")
-    parser.add_argument("--force", action="store_true", help="Force re-doctoring even if already v5")
+    parser.add_argument("--if-needed", action="store_true", help="Skip if already doctored at v6")
+    parser.add_argument("--force", action="store_true", help="Force re-doctoring even if already v6")
     parser.add_argument("--lint-only", action="store_true", help="Only run the Anti-AI humanity linter without API calls")
     args = parser.parse_args()
 
