@@ -71,7 +71,7 @@ jobs:
             STATUS="${CP_STATUS:-failed}"
             SLUG="${CP_SLUG:-}"
             SCHEDULE="${CP_SCHEDULE:-true}"
-          echo "asset_url=${CP_ASSET_URL:-}" >> "$GITHUB_OUTPUT"
+          echo "asset_url=${CP_ASSET_URL:-}" >> "${GITHUB_OUTPUT}"
           echo "source=${CP_SOURCE:-}" >> "${GITHUB_OUTPUT}"
             MAX_SCENES="${CP_MAX_SCENES:-}"
             SOURCE_RUN_ID="${CP_SOURCE_RUN_ID:-}"
@@ -200,7 +200,7 @@ jobs:
           SLUG: ${{ steps.payload.outputs.slug }}
         run: |
           mkdir -p "kaggle_out/${SLUG}" output
-          if [ -n "${ASSET_URL:-}" ] || [ "${SOURCE:-}" = "colab" ]; then
+          if [ -n "${ASSET_URL:-}" ]; then
             echo "Downloading Colab release MP4 for ${SLUG}..."
             curl -fsSL -L -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/octet-stream" "${ASSET_URL}" -o "output/${SLUG}_final.mp4"
             ls -lh "output/${SLUG}_final.mp4"
