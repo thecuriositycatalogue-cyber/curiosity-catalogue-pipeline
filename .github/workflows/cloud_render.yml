@@ -367,23 +367,6 @@ jobs:
           )
           PY
           echo "Local job staged in .kaggle_job/ (Kaggle retired)."
-          rm -rf .kaggle_job
-
-          echo "Waiting for Kaggle dataset shivendradudhepatil/curiosity-job-input to reach 'ready' status..."
-          READY=false
-          for attempt in $(seq 1 18); do
-            DS_STATUS="$(kaggle datasets status shivendradudhepatil/curiosity-job-input 2>&1 || true)"
-            echo "[${attempt}/18] ${DS_STATUS}"
-            if echo "${DS_STATUS}" | grep -qi "ready"; then
-              READY=true
-              break
-            fi
-            sleep 10
-          done
-          if [ "${READY}" != "true" ]; then
-            echo "Error: Kaggle dataset shivendradudhepatil/curiosity-job-input did not reach 'ready' within 3 minutes." >&2
-            exit 1
-          fi
 
       - name: Cache GitHub Actions CPU render stack (venv + Chromium + Chatterbox)
         id: gha-render-cache
