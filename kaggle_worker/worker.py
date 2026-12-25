@@ -756,7 +756,7 @@ def generate_static_frames(
             if overlay_text:
                 _stamp_overlay_text(dest, overlay_text)
             outputs.append(dest)
-            print(f"Generated static frame {dest.name} ({width}x{height})")
+            print(f"Generated static frame {dest.name} ({width}x{height})", flush=True)
             if idx % 20 == 0 or idx == total_frames:
                 report_progress(f"Frames: generated {idx}/{total_frames}", dry_run=dry_run)
     finally:
