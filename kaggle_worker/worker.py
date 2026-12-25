@@ -350,7 +350,11 @@ def _ensure_runtime_deps_present(*, dry_run: bool = False) -> None:
     else:
         print(f"Missing runtime dep(s) after --no-deps install: {', '.join(missing)}; installing via online pip...")
         report_progress(f"Startup: installing missing runtime dep(s): {', '.join(missing)}", dry_run=dry_run)
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", *missing], check=True)
+        missing_no_vllm = [m for m in missing if m != "vllm"]
+        if missing_no_vllm:
+            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", *missing_no_vllm], check=True)
+        else:
+            print("Skipping online vllm install (prevents Python 3.13 xformers build crash).")
         print(f"Installed missing runtime dep(s): {', '.join(missing)}")
     _ensure_huggingface_hub_compatible(dry_run=dry_run)
 
