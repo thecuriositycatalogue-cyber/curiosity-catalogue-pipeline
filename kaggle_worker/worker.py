@@ -661,7 +661,7 @@ def generate_static_frames(
         try:
             loaded = False
             last_exc: Exception | None = None
-            for weight_name in ("ip-adapter-plus_sdxl_vit-h.safetensors", "ip-adapter_sdxl_vit-h.safetensors"):
+            for weight_name in ("ip-adapter_sdxl_vit-h.safetensors", "ip-adapter-plus_sdxl_vit-h.safetensors"):
                 try:
                     print(f"IP-ADAPTER: loading h94/IP-Adapter sdxl_models/{weight_name} ...", flush=True)
                     _ipa_cache = _ensure_ip_adapter_cache_dir()
