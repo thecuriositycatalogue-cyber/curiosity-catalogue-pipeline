@@ -189,7 +189,13 @@ def _activate_offline_hf_cache() -> bool:
     os.environ["HF_HUB_DISABLE_XET"] = "1"
     runtime_hf_home = Path(os.environ.get("HF_HOME", "/content/drive/MyDrive/curiosity_cache/hf_cache"))
     runtime_hub = runtime_hf_home / "hub"
-    runtime_hub.mkdir(parents=True, exist_ok=True)
+    try:
+        runtime_hub.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        runtime_hf_home = Path("/tmp/hf_cache")
+        runtime_hub = runtime_hf_home / "hub"
+        runtime_hub.mkdir(parents=True, exist_ok=True)
+        os.environ["HF_HOME"] = str(runtime_hf_home)
     os.environ.setdefault("HF_HOME", str(runtime_hf_home))
     os.environ["HUGGINGFACE_HUB_CACHE"] = str(runtime_hub)
 
@@ -1289,6 +1295,83 @@ def _instantiate_orpheus_model(
         return orpheus_cls(**init_kwargs)
 
 
+
+def _synthesize_audio_edge_tts_fallback(
+    narration_lines: list[str],
+    out_wav: Path,
+    *,
+    timings_out: Path | None = None,
+    edge_voice: str = "en-US-AriaNeural",
+) -> Path:
+    """Zero-vLLM fallback TTS using edge-tts + ffmpeg, producing 24kHz mono WAV + exact per-line timings."""
+    import asyncio, subprocess, sys, wave
+
+    if importlib.util.find_spec("edge_tts") is None:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "edge-tts"], check=True)
+    import edge_tts
+
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    tmp_dir = out_wav.parent / "_edge_tts_tmp"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+
+    pcm_chunks: list[bytes] = []
+    line_timings: list[dict[str, Any]] = []
+    bytes_per_sec = float(DEFAULT_ORPHEUS_SAMPLE_RATE * DEFAULT_ORPHEUS_SAMPLE_WIDTH * DEFAULT_ORPHEUS_CHANNELS)
+    cursor_sec = 0.0
+
+    async def _gen(text: str, mp3_path: Path) -> None:
+        comm = edge_tts.Communicate(text, edge_voice)
+        await comm.save(str(mp3_path))
+
+    for line_idx, raw_line in enumerate(narration_lines, start=1):
+        clean_line = strip_emotion_tags(raw_line) or raw_line
+        mp3_path = tmp_dir / f"line_{line_idx:04d}.mp3"
+        wav_path = tmp_dir / f"line_{line_idx:04d}.wav"
+        asyncio.run(_gen(clean_line, mp3_path))
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", str(mp3_path),
+                "-ar", str(DEFAULT_ORPHEUS_SAMPLE_RATE),
+                "-ac", str(DEFAULT_ORPHEUS_CHANNELS),
+                "-sample_fmt", "s16",
+                str(wav_path),
+            ],
+            check=True,
+            capture_output=True,
+        )
+        with wave.open(str(wav_path), "rb") as wf:
+            frames = wf.readframes(wf.getnframes())
+        dur = len(frames) / bytes_per_sec if bytes_per_sec > 0 else 0.0
+        line_timings.append(
+            {
+                "line_idx": line_idx,
+                "text": raw_line,
+                "clean_text": clean_line,
+                "start_sec": round(cursor_sec, 4),
+                "end_sec": round(cursor_sec + dur, 4),
+                "duration_sec": round(dur, 4),
+                "pcm_bytes": len(frames),
+            }
+        )
+        cursor_sec += dur
+        pcm_chunks.append(frames)
+
+    with wave.open(str(out_wav), "wb") as wf:
+        wf.setnchannels(DEFAULT_ORPHEUS_CHANNELS)
+        wf.setsampwidth(DEFAULT_ORPHEUS_SAMPLE_WIDTH)
+        wf.setframerate(DEFAULT_ORPHEUS_SAMPLE_RATE)
+        for chunk in pcm_chunks:
+            wf.writeframes(chunk)
+
+    if timings_out is not None:
+        timings_out.parent.mkdir(parents=True, exist_ok=True)
+        timings_out.write_text(json.dumps(line_timings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"Wrote exact per-line fallback timings ({len(line_timings)} lines, {cursor_sec:.2f}s) -> {timings_out}")
+
+    print(f"Synthesized edge-tts fallback audio ({edge_voice}) -> {out_wav}")
+    return out_wav
+
+
 def synthesize_audio_orpheus(
     scenes: list[dict[str, Any]],
     out_wav: Path,
@@ -1319,6 +1402,9 @@ def synthesize_audio_orpheus(
         )
         return out_wav
 
+    if importlib.util.find_spec("vllm") is None:
+        print("vllm not available on this runtime; using automatic edge-tts fallback (no vllm required).")
+        return _synthesize_audio_edge_tts_fallback(narration_lines, out_wav, timings_out=timings_out)
     from orpheus_tts import OrpheusModel  # type: ignore[import-not-found]
     import wave
 
