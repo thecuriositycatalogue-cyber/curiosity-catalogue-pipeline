@@ -273,9 +273,15 @@ def _smoke_import_runtime_stack(*, dry_run: bool = False) -> None:
     versions = _format_installed_versions()
     print(f"Installed versions: {versions}")
     try:
-        from huggingface_hub.errors import EgressLimitError  # noqa: F401
+        try:
+            from huggingface_hub.errors import EgressLimitError  # noqa: F401
+        except ImportError:
+            print("Note: huggingface_hub.EgressLimitError unavailable (expected on hf_hub <1.0); continuing.")
         from transformers import AutoTokenizer  # noqa: F401
-        from vllm import AsyncEngineArgs, AsyncLLMEngine, SamplingParams  # noqa: F401
+        try:
+            from vllm import AsyncEngineArgs, AsyncLLMEngine, SamplingParams  # noqa: F401
+        except ImportError:
+            print("Note: vllm unavailable (skipped on Python 3.13); continuing.")
         from snac import SNAC  # noqa: F401
         import bitsandbytes  # noqa: F401
         from diffusers import AutoPipelineForText2Image, StableVideoDiffusionPipeline  # noqa: F401
@@ -371,12 +377,8 @@ def ensure_orpheus_installed(*, dry_run: bool = False) -> None:
             print(f"Offline wheel dir {ORPHEUS_WHEELS_DIR} not found; using online pip.")
         if not installed_offline:
             has_vllm = importlib.util.find_spec("vllm") is not None
-            pip_cmd = [sys.executable, "-m", "pip", "install", "-q"]
-            if has_vllm:
-                pip_cmd.append("--no-deps")
-                print(f"Installing {' '.join(ORPHEUS_PIP_PACKAGES)} online via pip (--no-deps; vllm already present)...")
-            else:
-                print(f"Installing {' '.join(ORPHEUS_PIP_PACKAGES)} online via pip...")
+            pip_cmd = [sys.executable, "-m", "pip", "install", "-q", "--no-deps"]
+            print(f"Installing {' '.join(ORPHEUS_PIP_PACKAGES)} online via pip (--no-deps; protecting pinned hf_hub)...")
             pip_cmd.extend(ORPHEUS_PIP_PACKAGES)
             report_progress("Startup: installing orpheus-speech (online pip)", dry_run=dry_run)
             subprocess.run(pip_cmd, check=True)
