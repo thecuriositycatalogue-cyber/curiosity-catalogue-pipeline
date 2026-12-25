@@ -203,6 +203,7 @@ jobs:
           if [ -n "${ASSET_URL:-}" ]; then
             echo "Downloading Colab release MP4 for ${SLUG}..."
             curl -fsSL -L -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/octet-stream" "${ASSET_URL}" -o "output/${SLUG}_final.mp4"
+            test -s "output/${SLUG}_final.mp4"
             ls -lh "output/${SLUG}_final.mp4"
             exit 0
           fi

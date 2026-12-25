@@ -1116,8 +1116,14 @@ def assign_exact_scene_durations(
         total_audio_s = max(0.4, float(line_timings[-1].get("end_sec") or 0.0))
         unused = [sc for sc in scenes if id(sc) not in used_ids]
         if unused:
-            cursor_fb = max(0.0, float(sc.get("start_sec") or 0.0)) if False else 0.0
-            step_s = max(0.4, total_audio_s / float(len(unused)))
+            assigned_ends = [
+                float(sc.get("start_sec") or 0.0) + float(sc.get("duration_sec") or 0.0)
+                for sc in scenes
+                if id(sc) in used_ids
+            ]
+            cursor_fb = max([0.0, *assigned_ends])
+            rem_s = max(0.4 * len(unused), total_audio_s - cursor_fb)
+            step_s = max(0.4, rem_s / float(len(unused)))
             for sc in scenes:
                 if id(sc) not in used_ids:
                     sc["start_sec"] = round(cursor_fb, 3)
