@@ -28,6 +28,7 @@ import os
 from pathlib import Path
 import queue
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -583,6 +584,29 @@ def build_sdxl_scene_prompt(scene: dict[str, Any], *, style_lock: str = "") -> s
     return f"{cleaned}, {STYLE_POSITIVE_SUFFIX}"
 
 
+def _ensure_ip_adapter_cache_dir(*, min_free_mb: float = 1200.0) -> Path:
+    """Ensure IP-Adapter downloads online into a cache dir with enough space (prefers /tmp over full Drive)."""
+    candidates = [
+        Path("/tmp/hf_ip_adapter_cache/hub"),
+        Path(os.environ.get("HUGGINGFACE_HUB_CACHE") or "/tmp/hf_cache/hub"),
+    ]
+    for hub_dir in candidates:
+        probe = hub_dir if hub_dir.exists() else hub_dir.parent
+        while not probe.exists() and probe != probe.parent:
+            probe = probe.parent
+        free_mb = shutil.disk_usage(probe).free / (1024 * 1024)
+        if free_mb >= min_free_mb:
+            hub_dir.mkdir(parents=True, exist_ok=True)
+            os.environ["HUGGINGFACE_HUB_CACHE"] = str(hub_dir)
+            os.environ["HF_HUB_OFFLINE"] = "0"
+            return hub_dir
+    fallback = Path("/tmp/hf_ip_adapter_cache/hub")
+    fallback.mkdir(parents=True, exist_ok=True)
+    os.environ["HUGGINGFACE_HUB_CACHE"] = str(fallback)
+    os.environ["HF_HUB_OFFLINE"] = "0"
+    return fallback
+
+
 def generate_static_frames(
     scenes: list[dict[str, Any]],
     style_lock: str,
@@ -640,10 +664,14 @@ def generate_static_frames(
             for weight_name in ("ip-adapter-plus_sdxl_vit-h.safetensors", "ip-adapter_sdxl_vit-h.safetensors"):
                 try:
                     print(f"IP-ADAPTER: loading h94/IP-Adapter sdxl_models/{weight_name} ...", flush=True)
+                    _ipa_cache = _ensure_ip_adapter_cache_dir()
+                    print(f"IP-ADAPTER: online download cache -> {_ipa_cache}", flush=True)
                     pipe.load_ip_adapter(
                         "h94/IP-Adapter",
                         subfolder="sdxl_models",
                         weight_name=weight_name,
+                        cache_dir=str(_ipa_cache),
+                        force_download=False,
                     )
                     pipe.set_ip_adapter_scale(DEFAULT_IP_ADAPTER_SCALE)
                     loaded = True
