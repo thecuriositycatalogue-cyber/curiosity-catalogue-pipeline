@@ -378,7 +378,8 @@ def _synthesize_short_audio_cpu(
             if wav_t.dim() == 1:
                 wav_t = wav_t.unsqueeze(0)
             wav_cpu = wav_t.detach().cpu().float()
-            padded = torch.cat([wav_cpu, torch.zeros((wav_cpu.shape[0], int(sr * pause_sec)))], dim=1)
+            short_pause = min(0.14, max(0.08, pause_sec * 0.45))
+            padded = torch.cat([wav_cpu, torch.zeros((wav_cpu.shape[0], int(sr * short_pause)))], dim=1)
             seg_p = seg_dir / f"b_{idx:02d}.wav"
             sf.write(str(seg_p), padded.numpy().T, sr)
             dur = max(1.4, padded.shape[1] / float(sr))
@@ -532,7 +533,7 @@ def _render_vertical_short_mp4(
                 "duration_sec": float(tinfo.get("duration_sec") or 3.0),
             })
         total_dur = max(2.0, sum(float(t.get("duration_sec") or 3.0) for t in timings))
-        plan = kw.build_director_plan(scenes, timings)
+        plan = kw.build_director_plan(scenes, timings, caption_max_words=3)
         video_only = work_dir / f"{slug}_video_only.mp4"
         kw.render_playwright_short_video(
             plan,
