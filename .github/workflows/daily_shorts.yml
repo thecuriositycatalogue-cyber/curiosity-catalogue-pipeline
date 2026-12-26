@@ -116,6 +116,15 @@ jobs:
             git push origin HEAD:main
           fi
 
+      - name: Upload Short preview artifact (test runs only)
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.upload == false }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-preview-slot-${{ inputs.slot || '1' }}
+          retention-days: 3
+          if-no-files-found: ignore
+          path: output/shorts/
+
       - name: Cleanup credentials
         if: always()
         run: rm -f client_secrets.json token.json
