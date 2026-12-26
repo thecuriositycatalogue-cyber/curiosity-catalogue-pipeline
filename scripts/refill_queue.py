@@ -9,7 +9,7 @@ Behavior:
      exits cleanly (status 0) without calling YouTube or Gemini APIs.
   2. Fetches ALL existing video titles from The Curiosity Catalogue via YouTube Data API
      (reusing pick_next_topic.fetch_channel_videos) plus all local titles/slugs in topics.json.
-  3. Calls Gemini Developer API (gemini-2.5-flash, falling back to gemini-2.0-flash
+  3. Calls Gemini Developer API (gemini-3.8-flash, falling back to gemini-3.5-flash
      on 429/errors) to propose brand-new high-CTR human psychology / evolutionary behavior
      topics that pass our two-layer duplicate check (SequenceMatcher < 0.70 + low keyword overlap).
   4. For each accepted topic (up to --count, default 5), generates and validates:
@@ -59,8 +59,8 @@ DEFAULT_TOKEN_FILE = BASE_DIR / "token.json"
 
 DEFAULT_MIN_PENDING = 2
 DEFAULT_REFILL_COUNT = 5
-DEFAULT_PRIMARY_MODEL = "gemini-2.5-flash"
-DEFAULT_FALLBACK_MODEL = "gemini-2.0-flash"
+DEFAULT_PRIMARY_MODEL = "gemini-3.8-flash"
+DEFAULT_FALLBACK_MODEL = "gemini-3.5-flash"
 GEMINI_ENDPOINT_TEMPLATE = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 VALID_LAYOUTS = (

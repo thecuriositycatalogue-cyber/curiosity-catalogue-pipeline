@@ -236,7 +236,7 @@ def lint_script_humanity(scenes: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def _call_gemini_json(prompt: str, api_key: str, *, temperature: float = 0.85) -> Any:
-    models = ("gemini-2.5-flash", "gemini-2.0-flash")
+    models = ("gemini-3.8-flash", "gemini-3.5-flash")
     last_err: Exception | None = None
     for model in models:
         url = (
