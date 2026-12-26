@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Ink Explainer-style YouTube thumbnail generator (FLUX comic background + Pillow hook text).
+"""Ink Explainer-style YouTube thumbnail generator (100% CPU High-CTR engine + optional FLUX comic background).
 
-Generates full-bleed, bright, colorful 2D hand-drawn explainer comic scenes via
-Cloudflare Workers AI (@cf/black-forest-labs/flux-1-schnell) with zero text in
-the AI prompt, then composites huge bold uppercase hook text across the top
-center using Pillow with a thick black outline and subtle drop shadow.
+Generates full-bleed, high-CTR 1280x720 long-form A/B thumbnails and 1080x1920 Shorts covers
+on 100% CPU via cpu_thumbnails.py (4 rotating compositions), or optionally composites Pillow
+hook text over Cloudflare Workers AI (@cf/black-forest-labs/flux-1-schnell) scenes.
 """
 
 from __future__ import annotations
@@ -18,7 +17,10 @@ import re
 import sys
 from typing import Any
 
-import cairosvg
+try:
+    import cairosvg
+except ImportError:
+    cairosvg = None  # type: ignore[assignment]
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -27,6 +29,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import generate_frames as gf  # noqa: E402
 import hand_drawn as hd  # noqa: E402
+import cpu_thumbnails as ct  # noqa: E402
 
 BASE_DIR = SCRIPT_DIR.parent
 DEFAULT_OUTPUT_DIR = BASE_DIR / "output"
@@ -34,7 +37,6 @@ THUMB_WIDTH = 1280
 THUMB_HEIGHT = 720
 MAX_HEADLINE_WORDS = 4
 
-# Bright yellow (#FFE600) and crisp white (#FFFFFF) for high mobile CTR.
 YELLOW_HOOK = "#FFE600"
 WHITE_HOOK = "#FFFFFF"
 OUTLINE_BLACK = (10, 12, 16, 255)
@@ -71,7 +73,7 @@ class ThumbnailSpec:
     headline: str
     scene_prompt: str
     headline_color: str = YELLOW_HOOK
-    env_theme: str = "office"  # "office" | "street" | "savannah" | "brain_room"
+    env_theme: str = "office"
     expression: str = "shocked"
     metaphor: str = "brain"
     persona: str = "narrator"
@@ -97,7 +99,6 @@ def build_thumbnail_ai_prompt(scene_prompt: str) -> str:
 
 
 def load_chunky_font(font_size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    """Load the boldest available sans-serif TTF font for chunky thumbnail hook text."""
     for font_path in CANDIDATE_BOLD_FONTS:
         if Path(font_path).exists():
             try:
@@ -122,7 +123,6 @@ def _fit_font_for_width(
     start_size: int = 152,
     min_size: int = 60,
 ) -> tuple[ImageFont.FreeTypeFont | ImageFont.ImageFont, int, int, int]:
-    """Find the largest bold font size that fits text within max_width with thick stroke."""
     probe = ImageDraw.Draw(Image.new("RGBA", (THUMB_WIDTH, 280), (0, 0, 0, 0)))
     for size in range(start_size, min_size - 1, -4):
         font = load_chunky_font(size)
@@ -146,7 +146,6 @@ def composite_hook_text(
     top_margin: int = 34,
     max_width_ratio: float = 0.90,
 ) -> Image.Image:
-    """Composite huge bold uppercase hook text across the top center with outline and drop shadow."""
     cleaned = validate_headline_word_count(headline).upper()
     canvas = background.convert("RGBA")
     if canvas.size != (THUMB_WIDTH, THUMB_HEIGHT):
@@ -165,7 +164,6 @@ def composite_hook_text(
     x = int((THUMB_WIDTH - text_w) / 2 - bbox[0])
     y = int(top_margin - bbox[1])
 
-    # Subtle soft drop shadow layer behind outlined text for instant pop on bright backgrounds.
     shadow_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     shadow_draw = ImageDraw.Draw(shadow_layer)
     shadow_offset_y = max(6, int(round(font_size * 0.065)))
@@ -181,7 +179,6 @@ def composite_hook_text(
     shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=7))
     canvas = Image.alpha_composite(canvas, shadow_layer)
 
-    # Crisp main outlined uppercase headline.
     text_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     text_draw = ImageDraw.Draw(text_layer)
     text_draw.text(
@@ -197,7 +194,6 @@ def composite_hook_text(
 
 
 def _theme_backdrop_svg(theme: str, seed: str) -> str:
-    """Bright, colorful full-bleed comic backdrop (NO dark blue gradient, NO empty void)."""
     t = theme.strip().lower()
     if t == "savannah":
         return (
@@ -247,7 +243,6 @@ def _theme_backdrop_svg(theme: str, seed: str) -> str:
             '<rect x="945" y="385" width="185" height="45" fill="#FFADAD" stroke="#16181D" stroke-width="4"/>'
             '<path d="M 45 565 L 45 450 L 310 450 L 310 565" fill="#E09F63" stroke="#16181D" stroke-width="6"/>'
         )
-    # Default: bright colorful office room
     return (
         f'<rect x="0" y="0" width="{THUMB_WIDTH}" height="495" fill="#FFF3D1"/>'
         f'<rect x="0" y="495" width="{THUMB_WIDTH}" height="225" fill="#B6E3A8" stroke="#16181D" stroke-width="6"/>'
@@ -264,14 +259,11 @@ def _theme_backdrop_svg(theme: str, seed: str) -> str:
 
 
 def build_bright_comic_fallback_svg(spec: ThumbnailSpec, seed_prefix: str = "thumb") -> str:
-    """Render a bright, colorful full-bleed comic SVG fallback when AI generation is disabled/offline."""
     seed = f"{seed_prefix}_{spec.label}"
     parts: list[str] = [
         _theme_backdrop_svg(spec.env_theme, seed),
-        # Subtle comic action burst behind central subject
         '<polygon points="640,220 690,340 820,300 735,410 845,485 705,495 660,625 585,505 445,520 535,410 435,315 575,345" '
         'fill="#FFF9B0" stroke="#16181D" stroke-width="4" opacity="0.85"/>',
-        # Giant expressive prop/metaphor on the right-middle
         hd.draw_icon_svg(
             spec.metaphor,
             cx=870.0,
@@ -280,7 +272,6 @@ def build_bright_comic_fallback_svg(spec: ThumbnailSpec, seed_prefix: str = "thu
             dark_bg=False,
             seed=f"{seed}_meta",
         ),
-        # Expressive round-head stickman in foreground action pose
         hd.draw_stickman_svg(
             cx=435.0,
             ground_y=845.0,
@@ -304,6 +295,12 @@ def build_bright_comic_fallback_svg(spec: ThumbnailSpec, seed_prefix: str = "thu
 
 
 def _generate_fallback_background(spec: ThumbnailSpec, seed_prefix: str) -> Image.Image:
+    if cairosvg is None:
+        tmp = Path(f"/tmp/{seed_prefix}_{spec.label}.png")
+        cfg = ct.CpuThumbConfig(slug=seed_prefix, hook="", layout="comic_burst", expression=spec.expression, metaphor=spec.metaphor)
+        ct.render_long_thumbnail(cfg, tmp)
+        with Image.open(tmp) as im:
+            return im.convert("RGB")
     svg_text = build_bright_comic_fallback_svg(spec, seed_prefix=seed_prefix)
     png_bytes = cairosvg.svg2png(
         bytestring=svg_text.encode("utf-8"),
@@ -329,7 +326,6 @@ def generate_thumbnail_background(
     opener: Any = None,
     sleep_fn: Any = None,
 ) -> tuple[Image.Image, str]:
-    """Generate or load a bright zero-text 1280x720 comic background via Cloudflare FLUX."""
     if dest_path.exists() and dest_path.stat().st_size > 0 and not force:
         with Image.open(dest_path) as existing:
             return existing.convert("RGB"), "cached_bg"
@@ -337,8 +333,6 @@ def generate_thumbnail_background(
     provider = gf.resolve_image_provider(provider_name)
     full_prompt = build_thumbnail_ai_prompt(spec.scene_prompt)
 
-    # In offline/unauthenticated test environments, fall back cleanly to the bright comic SVG scene
-    # unless caller explicitly asked for strict mode (allow_fallback=False).
     if not provider.get("authenticated") and allow_fallback and provider["name"] != "cloudflare":
         img = _generate_fallback_background(spec, seed_prefix=dest_path.stem)
         dest_path.parent.mkdir(parents=True, exist_ok=True)
@@ -399,12 +393,7 @@ PROJECT_THUMB_PRESETS: dict[str, list[ThumbnailSpec]] = {
         ThumbnailSpec(
             label="A",
             headline="BRAIN = MOUTH?",
-            scene_prompt=(
-                "bright sunny office meeting room with chalkboard and potted plants, "
-                "one panicked round-head stickman sweating and grabbing his head while colorful tangled squiggles "
-                "and glowing lightbulbs burst out of a giant comic brain above his head, tiny broken funnel leading to his open mouth, "
-                "two surprised stickman coworkers watching across the table"
-            ),
+            scene_prompt="bright sunny office meeting room with chalkboard and potted plants, panicked round-head stickman",
             headline_color=YELLOW_HOOK,
             env_theme="office",
             expression="stressed",
@@ -413,11 +402,7 @@ PROJECT_THUMB_PRESETS: dict[str, list[ThumbnailSpec]] = {
         ThumbnailSpec(
             label="B",
             headline="TOO SMART?",
-            scene_prompt=(
-                "colorful bright pastel library room with warm sunlit windows and tall bookshelves, "
-                "confident expressive round-head stickman daydreaming of shiny golden trophies and rocket gears inside a huge thought cloud, "
-                "contrasted with a tiny confused stickman scratching his head beside a jammed megaphone"
-            ),
+            scene_prompt="colorful bright pastel library room with warm sunlit windows and tall bookshelves",
             headline_color=WHITE_HOOK,
             env_theme="brain_room",
             expression="shocked",
@@ -426,138 +411,11 @@ PROJECT_THUMB_PRESETS: dict[str, list[ThumbnailSpec]] = {
         ThumbnailSpec(
             label="C",
             headline="MIND BLANK",
-            scene_prompt=(
-                "bright lively city cafe interior with sunny windows and warm yellow walls, "
-                "shocked round-head stickman frozen mid-sentence with wide eyes and sweat drops holding a microphone "
-                "while tiny cartoon birds fly out of his open empty head vault, energetic comic action lines"
-            ),
+            scene_prompt="bright lively city cafe interior with sunny windows and warm yellow walls",
             headline_color=YELLOW_HOOK,
             env_theme="street",
             expression="shocked",
             metaphor="clock",
-        ),
-    ],
-    "why-small-things-make-you-cry": [
-        ThumbnailSpec(
-            label="A",
-            headline="WHY CRY?",
-            scene_prompt=(
-                "bright cozy sunlit kitchen room with pastel blue cabinets and tiled floor, "
-                "dramatically shocked round-head stickman bursting into huge cartoon waterfall tears "
-                "over a single tiny spilled orange coffee mug on the table, comical contrast"
-            ),
-            headline_color=YELLOW_HOOK,
-            env_theme="office",
-            expression="crying",
-            metaphor="coffee",
-        ),
-        ThumbnailSpec(
-            label="B",
-            headline="99% FULL",
-            scene_prompt=(
-                "bright colorful backyard patio under sunny blue sky with clouds and green hedges, "
-                "panicked round-head stickman staring at a gigantic overflowing bright red water bucket "
-                "as one tiny blue droplet splashes on top and bursts the sides open"
-            ),
-            headline_color=WHITE_HOOK,
-            env_theme="street",
-            expression="shocked",
-            metaphor="bucket",
-        ),
-        ThumbnailSpec(
-            label="C",
-            headline="LAST DROP",
-            scene_prompt=(
-                "bright playful science lab room with pastel green walls and sunlit windows, "
-                "overwhelmed round-head stickman balancing an enormous stack of colorful comic boulders "
-                "while a tiny feather lands on top and makes everything wobble wildly"
-            ),
-            headline_color=YELLOW_HOOK,
-            env_theme="brain_room",
-            expression="crying",
-            metaphor="tear",
-        ),
-    ],
-    "5-pm-brain-freeze": [
-        ThumbnailSpec(
-            label="A",
-            headline="5:00 FREEZE",
-            scene_prompt=(
-                "bright colorful modern office room with large sunny window and yellow wall clock, "
-                "wide-eyed panicked round-head stickman frozen like an ice cube at a cluttered desk "
-                "covered with flying bright red envelopes and paper airplanes"
-            ),
-            headline_color=YELLOW_HOOK,
-            env_theme="office",
-            expression="stressed",
-            metaphor="email",
-        ),
-        ThumbnailSpec(
-            label="B",
-            headline="BRAIN STUCK?",
-            scene_prompt=(
-                "vivid sunny pastel workspace room with bookshelves and potted plants, "
-                "stressed round-head stickman pushing against a gigantic red alarm clock and padlock gears "
-                "jammed inside an open head cutaway, comic motion lines"
-            ),
-            headline_color=WHITE_HOOK,
-            env_theme="brain_room",
-            expression="shocked",
-            metaphor="clock",
-        ),
-        ThumbnailSpec(
-            label="C",
-            headline="99% RAM",
-            scene_prompt=(
-                "bright cheerful tech studio room with warm sunlit walls and colorful sticky notes everywhere, "
-                "exhausted round-head stickman sweating behind a glowing overheating laptop billowing cartoon steam puffs "
-                "and floating browser windows with blank shapes"
-            ),
-            headline_color=YELLOW_HOOK,
-            env_theme="office",
-            expression="stressed",
-            metaphor="lock",
-        ),
-    ],
-    "quietest-person-in-the-room": [
-        ThumbnailSpec(
-            label="A",
-            headline="CALM WINS",
-            scene_prompt=(
-                "bright colorful sunlit conference room with big glass windows and plants, "
-                "calm smiling round-head stickman sitting relaxed with arms crossed radiating a golden aura "
-                "while four frantic stickmen around him panic and jump in the air waving papers"
-            ),
-            headline_color=YELLOW_HOOK,
-            env_theme="office",
-            expression="happy",
-            metaphor="brain",
-        ),
-        ThumbnailSpec(
-            label="B",
-            headline="SAY LESS",
-            scene_prompt=(
-                "bright bustling city street under blue sky with colorful buildings and clouds, "
-                "composed expressive round-head stickman holding up one quiet finger "
-                "while huge shocked crowds of comic stickmen freeze and lean in to listen"
-            ),
-            headline_color=WHITE_HOOK,
-            env_theme="street",
-            expression="shocked",
-            metaphor="clock",
-        ),
-        ThumbnailSpec(
-            label="C",
-            headline="NO PANIC",
-            scene_prompt=(
-                "bright sunny golden savannah plain with blue sky and acacia trees, "
-                "calm confident round-head stickman standing completely still holding a steaming mug "
-                "while a tiny startled cartoon lion peeks curiously from behind a rock"
-            ),
-            headline_color=YELLOW_HOOK,
-            env_theme="savannah",
-            expression="happy",
-            metaphor="lock",
         ),
     ],
 }
@@ -576,7 +434,6 @@ def _short_hook_from_text(text: str, fallback: str = "WAIT WHAT?") -> str:
 
 
 def default_specs_for_slug(slug: str, base_dir: Path = BASE_DIR) -> list[ThumbnailSpec]:
-    """Return curated bright comic specs or synthesize 3 specs from metadata.json / slug."""
     if slug in PROJECT_THUMB_PRESETS:
         return PROJECT_THUMB_PRESETS[slug]
 
@@ -602,11 +459,7 @@ def default_specs_for_slug(slug: str, base_dir: Path = BASE_DIR) -> list[Thumbna
         ThumbnailSpec(
             label="A",
             headline=hook_a,
-            scene_prompt=(
-                f"bright sunny colorful comic office room with blue sky visible through big window, "
-                f"dramatic shocked round-head stickman reacting to {topic_desc}, "
-                "vivid expressive props, lightning bolts and motion lines"
-            ),
+            scene_prompt=f"bright sunny colorful comic office room, shocked round-head stickman reacting to {topic_desc}",
             headline_color=YELLOW_HOOK,
             env_theme="office",
             expression="shocked",
@@ -615,11 +468,7 @@ def default_specs_for_slug(slug: str, base_dir: Path = BASE_DIR) -> list[Thumbna
         ThumbnailSpec(
             label="B",
             headline="NOT YOUR FAULT",
-            scene_prompt=(
-                f"bright golden savannah under sunny blue sky with clouds and green acacia trees, "
-                f"expressive prehistoric round-head stickman and modern stickman side by side reacting to {topic_desc}, "
-                "vivid educational comic action scene"
-            ),
+            scene_prompt=f"bright golden savannah under sunny blue sky, expressive stickman reacting to {topic_desc}",
             headline_color=WHITE_HOOK,
             env_theme="savannah",
             expression="stressed",
@@ -628,11 +477,7 @@ def default_specs_for_slug(slug: str, base_dir: Path = BASE_DIR) -> list[Thumbna
         ThumbnailSpec(
             label="C",
             headline="BRAIN GLITCH?",
-            scene_prompt=(
-                f"bright lively city street under sunny blue sky with colorful buildings, "
-                f"confused wide-eyed round-head stickman pointing at a giant glowing cartoon brain prop depicting {topic_desc}, "
-                "fun energetic comic explosion lines"
-            ),
+            scene_prompt=f"bright lively city street, wide-eyed stickman pointing at glowing brain prop depicting {topic_desc}",
             headline_color=YELLOW_HOOK,
             env_theme="street",
             expression="shocked",
@@ -663,28 +508,53 @@ def render_thumbnails_for_slug(
 
     base_seed = gf.derive_project_seed(proj_dir) if seed is None else seed
     chosen = specs or default_specs_for_slug(slug, base_dir=base_dir)
+    meta_path = proj_dir / "metadata.json"
+    ep_title = slug.replace("-", " ").title()
+    explicit_hook = chosen[0].headline if chosen else ""
+    if meta_path.exists():
+        try:
+            _m = json.loads(meta_path.read_text(encoding="utf-8"))
+            ep_title = str(_m.get("title") or ep_title)
+            if _m.get("thumbnail_hook"):
+                explicit_hook = str(_m["thumbnail_hook"]).strip()
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    has_ai_keys = bool(
+        (os.environ.get("CLOUDFLARE_ACCOUNT_ID") and os.environ.get("CLOUDFLARE_API_TOKEN"))
+        or os.environ.get("POLLINATIONS_API_KEY")
+    )
+    if (not use_ai) or (not has_ai_keys and not strict):
+        cpu_paths = ct.render_cpu_ab_set(
+            slug=slug,
+            title=ep_title,
+            out_dir=out_dir,
+            explicit_hook=explicit_hook,
+            also_short_cover=True,
+        )
+        written = [cpu_paths[k] for k in ("thumb_A", "thumb_B", "thumb_C") if k in cpu_paths]
+        for p in written:
+            print(f"Rendered {p} (bg=cpu_high_ctr_v2)", flush=True)
+        if "short_cover" in cpu_paths:
+            print(f"Rendered {cpu_paths['short_cover']} (bg=cpu_short_cover_1080x1920)", flush=True)
+        return written
+
     written: list[Path] = []
     for idx, spec in enumerate(chosen):
         validate_headline_word_count(spec.headline)
         bg_path = proj_dir / f"thumb_bg_{spec.label}.png"
         png_path = out_dir / f"{slug}_thumb_{spec.label}.png"
 
-        if use_ai:
-            bg_img, bg_source = generate_thumbnail_background(
-                spec,
-                bg_path,
-                provider_name=provider_name,
-                seed=base_seed + idx,
-                force=force_bg,
-                allow_fallback=not strict,
-                opener=opener,
-                sleep_fn=sleep_fn,
-            )
-        else:
-            bg_img = _generate_fallback_background(spec, seed_prefix=f"{slug}_{spec.label}")
-            bg_img.save(bg_path, format="PNG")
-            bg_source = "bright_svg_no_ai"
-
+        bg_img, bg_source = generate_thumbnail_background(
+            spec,
+            bg_path,
+            provider_name=provider_name,
+            seed=base_seed + idx,
+            force=force_bg,
+            allow_fallback=not strict,
+            opener=opener,
+            sleep_fn=sleep_fn,
+        )
         final_img = composite_hook_text(
             bg_img,
             spec.headline,
@@ -693,18 +563,30 @@ def render_thumbnails_for_slug(
         final_img.save(png_path, format="PNG")
         print(f"Rendered {png_path} (bg={bg_source}, headline={spec.headline!r})", flush=True)
         written.append(png_path)
+
+    metaphor, expr = ct.infer_metaphor_and_expression(f"{slug} {ep_title}")
+    short_cfg = ct.CpuThumbConfig(
+        slug=slug,
+        hook=ct.derive_hook_words(ep_title, explicit_hook=explicit_hook, max_words=3),
+        palette_idx=ct._stable_index(slug, "palette", len(ct.PALETTES)),
+        expression=expr,
+        metaphor=metaphor,
+        cta_badge="FULL VIDEO IN DESCRIPTION",
+    )
+    short_cover_p = ct.render_short_cover(short_cfg, out_dir / f"{slug}_short_cover.png")
+    print(f"Rendered {short_cover_p} (bg=cpu_short_cover_1080x1920)", flush=True)
     return written
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Render 3 Ink Explainer-style A/B thumbnails (FLUX comic scene + Pillow hook text)."
+        description="Render 3 High-CTR A/B thumbnails + 1080x1920 Shorts cover on CPU (with optional FLUX AI mode)."
     )
     parser.add_argument("--slug", required=True, help="Project slug inside projects/<slug>/")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--project-dir", type=Path)
     parser.add_argument("--provider", choices=["auto", "cloudflare", "pollinations"], default="auto")
-    parser.add_argument("--no-ai", action="store_true", help="Skip AI background generation and use bright comic SVG fallback")
+    parser.add_argument("--no-ai", "--cpu-only", dest="no_ai", action="store_true", help="100% CPU high-CTR thumbnail engine (zero AI image API)")
     parser.add_argument("--force-bg", action="store_true", help="Regenerate cached thumb_bg_*.png files")
     parser.add_argument("--strict", action="store_true", help="Fail immediately if AI thumbnail background generation fails")
     parser.add_argument("--seed", type=int, default=None, help="Optional fixed seed for AI background generation")
