@@ -355,6 +355,7 @@ def _synthesize_short_audio_cpu(
                 voice_ref = str(cand)
                 break
 
+        prepared_conds = vp.prepare_chatterbox_voice_ref_float32(model, voice_ref)
         sr = int(getattr(model, "sr", 24000))
         seg_dir = out_wav.parent / "cb_segs"
         seg_dir.mkdir(parents=True, exist_ok=True)
@@ -363,7 +364,11 @@ def _synthesize_short_audio_cpu(
         for idx, b in enumerate(beats, start=1):
             txt = str(b.get("text") or "").strip()
             prosody_cfg, pause_sec = vp.infer_beat_prosody(txt, idx, len(beats))
-            kwargs = vp.filter_supported_kwargs(model, prosody_cfg, voice_ref=voice_ref)
+            kwargs = vp.filter_supported_kwargs(
+                model,
+                prosody_cfg,
+                voice_ref=None if prepared_conds else voice_ref,
+            )
             shaped = vp.shape_conversational_text(txt)
             with torch.inference_mode():
                 wav_t = model.generate(shaped, **kwargs)
@@ -489,10 +494,64 @@ def _render_vertical_short_mp4(
     audio_wav: Path,
     out_mp4: Path,
     cta_badge: str,
+    hook_title: str = "",
+    dry_run: bool = False,
 ) -> Path:
-    """Render a 1080x1920 @ 30fps animated vertical Short on 100% CPU via Pillow + FFmpeg."""
+    """Render a 1080x1920 animated vertical Short using worker.py's Playwright HTML/SVG engine + pop SFX + music."""
     work_dir = out_mp4.parent / f"_{slug}_frames"
     work_dir.mkdir(parents=True, exist_ok=True)
+
+    # Primary: use worker.py's full Playwright animated HTML/SVG scene engine (same visual quality as long-form)
+    worker_dir = BASE_DIR / "kaggle_worker"
+    if str(worker_dir) not in sys.path:
+        sys.path.append(str(worker_dir))
+    use_playwright = False
+    if not dry_run:
+        try:
+            import playwright  # type: ignore  # noqa: F401
+            import worker as kw  # type: ignore
+            use_playwright = hasattr(kw, "render_playwright_short_video")
+        except Exception as exc:
+            raise RuntimeError(
+                f"Playwright is required to render animated Shorts matching long-form quality ({exc}). "
+                "Install playwright + chromium in .render_venv."
+            ) from exc
+
+    if use_playwright:
+        import worker as kw  # type: ignore
+
+        scenes = []
+        for idx, (b, tinfo) in enumerate(zip(beats, timings), start=1):
+            scenes.append({
+                "scene_id": idx,
+                "narration_text": str(b.get("text") or tinfo.get("text") or "").strip(),
+                "visual_label": str(b.get("overlay") or "").strip(),
+                "duration_sec": float(tinfo.get("duration_sec") or 3.0),
+            })
+        total_dur = max(2.0, sum(float(t.get("duration_sec") or 3.0) for t in timings))
+        plan = kw.build_director_plan(scenes, timings)
+        video_only = work_dir / f"{slug}_video_only.mp4"
+        kw.render_playwright_short_video(
+            plan,
+            total_dur,
+            work_dir,
+            video_only,
+            hook_title=hook_title,
+            cta_badge=cta_badge,
+            dry_run=False,
+        )
+        sfx_wav = work_dir / f"{slug}_sfx.wav"
+        kw.generate_procedural_pop_sfx(plan, total_dur, sfx_wav)
+        kw.mix_and_mux_final(
+            video_only,
+            audio_wav,
+            sfx_wav,
+            BASE_DIR,
+            out_mp4,
+            dry_run=False,
+        )
+        shutil.rmtree(work_dir, ignore_errors=True)
+        return out_mp4
     base_pal = ct._stable_index(slug, "short_pal", len(ct.PALETTES))
 
     seg_videos: list[Path] = []
@@ -649,6 +708,8 @@ def run_slot(
         audio_wav=audio_wav,
         out_mp4=short_mp4,
         cta_badge=cta_badge,
+        hook_title=hook_overlay,
+        dry_run=dry_run,
     )
 
     seo_title, seo_desc, seo_tags, seo_pinned = _build_short_seo_metadata(
