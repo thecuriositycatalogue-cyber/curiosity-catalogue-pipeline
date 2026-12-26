@@ -475,15 +475,30 @@ def _detect_subbeat_direction(
         camera = "flashback_zoom"
         label = yr.group(0).upper() if yr else ("CRISP HD" if "high definition" in low else "AWKWARD WAVE")
     elif any(k in low for k in ("amygdala", "hippocampus", "cortisol", "dopamine", "prefrontal cortex", "neuron", "synapse")):
-        action = "chin_think"
-        face = "thinking"
+        if any(k in low for k in ("threat", "primal", "fear", "panic", "stress", "alarm", "danger", "overload", "spike")):
+            action = "clutch_head"
+            face = "shock"
+            camera = "shake_cringe"
+        elif any(k in low for k in ("dopamine", "reward", "pleasure", "spark", "happy")):
+            action = "explain_gesture"
+            face = "happy"
+            camera = "punch_closeup"
+        else:
+            action = "chin_think"
+            face = "thinking"
+            camera = "wide_zoom_in"
         env = "brain_lab"
-        camera = "wide_zoom_in"
     elif any(k in low for k in ("cringe", "embarrass", "shame", "regret", "humiliat", "hide", "mortif", "stomach drops", "wince")):
         action = "clutch_head"
         face = "cringe"
         env = "bedroom_night" if is_bedroom_ctx else "social_spotlight"
         camera = "shake_cringe"
+    elif any(k in low for k in ("pitch black", "asleep", "sleep", "2:14", "two fourteen", "in the morning", "midnight", "dark room", "3 am", "three am", "2 am", "quiet room")) and is_bedroom_ctx and not any(k in low for k in ("suddenly", "replay", "replays", "jolt", "jolts", "bolt", "awake", "cringe")):
+        action = "sleeping"
+        face = "sleeping"
+        env = "bedroom_night"
+        camera = "wide_zoom_in"
+        prop = "lamp_off" if any(k in low for k in ("pitch black", "dark", "asleep", "sleep", "two fourteen", "2:14", "morning")) else "lamp_on"
     elif is_sudden and is_bedroom_ctx and not any(k in low for k in ("wave", "waving")):
         action = "bolt_awake"
         face = "shock"
@@ -491,12 +506,6 @@ def _detect_subbeat_direction(
         camera = "punch_closeup"
         prop = "brain_ping"
         label = "MEMORY REPLAY" if "replay" in low or "brain" in low else ""
-    elif any(k in low for k in ("pitch black", "asleep", "sleep", "2:14", "midnight", "dark room")) and is_bedroom_ctx:
-        action = "sleeping"
-        face = "sleeping"
-        env = "bedroom_night"
-        camera = "wide_zoom_in"
-        prop = "lamp_off" if any(k in low for k in ("pitch black", "dark", "asleep", "sleep")) else "lamp_on"
     elif any(k in low for k in ("phone", "scroll", "text", "screen", "notification", "social media", "app", "doomscroll")):
         action = "phone_scroll"
         face = "worried" if any(k in low for k in ("anxiet", "bad", "doom", "late", "stress")) else "neutral"
@@ -517,6 +526,21 @@ def _detect_subbeat_direction(
         face = "worried" if any(k in low for k in ("cost", "poor", "debt", "lose", "broke")) else "happy"
         env = "money_economy"
         camera = "pan_right"
+    elif any(k in low for k in ("subscribe", "comment", "tap like", "hit like", "tell me", "drop a comment", "let me know")):
+        action = "awkward_wave"
+        face = "happy"
+        env = "social_spotlight"
+        camera = "wide_zoom_in"
+    elif any(k in low for k in ("threat", "primal", "fear", "panic", "anxiety", "stress", "danger", "alarm", "amygdala", "cortisol")):
+        action = "clutch_head"
+        face = "shock" if any(k in low for k in ("primal", "panic", "alarm", "threat", "4+", "amygdala")) else "worried"
+        env = "brain_lab" if any(k in low for k in ("amygdala", "cortisol", "primal")) else "social_spotlight"
+        camera = "shake_cringe"
+    elif any(k in low for k in ("eye contact", "stare", "staring", "spotlight", "awkward", "stranger", "watched", "judg", "embarrass")):
+        action = "awkward_wave" if any(k in low for k in ("wave", "stranger", "awkward")) else "explain_gesture"
+        face = "happy" if "magnetic" in low else ("shock" if any(k in low for k in ("4+", "four", "stare", "staring")) else "worried")
+        env = "social_spotlight"
+        camera = "punch_closeup"
     elif any(k in low for k in ("brain", "cortex", "chemical", "signal", "memory")):
         action = "chin_think"
         face = "thinking"
@@ -542,31 +566,46 @@ def _detect_subbeat_direction(
         face = "neutral"
         env = "flashback_hallway" if is_flashback else "studio_explainer"
         camera = "pan_right"
-    elif any(k in low for k in ("laugh", "smile", "happy", "joy", "excited", "win", "relief")):
+    elif any(k in low for k in ("eye contact", "stare", "staring", "spotlight", "awkward", "stranger", "watched", "judg", "embarrass")):
+        action = "awkward_wave" if any(k in low for k in ("wave", "stranger", "awkward")) else "clutch_head"
+        face = "shock" if any(k in low for k in ("threat", "4+", "four", "stare", "staring")) else "worried"
+        env = "social_spotlight"
+        camera = "punch_closeup"
+    elif any(k in low for k in ("threat", "primal", "fear", "panic", "anxiety", "stress", "danger", "alarm", "amygdala", "cortisol")):
+        action = "clutch_head"
+        face = "shock" if any(k in low for k in ("primal", "panic", "alarm", "threat")) else "worried"
+        env = "brain_lab" if any(k in low for k in ("amygdala", "cortisol", "brain", "primal")) else "social_spotlight"
+        camera = "shake_cringe"
+    elif any(k in low for k in ("subscribe", "comment", "tap like", "hit like", "tell me", "drop a comment", "let me know")):
+        action = "awkward_wave"
+        face = "happy"
+        env = "social_spotlight"
+        camera = "wide_zoom_in"
+    elif any(k in low for k in ("laugh", "smile", "happy", "joy", "excited", "win", "relief", "calm", "drops noticeably", "break the loop", "magnetic", "control")):
         action = "explain_gesture"
         face = "happy"
-        env = "studio_explainer"
+        env = "split_compare" if any(k in low for k in ("drops", "loop", "control", "magnetic")) else "studio_explainer"
         camera = "wide_zoom_in"
     elif any(k in low for k in ("angry", "mad", "furious", "rage", "hate", "annoy")):
         action = "clutch_head"
         face = "angry"
         env = "social_spotlight"
         camera = "shake_cringe"
-    elif any(k in low for k in ("think", "wonder", "question", "why", "realize", "idea", "secret")):
+    elif any(k in low for k in ("wait", "think", "wonder", "question", "why", "realize", "idea", "secret", "quirk", "bias", "wire")):
         action = "chin_think"
         face = "thinking"
-        env = "studio_explainer"
+        env = "brain_lab" if any(k in low for k in ("wire", "mind", "bias", "quirk", "brain")) else "studio_explainer"
         camera = "punch_closeup"
     elif is_bedroom_ctx:
-        action = "bolt_awake"
-        face = "shock"
+        action = "sleeping" if idx_in_scene == 0 and not is_sudden else "bolt_awake"
+        face = "sleeping" if action == "sleeping" else "shock"
         env = "bedroom_night"
-        camera = "punch_closeup"
+        camera = "wide_zoom_in" if action == "sleeping" else "punch_closeup"
 
     if idx_in_scene == 0:
-        if sc_hints.get("action"):
+        if sc_hints.get("action") and not (env == "bedroom_night" and action == "sleeping"):
             action = str(sc_hints["action"])
-        if sc_hints.get("face"):
+        if sc_hints.get("face") and not (env == "bedroom_night" and face == "sleeping"):
             face = str(sc_hints["face"])
         if sc_hints.get("env"):
             env = str(sc_hints["env"])
@@ -597,15 +636,31 @@ def _detect_subbeat_direction(
     }
 
 
-def _chunk_captions(text: str, start: float, end: float) -> list[dict[str, Any]]:
-    words = [w for w in re.sub(r"\s+", " ", str(text or "")).strip().split(" ") if w]
+def _format_caption_numbers(text: str) -> str:
+    s = str(text or "")
+    repls = [
+        (r"\btwo fourteen\b", "2:14"),
+        (r"\bthree am\b", "3 AM"),
+        (r"\btwo am\b", "2 AM"),
+        (r"\b100 percent\b", "100%"),
+        (r"\bone hundred percent\b", "100%"),
+    ]
+    for pat, rep in repls:
+        s = re.sub(pat, rep, s, flags=re.IGNORECASE)
+    return s
+
+
+def _chunk_captions(text: str, start: float, end: float, *, max_words: int = 4) -> list[dict[str, Any]]:
+    cleaned = _format_caption_numbers(text)
+    words = [w for w in re.sub(r"\s+", " ", cleaned).strip().split(" ") if w]
     if not words:
         return []
     chunks: list[str] = []
     cur: list[str] = []
+    punct_min = max(2, max_words - 1)
     for w in words:
         cur.append(w)
-        if len(cur) >= 5 or (len(cur) >= 3 and w.endswith((",", ".", "!", "?", ";"))):
+        if len(cur) >= max_words or (len(cur) >= punct_min and w.endswith((",", ".", "!", "?", ";"))):
             chunks.append(" ".join(cur))
             cur = []
     if cur:
@@ -625,8 +680,27 @@ def _chunk_captions(text: str, start: float, end: float) -> list[dict[str, Any]]
     return out
 
 
-def build_director_plan(scenes: list[dict[str, Any]], timings: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def build_director_plan(
+    scenes: list[dict[str, Any]],
+    timings: list[dict[str, Any]],
+    *,
+    caption_max_words: int = 4,
+) -> list[dict[str, Any]]:
     plan: list[dict[str, Any]] = []
+    alt_envs = [
+        "brain_lab",
+        "social_spotlight",
+        "split_compare",
+        "crowd_stat",
+        "desk_work",
+        "flashback_hallway",
+        "money_economy",
+        "ancient_world",
+        "studio_explainer",
+    ]
+    alt_idx = 0
+    prev_env = ""
+    prev_action = ""
     for i, sc in enumerate(scenes):
         tm = timings[i] if i < len(timings) else {"start": i * 4.0, "end": (i + 1) * 4.0}
         st = float(tm.get("start_sec", tm.get("start", i * 4.0)))
@@ -635,21 +709,34 @@ def build_director_plan(scenes: list[dict[str, Any]], timings: list[dict[str, An
         subbeats = _split_into_visual_subbeats(raw_text, st, en)
         for j, sb in enumerate(subbeats):
             d = _detect_subbeat_direction(sb["text"], raw_text, j, sc_hints=sc)
+            env_choice = d["env"]
+            # Give every narration beat its own fresh scene (only allow intentional bedroom sleeping -> bolt_awake flip)
+            is_bedroom_flip = (env_choice == "bedroom_night" and prev_env == "bedroom_night" and prev_action == "sleeping" and d["action"] == "bolt_awake")
+            if prev_env and env_choice == prev_env and not is_bedroom_flip:
+                for _ in range(len(alt_envs)):
+                    cand_env = alt_envs[alt_idx % len(alt_envs)]
+                    alt_idx += 1
+                    if cand_env != prev_env:
+                        env_choice = cand_env
+                        break
+            prev_env = env_choice
+            prev_action = d["action"]
+            beat_label = d["label"] or str(sc.get("visual_label") or "").strip().upper()
             plan.append({
                 "scene_id": int(sc.get("scene_id") or (i + 1)),
                 "sub_id": j,
                 "start": float(sb["start"]),
                 "end": float(sb["end"]),
                 "text": sb["text"],
-                "env": d["env"],
+                "env": env_choice,
                 "action": d["action"],
                 "face": d["face"],
                 "camera": d["camera"],
                 "prop": d["prop"],
                 "clock_text": d["clock_text"],
-                "label": d["label"],
+                "label": beat_label,
                 "is_flashback": d["is_flashback"],
-                "captions": _chunk_captions(sb["text"], float(sb["start"]), float(sb["end"])),
+                "captions": _chunk_captions(sb["text"], float(sb["start"]), float(sb["end"]), max_words=caption_max_words),
             })
     return plan
 
@@ -1421,19 +1508,19 @@ function drawShortCaption(sc, t) {
   if (cur.length) lines.push(cur);
 
   const maxChars = Math.max(...lines.map(ln => ln.map(x => x.text).join(' ').length));
-  const pillW = Math.min(476, Math.max(200, maxChars * 14.5 + 48));
-  const pillH = lines.length === 1 ? 54 : 88;
-  const baseY = lines.length === 1 ? 8 : -8;
+  const pillW = Math.min(484, Math.max(210, maxChars * 16.0 + 50));
+  const pillH = lines.length === 1 ? 58 : 94;
+  const baseY = lines.length === 1 ? 9 : -8;
 
   const textEls = lines.map((ln, li) => {
     const spans = ln.map((item, wi) =>
       `<tspan fill="${item.idx === activeIdx ? '#ffd43b' : '#ffffff'}" font-weight="${item.idx === activeIdx ? '900' : '700'}">${esc(item.text)}${wi < ln.length - 1 ? ' ' : ''}</tspan>`
     ).join('');
-    return `<text x="0" y="${baseY + li * 31}" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="24">${spans}</text>`;
+    return `<text x="0" y="${baseY + li * 34}" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="26">${spans}</text>`;
   }).join('');
 
-  return `<g transform="translate(270,742) scale(${popSc.toFixed(3)})">
-    <rect x="${(-pillW/2).toFixed(1)}" y="${(-pillH/2).toFixed(1)}" width="${pillW.toFixed(1)}" height="${pillH}" rx="18" fill="#0b0f19" fill-opacity="0.93" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.8"/>
+  return `<g transform="translate(270,702) scale(${popSc.toFixed(3)})">
+    <rect x="${(-pillW/2).toFixed(1)}" y="${(-pillH/2).toFixed(1)}" width="${pillW.toFixed(1)}" height="${pillH}" rx="20" fill="#0b0f19" fill-opacity="0.94" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1.8"/>
     ${textEls}
   </g>`;
 }
@@ -1502,7 +1589,7 @@ function renderShort(t) {
     <pattern id="vdots" width="24" height="24" patternUnits="userSpaceOnUse">
       <circle cx="12" cy="12" r="1.2" fill="${gridCol}" fill-opacity="${gridOp}"/>
     </pattern>
-    <clipPath id="vstage"><rect x="16" y="200" width="508" height="464" rx="26"/></clipPath>
+    <clipPath id="vstage"><rect x="10" y="246" width="520" height="356" rx="24"/></clipPath>
   </defs>
   <rect width="540" height="960" fill="url(#vdots)"/>
   <rect x="0" y="0" width="540" height="5" fill="${gridCol}" fill-opacity="0.12"/>
@@ -1526,15 +1613,27 @@ function renderShort(t) {
     }
   }
 
-  // Center-Stage Animated Scene Window (exact same 10 Playwright environments from long-form)
+  // Dynamic per-beat chapter tag above the stage so each cut feels alive
+  let beatTag = '';
+  const bLabel = String(sc.label || '').trim().toUpperCase();
+  if (bLabel) {
+    const bw = Math.min(340, Math.max(130, bLabel.length * 10.2 + 34));
+    const bPop = (0.92 + 0.08 * back(pr(lt, 0, 0.22))).toFixed(3);
+    beatTag = `<g transform="translate(270, 214) scale(${bPop})">
+      <rect x="${(-bw/2).toFixed(1)}" y="-14" width="${bw.toFixed(1)}" height="28" rx="14" fill="#e63946"/>
+      <text x="0" y="5" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="13" letter-spacing="1.0" fill="#ffffff">${esc(bLabel)}</text>
+    </g>`;
+  }
+
+  // Center-Stage Animated Scene Window: 0.56x base scale keeps 100% of stickman + whiteboard + crowd inside frame (zero edge clipping!)
   const cutAlpha = cl(lt / 0.16, 0, 1);
-  const stageScale = (0.86 * zoom).toFixed(4);
-  const stageTf = `translate(${(270 + tx * 0.72).toFixed(1)},${(432 + ty * 0.72).toFixed(1)}) scale(${stageScale}) translate(-480,-270)`;
-  const stage = `<g clip-path="url(#vstage)">
-      <rect x="16" y="200" width="508" height="464" fill="${isDarkEnv ? '#0b1220' : '#fbf8f1'}"/>
+  const stageScale = (0.565 * Math.min(zoom, 1.08)).toFixed(4);
+  const stageTf = `translate(${(270 + tx * 0.45).toFixed(1)},${(424 + ty * 0.45).toFixed(1)}) scale(${stageScale}) translate(-480,-270)`;
+  const stage = beatTag + `<g clip-path="url(#vstage)">
+      <rect x="10" y="246" width="520" height="356" fill="${isDarkEnv ? '#0b1220' : '#fbf8f1'}"/>
       <g transform="${stageTf}" opacity="${cutAlpha.toFixed(3)}">${body}</g>
     </g>
-    <rect x="16" y="200" width="508" height="464" rx="26" fill="none" stroke="${borderCol}" stroke-opacity="${borderOp}" stroke-width="3"/>`;
+    <rect x="10" y="246" width="520" height="356" rx="24" fill="none" stroke="${borderCol}" stroke-opacity="${borderOp}" stroke-width="3"/>`;
 
   // Subtle CTA badge only in final 3.5s, positioned below captions with zero collision
   let cta = '';
@@ -1668,7 +1767,7 @@ def mix_and_mux_final(
     cmd = ["ffmpeg", "-y", "-i", str(video_only), "-i", str(narration_wav), "-i", str(sfx_wav)]
     if bed:
         cmd += ["-stream_loop", "-1", "-i", str(bed)]
-        flt = "[1:a]volume=1.0[n];[2:a]volume=0.85[s];[3:a]volume=-26dB[b];[n][s][b]amix=inputs=3:duration=first:normalize=0[a]"
+        flt = "[1:a]volume=1.0[n];[2:a]volume=0.85[s];[3:a]volume=-22dB[b];[n][s][b]amix=inputs=3:duration=first:normalize=0[a]"
     else:
         flt = "[1:a]volume=1.0[n];[2:a]volume=0.85[s];[n][s]amix=inputs=2:duration=first:normalize=0[a]"
 
