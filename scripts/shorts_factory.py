@@ -149,7 +149,7 @@ def generate_short_script(
     mode: str,
     full_video_url: str = "",
 ) -> dict[str, Any]:
-    """Generate a punchy 6-beat (35-48s, ~95 words) vertical Short script."""
+    """Generate a punchy 6-beat (35-48s, ~95 words) vertical Short script + SEO metadata."""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     cta_rule = (
         "End beat 6 with a natural curiosity hook inviting viewers to tap the full video link in the description or pinned comment to see the deeper breakdown."
@@ -164,11 +164,15 @@ def generate_short_script(
         "Use natural rhythm, short punchy sentences, and 1 rhetorical question ('But why?'). "
         "Never claim to be a therapist or doctor. "
         f"{cta_rule}\n"
+        "Also optimize YouTube Shorts SEO & discovery metadata:\n"
+        "- seo_title: <=60 chars punchy curiosity-gap title front-loading the searchable hook, ending with #Shorts\n"
+        "- description: Hook-first 2-3 natural sentences answering what viewers search for + 4-5 relevant hashtags (#Shorts + topic hashtags)\n"
+        "- tags: array of 10-14 unique topic-specific search phrases (e.g. phenomenon name, 'why do we...', psychology terms)\n"
+        "- pinned_comment: specific debate/relatability question tied to this exact topic to spark replies\n"
         "Return strict JSON:\n"
-        "{\"hook_overlay\": \"2-3 UPPERCASE WORDS\", "
+        "{\"seo_title\": \"... #Shorts\", \"hook_overlay\": \"2-3 UPPERCASE WORDS\", "
         "\"beats\": [{\"text\": \"spoken line\", \"overlay\": \"2-4 WORDS\", \"expression\": \"shocked|stressed|curious\"}], "
-        "\"description\": \"2-3 sentence YouTube Shorts description with #Shorts #psychology\", "
-        "\"pinned_comment\": \"short engaging pinned comment\"}"
+        "\"description\": \"...\", \"tags\": [\"Shorts\", \"...\"], \"pinned_comment\": \"...\"}"
     )
     parsed = _call_gemini_json(prompt, api_key)
     if parsed and isinstance(parsed.get("beats"), list) and len(parsed["beats"]) >= 4:
@@ -214,6 +218,97 @@ def generate_short_script(
         "description": desc,
         "pinned_comment": pinned,
     }
+
+
+def _build_short_seo_metadata(
+    *,
+    raw_title: str,
+    concept: str,
+    mode: str,
+    full_video_url: str,
+    script: dict[str, Any],
+) -> tuple[str, str, list[str], str]:
+    """Build unique, high-CTR, search-indexed Shorts title, description, tags, and pinned comment."""
+    cand_title = str(script.get("seo_title") or raw_title).strip()
+    cand_title = re.sub(r"\s+", " ", cand_title)
+    if "#shorts" not in cand_title.lower():
+        cand_title = f"{cand_title[:88].rstrip()} #Shorts"
+    if len(cand_title) > 100:
+        cand_title = cand_title[:92].rstrip() + " #Shorts"
+
+    stop = {"why", "you", "your", "the", "a", "an", "in", "on", "of", "to", "for", "at", "and", "or", "is", "are", "shorts", "with", "that", "this", "into", "from"}
+    kw_tokens = [w.lower() for w in re.findall(r"[A-Za-z][A-Za-z0-9']{2,}", f"{raw_title} {concept}") if w.lower() not in stop]
+    unique_kw: list[str] = []
+    for k in kw_tokens:
+        if k not in unique_kw:
+            unique_kw.append(k)
+
+    topic_hashtags = [f"#{w.capitalize()}" for w in unique_kw[:2]]
+    hashtags = ["#Shorts", "#Psychology", *topic_hashtags, "#HumanBehavior"]
+    seen_ht: set[str] = set()
+    clean_hashtags = []
+    for h in hashtags:
+        if h.lower() not in seen_ht:
+            clean_hashtags.append(h)
+            seen_ht.add(h.lower())
+    hashtag_line = " ".join(clean_hashtags[:5])
+
+    base_desc = str(script.get("description") or "").strip()
+    base_desc = re.sub(r"(?:#[A-Za-z0-9_]+\s*)+$", "", base_desc).strip()
+    parts: list[str] = []
+    if mode == "teaser" and full_video_url:
+        if full_video_url not in base_desc:
+            parts.append(f"Watch the full episode here: {full_video_url}")
+    if base_desc:
+        parts.append(base_desc)
+    else:
+        parts.append(concept.strip())
+    if "not medical" not in base_desc.lower():
+        parts.append("Educational psychology for curiosity and self-reflection (not medical or clinical advice).")
+    parts.append(hashtag_line)
+    final_desc = "\n\n".join(parts)
+
+    raw_tags: list[str] = []
+    if isinstance(script.get("tags"), list):
+        raw_tags.extend(str(t).strip() for t in script["tags"] if str(t).strip())
+    clean_title_phrase = re.sub(r"#shorts", "", raw_title, flags=re.I).strip(" -:?!")
+    fallback_tags = [
+        "Shorts",
+        "YouTube Shorts",
+        clean_title_phrase[:50],
+        f"{unique_kw[0]} psychology" if unique_kw else "psychology facts",
+        f"{unique_kw[0]} {unique_kw[1]}" if len(unique_kw) >= 2 else "brain psychology",
+        "psychology facts",
+        "human behavior",
+        "cognitive psychology",
+        "mind tricks",
+        "brain science",
+        "self awareness",
+        "The Curiosity Catalogue",
+    ]
+    raw_tags.extend(fallback_tags)
+    final_tags: list[str] = []
+    seen_t: set[str] = set()
+    total_chars = 0
+    for t in raw_tags:
+        clean_t = re.sub(r"[#,]", "", t).strip()
+        if not clean_t or clean_t.lower() in seen_t:
+            continue
+        if total_chars + len(clean_t) + 2 > 450:
+            break
+        final_tags.append(clean_t)
+        seen_t.add(clean_t.lower())
+        total_chars += len(clean_t) + 2
+        if len(final_tags) >= 14:
+            break
+
+    pinned = str(script.get("pinned_comment") or "").strip()
+    if mode == "teaser" and full_video_url and full_video_url not in pinned:
+        pinned = f"Watch the full breakdown here -> {full_video_url} — {pinned or 'which part surprised you most?'}"
+    elif not pinned:
+        pinned = f"Have you ever noticed {clean_title_phrase.lower()} happening to you? Tell me below."
+
+    return cand_title, final_desc, final_tags, pinned
 
 
 def _synthesize_short_audio_cpu(
@@ -556,19 +651,26 @@ def run_slot(
         cta_badge=cta_badge,
     )
 
+    seo_title, seo_desc, seo_tags, seo_pinned = _build_short_seo_metadata(
+        raw_title=title,
+        concept=concept,
+        mode=mode,
+        full_video_url=full_url,
+        script=script,
+    )
     meta_out = {
         "slug": slug,
         "slot": slot,
         "mode": mode,
-        "title": title[:100],
+        "title": seo_title,
         "hook": hook_overlay,
         "full_video_url": full_url,
-        "description": script["description"],
-        "pinned_comment": script["pinned_comment"],
+        "description": seo_desc,
+        "pinned_comment": seo_pinned,
         "video_path": str(short_mp4),
         "cover_path": str(cover_png),
         "duration_sec": round(sum(float(t["duration_sec"]) for t in timings), 2),
-        "tags": ["Shorts", "psychology", "human behavior", "brain facts", "The Curiosity Catalogue"],
+        "tags": seo_tags,
     }
     meta_path = out_dir / f"{slug}_meta.json"
     meta_path.write_text(json.dumps(meta_out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
