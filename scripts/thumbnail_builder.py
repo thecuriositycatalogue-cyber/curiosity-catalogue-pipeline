@@ -42,10 +42,10 @@ WHITE_HOOK = "#FFFFFF"
 OUTLINE_BLACK = (10, 12, 16, 255)
 
 THUMBNAIL_STYLE_PREFIX = (
-    "full-bleed 2D hand-drawn explainer comic illustration, bright vivid flat colors, "
-    "clean thick black ink outlines, expressive round-head stickman characters in dramatic action, "
-    "rich detailed colorful environment with sky or bright room walls and expressive props, "
-    "energetic educational YouTube thumbnail composition, wide clean open space across the top center for headline overlay"
+    "full-bleed 2D hand-drawn Ink Explainer style YouTube cartoon illustration, crisp black ink outlines, "
+    "expressive white round-head stickman protagonist with messy brown hair and casual hoodie/tunic large in the foreground "
+    "showing huge exaggerated emotion, rich colorful cel-shaded storybook environment behind them with dramatic lighting, "
+    "sky, weather, and tiny background details, clean open sky space across the top for bold title text"
 )
 THUMBNAIL_NO_TEXT_SUFFIX = (
     "no dark blue gradient, no empty void background, no 3D rendering, no photorealism, "
@@ -258,59 +258,176 @@ def _theme_backdrop_svg(theme: str, seed: str) -> str:
     )
 
 
-def build_bright_comic_fallback_svg(spec: ThumbnailSpec, seed_prefix: str = "thumb") -> str:
-    seed = f"{seed_prefix}_{spec.label}"
-    parts: list[str] = [
-        _theme_backdrop_svg(spec.env_theme, seed),
-        '<polygon points="640,220 690,340 820,300 735,410 845,485 705,495 660,625 585,505 445,520 535,410 435,315 575,345" '
-        'fill="#FFF9B0" stroke="#16181D" stroke-width="4" opacity="0.85"/>',
-        hd.draw_icon_svg(
-            spec.metaphor,
-            cx=870.0,
-            cy=430.0,
-            size=265.0,
-            dark_bg=False,
-            seed=f"{seed}_meta",
-        ),
-        hd.draw_stickman_svg(
-            cx=435.0,
-            ground_y=845.0,
-            scale=1.55,
-            expression=spec.expression,
-            persona=spec.persona,
-            pupil_dx=5.0,
-            pupil_dy=-1.0,
-            seed=f"{seed}_man",
-            stroke_color="#16181D",
-            head_fill="#FFFFFF",
-            arms_mode="hold_head" if spec.expression in {"stressed", "crying", "shocked"} else "default",
-        ),
-    ]
+def _ink_explainer_story_scene_svg(spec: ThumbnailSpec) -> str:
+    """Rich full-bleed Ink Explainer 2D cartoon storybook scene (no flat voids, no clipart clutter)."""
+    theme = spec.env_theme
+    if theme == "night_bedroom":
+        bg = (
+            '<defs>'
+            '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d1b33"/><stop offset="100%" stop-color="#1b3054"/></linearGradient>'
+            '<radialGradient id="glow" cx="78%" cy="62%" r="36%"><stop offset="0%" stop-color="#ff6b6b" stop-opacity="0.32"/><stop offset="100%" stop-color="#ff6b6b" stop-opacity="0"/></radialGradient>'
+            '</defs>'
+            '<rect width="1280" height="720" fill="url(#sky)"/>'
+            '<rect x="0" y="545" width="1280" height="175" fill="#131c2e"/>'
+            '<line x1="0" y1="545" x2="1280" y2="545" stroke="#090d16" stroke-width="6"/>'
+            # Night window with moon & rain streaks
+            '<rect x="850" y="165" width="320" height="230" rx="10" fill="#102447" stroke="#0b0f19" stroke-width="8"/>'
+            '<circle cx="1075" cy="240" r="34" fill="#ffe66d"/>'
+            '<circle cx="1090" cy="232" r="28" fill="#102447"/>'
+            '<line x1="1010" y1="165" x2="1010" y2="395" stroke="#0b0f19" stroke-width="6"/>'
+            '<line x1="850" y1="280" x2="1170" y2="280" stroke="#0b0f19" stroke-width="6"/>'
+            # Bed + glowing 2:14 AM alarm clock
+            '<rect x="115" y="420" width="540" height="230" rx="18" fill="#5c3a21" stroke="#0b0f19" stroke-width="7"/>'
+            '<rect x="140" y="460" width="490" height="210" rx="16" fill="#2c5f8a" stroke="#0b0f19" stroke-width="7"/>'
+            '<rect x="195" y="438" width="245" height="92" rx="22" fill="#e8eef5" stroke="#0b0f19" stroke-width="6"/>'
+            '<rect x="745" y="470" width="215" height="190" rx="10" fill="#6b4426" stroke="#0b0f19" stroke-width="7"/>'
+            '<rect x="780" y="410" width="145" height="62" rx="10" fill="#111622" stroke="#0b0f19" stroke-width="6"/>'
+            '<text x="852" y="451" text-anchor="middle" font-family="DejaVu Sans Mono,monospace" font-weight="900" font-size="30" fill="#ff4d5a">2:14 AM</text>'
+            '<rect width="1280" height="720" fill="url(#glow)"/>'
+        )
+        cx, gy, sc = 325.0, 740.0, 1.85
+    elif theme == "savannah":
+        bg = (
+            '<defs>'
+            '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5ec4f8"/><stop offset="68%" stop-color="#bce8ff"/><stop offset="100%" stop-color="#fff4c4"/></linearGradient>'
+            '</defs>'
+            '<rect width="1280" height="720" fill="url(#sky)"/>'
+            '<circle cx="960" cy="275" r="56" fill="#ffe65c" stroke="#16181d" stroke-width="5"/>'
+            '<g fill="#ffffff" opacity="0.92">'
+            '<ellipse cx="220" cy="180" rx="95" ry="38"/><ellipse cx="290" cy="175" rx="70" ry="30"/>'
+            '<ellipse cx="1080" cy="195" rx="85" ry="34"/>'
+            '</g>'
+            '<path d="M0,455 Q340,395 660,445 T1280,430 L1280,720 L0,720 Z" fill="#8cc665" stroke="#16181d" stroke-width="6"/>'
+            '<path d="M0,535 Q420,475 840,540 T1280,520 L1280,720 L0,720 Z" fill="#69a84f" stroke="#16181d" stroke-width="6"/>'
+            # Distant campfire & tiny silhouette figures (classic Ink Explainer depth!)
+            '<polygon points="820,515 840,468 860,515" fill="#ff7b29" stroke="#16181d" stroke-width="4"/>'
+            '<polygon points="828,515 840,485 852,515" fill="#ffe65c"/>'
+            '<circle cx="775" cy="482" r="14" fill="#ffffff" stroke="#16181d" stroke-width="3.5"/>'
+            '<line x1="775" y1="496" x2="775" y2="528" stroke="#16181d" stroke-width="4"/>'
+            '<circle cx="905" cy="482" r="14" fill="#ffffff" stroke="#16181d" stroke-width="3.5"/>'
+            '<line x1="905" y1="496" x2="905" y2="528" stroke="#16181d" stroke-width="4"/>'
+            # Large foreground boulder
+            '<path d="M40,720 Q80,390 290,415 Q430,445 450,720 Z" fill="#9ea8b3" stroke="#16181d" stroke-width="7"/>'
+        )
+        cx, gy, sc = 340.0, 770.0, 1.90
+    elif theme == "rainy_cave":
+        bg = (
+            '<defs>'
+            '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4e5d6c"/><stop offset="100%" stop-color="#7c8c9c"/></linearGradient>'
+            '<radialGradient id="fire" cx="72%" cy="68%" r="42%"><stop offset="0%" stop-color="#ffaa33" stop-opacity="0.72"/><stop offset="100%" stop-color="#ffaa33" stop-opacity="0"/></radialGradient>'
+            '</defs>'
+            '<rect width="1280" height="720" fill="url(#sky)"/>'
+            '<path d="M0,560 L1280,560 L1280,720 L0,720 Z" fill="#4f5c4a" stroke="#16181d" stroke-width="6"/>'
+            # Cozy cave arch on right
+            '<path d="M460,720 Q495,250 885,235 Q1230,245 1280,580 L1280,720 Z" fill="#5e5248" stroke="#16181d" stroke-width="8"/>'
+            '<path d="M565,720 Q600,330 885,325 Q1135,335 1170,720 Z" fill="#2d231d" stroke="#16181d" stroke-width="6"/>'
+            '<rect width="1280" height="720" fill="url(#fire)"/>'
+            '<polygon points="835,645 875,540 915,645" fill="#ff6b1a" stroke="#16181d" stroke-width="5"/>'
+            '<polygon points="852,645 875,580 898,645" fill="#ffe65c"/>'
+            # Rain streaks on left
+            '<g stroke="#dce8f5" stroke-width="3" opacity="0.55">'
+            '<line x1="90" y1="140" x2="45" y2="270"/><line x1="190" y1="120" x2="145" y2="250"/>'
+            '<line x1="300" y1="160" x2="255" y2="290"/><line x1="140" y1="310" x2="95" y2="440"/>'
+            '<line x1="250" y1="340" x2="205" y2="470"/><line x1="370" y1="260" x2="325" y2="390"/>'
+            '</g>'
+        )
+        cx, gy, sc = 435.0, 775.0, 1.85
+    else:
+        # Bright vibrant Ink Explainer comic street/hallway with depth
+        bg = (
+            '<defs>'
+            '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#58b9f5"/><stop offset="70%" stop-color="#c9edff"/><stop offset="100%" stop-color="#f5f0e1"/></linearGradient>'
+            '</defs>'
+            '<rect width="1280" height="720" fill="url(#sky)"/>'
+            '<g fill="#ffffff" opacity="0.92">'
+            '<ellipse cx="250" cy="195" rx="95" ry="36"/><ellipse cx="1010" cy="185" rx="105" ry="40"/>'
+            '</g>'
+            '<rect x="0" y="510" width="1280" height="210" fill="#d9ccb4" stroke="#16181d" stroke-width="6"/>'
+            # Comic city buildings / school lockers in background
+            '<rect x="650" y="255" width="175" height="260" rx="6" fill="#e8b86d" stroke="#16181d" stroke-width="6"/>'
+            '<rect x="850" y="215" width="190" height="300" rx="6" fill="#88b7d5" stroke="#16181d" stroke-width="6"/>'
+            '<rect x="1065" y="275" width="160" height="240" rx="6" fill="#d9897c" stroke="#16181d" stroke-width="6"/>'
+            '<g fill="#fff8d6" stroke="#16181d" stroke-width="4">'
+            '<rect x="685" y="295" width="42" height="52"/><rect x="750" y="295" width="42" height="52"/>'
+            '<rect x="890" y="260" width="44" height="55"/><rect x="960" y="260" width="44" height="55"/>'
+            '</g>'
+        )
+        cx, gy, sc = 365.0, 780.0, 1.92
+
+    # Expressive Ink Explainer foreground stickman with messy hair + hoodie
+    head_cy = gy - 235 * sc
+    head_r = 46 * sc
+    hair = (
+        f'<path d="M{cx - head_r*0.92:.1f},{head_cy - head_r*0.25:.1f} '
+        f'Q{cx - head_r*1.12:.1f},{head_cy - head_r*0.95:.1f} {cx - head_r*0.35:.1f},{head_cy - head_r*1.05:.1f} '
+        f'L{cx - head_r*0.18:.1f},{head_cy - head_r*1.28:.1f} '
+        f'L{cx + head_r*0.12:.1f},{head_cy - head_r*1.06:.1f} '
+        f'L{cx + head_r*0.42:.1f},{head_cy - head_r*1.22:.1f} '
+        f'Q{cx + head_r*1.08:.1f},{head_cy - head_r*0.85:.1f} {cx + head_r*0.92:.1f},{head_cy - head_r*0.20:.1f} '
+        f'Q{cx + head_r*0.35:.1f},{head_cy - head_r*0.58:.1f} {cx - head_r*0.10:.1f},{head_cy - head_r*0.46:.1f} '
+        f'Q{cx - head_r*0.55:.1f},{head_cy - head_r*0.62:.1f} {cx - head_r*0.92:.1f},{head_cy - head_r*0.25:.1f} Z" '
+        f'fill="#6b4423" stroke="#16181d" stroke-width="5.5" stroke-linejoin="round"/>'
+    )
+    hoodie = (
+        f'<path d="M{cx - 48*sc:.1f},{gy - 182*sc:.1f} L{cx + 48*sc:.1f},{gy - 182*sc:.1f} '
+        f'L{cx + 60*sc:.1f},{gy - 40*sc:.1f} L{cx - 60*sc:.1f},{gy - 40*sc:.1f} Z" '
+        f'fill="#2f6fb8" stroke="#16181d" stroke-width="7" stroke-linejoin="round"/>'
+    )
+    stickman = hd.draw_stickman_svg(
+        cx=cx,
+        ground_y=gy,
+        scale=sc,
+        expression=spec.expression,
+        persona=spec.persona,
+        pupil_dx=6.0,
+        pupil_dy=-1.0,
+        seed=f"ink_{spec.label}",
+        stroke_color="#16181D",
+        head_fill="#FFFFFF",
+        arms_mode="hold_head" if spec.expression in {"stressed", "crying", "shocked"} else "default",
+    )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{THUMB_WIDTH}" height="{THUMB_HEIGHT}" '
-        f'viewBox="0 0 {THUMB_WIDTH} {THUMB_HEIGHT}">\n  '
-        + "\n  ".join(parts)
-        + "\n</svg>"
+        f'viewBox="0 0 {THUMB_WIDTH} {THUMB_HEIGHT}">\n'
+        f'  {bg}\n  {hoodie}\n  {stickman}\n  {hair}\n'
+        f'</svg>'
     )
+
+
+def build_bright_comic_fallback_svg(spec: ThumbnailSpec, seed_prefix: str = "thumb") -> str:
+    return _ink_explainer_story_scene_svg(spec)
 
 
 def _generate_fallback_background(spec: ThumbnailSpec, seed_prefix: str) -> Image.Image:
-    if cairosvg is None:
-        tmp = Path(f"/tmp/{seed_prefix}_{spec.label}.png")
-        cfg = ct.CpuThumbConfig(slug=seed_prefix, hook="", layout="comic_burst", expression=spec.expression, metaphor=spec.metaphor)
-        ct.render_long_thumbnail(cfg, tmp)
-        with Image.open(tmp) as im:
-            return im.convert("RGB")
-    svg_text = build_bright_comic_fallback_svg(spec, seed_prefix=seed_prefix)
-    png_bytes = cairosvg.svg2png(
-        bytestring=svg_text.encode("utf-8"),
-        output_width=THUMB_WIDTH,
-        output_height=THUMB_HEIGHT,
-    )
+    import shutil
+    import subprocess
     from io import BytesIO
 
-    with Image.open(BytesIO(png_bytes)) as img:
-        return img.convert("RGB")
+    svg_text = build_bright_comic_fallback_svg(spec, seed_prefix=seed_prefix)
+    resvg_bin = shutil.which("resvg") or shutil.which("rsvg-convert")
+    if resvg_bin:
+        tmp_svg = Path(f"/tmp/{seed_prefix}_{spec.label}.svg")
+        tmp_png = Path(f"/tmp/{seed_prefix}_{spec.label}.png")
+        tmp_svg.write_text(svg_text, encoding="utf-8")
+        if resvg_bin.endswith("resvg"):
+            subprocess.run([resvg_bin, "-w", str(THUMB_WIDTH), "-h", str(THUMB_HEIGHT), str(tmp_svg), str(tmp_png)], check=True)
+        else:
+            subprocess.run([resvg_bin, "-w", str(THUMB_WIDTH), "-h", str(THUMB_HEIGHT), str(tmp_svg), "-o", str(tmp_png)], check=True)
+        with Image.open(tmp_png) as im:
+            return im.convert("RGB")
+    if cairosvg is not None:
+        png_bytes = cairosvg.svg2png(
+            bytestring=svg_text.encode("utf-8"),
+            output_width=THUMB_WIDTH,
+            output_height=THUMB_HEIGHT,
+        )
+        with Image.open(BytesIO(png_bytes)) as img:
+            return img.convert("RGB")
+    tmp = Path(f"/tmp/{seed_prefix}_{spec.label}.png")
+    cfg = ct.CpuThumbConfig(slug=seed_prefix, hook="", layout="comic_burst", expression=spec.expression, metaphor=spec.metaphor)
+    ct.render_long_thumbnail(cfg, tmp)
+    with Image.open(tmp) as im:
+        return im.convert("RGB")
 
 
 def generate_thumbnail_background(
@@ -455,20 +572,29 @@ def default_specs_for_slug(slug: str, base_dir: Path = BASE_DIR) -> list[Thumbna
     if not hook_a:
         hook_a = _short_hook_from_text(title, "WAIT WHAT?")
     topic_desc = title.lower()
+    if any(k in topic_desc for k in ("cringe", "memor", "sleep", "night", "2 am", "3 am", "overthink", "bed")):
+        theme_a, prompt_a = "night_bedroom", f"dark blue 2 AM bedroom with moonlit window and glowing red alarm clock, messy-hair stickman sitting up wide-eyed in bed reacting to {topic_desc}"
+    elif any(k in topic_desc for k in ("ancient", "human", "evolution", "survival", "tribe", "cave")):
+        theme_a, prompt_a = "savannah", f"bright sunny green hills with blue sky and distant campfire, messy-hair cartoon stickman leaning on rock reacting to {topic_desc}"
+    elif any(k in topic_desc for k in ("rain", "sad", "cry", "burnout", "freeze", "tired", "stress")):
+        theme_a, prompt_a = "rainy_cave", f"moody rainy gray outdoor scene with warm glowing campfire inside cozy shelter, exhausted messy-hair stickman reacting to {topic_desc}"
+    else:
+        theme_a, prompt_a = "street", f"vibrant sunlit cartoon street and colorful buildings under blue sky, expressive messy-hair stickman in foreground reacting to {topic_desc}"
+
     return [
         ThumbnailSpec(
             label="A",
             headline=hook_a,
-            scene_prompt=f"bright sunny colorful comic office room, shocked round-head stickman reacting to {topic_desc}",
+            scene_prompt=prompt_a,
             headline_color=YELLOW_HOOK,
-            env_theme="office",
+            env_theme=theme_a,
             expression="shocked",
             metaphor="brain",
         ),
         ThumbnailSpec(
             label="B",
             headline="NOT YOUR FAULT",
-            scene_prompt=f"bright golden savannah under sunny blue sky, expressive stickman reacting to {topic_desc}",
+            scene_prompt=f"bright sunny green hills and blue sky with tiny campfire figures in distance, expressive messy-hair stickman reacting to {topic_desc}",
             headline_color=WHITE_HOOK,
             env_theme="savannah",
             expression="stressed",
@@ -477,9 +603,9 @@ def default_specs_for_slug(slug: str, base_dir: Path = BASE_DIR) -> list[Thumbna
         ThumbnailSpec(
             label="C",
             headline="BRAIN GLITCH?",
-            scene_prompt=f"bright lively city street, wide-eyed stickman pointing at glowing brain prop depicting {topic_desc}",
+            scene_prompt=f"moody rainy outdoor scene with glowing warm campfire inside shelter, wide-eyed messy-hair stickman reacting to {topic_desc}",
             headline_color=YELLOW_HOOK,
-            env_theme="street",
+            env_theme="rainy_cave",
             expression="shocked",
             metaphor="lock",
         ),
@@ -525,19 +651,27 @@ def render_thumbnails_for_slug(
         or os.environ.get("POLLINATIONS_API_KEY")
     )
     if (not use_ai) or (not has_ai_keys and not strict):
-        cpu_paths = ct.render_cpu_ab_set(
+        written_cpu: list[Path] = []
+        for spec in chosen:
+            validate_headline_word_count(spec.headline)
+            bg_img = _generate_fallback_background(spec, seed_prefix=slug)
+            final_img = composite_hook_text(bg_img, spec.headline, text_color=spec.headline_color)
+            png_path = out_dir / f"{slug}_thumb_{spec.label}.png"
+            final_img.save(png_path, format="PNG")
+            print(f"Rendered {png_path} (bg=ink_explainer_cpu_svg, headline={spec.headline!r})", flush=True)
+            written_cpu.append(png_path)
+        metaphor, expr = ct.infer_metaphor_and_expression(f"{slug} {ep_title}")
+        short_cfg = ct.CpuThumbConfig(
             slug=slug,
-            title=ep_title,
-            out_dir=out_dir,
-            explicit_hook=explicit_hook,
-            also_short_cover=True,
+            hook=ct.derive_hook_words(ep_title, explicit_hook=explicit_hook, max_words=3),
+            palette_idx=ct._stable_index(slug, "palette", len(ct.PALETTES)),
+            expression=expr,
+            metaphor=metaphor,
+            cta_badge="FULL VIDEO IN DESCRIPTION",
         )
-        written = [cpu_paths[k] for k in ("thumb_A", "thumb_B", "thumb_C") if k in cpu_paths]
-        for p in written:
-            print(f"Rendered {p} (bg=cpu_high_ctr_v2)", flush=True)
-        if "short_cover" in cpu_paths:
-            print(f"Rendered {cpu_paths['short_cover']} (bg=cpu_short_cover_1080x1920)", flush=True)
-        return written
+        short_cover_p = ct.render_short_cover(short_cfg, out_dir / f"{slug}_short_cover.png")
+        print(f"Rendered {short_cover_p} (bg=cpu_short_cover_1080x1920)", flush=True)
+        return written_cpu
 
     written: list[Path] = []
     for idx, spec in enumerate(chosen):

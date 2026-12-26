@@ -1519,7 +1519,7 @@ function drawShortCaption(sc, t) {
     return `<text x="0" y="${baseY + li * 34}" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="26">${spans}</text>`;
   }).join('');
 
-  return `<g transform="translate(270,702) scale(${popSc.toFixed(3)})">
+  return `<g transform="translate(270,722) scale(${popSc.toFixed(3)})">
     <rect x="${(-pillW/2).toFixed(1)}" y="${(-pillH/2).toFixed(1)}" width="${pillW.toFixed(1)}" height="${pillH}" rx="20" fill="#0b0f19" fill-opacity="0.94" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1.8"/>
     ${textEls}
   </g>`;
@@ -1589,58 +1589,71 @@ function renderShort(t) {
     <pattern id="vdots" width="24" height="24" patternUnits="userSpaceOnUse">
       <circle cx="12" cy="12" r="1.2" fill="${gridCol}" fill-opacity="${gridOp}"/>
     </pattern>
-    <clipPath id="vstage"><rect x="10" y="246" width="520" height="356" rx="24"/></clipPath>
+    <clipPath id="vstage"><rect x="8" y="184" width="524" height="556" rx="26"/></clipPath>
   </defs>
   <rect width="540" height="960" fill="url(#vdots)"/>
   <rect x="0" y="0" width="540" height="5" fill="${gridCol}" fill-opacity="0.12"/>
   <rect x="0" y="0" width="${progW}" height="5" fill="#ffd43b"/>`;
 
-  // Top Hook Header (safely inside YouTube Shorts top safe zone)
+  // Compact Top Hook Header (maximizes vertical stage height while staying inside Shorts top safe zone)
   let header = '';
   if (hookTitle) {
     const hWords = hookTitle.split(/\s+/).filter(Boolean);
     const l1 = hWords.slice(0, 3).join(' ');
     const l2 = hWords.slice(3, 6).join(' ');
-    header += `<g transform="translate(270, 92)">
-      <rect x="-118" y="-14" width="236" height="26" rx="13" fill="${badgeBg}"/>
-      <text x="0" y="4" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="12" letter-spacing="1.4" fill="${badgeFg}">THE CURIOSITY CATALOGUE</text>
+    header += `<g transform="translate(270, 62)">
+      <rect x="-112" y="-12" width="224" height="24" rx="12" fill="${badgeBg}"/>
+      <text x="0" y="4" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="11.5" letter-spacing="1.3" fill="${badgeFg}">THE CURIOSITY CATALOGUE</text>
     </g>`;
     if (l2) {
-      header += `<text x="270" y="144" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="30" fill="${titleFill}">${esc(l1)}</text>
-                 <text x="270" y="178" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="30" fill="#e63946">${esc(l2)}</text>`;
+      header += `<text x="270" y="108" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="27" fill="${titleFill}">${esc(l1)}</text>
+                 <text x="270" y="138" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="27" fill="#e63946">${esc(l2)}</text>`;
     } else {
-      header += `<text x="270" y="158" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="34" fill="${titleFill}">${esc(l1)}</text>`;
+      header += `<text x="270" y="120" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="32" fill="${titleFill}">${esc(l1)}</text>`;
     }
   }
 
-  // Dynamic per-beat chapter tag above the stage so each cut feels alive
+  // Dynamic per-beat chapter tag right above the tall vertical stage
   let beatTag = '';
   const bLabel = String(sc.label || '').trim().toUpperCase();
   if (bLabel) {
     const bw = Math.min(340, Math.max(130, bLabel.length * 10.2 + 34));
     const bPop = (0.92 + 0.08 * back(pr(lt, 0, 0.22))).toFixed(3);
-    beatTag = `<g transform="translate(270, 214) scale(${bPop})">
-      <rect x="${(-bw/2).toFixed(1)}" y="-14" width="${bw.toFixed(1)}" height="28" rx="14" fill="#e63946"/>
-      <text x="0" y="5" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="13" letter-spacing="1.0" fill="#ffffff">${esc(bLabel)}</text>
+    beatTag = `<g transform="translate(270, 162) scale(${bPop})">
+      <rect x="${(-bw/2).toFixed(1)}" y="-13" width="${bw.toFixed(1)}" height="26" rx="13" fill="#e63946"/>
+      <text x="0" y="4.5" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="12.5" letter-spacing="1.0" fill="#ffffff">${esc(bLabel)}</text>
     </g>`;
   }
 
-  // Center-Stage Animated Scene Window: 0.56x base scale keeps 100% of stickman + whiteboard + crowd inside frame (zero edge clipping!)
+  // Smart per-environment camera focus: zooms in ~1.7x bigger on the character + active prop with ZERO edge clipping!
+  const ENV_CAM = {
+    bedroom_night:     { fx: 435, fy: 278, sc: 1.04 },
+    flashback_hallway: { fx: 460, fy: 278, sc: 0.98 },
+    brain_lab:         { fx: 435, fy: 278, sc: 0.94 },
+    desk_work:         { fx: 445, fy: 278, sc: 1.04 },
+    ancient_world:     { fx: 420, fy: 285, sc: 1.04 },
+    crowd_stat:        { fx: 420, fy: 280, sc: 0.88 },
+    split_compare:     { fx: 480, fy: 280, sc: 0.78 },
+    social_spotlight:  { fx: 480, fy: 280, sc: 1.12 },
+    money_economy:     { fx: 425, fy: 280, sc: 0.90 },
+    studio_explainer:  { fx: 435, fy: 280, sc: 0.92 },
+  };
+  const ec = ENV_CAM[sc.env] || { fx: 450, fy: 280, sc: 0.94 };
   const cutAlpha = cl(lt / 0.16, 0, 1);
-  const stageScale = (0.565 * Math.min(zoom, 1.08)).toFixed(4);
-  const stageTf = `translate(${(270 + tx * 0.45).toFixed(1)},${(424 + ty * 0.45).toFixed(1)}) scale(${stageScale}) translate(-480,-270)`;
+  const stageScale = (ec.sc * Math.min(zoom, 1.06)).toFixed(4);
+  const stageTf = `translate(${(270 + tx * 0.55).toFixed(1)},${(456 + ty * 0.55).toFixed(1)}) scale(${stageScale}) translate(${(-ec.fx).toFixed(1)},${(-ec.fy).toFixed(1)})`;
   const stage = beatTag + `<g clip-path="url(#vstage)">
-      <rect x="10" y="246" width="520" height="356" fill="${isDarkEnv ? '#0b1220' : '#fbf8f1'}"/>
+      <rect x="8" y="184" width="524" height="556" fill="${isDarkEnv ? '#0b1220' : '#fbf8f1'}"/>
       <g transform="${stageTf}" opacity="${cutAlpha.toFixed(3)}">${body}</g>
     </g>
-    <rect x="10" y="246" width="520" height="356" rx="24" fill="none" stroke="${borderCol}" stroke-opacity="${borderOp}" stroke-width="3"/>`;
+    <rect x="8" y="184" width="524" height="556" rx="26" fill="none" stroke="${borderCol}" stroke-opacity="${borderOp}" stroke-width="3"/>`;
 
   // Subtle CTA badge only in final 3.5s, positioned below captions with zero collision
   let cta = '';
   if (ctaBadge && t >= Math.max(0, totalDur - 3.6)) {
     const cAlpha = cl((t - (totalDur - 3.6)) / 0.28, 0, 1);
     const cw = Math.min(390, Math.max(210, ctaBadge.length * 10.5 + 40));
-    cta = `<g transform="translate(270, 826)" opacity="${cAlpha.toFixed(3)}">
+    cta = `<g transform="translate(270, 804)" opacity="${cAlpha.toFixed(3)}">
       <rect x="${(-cw/2).toFixed(1)}" y="-18" width="${cw.toFixed(1)}" height="36" rx="18" fill="#ffd43b" stroke="#111827" stroke-width="2.2"/>
       <text x="0" y="6" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="14" letter-spacing="0.8" fill="#111827">${esc(ctaBadge)}</text>
     </g>`;

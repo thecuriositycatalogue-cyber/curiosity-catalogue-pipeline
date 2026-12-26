@@ -268,6 +268,35 @@ def validate_script_retention(
     return {"passed": not issues, "issues": issues, "sentence_count": len(sentences)}
 
 
+
+def _load_recent_live_videos(exclude_slug: str, limit: int = 3) -> list[dict[str, str]]:
+    """Return up to `limit` already-published long-form videos from topics.json for binge-loop links."""
+    topics_file = BASE_DIR / "topics.json"
+    if not topics_file.exists():
+        return []
+    try:
+        data = json.loads(topics_file.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    items = data.get("topics", data) if isinstance(data, dict) else data
+    if not isinstance(items, list):
+        return []
+    live: list[dict[str, str]] = []
+    for item in reversed(items):
+        if not isinstance(item, dict):
+            continue
+        if item.get("status") != "done":
+            continue
+        slug = str(item.get("slug") or "").strip()
+        vid = str(item.get("video_id") or "").strip()
+        title = str(item.get("title") or "").strip()
+        if not vid or not title or slug == exclude_slug:
+            continue
+        live.append({"slug": slug, "title": title, "url": f"https://youtu.be/{vid}"})
+        if len(live) >= limit:
+            break
+    return live
+
 def build_packaging_bundle(
     *,
     slug: str,
@@ -346,6 +375,11 @@ def build_packaging_bundle(
         or f"Have you noticed '{effective_title}' happening in your own day-to-day life? Tell us your story below."
     ).strip()
 
+    live_binge = _load_recent_live_videos(exclude_slug=slug, limit=3)
+    if live_binge and "youtu.be/" not in comment and "youtube.com/" not in comment:
+        top_next = live_binge[0]
+        comment = f"{comment}\n\nWatch next: {top_next['title']} -> {top_next['url']}"
+
     desc_hook = str(pmeta.get("description_hook") or "").strip()
     desc_body = str(pmeta.get("description_body") or "").strip()
     desc_lines: list[str] = []
@@ -355,6 +389,14 @@ def build_packaging_bundle(
         desc_lines.append(f"{effective_title} — {hook_line.strip()}")
     if desc_body:
         desc_lines.extend(["", desc_body])
+    if live_binge:
+        desc_lines.extend(
+            [
+                "",
+                "Watch Next (More Brain Glitches):",
+                *[f"- {v['title']}: {v['url']}" for v in live_binge],
+            ]
+        )
     desc_lines.extend(
         [
             "",

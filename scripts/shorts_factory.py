@@ -740,6 +740,27 @@ def run_slot(
     meta_path = out_dir / f"{slug}_meta.json"
     meta_path.write_text(json.dumps(meta_out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
+    # Automated Pre-Upload Quality Control Gate (scans final MP4 audio + video + cover)
+    import qa_gate as qg
+    qc_report = qg.run_short_qa_gate(
+        video_path=short_mp4,
+        cover_path=cover_png,
+        title=meta_out["title"],
+        description=meta_out["description"],
+        dry_run=dry_run,
+    )
+    qc_path = out_dir / f"{slug}_qc_report.json"
+    qc_path.write_text(json.dumps(qc_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    meta_out["qc_report"] = qc_report
+    for chk in qc_report["checks"]:
+        mark = "PASS" if chk["passed"] else "FAIL"
+        print(f"[SHORT QC {mark}] {chk['check']}: {chk['detail']}", flush=True)
+    if not qc_report["passed"]:
+        failed = [c["check"] for c in qc_report["checks"] if not c["passed"]]
+        print(f"SHORTS QA GATE FAILED ({', '.join(failed)}) — upload cancelled.", file=sys.stderr, flush=True)
+        if upload and not dry_run:
+            raise RuntimeError(f"Shorts QC failed ({', '.join(failed)}); YouTube upload cancelled.")
+
     upload_result: dict[str, Any] | None = None
     if upload and not dry_run:
         cmd = [

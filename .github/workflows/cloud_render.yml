@@ -3,7 +3,7 @@ name: Cloud Render & YouTube Upload
 on:
   schedule:
     # 9:30 PM UTC / 3:00 AM IST off-peak daily hands-free run
-    - cron: '30 21 * * 1,2,4,6'
+    - cron: '30 21 * * *'
   workflow_dispatch:
     inputs:
       slug:
@@ -178,8 +178,8 @@ jobs:
             --projects-dir projects \
             --client-secrets client_secrets.json \
             --token token.json \
-            --min-pending 2 \
-            --count 5
+            --min-pending 4 \
+            --count 6
 
       - name: Resolve target topic & cross-check YouTube channel for duplicates
         id: target

@@ -1,26 +1,42 @@
 #!/usr/bin/env python3
-"""Pre-flight QA gate for YouTube auto-upload.
+"""Automated Pre-Upload Quality Control (QC) Gate for Long-Form & Shorts.
 
-Verifies before any `upload=true` run:
-  1. Zero forbidden trigger words leaked into scene prompts or thumbnail prompt
-  2. `final_1080p.mp4` audio duration matches video duration (within 0.5s)
-  3. ASS captions file exists and is non-empty (contains `Dialogue:`)
-  4. No single scene stays on screen longer than 7.0 seconds without a visual cut
-  5. `thumbnail_1280x720.png` exists and is exactly 1280x720
-  6. YPP Monetization Gate: unique metadata/chapters (no generic boilerplate)
-  7. YPP Monetization Gate: script originality & no fake clinical-expert claims
+Scans the complete final rendered MP4 (video + audio streams), thumbnail,
+captions, metadata, and script BEFORE allowing any YouTube upload.
+Exits non-zero (canceling the upload) whenever any quality check fails.
 
-Prints a crisp pass/fail checklist and exits non-zero on any critical failure.
+Checks performed:
+  Audio Quality:
+    1. Valid audio stream (codec, sample rate >= 24kHz, duration > 0)
+    2. A/V duration sync (within 0.5s long-form / 0.6s Shorts)
+    3. Loudness & volume presence (rejects silent/dead audio, extreme clipping,
+       or integrated LUFS outside YouTube-safe -23 to -9 LUFS)
+    4. Dead-air silence gap detection (rejects long silence holes from failed TTS)
+  Video Quality:
+    5. Exact resolution (1920x1080 long-form / 1080x1920 Shorts), FPS >= 23.5,
+       non-corrupt file size, and valid duration bounds (Shorts <= 59.8s)
+    6. Black-screen / blank-render detection (ffmpeg blackdetect)
+    7. Frozen-video / stuck-frame detection (ffmpeg freezedetect)
+    8. Multi-frame visual integrity & motion check (rejects blank white/cream
+       canvas crashes and single-static-frame loops)
+  Packaging, Thumbnail & YPP Compliance:
+    9. Thumbnail exact dimensions, YouTube <= 2MB size cap, non-blank variance
+   10. Non-empty ASS captions (long-form)
+   11. Zero forbidden prompt trigger words & max single-scene duration (long-form)
+   12. YPP monetization compliance (unique metadata/chapters, no fake expert
+       claims, script originality)
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 from typing import Any
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -48,29 +64,252 @@ FAKE_EXPERT_PATTERNS: tuple[str, ...] = (
 )
 
 
-def _probe_stream_duration(video_path: Path, stream_selector: str) -> float | None:
+def _ffprobe_json(video_path: Path) -> dict[str, Any] | None:
     cmd = [
         "ffprobe",
         "-v",
         "error",
-        "-select_streams",
-        stream_selector,
-        "-show_entries",
-        "stream=duration",
+        "-show_format",
+        "-show_streams",
         "-of",
-        "default=noprint_wrappers=1:nokey=1",
+        "json",
         str(video_path),
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True)
-    if proc.returncode != 0:
-        return None
-    raw = proc.stdout.strip().splitlines()
-    if not raw or raw[0] in ("", "N/A"):
+    if proc.returncode != 0 or not proc.stdout.strip():
         return None
     try:
-        return float(raw[0])
-    except ValueError:
+        return json.loads(proc.stdout)
+    except json.JSONDecodeError:
         return None
+
+
+def _parse_fps(raw_rate: str | None) -> float:
+    if not raw_rate or raw_rate in ("0/0", "N/A"):
+        return 0.0
+    if "/" in raw_rate:
+        num, den = raw_rate.split("/", 1)
+        try:
+            d = float(den)
+            return float(num) / d if d > 0 else 0.0
+        except ValueError:
+            return 0.0
+    try:
+        return float(raw_rate)
+    except ValueError:
+        return 0.0
+
+
+def _stream_duration(stream: dict[str, Any], fmt: dict[str, Any]) -> float | None:
+    for raw in (stream.get("duration"), fmt.get("duration")):
+        if raw not in (None, "", "N/A"):
+            try:
+                val = float(raw)
+                if val > 0:
+                    return val
+            except ValueError:
+                pass
+    return None
+
+
+def _scan_audio_quality(
+    video_path: Path,
+    *,
+    max_silence_gap_sec: float,
+    total_duration_sec: float,
+) -> dict[str, Any]:
+    """Single-pass ffmpeg audio scan: volumedetect + silencedetect + ebur128."""
+    af_chain = (
+        f"volumedetect,"
+        f"silencedetect=noise=-45dB:d={max_silence_gap_sec:.2f},"
+        f"ebur128"
+    )
+    cmd = [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostats",
+        "-i",
+        str(video_path),
+        "-vn",
+        "-af",
+        af_chain,
+        "-f",
+        "null",
+        "-",
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    stderr = proc.stderr or ""
+
+    mean_vol = None
+    max_vol = None
+    m_mean = re.search(r"mean_volume:\s*(-?\d+(?:\.\d+)?)\s*dB", stderr)
+    m_max = re.search(r"max_volume:\s*(-?\d+(?:\.\d+)?)\s*dB", stderr)
+    if m_mean:
+        mean_vol = float(m_mean.group(1))
+    if m_max:
+        max_vol = float(m_max.group(1))
+
+    # Integrated loudness from ebur128 summary block ("I: -14.2 LUFS")
+    lufs = None
+    lufs_matches = re.findall(r"\bI:\s*(-?\d+(?:\.\d+)?)\s*LUFS", stderr)
+    if lufs_matches:
+        lufs = float(lufs_matches[-1])
+
+    # Silence gaps exceeding max_silence_gap_sec
+    silence_durs = [
+        float(m) for m in re.findall(r"silence_duration:\s*(\d+(?:\.\d+)?)", stderr)
+    ]
+    # Catch unclosed trailing silence (silence_start without silence_end)
+    starts = [float(m) for m in re.findall(r"silence_start:\s*(\d+(?:\.\d+)?)", stderr)]
+    ends = [float(m) for m in re.findall(r"silence_end:\s*(\d+(?:\.\d+)?)", stderr)]
+    if len(starts) > len(ends) and total_duration_sec > 0:
+        trailing = max(0.0, total_duration_sec - starts[-1])
+        if trailing >= max_silence_gap_sec:
+            silence_durs.append(trailing)
+
+    return {
+        "returncode": proc.returncode,
+        "mean_volume_db": mean_vol,
+        "max_volume_db": max_vol,
+        "integrated_lufs": lufs,
+        "long_silence_gaps": [round(d, 2) for d in silence_durs],
+        "max_gap_sec": round(max(silence_durs), 2) if silence_durs else 0.0,
+        "total_long_silence_sec": round(sum(silence_durs), 2),
+    }
+
+
+def _scan_video_defects(
+    video_path: Path,
+    *,
+    min_black_sec: float,
+    min_freeze_sec: float,
+    total_duration_sec: float,
+) -> dict[str, Any]:
+    """Single-pass ffmpeg video scan: blackdetect + freezedetect."""
+    vf_chain = (
+        f"blackdetect=d={min_black_sec:.2f}:pix_th=0.10,"
+        f"freezedetect=n=-60dB:d={min_freeze_sec:.2f}"
+    )
+    cmd = [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostats",
+        "-i",
+        str(video_path),
+        "-an",
+        "-vf",
+        vf_chain,
+        "-f",
+        "null",
+        "-",
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    stderr = proc.stderr or ""
+
+    black_durs = [
+        float(m) for m in re.findall(r"black_duration:(\d+(?:\.\d+)?)", stderr)
+    ]
+    freeze_durs = [
+        float(m) for m in re.findall(r"freeze_duration:\s*(\d+(?:\.\d+)?)", stderr)
+    ]
+    # Catch unclosed trailing freeze
+    f_starts = [float(m) for m in re.findall(r"freeze_start:\s*(\d+(?:\.\d+)?)", stderr)]
+    f_ends = [float(m) for m in re.findall(r"freeze_end:\s*(\d+(?:\.\d+)?)", stderr)]
+    if len(f_starts) > len(f_ends) and total_duration_sec > 0:
+        trailing = max(0.0, total_duration_sec - f_starts[-1])
+        if trailing >= min_freeze_sec:
+            freeze_durs.append(trailing)
+
+    return {
+        "returncode": proc.returncode,
+        "black_segments": [round(d, 2) for d in black_durs],
+        "max_black_sec": round(max(black_durs), 2) if black_durs else 0.0,
+        "total_black_sec": round(sum(black_durs), 2),
+        "freeze_segments": [round(d, 2) for d in freeze_durs],
+        "max_freeze_sec": round(max(freeze_durs), 2) if freeze_durs else 0.0,
+        "total_freeze_sec": round(sum(freeze_durs), 2),
+    }
+
+
+def _image_rgb_std(img_path: Path) -> float:
+    from PIL import Image, ImageStat
+
+    with Image.open(img_path) as im:
+        rgb = im.convert("RGB")
+        stat = ImageStat.Stat(rgb)
+        return float(sum(stat.stddev) / 3.0)
+
+
+def _scan_frame_visual_integrity(
+    video_path: Path,
+    *,
+    total_duration_sec: float,
+) -> dict[str, Any]:
+    """Extract 5 evenly spaced frames and verify non-blank content & visual motion."""
+    try:
+        from PIL import Image, ImageChops, ImageStat
+    except ImportError as exc:
+        return {"skipped": True, "reason": f"Pillow unavailable: {exc}"}
+
+    if total_duration_sec <= 0.5:
+        return {"skipped": True, "reason": "video too short for frame sampling"}
+
+    fractions = [0.10, 0.30, 0.50, 0.70, 0.90]
+    timestamps = [max(0.1, min(total_duration_sec - 0.1, total_duration_sec * f)) for f in fractions]
+
+    frame_stds: list[float] = []
+    frame_imgs: list[Any] = []
+
+    with tempfile.TemporaryDirectory(prefix="qc_frames_") as tmpdir:
+        tmp = Path(tmpdir)
+        for idx, ts in enumerate(timestamps):
+            out_png = tmp / f"frame_{idx}.png"
+            cmd = [
+                "ffmpeg",
+                "-hide_banner",
+                "-v",
+                "error",
+                "-ss",
+                f"{ts:.2f}",
+                "-i",
+                str(video_path),
+                "-frames:v",
+                "1",
+                "-vf",
+                "scale=320:-2",
+                str(out_png),
+            ]
+            proc = subprocess.run(cmd, capture_output=True, text=True)
+            if proc.returncode != 0 or not out_png.exists():
+                continue
+            with Image.open(out_png) as im:
+                rgb = im.convert("RGB").copy()
+            stat = ImageStat.Stat(rgb)
+            frame_stds.append(round(sum(stat.stddev) / 3.0, 2))
+            frame_imgs.append(rgb)
+
+    if len(frame_imgs) < 3:
+        return {
+            "skipped": False,
+            "extracted": len(frame_imgs),
+            "min_std": 0.0,
+            "avg_motion_delta": 0.0,
+            "error": f"only extracted {len(frame_imgs)}/5 frames",
+        }
+
+    deltas: list[float] = []
+    for i in range(len(frame_imgs) - 1):
+        diff = ImageChops.difference(frame_imgs[i], frame_imgs[i + 1])
+        d_stat = ImageStat.Stat(diff)
+        deltas.append(sum(d_stat.mean) / 3.0)
+
+    return {
+        "skipped": False,
+        "extracted": len(frame_imgs),
+        "frame_stds": frame_stds,
+        "min_std": round(min(frame_stds), 2),
+        "avg_motion_delta": round(sum(deltas) / len(deltas), 2) if deltas else 0.0,
+    }
 
 
 def _check_forbidden_triggers(texts: list[tuple[str, str]], triggers: list[str]) -> list[str]:
@@ -88,6 +327,302 @@ def _check_forbidden_triggers(texts: list[tuple[str, str]], triggers: list[str])
     return hits
 
 
+def _run_media_quality_checks(
+    *,
+    video_path: Path | None,
+    mode: str,
+    max_av_delta: float,
+    min_duration_sec: float,
+    max_duration_sec: float | None,
+    expected_resolution: tuple[int, int],
+    max_silence_gap_sec: float,
+    max_black_sec: float,
+    max_freeze_sec: float,
+    record: Any,
+) -> None:
+    """Run full audio + video quality inspection on any rendered MP4."""
+    if not video_path or not video_path.exists():
+        record("media_file_exists", False, f"missing video file: {video_path}")
+        return
+
+    file_size = video_path.stat().st_size
+    min_bytes = 100_000 if (mode == "short" or min_duration_sec < 30.0) else 500_000
+    probe = _ffprobe_json(video_path)
+    if not probe:
+        record("media_file_valid", False, f"ffprobe failed on {video_path.name} ({file_size} bytes)")
+        return
+
+    streams = probe.get("streams") or []
+    fmt = probe.get("format") or {}
+    v_streams = [s for s in streams if s.get("codec_type") == "video"]
+    a_streams = [s for s in streams if s.get("codec_type") == "audio"]
+
+    if not v_streams:
+        record("video_stream_specs", False, "no video stream found")
+        return
+    if not a_streams:
+        record("audio_stream_valid", False, "no audio stream found")
+        return
+
+    vs = v_streams[0]
+    as_ = a_streams[0]
+
+    width = int(vs.get("width") or 0)
+    height = int(vs.get("height") or 0)
+    fps = _parse_fps(vs.get("avg_frame_rate") or vs.get("r_frame_rate"))
+    v_codec = str(vs.get("codec_name") or "unknown")
+    v_dur = _stream_duration(vs, fmt)
+    a_dur = _stream_duration(as_, fmt)
+
+    # Video specs + duration bounds
+    spec_issues: list[str] = []
+    if (width, height) != expected_resolution:
+        spec_issues.append(f"resolution {width}x{height} != {expected_resolution[0]}x{expected_resolution[1]}")
+    if fps < 23.5:
+        spec_issues.append(f"fps={fps:.2f} < 23.5")
+    if file_size < min_bytes:
+        spec_issues.append(f"file_size={file_size}B < {min_bytes}B")
+    if v_dur is None:
+        spec_issues.append("unknown video duration")
+    else:
+        if v_dur < min_duration_sec:
+            spec_issues.append(f"duration={v_dur:.2f}s < min {min_duration_sec:.1f}s")
+        if max_duration_sec is not None and v_dur > max_duration_sec:
+            spec_issues.append(f"duration={v_dur:.2f}s > max {max_duration_sec:.1f}s")
+
+    record(
+        "video_stream_specs",
+        len(spec_issues) == 0,
+        f"{width}x{height}@{fps:.1f}fps {v_codec} {v_dur or 0:.2f}s ({file_size / 1_000_000:.2f} MB)"
+        if not spec_issues
+        else "; ".join(spec_issues),
+    )
+
+    # Audio stream specs
+    sr = int(as_.get("sample_rate") or 0)
+    a_codec = str(as_.get("codec_name") or "unknown")
+    a_issues: list[str] = []
+    if sr < 24000:
+        a_issues.append(f"sample_rate={sr}Hz < 24000Hz")
+    if a_dur is None or a_dur <= 0:
+        a_issues.append("invalid audio duration")
+    record(
+        "audio_stream_valid",
+        len(a_issues) == 0,
+        f"{a_codec} {sr}Hz {a_dur or 0:.2f}s" if not a_issues else "; ".join(a_issues),
+    )
+
+    # A/V duration sync
+    if v_dur is None or a_dur is None:
+        record("av_duration_sync", False, f"unreadable durations (video={v_dur}, audio={a_dur})")
+    else:
+        delta = abs(v_dur - a_dur)
+        record(
+            "av_duration_sync",
+            delta <= max_av_delta,
+            f"video={v_dur:.2f}s audio={a_dur:.2f}s delta={delta:.2f}s (max {max_av_delta:.2f}s)",
+        )
+
+    total_dur = float(v_dur or a_dur or 0.0)
+
+    # Deep Audio Scan: loudness, clipping, dead-air silence
+    audio_scan = _scan_audio_quality(
+        video_path,
+        max_silence_gap_sec=max_silence_gap_sec,
+        total_duration_sec=total_dur,
+    )
+    vol_issues: list[str] = []
+    mean_v = audio_scan["mean_volume_db"]
+    max_v = audio_scan["max_volume_db"]
+    lufs = audio_scan["integrated_lufs"]
+    if audio_scan["returncode"] != 0 or mean_v is None or max_v is None:
+        vol_issues.append("ffmpeg audio volume scan failed")
+    else:
+        if mean_v < -36.0 or max_v < -14.0:
+            vol_issues.append(f"audio too quiet/silent (mean={mean_v:.1f}dB, max={max_v:.1f}dB)")
+        if max_v >= -0.05 and mean_v > -8.5:
+            vol_issues.append(f"severe audio clipping/distortion (mean={mean_v:.1f}dB, max={max_v:.1f}dB)")
+        if lufs is not None and not math.isinf(lufs):
+            if lufs < -23.0 or lufs > -8.5:
+                vol_issues.append(f"loudness out of YouTube range ({lufs:.1f} LUFS; allowed -23.0..-8.5)")
+    lufs_str = f", {lufs:.1f} LUFS" if lufs is not None else ""
+    record(
+        "audio_volume_loudness",
+        len(vol_issues) == 0,
+        f"mean={mean_v}dB, max={max_v}dB{lufs_str}" if not vol_issues else "; ".join(vol_issues),
+    )
+
+    silence_issues: list[str] = []
+    if audio_scan["long_silence_gaps"]:
+        silence_issues.append(
+            f"{len(audio_scan['long_silence_gaps'])} dead-air gap(s) >= {max_silence_gap_sec:.1f}s "
+            f"(max={audio_scan['max_gap_sec']:.2f}s)"
+        )
+    if total_dur > 0 and (audio_scan["total_long_silence_sec"] / total_dur) > 0.18:
+        pct = 100.0 * audio_scan["total_long_silence_sec"] / total_dur
+        silence_issues.append(f"excessive dead air ({pct:.1f}% of video)")
+    record(
+        "audio_no_dead_air",
+        len(silence_issues) == 0,
+        f"clean (no gaps >= {max_silence_gap_sec:.1f}s)" if not silence_issues else "; ".join(silence_issues),
+    )
+
+    # Deep Video Scan: black screens + frozen frames
+    vid_scan = _scan_video_defects(
+        video_path,
+        min_black_sec=max_black_sec,
+        min_freeze_sec=max_freeze_sec,
+        total_duration_sec=total_dur,
+    )
+    black_issues: list[str] = []
+    if vid_scan["returncode"] != 0:
+        black_issues.append("ffmpeg video defect scan failed")
+    else:
+        if vid_scan["black_segments"]:
+            black_issues.append(
+                f"{len(vid_scan['black_segments'])} black screen(s) >= {max_black_sec:.1f}s "
+                f"(max={vid_scan['max_black_sec']:.2f}s)"
+            )
+        if total_dur > 0 and (vid_scan["total_black_sec"] / total_dur) > 0.04:
+            pct = 100.0 * vid_scan["total_black_sec"] / total_dur
+            black_issues.append(f"black frames {pct:.1f}% > 4%")
+    record(
+        "video_no_black_screen",
+        len(black_issues) == 0,
+        f"clean (no black >= {max_black_sec:.1f}s)" if not black_issues else "; ".join(black_issues),
+    )
+
+    freeze_issues: list[str] = []
+    if vid_scan["returncode"] == 0:
+        if vid_scan["freeze_segments"]:
+            freeze_issues.append(
+                f"{len(vid_scan['freeze_segments'])} frozen segment(s) >= {max_freeze_sec:.1f}s "
+                f"(max={vid_scan['max_freeze_sec']:.2f}s)"
+            )
+        if total_dur > 0 and (vid_scan["total_freeze_sec"] / total_dur) > 0.45:
+            pct = 100.0 * vid_scan["total_freeze_sec"] / total_dur
+            freeze_issues.append(f"frozen video {pct:.1f}% > 45%")
+    record(
+        "video_not_frozen",
+        len(freeze_issues) == 0,
+        f"clean (no freeze >= {max_freeze_sec:.1f}s)" if not freeze_issues else "; ".join(freeze_issues),
+    )
+
+    # Multi-frame visual integrity & motion check
+    frame_scan = _scan_frame_visual_integrity(video_path, total_duration_sec=total_dur)
+    if frame_scan.get("skipped"):
+        record("video_visual_integrity", True, f"skipped ({frame_scan.get('reason')})")
+    else:
+        vis_issues: list[str] = []
+        if frame_scan.get("error"):
+            vis_issues.append(str(frame_scan["error"]))
+        else:
+            if float(frame_scan.get("min_std") or 0.0) < 8.0:
+                vis_issues.append(
+                    f"blank/monochrome frame detected (min_rgb_std={frame_scan['min_std']} < 8.0)"
+                )
+            if float(frame_scan.get("avg_motion_delta") or 0.0) < 1.2:
+                vis_issues.append(
+                    f"static video / no visual change across timeline (avg_delta={frame_scan['avg_motion_delta']} < 1.2)"
+                )
+        record(
+            "video_visual_integrity",
+            len(vis_issues) == 0,
+            f"5 frames verified (min_std={frame_scan.get('min_std')}, motion_delta={frame_scan.get('avg_motion_delta')})"
+            if not vis_issues
+            else "; ".join(vis_issues),
+        )
+
+
+def _check_thumbnail_quality(
+    thumbnail_path: Path | None,
+    *,
+    expected_size: tuple[int, int],
+    check_name: str,
+    record: Any,
+) -> None:
+    if not thumbnail_path or not thumbnail_path.exists():
+        record(check_name, False, f"missing thumbnail: {thumbnail_path}")
+        return
+    fsize = thumbnail_path.stat().st_size
+    try:
+        from PIL import Image
+
+        with Image.open(thumbnail_path) as im:
+            size = tuple(im.size)
+        std = _image_rgb_std(thumbnail_path)
+        issues: list[str] = []
+        if size != expected_size:
+            issues.append(f"size={size[0]}x{size[1]} != {expected_size[0]}x{expected_size[1]}")
+        if fsize < 15_000:
+            issues.append(f"file too small ({fsize}B < 15KB)")
+        if fsize > 2_000_000:
+            issues.append(f"file exceeds YouTube 2MB cap ({fsize / 1_000_000:.2f}MB)")
+        if std < 10.0:
+            issues.append(f"blank/flat image (rgb_std={std:.1f} < 10.0)")
+        record(
+            check_name,
+            len(issues) == 0,
+            f"{size[0]}x{size[1]}, {fsize // 1024}KB, std={std:.1f}" if not issues else "; ".join(issues),
+        )
+    except Exception as exc:
+        record(check_name, False, f"unreadable image: {exc}")
+
+
+def run_short_qa_gate(
+    *,
+    video_path: Path,
+    cover_path: Path | None = None,
+    title: str = "",
+    description: str = "",
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Full pre-upload Quality Control gate for vertical 1080x1920 YouTube Shorts."""
+    results: list[dict[str, Any]] = []
+
+    def record(name: str, passed: bool, detail: str) -> None:
+        results.append({"check": name, "passed": bool(passed), "detail": detail})
+
+    _run_media_quality_checks(
+        video_path=video_path,
+        mode="short",
+        max_av_delta=0.65,
+        min_duration_sec=4.0 if dry_run else 15.0,
+        max_duration_sec=59.8,
+        expected_resolution=(1080, 1920),
+        max_silence_gap_sec=2.0,
+        max_black_sec=1.2,
+        max_freeze_sec=4.5,
+        record=record,
+    )
+
+    if cover_path is not None:
+        _check_thumbnail_quality(
+            cover_path,
+            expected_size=(1080, 1920),
+            check_name="short_cover_quality",
+            record=record,
+        )
+
+    meta_issues: list[str] = []
+    if not title or len(title.strip()) < 6:
+        meta_issues.append("title missing or too short")
+    if len(title.strip()) > 100:
+        meta_issues.append(f"title exceeds YouTube 100-char limit ({len(title.strip())})")
+    if not description or len(description.strip()) < 15:
+        meta_issues.append("description missing or too short")
+    record(
+        "short_metadata_valid",
+        len(meta_issues) == 0,
+        f"title={len(title.strip())} chars, desc={len(description.strip())} chars"
+        if not meta_issues
+        else "; ".join(meta_issues),
+    )
+
+    passed = all(r["passed"] for r in results)
+    return {"mode": "short", "passed": passed, "checks": results}
+
+
 def run_qa_gate(
     *,
     scenes_path: Path | None = None,
@@ -98,6 +633,7 @@ def run_qa_gate(
     script_path: Path | None = None,
     growth_spec_path: Path = DEFAULT_GROWTH_SPEC_PATH,
     render_spec_path: Path = DEFAULT_RENDER_SPEC_PATH,
+    smoke_test: bool = False,
 ) -> dict[str, Any]:
     growth_spec = json.loads(growth_spec_path.read_text(encoding="utf-8")) if growth_spec_path.exists() else {}
     render_spec = json.loads(render_spec_path.read_text(encoding="utf-8")) if render_spec_path.exists() else {}
@@ -133,17 +669,21 @@ def run_qa_gate(
         "clean" if not hits else "; ".join(hits[:5]),
     )
 
-    # 2. A/V duration sync check
-    if video_path and video_path.exists():
-        v_dur = _probe_stream_duration(video_path, "v:0")
-        a_dur = _probe_stream_duration(video_path, "a:0")
-        if v_dur is None or a_dur is None:
-            record("av_duration_sync", False, f"ffprobe failed (video={v_dur}, audio={a_dur})")
-        else:
-            delta = abs(v_dur - a_dur)
-            record("av_duration_sync", delta <= max_delta, f"video={v_dur:.2f}s audio={a_dur:.2f}s delta={delta:.2f}s (max {max_delta:.2f}s)")
-    else:
-        record("av_duration_sync", False, f"missing video file: {video_path}")
+    is_smoke = smoke_test or (0 < len(scenes_list) <= 20)
+
+    # 2. Deep Audio + Video Quality Control Scan on final_1080p.mp4
+    _run_media_quality_checks(
+        video_path=video_path,
+        mode="long",
+        max_av_delta=max_delta,
+        min_duration_sec=5.0 if is_smoke else 60.0,
+        max_duration_sec=None,
+        expected_resolution=(1920, 1080),
+        max_silence_gap_sec=3.5,
+        max_black_sec=1.5,
+        max_freeze_sec=7.5,
+        record=record,
+    )
 
     # 3. ASS captions check
     if captions_ass_path and captions_ass_path.exists():
@@ -164,18 +704,13 @@ def run_qa_gate(
     else:
         record("max_scene_duration", False, "no scenes loaded")
 
-    # 5. Thumbnail exact dimensions check
-    if thumbnail_path and thumbnail_path.exists():
-        try:
-            from PIL import Image
-
-            with Image.open(thumbnail_path) as im:
-                size = tuple(im.size)
-            record("thumbnail_1280x720", size == expected_thumb_size, f"size={size[0]}x{size[1]}")
-        except Exception as exc:
-            record("thumbnail_1280x720", False, f"unreadable PNG: {exc}")
-    else:
-        record("thumbnail_1280x720", False, f"missing thumbnail: {thumbnail_path}")
+    # 5. Thumbnail exact dimensions, <=2MB cap & visual non-blank check
+    _check_thumbnail_quality(
+        thumbnail_path,
+        expected_size=(int(expected_thumb_size[0]), int(expected_thumb_size[1])),
+        check_name="thumbnail_1280x720",
+        record=record,
+    )
 
     # 6. YPP Monetization Gate: reject boilerplate metadata/chapters
     meta_issues: list[str] = []
@@ -225,27 +760,49 @@ def run_qa_gate(
             record("ypp_script_originality", False, f"unreadable script.json: {exc}")
 
     passed = all(r["passed"] for r in results)
-    return {"passed": passed, "checks": results}
+    return {"mode": "long", "passed": passed, "checks": results}
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Pre-flight QA gate before YouTube upload.")
-    parser.add_argument("--scenes", type=Path, required=True)
+    parser = argparse.ArgumentParser(description="Automated Pre-Upload Quality Control Gate (Long-Form & Shorts).")
+    parser.add_argument("--mode", choices=["long", "short"], default="long")
+    parser.add_argument("--scenes", type=Path, default=None)
     parser.add_argument("--packaging", type=Path, default=None)
     parser.add_argument("--video", type=Path, required=True)
-    parser.add_argument("--captions-ass", type=Path, required=True)
-    parser.add_argument("--thumbnail", type=Path, required=True)
+    parser.add_argument("--captions-ass", type=Path, default=None)
+    parser.add_argument("--thumbnail", type=Path, default=None)
     parser.add_argument("--script", type=Path, default=None)
+    parser.add_argument("--title", type=str, default="")
+    parser.add_argument("--description", type=str, default="")
+    parser.add_argument("--smoke-test", action="store_true")
+    parser.add_argument("--report-out", type=Path, default=None)
     args = parser.parse_args()
 
-    report = run_qa_gate(
-        scenes_path=args.scenes,
-        packaging_path=args.packaging,
-        video_path=args.video,
-        captions_ass_path=args.captions_ass,
-        thumbnail_path=args.thumbnail,
-        script_path=args.script,
-    )
+    if args.mode == "short":
+        report = run_short_qa_gate(
+            video_path=args.video,
+            cover_path=args.thumbnail,
+            title=args.title or "Short Video",
+            description=args.description or "YouTube Short #shorts",
+            dry_run=args.smoke_test,
+        )
+    else:
+        if args.scenes is None or args.captions_ass is None or args.thumbnail is None:
+            parser.error("--scenes, --captions-ass, and --thumbnail are required in --mode long")
+        report = run_qa_gate(
+            scenes_path=args.scenes,
+            packaging_path=args.packaging,
+            video_path=args.video,
+            captions_ass_path=args.captions_ass,
+            thumbnail_path=args.thumbnail,
+            script_path=args.script,
+            smoke_test=args.smoke_test,
+        )
+
+    if args.report_out:
+        args.report_out.parent.mkdir(parents=True, exist_ok=True)
+        args.report_out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
     for r in report["checks"]:
         mark = "PASS" if r["passed"] else "FAIL"
         print(f"[{mark}] {r['check']}: {r['detail']}")
