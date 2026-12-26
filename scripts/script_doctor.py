@@ -152,6 +152,10 @@ Write like a veteran documentary & psychology screenwriter (Veritasium / Johnny 
    - Every scene must be 18-38 words of spoken narration describing a concrete physical action, reaction, or setting change so the 2D stickman animates constantly.
 8. YPP ORIGINALITY & RESEARCH GROUNDING:
    - Cite at least 2 real, verifiable researchers/studies by name and year. NEVER pose as a doctor, therapist, or clinical authority, and NEVER give medical diagnoses or guaranteed cure claims.
+9. NATIVE AUDIENCE INTERACTION (LIKE, COMMENT, SUBSCRIBE):
+   - NEVER use robotic clichés like "smash that like button" or "ring the notification bell".
+   - Mid-video (right after a big reveal): drop ONE quick, conversational like/relatability check-in (e.g. "If your brain has ever pulled this on you, tap like so I know it's not just me—because the next part gets weirder.") without breaking story momentum.
+   - Final scene: pair the earned callback to Scene 1 with a specific, topic-tied comment question AND a warm, natural invitation to subscribe to The Curiosity Catalogue.
 """
 
 
@@ -280,6 +284,7 @@ def _doctor_chunk(
     is_opening: bool,
     is_closing: bool,
     opening_hook_text: str,
+    is_midpoint: bool = False,
 ) -> list[dict[str, Any]]:
     compact_in = [
         {
@@ -295,10 +300,16 @@ def _doctor_chunk(
             "THIS IS THE OPENING OF THE VIDEO. Scene idx=0 MUST be a killer cold-open pattern interrupt: "
             "visceral, hyper-specific, zero throat-clearing, zero 'Have you ever wondered' or 'Picture this'."
         )
-    if is_closing and opening_hook_text:
+    if is_midpoint:
+        position_note.append(
+            "THIS IS THE MIDPOINT OF THE VIDEO. Weave ONE brief, natural audience interaction line into the strongest "
+            "reveal scene—a quick like/relatability check-in (e.g. tapping like if they've felt this) that flows straight into the next beat."
+        )
+    if is_closing:
+        cb = f'to the opening image: "{opening_hook_text[:140]}" ' if opening_hook_text else ""
         position_note.append(
             f"THIS IS THE ENDING OF THE VIDEO. The final scene MUST deliver an earned emotional/ironic callback "
-            f"to the opening image: \"{opening_hook_text[:140]}\""
+            f"{cb}AND close with a specific, topic-tied comment question plus a warm, natural invitation to subscribe to The Curiosity Catalogue."
         )
 
     bp_name, bp_desc = pick_narrative_blueprint(title)
@@ -386,6 +397,7 @@ def doctor_script_data(
             is_opening=(start == 0),
             is_closing=(end == len(scenes)),
             opening_hook_text=opening_hook,
+            is_midpoint=(start > 0 and end < len(scenes) and start <= (len(scenes) // 2) < end),
         )
         if start == 0:
             opening_hook = _get_scene_text(chunk[0])

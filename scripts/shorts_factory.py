@@ -152,9 +152,12 @@ def generate_short_script(
     """Generate a punchy 6-beat (35-48s, ~95 words) vertical Short script + SEO metadata."""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     cta_rule = (
-        "End beat 6 with a natural curiosity hook inviting viewers to tap the full video link in the description or pinned comment to see the deeper breakdown."
+        "End beat 6 with a punchy, natural audience interaction: invite viewers to tap the full video link in the description or pinned comment, "
+        "drop their answer to a quick topic-specific question in the comments, and subscribe to The Curiosity Catalogue."
         if mode == "teaser" and full_video_url
-        else "End beat 6 with a relatable 1-line reflection question for comments (no fake expert claims)."
+        else "End beat 6 with a punchy, natural audience interaction (<=18 words): ask one specific, relatable question tied to this exact topic "
+        "for the comments AND include a quick like/subscribe nudge (e.g., 'Ever catch yourself doing this? Tell me in the comments and subscribe for daily brain glitches.'). "
+        "Never use cheesy clichés like 'smash that like button'."
     )
     prompt = (
         f"Write a high-retention 40-second YouTube Short script (85-115 words total, 6 short spoken beats) "
@@ -186,7 +189,7 @@ def generate_short_script(
             {"text": "But why does your brain keep repeating this exact pattern?", "overlay": "BUT WHY?", "expression": "curious"},
             {"text": f"Psychologists found a hidden mechanism behind it: {concept[:110].rstrip('.')}.", "overlay": "THE MECHANISM", "expression": "shocked"},
             {"text": "Once you spot the trigger in real time, you can interrupt the loop in seconds.", "overlay": "BREAK THE LOOP", "expression": "curious"},
-            {"text": "We broke down the full science and three practical resets in the full episode—tap the link in the description to watch it.", "overlay": "WATCH FULL VIDEO", "expression": "curious"},
+            {"text": "Watch the full breakdown via the link below—tell me in the comments if this hits home, and subscribe for more.", "overlay": "WATCH FULL VIDEO", "expression": "curious"},
         ]
         desc = (
             f"Watch the full breakdown here: {full_video_url}\n\n"
@@ -202,7 +205,7 @@ def generate_short_script(
             {"text": "Wait—why would your mind even wire itself that way?", "overlay": "WAIT... WHY?", "expression": "shocked"},
             {"text": "Because your brain is built to save energy and predict social threats, not to be 100 percent objective.", "overlay": "ENERGY SAVER", "expression": "stressed"},
             {"text": "The moment you name the bias out loud, its grip on your mood drops noticeably.", "overlay": "NAME IT", "expression": "curious"},
-            {"text": "Have you caught yourself doing this lately? Drop a comment below.", "overlay": "HAPPENED TO YOU?", "expression": "curious"},
+            {"text": "Ever caught your brain doing this? Drop it in the comments, tap like, and subscribe for daily brain glitches.", "overlay": "HAPPENED TO YOU?", "expression": "curious"},
         ]
         desc = (
             f"{concept}\n\n"
