@@ -86,10 +86,27 @@ jobs:
               os.chmod(fname, 0o600)
           PY
 
+      - name: Notify ntfy (Short started)
+        if: always()
+        env:
+          PROGRESS_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
+          INPUT_SLOT: ${{ inputs.slot || 'auto' }}
+          INPUT_UPLOAD: ${{ inputs.upload }}
+        run: |
+          if [ -n "${PROGRESS_TOPIC}" ]; then
+            curl -fsS -m 5 \
+              -H "Title: Curiosity Catalogue Short Started" \
+              -H "Tags: clapper" \
+              -H "Click: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+              -d "Slot ${INPUT_SLOT} | Upload=${INPUT_UPLOAD:-true}" \
+              "https://ntfy.sh/${PROGRESS_TOPIC}" || true
+          fi
+
       - name: Run Daily Shorts Factory
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
           CRON_EXPR: ${{ github.event.schedule }}
           INPUT_SLOT: ${{ inputs.slot }}
           INPUT_UPLOAD: ${{ inputs.upload }}
@@ -130,3 +147,35 @@ jobs:
       - name: Cleanup credentials
         if: always()
         run: rm -f client_secrets.json token.json
+
+      - name: Notify ntfy (Short completed)
+        if: success()
+        env:
+          PROGRESS_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
+          INPUT_SLOT: ${{ inputs.slot || 'auto' }}
+          INPUT_UPLOAD: ${{ inputs.upload }}
+        run: |
+          if [ -n "${PROGRESS_TOPIC}" ]; then
+            curl -fsS -m 5 \
+              -H "Title: Curiosity Catalogue Short READY" \
+              -H "Tags: white_check_mark" \
+              -H "Click: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+              -d "Slot ${INPUT_SLOT} finished (Upload=${INPUT_UPLOAD:-true}). Tap to open run/preview." \
+              "https://ntfy.sh/${PROGRESS_TOPIC}" || true
+          fi
+
+      - name: Notify ntfy (Short FAILED)
+        if: failure()
+        env:
+          PROGRESS_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
+          INPUT_SLOT: ${{ inputs.slot || 'auto' }}
+        run: |
+          if [ -n "${PROGRESS_TOPIC}" ]; then
+            curl -fsS -m 5 \
+              -H "Title: Curiosity Catalogue Short FAILED" \
+              -H "Priority: high" \
+              -H "Tags: x" \
+              -H "Click: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+              -d "Slot ${INPUT_SLOT} failed. Tap to view Actions logs." \
+              "https://ntfy.sh/${PROGRESS_TOPIC}" || true
+          fi
