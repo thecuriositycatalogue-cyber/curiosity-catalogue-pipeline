@@ -26,8 +26,9 @@ from typing import Any
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 BASE_DIR = SCRIPT_DIR.parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+# Move scripts/ to the END of sys.path so scripts/packaging.py never shadows PyPI's `packaging` library
+sys.path = [p for p in sys.path if Path(p or ".").resolve() != SCRIPT_DIR]
+sys.path.append(str(SCRIPT_DIR))
 
 import cpu_thumbnails as ct  # noqa: E402
 
@@ -58,10 +59,7 @@ LIVE_LONG_FALLBACK: list[dict[str, str]] = [
     },
 ]
 
-GEMINI_ENDPOINT = (
-    "https://generativelanguage.googleapis.com/v1beta/models/"
-    "gemini-2.5-flash:generateContent"
-)
+GEMINI_MODELS = ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite")
 
 
 def _call_gemini_json(prompt: str, api_key: str) -> dict[str, Any] | None:
@@ -74,22 +72,28 @@ def _call_gemini_json(prompt: str, api_key: str) -> dict[str, Any] | None:
             "responseMimeType": "application/json",
         },
     }
-    req = urllib.request.Request(
-        f"{GEMINI_ENDPOINT}?key={api_key}",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=45) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        text = data["candidates"][0]["content"]["parts"][0]["text"]
-        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip(), flags=re.S)
-        parsed = json.loads(text)
-        return parsed if isinstance(parsed, dict) else None
-    except Exception as exc:
-        print(f"[shorts_factory] Gemini API fallback ({exc})", file=sys.stderr, flush=True)
-        return None
+    last_exc: Exception | None = None
+    for model in GEMINI_MODELS:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            text = data["candidates"][0]["content"]["parts"][0]["text"]
+            text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip(), flags=re.S)
+            parsed = json.loads(text)
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception as exc:
+            last_exc = exc
+            continue
+    print(f"[shorts_factory] Gemini API fallback ({last_exc})", file=sys.stderr, flush=True)
+    return None
 
 
 def auto_refill_shorts_queue(queue_path: Path, min_pending: int = 5) -> None:
@@ -217,7 +221,7 @@ def _synthesize_short_audio_cpu(
     out_wav: Path,
     dry_run: bool = False,
 ) -> list[dict[str, Any]]:
-    """Synthesize expressive Short narration on 100% CPU (Chatterbox-Turbo + voice_prosody -> edge-tts -> silent)."""
+    """Synthesize expressive Short narration on 100% CPU (Chatterbox-Turbo + voice_prosody -> edge-tts)."""
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     timings: list[dict[str, Any]] = []
 
@@ -236,7 +240,7 @@ def _synthesize_short_audio_cpu(
 
     worker_dir = BASE_DIR / "kaggle_worker"
     if str(worker_dir) not in sys.path:
-        sys.path.insert(0, str(worker_dir))
+        sys.path.append(str(worker_dir))
 
     try:
         import soundfile as sf  # type: ignore
@@ -334,8 +338,7 @@ def _synthesize_short_audio_cpu(
         )
         return timings
     except Exception as exc:
-        print(f"[shorts_factory] edge-tts fallback unavailable ({exc}); using silent placeholder", file=sys.stderr, flush=True)
-        return _synthesize_short_audio_cpu(beats, out_wav, dry_run=True)
+        raise RuntimeError(f"All TTS engines (Chatterbox-Turbo and edge-tts) failed: {exc}") from exc
 
 
 def _fmt_ass_ts(sec: float) -> str:
