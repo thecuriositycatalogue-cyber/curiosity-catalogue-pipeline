@@ -1,0 +1,121 @@
+name: Daily 3 Shorts Factory (CPU)
+
+on:
+  schedule:
+    # 3x daily US peak windows (UTC): 13:30 (Slot 1), 18:30 (Slot 2 Teaser), 23:30 (Slot 3)
+    - cron: '30 13 * * *'
+    - cron: '30 18 * * *'
+    - cron: '30 23 * * *'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "1 = Standalone Short | 2 = Long-Video Teaser Short | 3 = Standalone Short"
+        required: true
+        default: "1"
+        type: choice
+        options: ["1", "2", "3"]
+      upload:
+        description: "Upload directly to YouTube"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: curiosity-daily-shorts
+  cancel-in-progress: false
+
+jobs:
+  build-and-upload-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system deps (ffmpeg, fonts, resvg)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-dejavu-core fonts-liberation curl ca-certificates
+          TMP_RESVG="$(mktemp -d)"
+          if curl -fsSL "https://github.com/RazrFalcon/resvg/releases/latest/download/resvg-linux-x86_64.tar.gz" -o "${TMP_RESVG}/resvg.tar.gz"; then
+            tar -xzf "${TMP_RESVG}/resvg.tar.gz" -C "${TMP_RESVG}"
+            [ -f "${TMP_RESVG}/resvg" ] && sudo install -m 0755 "${TMP_RESVG}/resvg" /usr/local/bin/resvg
+          fi
+          rm -rf "${TMP_RESVG}"
+
+      - name: Reuse cached CPU render venv (Chatterbox-Turbo + Pillow)
+        uses: actions/cache@v4
+        with:
+          path: |
+            .render_venv
+            ~/.cache/huggingface
+          key: ${{ runner.os }}-gha-cpu-render-v1
+
+      - name: Ensure Python packages
+        run: |
+          if [ ! -x ".render_venv/bin/python" ]; then
+            python3 -m venv .render_venv
+            .render_venv/bin/python -m pip install -q --upgrade pip
+            .render_venv/bin/python -m pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+            .render_venv/bin/python -m pip install -q --no-deps --prefer-binary chatterbox-tts
+            .render_venv/bin/python -m pip install -q --prefer-binary conformer s3tokenizer resemble-perth pyloudnorm omegaconf antlr4-python3-runtime==4.9.3 onnx onnxruntime diffusers safetensors einops librosa soundfile transformers
+          fi
+          .render_venv/bin/python -m pip install -q --prefer-binary pillow numpy edge-tts google-api-python-client google-auth-oauthlib
+
+      - name: Write YouTube OAuth credentials
+        env:
+          YOUTUBE_CLIENT_SECRETS_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRETS_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+        run: |
+          .render_venv/bin/python - <<'PY'
+          import json, os
+          from pathlib import Path
+          for env_name, fname in [("YOUTUBE_CLIENT_SECRETS_JSON", "client_secrets.json"), ("YOUTUBE_TOKEN_JSON", "token.json")]:
+              Path(fname).write_text(json.dumps(json.loads(os.environ[env_name]), indent=2) + "\n", encoding="utf-8")
+              os.chmod(fname, 0o600)
+          PY
+
+      - name: Run Daily Shorts Factory
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          CRON_EXPR: ${{ github.event.schedule }}
+          INPUT_SLOT: ${{ inputs.slot }}
+          INPUT_UPLOAD: ${{ inputs.upload }}
+        run: |
+          SLOT="${INPUT_SLOT}"
+          if [ -z "${SLOT}" ]; then
+            case "${CRON_EXPR}" in
+              "30 18 * * *") SLOT="2" ;;
+              "30 23 * * *") SLOT="3" ;;
+              *) SLOT="1" ;;
+            esac
+          fi
+          UPLOAD_FLAG="--upload"
+          if [ "${INPUT_UPLOAD}" = "false" ]; then UPLOAD_FLAG=""; fi
+          .render_venv/bin/python scripts/shorts_factory.py --slot "${SLOT}" ${UPLOAD_FLAG}
+
+      - name: Sync updated shorts_queue.json to main
+        if: success()
+        run: |
+          git add shorts_queue.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore(shorts): update shorts_queue.json [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Cleanup credentials
+        if: always()
+        run: rm -f client_secrets.json token.json
