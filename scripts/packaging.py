@@ -213,11 +213,43 @@ def build_auto_chapters(
     line_timings: list[dict[str, Any]],
     *,
     chapter_titles: list[str] | None = None,
+    chapter_specs: list[dict[str, Any]] | None = None,
     min_gap_sec: float = 45.0,
 ) -> list[dict[str, Any]]:
-    """Build YouTube auto-chapters directly from exact Orpheus TTS per-line durations (00:00 first)."""
+    """Build YouTube chapters anchored to exact TTS line timings using chapter `match` phrases when available."""
     if not line_timings:
         return [{"timestamp": "00:00", "start_sec": 0.0, "title": "The Hook"}]
+    total_dur = max((float(item.get("end_sec") or item.get("start_sec") or 0.0) for item in line_timings), default=0.0)
+    max_chapter_sec = max(0.0, total_dur - 10.0) if total_dur > 20.0 else total_dur
+    if chapter_specs:
+        matched: list[dict[str, Any]] = []
+        last_sec = -10.0
+        search_from = 0
+        for idx, spec in enumerate(chapter_specs):
+            title = str(spec.get("title") or "").strip()
+            if not title:
+                continue
+            if idx == 0:
+                matched.append({"timestamp": "00:00", "start_sec": 0.0, "title": title})
+                last_sec = 0.0
+                continue
+            needle = re.sub(r"[^a-z0-9 ]+", " ", str(spec.get("match") or "").lower()).strip()
+            needle_words = [w for w in needle.split() if len(w) >= 3]
+            found_sec: float | None = None
+            if needle:
+                for li in range(search_from, len(line_timings)):
+                    hay = re.sub(r"[^a-z0-9 ]+", " ", str(line_timings[li].get("text") or "").lower())
+                    if needle in hay or (len(needle_words) >= 3 and sum(1 for w in needle_words if w in hay) >= max(3, int(len(needle_words) * 0.75))):
+                        cand_s = float(line_timings[li].get("start_sec") or 0.0)
+                        if cand_s - last_sec >= 12.0 and (max_chapter_sec <= 0 or cand_s <= max_chapter_sec):
+                            found_sec = cand_s
+                            search_from = li + 1
+                            break
+            if found_sec is not None:
+                matched.append({"timestamp": _format_yt_timestamp(found_sec), "start_sec": round(found_sec, 2), "title": title})
+                last_sec = found_sec
+        if len(matched) >= 3:
+            return matched
     default_names = chapter_titles or [
         "The Hook",
         "Why It Happens",
@@ -230,6 +262,8 @@ def build_auto_chapters(
     name_idx = 1
     for item in line_timings:
         s = float(item.get("start_sec") or 0.0)
+        if max_chapter_sec > 0 and s > max_chapter_sec:
+            break
         if s - last_sec >= min_gap_sec and name_idx < len(default_names):
             chapters.append({"timestamp": _format_yt_timestamp(s), "start_sec": round(s, 2), "title": default_names[name_idx]})
             last_sec = s
@@ -345,7 +379,11 @@ def build_packaging_bundle(
             if isinstance(c, dict) and str(c.get("title") or "").strip()
         ]
     else:
-        chapters = build_auto_chapters(line_timings, chapter_titles=proj_chapter_titles or None)
+        chapters = build_auto_chapters(
+            line_timings,
+            chapter_titles=proj_chapter_titles or None,
+            chapter_specs=[c for c in raw_proj_chapters if isinstance(c, dict)] or None,
+        )
 
     merged_tags = list(tags or []) + [str(t) for t in (pmeta.get("tags") or []) if str(t).strip()]
     seo_tags: list[str] = []

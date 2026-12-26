@@ -373,11 +373,28 @@ def _synthesize_short_audio_cpu(
                 voice_ref=None if prepared_conds else voice_ref,
             )
             shaped = vp.shape_conversational_text(txt)
-            with torch.inference_mode():
-                wav_t = model.generate(shaped, **kwargs)
-            if wav_t.dim() == 1:
-                wav_t = wav_t.unsqueeze(0)
-            wav_cpu = wav_t.detach().cpu().float()
+            word_cnt = max(1, len(txt.split()))
+            max_ok_sec = max(4.8, word_cnt * 0.72 + 1.2)
+            min_ok_sec = max(0.6, word_cnt * 0.16)
+            wav_cpu = None
+            for attempt in range(3):
+                attempt_kwargs = dict(kwargs)
+                if attempt > 0 and "temperature" in attempt_kwargs:
+                    attempt_kwargs["temperature"] = max(0.35, float(attempt_kwargs["temperature"]) - 0.12 * attempt)
+                with torch.inference_mode():
+                    wav_t = model.generate(shaped, **attempt_kwargs)
+                if wav_t.dim() == 1:
+                    wav_t = wav_t.unsqueeze(0)
+                cand_cpu = wav_t.detach().cpu().float()
+                cand_dur = cand_cpu.shape[1] / float(sr)
+                wav_cpu = cand_cpu
+                if min_ok_sec <= cand_dur <= max_ok_sec:
+                    break
+                print(
+                    f"[shorts_factory] TTS retry {attempt + 1}/2 on beat {idx}: {cand_dur:.2f}s out of bounds "
+                    f"[{min_ok_sec:.1f}s..{max_ok_sec:.1f}s] for {word_cnt} words",
+                    flush=True,
+                )
             short_pause = min(0.14, max(0.08, pause_sec * 0.45))
             padded = torch.cat([wav_cpu, torch.zeros((wav_cpu.shape[0], int(sr * short_pause)))], dim=1)
             seg_p = seg_dir / f"b_{idx:02d}.wav"
@@ -530,6 +547,7 @@ def _render_vertical_short_mp4(
                 "scene_id": idx,
                 "narration_text": str(b.get("text") or tinfo.get("text") or "").strip(),
                 "visual_label": str(b.get("overlay") or "").strip(),
+                "prompt": str(b.get("prompt") or b.get("visual") or "").strip(),
                 "duration_sec": float(tinfo.get("duration_sec") or 3.0),
             })
         total_dur = max(2.0, sum(float(t.get("duration_sec") or 3.0) for t in timings))

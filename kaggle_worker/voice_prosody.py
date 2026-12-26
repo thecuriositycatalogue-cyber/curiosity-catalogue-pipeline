@@ -104,26 +104,26 @@ def infer_beat_prosody(text: str, line_index: int, total_lines: int) -> tuple[di
 
     if is_question:
         return (
-            {"temperature": 0.94, "top_p": 0.95, "repetition_penalty": 1.18, "exaggeration": 0.88, "cfg_weight": 0.35},
+            {"temperature": 0.74, "top_p": 0.90, "repetition_penalty": 1.28, "exaggeration": 0.82, "cfg_weight": 0.42},
             0.22,
         )
     if is_hook or is_emphatic or is_short_punch:
         return (
-            {"temperature": 0.92, "top_p": 0.94, "repetition_penalty": 1.18, "exaggeration": 0.86, "cfg_weight": 0.36},
+            {"temperature": 0.72, "top_p": 0.89, "repetition_penalty": 1.28, "exaggeration": 0.80, "cfg_weight": 0.43},
             0.12,
         )
     if is_reveal:
         return (
-            {"temperature": 0.88, "top_p": 0.93, "repetition_penalty": 1.16, "exaggeration": 0.82, "cfg_weight": 0.38},
+            {"temperature": 0.70, "top_p": 0.88, "repetition_penalty": 1.28, "exaggeration": 0.78, "cfg_weight": 0.44},
             0.18,
         )
     if line_index >= total_lines:
         return (
-            {"temperature": 0.88, "top_p": 0.93, "repetition_penalty": 1.16, "exaggeration": 0.80, "cfg_weight": 0.40},
+            {"temperature": 0.68, "top_p": 0.88, "repetition_penalty": 1.28, "exaggeration": 0.76, "cfg_weight": 0.45},
             0.20,
         )
     return (
-        {"temperature": 0.86, "top_p": 0.93, "repetition_penalty": 1.15, "exaggeration": 0.78, "cfg_weight": 0.40},
+        {"temperature": 0.68, "top_p": 0.88, "repetition_penalty": 1.30, "exaggeration": 0.75, "cfg_weight": 0.45},
         0.09,
     )
 

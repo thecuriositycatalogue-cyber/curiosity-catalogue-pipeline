@@ -336,11 +336,28 @@ def synthesize_audio_chatterbox_cpu(
                 prosody_cfg,
                 voice_ref=None if prepared_conds else voice_ref,
             )
-            with torch.inference_mode():
-                wav_tensor = model.generate(tts_text, **kwargs)
-            if wav_tensor.dim() == 1:
-                wav_tensor = wav_tensor.unsqueeze(0)
-            wav_cpu = wav_tensor.detach().cpu().float()
+            word_cnt = max(1, len(clean_text.split()))
+            max_ok_sec = max(4.8, word_cnt * 0.72 + 1.2)
+            min_ok_sec = max(0.6, word_cnt * 0.16)
+            wav_cpu = None
+            for attempt in range(3):
+                attempt_kwargs = dict(kwargs)
+                if attempt > 0 and "temperature" in attempt_kwargs:
+                    attempt_kwargs["temperature"] = max(0.35, float(attempt_kwargs["temperature"]) - 0.12 * attempt)
+                with torch.inference_mode():
+                    wav_tensor = model.generate(tts_text, **attempt_kwargs)
+                if wav_tensor.dim() == 1:
+                    wav_tensor = wav_tensor.unsqueeze(0)
+                cand_cpu = wav_tensor.detach().cpu().float()
+                cand_dur = cand_cpu.shape[1] / float(sr)
+                wav_cpu = cand_cpu
+                if min_ok_sec <= cand_dur <= max_ok_sec:
+                    break
+                print(
+                    f"[TTS] Retry {attempt + 1}/2 on line {sid}: {cand_dur:.2f}s out of bounds "
+                    f"[{min_ok_sec:.1f}s..{max_ok_sec:.1f}s] for {word_cnt} words",
+                    flush=True,
+                )
             pad_samples = int(sr * pause_sec)
             padded = torch.cat([wav_cpu, torch.zeros((wav_cpu.shape[0], pad_samples))], dim=1)
             import soundfile as _sf; _sf.write(str(seg_wav), padded.detach().cpu().numpy().T, sr)
@@ -395,20 +412,26 @@ def _extract_label(scene: dict[str, Any], text: str) -> str:
 
 
 def _split_into_visual_subbeats(text: str, start: float, end: float) -> list[dict[str, Any]]:
-    """Split longer narration lines into 2.0-3.5s interactive visual sub-beats."""
+    """Split narration lines into interactive visual sub-beats so each concrete action gets its own animation."""
     dur = max(0.8, end - start)
     clean = re.sub(r"\s+", " ", str(text or "")).strip()
-    if dur < 4.2 or len(clean.split()) < 10:
+    has_action_list = bool(
+        re.search(r",\s+(?:or\s+|and\s+)?[a-z]+(?:ing\b|\s+into\b|\s+off\b)", clean, flags=re.IGNORECASE)
+        or "—" in clean
+    )
+    min_dur = 2.6 if has_action_list else 4.0
+    min_words = 7 if has_action_list else 10
+    if dur < min_dur or len(clean.split()) < min_words:
         return [{"text": clean, "start": round(start, 3), "end": round(end, 3)}]
 
     raw_parts = re.split(
-        r"(?<=,)\s+|\s+(?=(?:and your brain|and then|but then|while |when |an awkward|until |because ))",
+        r"(?<=,)\s+|\s*—\s*|\s+(?=(?:and your brain|and then|but then|while |when |an awkward|until |because |or turning|or stepping|or replying))",
         clean,
         flags=re.IGNORECASE,
     )
     parts: list[str] = []
     for seg in raw_parts:
-        s = seg.strip(" ,")
+        s = seg.strip(" ,—")
         if not s:
             continue
         if parts and len(s.split()) < 3:
@@ -416,7 +439,7 @@ def _split_into_visual_subbeats(text: str, start: float, end: float) -> list[dic
         else:
             parts.append(s)
 
-    max_parts = min(3, max(2, int(dur // 2.2)))
+    max_parts = min(4 if has_action_list else 3, max(2, int(dur // 1.4)))
     while len(parts) > max_parts:
         best_i = min(range(len(parts) - 1), key=lambda i: len(parts[i]) + len(parts[i + 1]))
         parts[best_i : best_i + 2] = [parts[best_i] + ", " + parts[best_i + 1]]
@@ -458,8 +481,11 @@ def _detect_subbeat_direction(
     is_flashback = bool(
         yr or any(k in low for k in ("replay", "years ago", "high school", "childhood", "awkward wave", "five years", "flashback", "high definition"))
     )
-    is_bedroom_ctx = any(k in full_low for k in ("bed", "2:14", "3:00", "morning", "pitch black", "night", "sleep", "room", "pillow"))
+    is_bedroom_ctx = any(k in full_low for k in ("bed", "bedroom", "2:14", "two fourteen", "3:00", "three am", "2 am", "pitch black", "midnight", "asleep", "sleep", "pillow", "blanket", "bedside"))
     is_sudden = any(k in low for k in ("suddenly", "jolt", "wakes", "snaps", "bolt", "panics", "alert", "replays"))
+
+    prompt_low = str(sc_hints.get("prompt") or "").lower()
+    match_txt = f"{low} {prompt_low}" if idx_in_scene == 0 else low
 
     action = "explain_gesture"
     face = "talking"
@@ -467,8 +493,66 @@ def _detect_subbeat_direction(
     camera = "wide_zoom_in"
     prop = ""
     label = ""
+    matched_specific = True
 
-    if any(k in low for k in ("wave", "waving", "waved", "greet", "hello")):
+    if any(k in low for k in ("brush your teeth", "brushing your teeth", "brushing teeth", "toothbrush", "bathroom sink")) or (
+        idx_in_scene == 0 and any(k in prompt_low for k in ("toothbrush", "bathroom sink", "brushing"))
+    ):
+        action = "brush_teeth"
+        face = "neutral"
+        env = "bathroom_sink"
+        camera = "punch_closeup"
+        label = "BRUSHING TEETH" if "teeth" in low or "toothbrush" in match_txt else ""
+    elif any(k in low for k in ("shower", "bathtub", "shampoo")) or (
+        idx_in_scene == 0 and "shower" in prompt_low
+    ):
+        action = "showering"
+        face = "shock" if is_sudden else "neutral"
+        env = "shower_room"
+        camera = "wide_zoom_in"
+        label = "IN THE SHOWER" if "shower" in low else ""
+    elif any(k in low for k in ("bedside lamp", "turn off the lamp", "turning off the lamp", "turning off the bedside", "switch off a small", "switch off the lamp", "lights click off", "lights go out", "lights out")) or (
+        idx_in_scene == 0 and any(k in prompt_low for k in ("switch off a small", "bedside lamp", "turn off"))
+    ):
+        action = "lamp_switch"
+        face = "neutral"
+        env = "bedroom_night"
+        camera = "punch_closeup"
+        prop = "lamp_toggle"
+        label = "LIGHTS OUT" if "lights" in low or "lamp" in low else ""
+    elif any(k in low for k in ("doorway", "threshold", "kitchen", "walked into a room", "walk into a room", "enter a room", "new room", "event boundary")) or (
+        idx_in_scene == 0 and any(k in prompt_low for k in ("doorway", "kitchen", "threshold"))
+    ):
+        action = "chin_think" if any(k in low for k in ("clueless", "forget", "forgot", "why you", "blank", "glitch")) else "walking"
+        face = "thinking" if action == "chin_think" else "neutral"
+        env = "doorway_room"
+        camera = "wide_zoom_in"
+        label = "DOORWAY EFFECT" if "doorway" in low else ("EVENT BOUNDARY" if "boundary" in low else "")
+    elif any(k in low for k in ("waiter", "enjoy your meal", "cafe", "restaurant", "barista", "coffee shop", "unpaid table", "table order", "check was settled")) or (
+        idx_in_scene == 0 and any(k in prompt_low for k in ("cafe table", "plate of food", "waiter", "coffee shop"))
+    ):
+        action = "awkward_wave" if any(k in low for k in ("you too", "awkward", "nervous", "embarrass")) else "explain_gesture"
+        face = "awkward" if action == "awkward_wave" else "talking"
+        env = "cafe_table"
+        camera = "punch_closeup"
+        prop = "cafe_plate"
+        label = "YOU TOO!" if "you too" in low else ""
+    elif any(k in low for k in ("couch", "sofa", "living room")) or (
+        idx_in_scene == 0 and any(k in prompt_low for k in ("couch", "living room", "sofa"))
+    ):
+        action = "chin_think" if any(k in low for k in ("clueless", "forget", "why")) else "explain_gesture"
+        face = "awkward" if any(k in low for k in ("awkward", "silent", "flat")) else "neutral"
+        env = "living_room"
+        camera = "wide_zoom_in"
+    elif (not is_flashback) and (
+        any(k in low for k in ("sidewalk", "street", "walking past", "walk past", "ten-minute walk", "10-minute walk", "outside"))
+        or (idx_in_scene == 0 and any(k in prompt_low for k in ("sidewalk", "pastel street")))
+    ):
+        action = "awkward_wave" if any(k in low for k in ("wave", "waving")) else "walking"
+        face = "awkward" if action == "awkward_wave" else "happy"
+        env = "street_walk"
+        camera = "pan_right"
+    elif any(k in low for k in ("wave", "waving", "waved", "greet", "hello")):
         action = "awkward_wave"
         face = "awkward"
         env = "flashback_hallway" if is_flashback else "social_spotlight"
@@ -506,7 +590,7 @@ def _detect_subbeat_direction(
         camera = "punch_closeup"
         prop = "brain_ping"
         label = "MEMORY REPLAY" if "replay" in low or "brain" in low else ""
-    elif any(k in low for k in ("phone", "scroll", "text", "screen", "notification", "social media", "app", "doomscroll")):
+    elif any(k in low for k in ("phone", "scroll", "texting", "screen", "notification", "social media", "mobile app", "doomscroll")):
         action = "phone_scroll"
         face = "worried" if any(k in low for k in ("anxiet", "bad", "doom", "late", "stress")) else "neutral"
         env = "bedroom_night" if is_bedroom_ctx else "desk_work"
@@ -601,6 +685,8 @@ def _detect_subbeat_direction(
         face = "sleeping" if action == "sleeping" else "shock"
         env = "bedroom_night"
         camera = "wide_zoom_in" if action == "sleeping" else "punch_closeup"
+    else:
+        matched_specific = False
 
     if idx_in_scene == 0:
         if sc_hints.get("action") and not (env == "bedroom_night" and action == "sleeping"):
@@ -633,6 +719,7 @@ def _detect_subbeat_direction(
         "clock_text": clock_text,
         "label": label,
         "is_flashback": is_flashback,
+        "matched_specific": matched_specific,
     }
 
 
@@ -706,15 +793,12 @@ def build_director_plan(
 ) -> list[dict[str, Any]]:
     plan: list[dict[str, Any]] = []
     alt_envs = [
+        "studio_explainer",
         "brain_lab",
-        "social_spotlight",
         "split_compare",
         "crowd_stat",
         "desk_work",
-        "flashback_hallway",
-        "money_economy",
-        "ancient_world",
-        "studio_explainer",
+        "social_spotlight",
     ]
     alt_idx = 0
     prev_env = ""
@@ -728,9 +812,11 @@ def build_director_plan(
         for j, sb in enumerate(subbeats):
             d = _detect_subbeat_direction(sb["text"], raw_text, j, sc_hints=sc)
             env_choice = d["env"]
-            # Give every narration beat its own fresh scene (only allow intentional bedroom sleeping -> bolt_awake flip)
-            is_bedroom_flip = (env_choice == "bedroom_night" and prev_env == "bedroom_night" and prev_action == "sleeping" and d["action"] == "bolt_awake")
-            if prev_env and env_choice == prev_env and not is_bedroom_flip:
+            is_intentional_seq = (
+                (env_choice == prev_env and d["action"] != prev_action and d.get("matched_specific"))
+                or (env_choice == "bedroom_night" and prev_env == "bedroom_night" and prev_action in ("sleeping", "lamp_switch") and d["action"] in ("bolt_awake", "lamp_switch", "clutch_head"))
+            )
+            if prev_env and env_choice == prev_env and not is_intentional_seq and not d.get("matched_specific"):
                 for _ in range(len(alt_envs)):
                     cand_env = alt_envs[alt_idx % len(alt_envs)]
                     alt_idx += 1
@@ -1169,6 +1255,26 @@ function drawCharacter(x, y, scale, t, lt, action, face, opts) {
   } else if (action === 'bolt_awake') {
     o += drawArm(`M${sL} ${shY} L-36 ${shY+18}`, -36, shY+18);
     o += drawArm(`M${sR} ${shY} L36 ${shY+18}`, 36, shY+18);
+  } else if (action === 'brush_teeth') {
+    const scrub = Math.sin(t * 17) * 7.5;
+    o += drawArm(`M${sL} ${shY} L-28 ${shY+26} L-18 ${shY+48}`, -18, shY+48);
+    const hx = 14 + scrub, hy = neckY - 12 + Math.cos(t * 17) * 1.8;
+    o += drawArm(`M${sR} ${shY} L36 ${shY+4} L${hx.toFixed(1)} ${hy.toFixed(1)}`, hx, hy);
+    o += `<line x1="${(hx - 24).toFixed(1)}" y1="${(hy - 2).toFixed(1)}" x2="${(hx + 12).toFixed(1)}" y2="${(hy + 2).toFixed(1)}" stroke="#20c997" stroke-width="4.2" stroke-linecap="round"/>`;
+    o += `<rect x="${(hx - 26).toFixed(1)}" y="${(hy - 8).toFixed(1)}" width="11" height="6" rx="2" fill="#ffffff" stroke="#141414" stroke-width="1.5"/>`;
+    const b1 = 3.2 + Math.sin(t * 9) * 1.2, b2 = 2.6 + Math.cos(t * 11) * 1.1;
+    o += `<circle cx="${(hx - 22).toFixed(1)}" cy="${(hy - 12).toFixed(1)}" r="${b1.toFixed(1)}" fill="#ffffff" stroke="#74c0fc" stroke-width="1.3" opacity="0.9"/>`;
+    o += `<circle cx="${(hx - 12).toFixed(1)}" cy="${(hy - 15).toFixed(1)}" r="${b2.toFixed(1)}" fill="#ffffff" stroke="#74c0fc" stroke-width="1.3" opacity="0.85"/>`;
+  } else if (action === 'showering') {
+    const rub = Math.sin(t * 8) * 5;
+    o += drawArm(`M${sL} ${shY} L-34 ${shY-14} L${(-24 + rub).toFixed(1)} ${(neckY-42).toFixed(1)}`, -24 + rub, neckY-42);
+    o += drawArm(`M${sR} ${shY} L34 ${shY-14} L${(24 - rub).toFixed(1)} ${(neckY-42).toFixed(1)}`, 24 - rub, neckY-42);
+  } else if (action === 'lamp_switch') {
+    const reach = easeInOut(pr(lt, 0.06, 0.46)) * (1 - 0.55 * easeInOut(pr(lt, 0.58, 0.92)));
+    const hx = 34 + reach * 86;
+    const hy = shY + 12 - reach * 28;
+    o += drawArm(`M${sL} ${shY} L-26 ${shY+22}`, -26, shY+22);
+    o += drawArm(`M${sR} ${shY} L${(sR + 24 + reach * 34).toFixed(1)} ${(shY + 4 - reach * 12).toFixed(1)} L${hx.toFixed(1)} ${hy.toFixed(1)}`, hx, hy);
   } else if (action === 'sleeping') {
     o += drawArm(`M${sL} ${shY} L-24 ${shY+20}`);
     o += drawArm(`M${sR} ${shY} L24 ${shY+20}`);
@@ -1184,7 +1290,7 @@ function drawCharacter(x, y, scale, t, lt, action, face, opts) {
 }
 
 function drawPaperLabel(text, x, y, lt, tilt) {
-  if (!text) return '';
+  if (!text || window.__IS_SHORT__) return '';
   const sc = back(pr(lt, 0.12, 0.48));
   const w = Math.max(120, text.length * 13 + 38);
   return `<g transform="translate(${x},${y}) rotate(${tilt || -2}) scale(${sc.toFixed(3)})" filter="url(#paperShadow)">
@@ -1194,7 +1300,9 @@ function drawPaperLabel(text, x, y, lt, tilt) {
 }
 
 function drawBedroom(sc, t, lt) {
-  const lampOff = sc.prop === 'lamp_off' || sc.action === 'sleeping';
+  const bDur = Math.max(0.6, (sc.end || 3) - (sc.start || 0));
+  const lampToggledOff = (sc.action === 'lamp_switch' || sc.prop === 'lamp_toggle') && (lt >= bDur * 0.46);
+  const lampOff = sc.prop === 'lamp_off' || sc.action === 'sleeping' || lampToggledOff;
   const curtainSway = Math.sin(t * 1.4) * 5;
   let o = '';
   o += `<rect width="960" height="540" fill="url(#nightWall)"/>`;
@@ -1245,6 +1353,13 @@ function drawBedroom(sc, t, lt) {
     <polygon points="736,296 776,296 768,258 744,258" fill="${lampOff ? '#3d4559' : '#ffe066'}" stroke="#141414" stroke-width="2.8"/>
   </g>`;
   if (!lampOff) o += `<circle cx="756" cy="285" r="145" fill="url(#lampGlow)"/>`;
+  if ((sc.action === 'lamp_switch' || sc.prop === 'lamp_toggle') && Math.abs(lt - bDur * 0.46) < 0.22) {
+    o += `<g transform="translate(756,304)">
+      <line x1="-18" y1="-8" x2="-28" y2="-14" stroke="#ffe066" stroke-width="3" stroke-linecap="round"/>
+      <line x1="18" y1="-8" x2="28" y2="-14" stroke="#ffe066" stroke-width="3" stroke-linecap="round"/>
+      <line x1="0" y1="-22" x2="0" y2="-32" stroke="#ffe066" stroke-width="3" stroke-linecap="round"/>
+    </g>`;
+  }
 
   o += `<g filter="url(#softShadow)">
     <rect x="182" y="196" width="352" height="186" rx="14" fill="url(#woodDark)" stroke="#141414" stroke-width="4"/>
@@ -1442,6 +1557,92 @@ function drawStudioExplainer(sc, t, lt) {
   return o;
 }
 
+
+function drawBathroomSink(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="#e6f4f1"/>`;
+  for (let tx = 0; tx < 960; tx += 64) o += `<line x1="${tx}" y1="0" x2="${tx}" y2="390" stroke="#cce5df" stroke-width="1.6"/>`;
+  for (let ty = 0; ty < 390; ty += 64) o += `<line x1="0" y1="${ty}" x2="960" y2="${ty}" stroke="#cce5df" stroke-width="1.6"/>`;
+  o += `<rect x="0" y="390" width="960" height="150" fill="#c7ddd8" stroke="#141414" stroke-width="3"/>`;
+  o += `<g filter="url(#softShadow)"><rect x="270" y="54" width="320" height="230" rx="16" fill="#d9f0fa" stroke="#141414" stroke-width="4"/><polygon points="300,72 350,72 290,266 280,266" fill="#ffffff" opacity="0.55"/><polygon points="370,72 394,72 334,266 314,266" fill="#ffffff" opacity="0.35"/></g>`;
+  o += `<rect x="690" y="138" width="140" height="10" rx="5" fill="#868e96" stroke="#141414" stroke-width="2.6"/><rect x="712" y="148" width="96" height="130" rx="8" fill="#ff8787" stroke="#141414" stroke-width="3"/><line x1="712" y1="248" x2="808" y2="248" stroke="#ffffff" stroke-width="4" opacity="0.7"/>`;
+  o += drawCharacter(425, 294, 1.32, t, lt, sc.action || 'brush_teeth', sc.face || 'neutral', { hoodie: true, inBed: true });
+  const dripY = 342 + ((t * 55) % 28);
+  o += `<g filter="url(#softShadow)"><rect x="190" y="346" width="540" height="28" rx="6" fill="#ffffff" stroke="#141414" stroke-width="3.5"/><rect x="220" y="374" width="480" height="166" fill="#eef4f7" stroke="#141414" stroke-width="3.5"/><path d="M560 346 L560 318 Q560 302 544 302 L528 302" fill="none" stroke="#adb5bd" stroke-width="8" stroke-linecap="round"/><path d="M560 346 L560 318 Q560 302 544 302 L528 302" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="round"/><circle cx="526" cy="${dripY.toFixed(1)}" r="4" fill="#4dabf7"/><rect x="612" y="304" width="34" height="42" rx="5" fill="#74c0fc" stroke="#141414" stroke-width="2.8"/><line x1="624" y1="304" x2="618" y2="282" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"/></g>`;
+  if (sc.label) o += drawPaperLabel(sc.label, 196, 84, lt, -2);
+  return o;
+}
+
+function drawShowerRoom(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="#dbeefa"/>`;
+  for (let tx = 0; tx < 960; tx += 56) o += `<line x1="${tx}" y1="0" x2="${tx}" y2="430" stroke="#bddcf0" stroke-width="1.6"/>`;
+  for (let ty = 0; ty < 430; ty += 56) o += `<line x1="0" y1="${ty}" x2="960" y2="${ty}" stroke="#bddcf0" stroke-width="1.6"/>`;
+  o += `<rect x="0" y="430" width="960" height="110" fill="#a8cde6" stroke="#141414" stroke-width="3"/>`;
+  o += `<rect x="210" y="34" width="520" height="404" rx="10" fill="#ffffff" fill-opacity="0.22" stroke="#141414" stroke-width="4"/>`;
+  o += `<path d="M680 112 L592 112 Q572 112 560 128" fill="none" stroke="#868e96" stroke-width="9" stroke-linecap="round"/><path d="M542 132 L578 122 L584 138 L548 148 Z" fill="#adb5bd" stroke="#141414" stroke-width="2.8"/>`;
+  for (let i = 0; i < 16; i++) {
+    const sx = 548 - i * 11 + ((i % 3) * 4);
+    const sy = 148 + ((t * 240 + i * 37) % 260);
+    o += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${(sx - 8).toFixed(1)}" y2="${(sy + 18).toFixed(1)}" stroke="#339af0" stroke-width="2.6" stroke-linecap="round" opacity="0.72"/>`;
+  }
+  o += drawCharacter(445, 314, 1.32, t, lt, sc.action || 'showering', sc.face || 'neutral', { hoodie: true });
+  for (let i = 0; i < 5; i++) {
+    const stx = 270 + i * 105 + Math.sin(t * 1.8 + i) * 14;
+    const sty = 390 - ((t * 28 + i * 52) % 240);
+    o += `<circle cx="${stx.toFixed(1)}" cy="${sty.toFixed(1)}" r="${(16 + (i % 3) * 6)}" fill="#ffffff" opacity="0.32"/>`;
+  }
+  if (sc.label) o += drawPaperLabel(sc.label, 196, 84, lt, -2);
+  return o;
+}
+
+function drawCafeTable(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="#fbf3e4"/><rect x="0" y="395" width="960" height="145" fill="#d9c2a3" stroke="#141414" stroke-width="3"/>`;
+  o += `<line x1="480" y1="0" x2="480" y2="82" stroke="#141414" stroke-width="3"/><path d="M430 112 Q480 68 530 112 Z" fill="#f59f00" stroke="#141414" stroke-width="3.2"/><polygon points="432,112 528,112 640,395 320,395" fill="#ffe8a1" opacity="0.16"/>`;
+  o += `<rect x="92" y="84" width="168" height="118" rx="6" fill="#2b303a" stroke="#141414" stroke-width="3.5"/><text x="176" y="122" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="900" font-size="18" fill="#ffd43b">CAFE</text><line x1="118" y1="142" x2="234" y2="142" stroke="#ffffff" stroke-width="3" opacity="0.5"/><line x1="118" y1="164" x2="210" y2="164" stroke="#ffffff" stroke-width="3" opacity="0.4"/>`;
+  o += drawCharacter(330, 294, 1.30, t, lt, sc.action || 'awkward_wave', sc.face || 'awkward', { hoodie: true, inBed: true });
+  o += drawCharacter(670, 302, 1.30, t + 0.7, lt, 'explain_gesture', 'happy', { persona: 'stranger', hoodie: true });
+  o += `<g filter="url(#softShadow)"><rect x="210" y="348" width="330" height="22" rx="6" fill="#8d5b3c" stroke="#141414" stroke-width="3.5"/><rect x="362" y="370" width="26" height="140" fill="#5c3d2e" stroke="#141414" stroke-width="3"/><ellipse cx="425" cy="342" rx="46" ry="11" fill="#ffffff" stroke="#141414" stroke-width="2.8"/><ellipse cx="425" cy="338" rx="30" ry="7" fill="#ff922b" stroke="#141414" stroke-width="2"/><rect x="284" y="312" width="28" height="36" rx="4" fill="#fffdf8" stroke="#141414" stroke-width="2.6"/></g>`;
+  const st = (t * 0.9) % 1;
+  o += `<path d="M294 ${(306-st*18).toFixed(1)} Q302 ${(294-st*18).toFixed(1)} 294 ${(282-st*18).toFixed(1)}" fill="none" stroke="#868e96" stroke-width="2.2" opacity="${(1-st).toFixed(2)}"/>`;
+  if (sc.label) o += drawPaperLabel(sc.label, 480, 74, lt, -1.5);
+  return o;
+}
+
+function drawDoorwayRoom(sc, t, lt) {
+  let o = `<rect width="480" height="540" fill="#f3ede0"/><rect x="480" width="480" height="540" fill="#e8f3ef"/><rect x="0" y="408" width="960" height="132" fill="#d9cbb3" stroke="#141414" stroke-width="3"/>`;
+  o += `<rect x="650" y="294" width="240" height="114" rx="4" fill="#ffffff" stroke="#141414" stroke-width="3.2"/><rect x="642" y="284" width="256" height="16" rx="3" fill="#adb5bd" stroke="#141414" stroke-width="2.8"/><rect x="756" y="122" width="124" height="162" rx="8" fill="#f1f5f9" stroke="#141414" stroke-width="3.5"/><line x1="756" y1="192" x2="880" y2="192" stroke="#141414" stroke-width="2.8"/><rect x="770" y="146" width="8" height="28" rx="3" fill="#64748b"/><rect x="770" y="208" width="8" height="36" rx="3" fill="#64748b"/>`;
+  o += `<g filter="url(#softShadow)"><rect x="386" y="114" width="188" height="294" rx="4" fill="#c79e72" stroke="#141414" stroke-width="4"/><rect x="406" y="132" width="148" height="276" fill="#fffdf8" stroke="#141414" stroke-width="3"/></g>`;
+  const pulseOp = (0.45 + 0.45 * Math.sin(t * 5)).toFixed(2);
+  o += `<line x1="480" y1="118" x2="480" y2="416" stroke="#e63946" stroke-width="4" stroke-dasharray="10 8" opacity="${pulseOp}"/>`;
+  const stepX = (sc.action === 'walking') ? (350 + easeInOut(pr(lt, 0, Math.max(0.8, (sc.end || 3) - (sc.start || 0)))) * 185) : 480;
+  o += drawCharacter(stepX, 310, 1.34, t, lt, sc.action || 'chin_think', sc.face || 'thinking', { hoodie: true });
+  if (sc.action === 'chin_think') {
+    const qBob = Math.sin(t * 4.5) * 4;
+    o += `<g transform="translate(${(stepX + 58).toFixed(1)},${(192 + qBob).toFixed(1)})"><circle cx="0" cy="0" r="20" fill="#fffdf8" stroke="#141414" stroke-width="2.8"/><text x="0" y="7" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="900" font-size="24" fill="#e63946">?</text></g>`;
+  }
+  if (sc.label) o += drawPaperLabel(sc.label, 210, 82, lt, -2);
+  return o;
+}
+
+function drawLivingRoom(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="#f6f1e7"/><rect x="0" y="406" width="960" height="134" fill="#d8cbb8" stroke="#141414" stroke-width="3"/>`;
+  o += `<rect x="130" y="96" width="136" height="96" rx="6" fill="#fffdf8" stroke="#141414" stroke-width="3.2"/><circle cx="198" cy="144" r="22" fill="#ffd43b" opacity="0.8"/>`;
+  o += `<rect x="760" y="346" width="56" height="60" rx="6" fill="#c97a4b" stroke="#141414" stroke-width="3"/><ellipse cx="788" cy="316" rx="34" ry="38" fill="#51cf66" stroke="#141414" stroke-width="3"/>`;
+  o += `<g filter="url(#softShadow)"><rect x="440" y="276" width="290" height="130" rx="18" fill="#4c6ef5" stroke="#141414" stroke-width="3.8"/><rect x="466" y="330" width="238" height="44" rx="10" fill="#748ffc" stroke="#141414" stroke-width="2.6"/></g>`;
+  o += drawCharacter(310, 310, 1.34, t, lt, sc.action || 'explain_gesture', sc.face || 'neutral', { hoodie: true });
+  if (sc.label) o += drawPaperLabel(sc.label, 210, 82, lt, -2);
+  return o;
+}
+
+function drawStreetWalk(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="#d8f0ff"/><circle cx="790" cy="108" r="42" fill="#ffe066" stroke="#141414" stroke-width="3"/>`;
+  o += `<rect x="60" y="180" width="150" height="218" fill="#f8d7da" stroke="#141414" stroke-width="3.2"/><rect x="240" y="140" width="170" height="258" fill="#fff3bf" stroke="#141414" stroke-width="3.2"/><rect x="610" y="168" width="160" height="230" fill="#d3f9d8" stroke="#141414" stroke-width="3.2"/>`;
+  o += `<rect x="0" y="398" width="960" height="142" fill="#ced4da" stroke="#141414" stroke-width="3.2"/><line x1="0" y1="454" x2="960" y2="454" stroke="#868e96" stroke-width="3" stroke-dasharray="28 20"/>`;
+  const walkX = 280 + easeInOut(pr(lt, 0, Math.max(0.8, (sc.end || 3) - (sc.start || 0)))) * 260;
+  o += drawCharacter(walkX, 310, 1.34, t, lt, sc.action || 'walking', sc.face || 'happy', { hoodie: true });
+  if (sc.label) o += drawPaperLabel(sc.label, 210, 82, lt, -2);
+  return o;
+}
+
 function drawCaption(sc, t) {
   const caps = sc.captions || [];
   let active = null;
@@ -1499,6 +1700,12 @@ function render(t) {
 
   let body = '';
   if (sc.env === 'bedroom_night') body = drawBedroom(sc, t, lt);
+  else if (sc.env === 'bathroom_sink') body = drawBathroomSink(sc, t, lt);
+  else if (sc.env === 'shower_room') body = drawShowerRoom(sc, t, lt);
+  else if (sc.env === 'cafe_table') body = drawCafeTable(sc, t, lt);
+  else if (sc.env === 'doorway_room') body = drawDoorwayRoom(sc, t, lt);
+  else if (sc.env === 'living_room') body = drawLivingRoom(sc, t, lt);
+  else if (sc.env === 'street_walk') body = drawStreetWalk(sc, t, lt);
   else if (sc.env === 'flashback_hallway') body = drawFlashbackHallway(sc, t, lt);
   else if (sc.env === 'brain_lab') body = drawBrainLab(sc, t, lt);
   else if (sc.env === 'desk_work') body = drawDeskWork(sc, t, lt);
@@ -1743,6 +1950,12 @@ function renderShort(t) {
 
   let body = '';
   if (sc.env === 'bedroom_night') body = drawBedroom(sc, t, lt);
+  else if (sc.env === 'bathroom_sink') body = drawBathroomSink(sc, t, lt);
+  else if (sc.env === 'shower_room') body = drawShowerRoom(sc, t, lt);
+  else if (sc.env === 'cafe_table') body = drawCafeTable(sc, t, lt);
+  else if (sc.env === 'doorway_room') body = drawDoorwayRoom(sc, t, lt);
+  else if (sc.env === 'living_room') body = drawLivingRoom(sc, t, lt);
+  else if (sc.env === 'street_walk') body = drawStreetWalk(sc, t, lt);
   else if (sc.env === 'flashback_hallway') body = drawFlashbackHallway(sc, t, lt);
   else if (sc.env === 'brain_lab') body = drawBrainLab(sc, t, lt);
   else if (sc.env === 'desk_work') body = drawDeskWork(sc, t, lt);
@@ -1813,6 +2026,12 @@ function renderShort(t) {
   // Smart per-environment camera focus: zooms in ~1.7x bigger on the character + active prop with ZERO edge clipping!
   const ENV_CAM = {
     bedroom_night:     { fx: 435, fy: 278, sc: 1.04 },
+    bathroom_sink:     { fx: 445, fy: 276, sc: 1.00 },
+    shower_room:       { fx: 455, fy: 276, sc: 1.00 },
+    cafe_table:        { fx: 465, fy: 280, sc: 0.96 },
+    doorway_room:      { fx: 480, fy: 278, sc: 0.98 },
+    living_room:       { fx: 460, fy: 280, sc: 0.96 },
+    street_walk:       { fx: 440, fy: 280, sc: 0.98 },
     flashback_hallway: { fx: 460, fy: 278, sc: 0.98 },
     brain_lab:         { fx: 435, fy: 278, sc: 0.94 },
     desk_work:         { fx: 445, fy: 278, sc: 1.04 },
@@ -1857,7 +2076,7 @@ def _render_short_chunk_worker(args_tuple: tuple[str, int, int, str, float, str,
     html_doc = (
         '<!doctype html><html><body style="margin:0;overflow:hidden;background:#0c1324">'
         f'<svg id="s" width="{SHORT_VIEW_W}" height="{SHORT_VIEW_H}" viewBox="0 0 {SHORT_VIEW_W} {SHORT_VIEW_H}"></svg>'
-        f'<script>window.__PLAN__={plan_json};'
+        f'<script>window.__IS_SHORT__=true;window.__PLAN__={plan_json};'
         f'window.__TOTAL_DUR__={float(total_dur):.3f};'
         f'window.__HOOK_TITLE__={json.dumps(hook_title)};'
         f'window.__CTA_BADGE__={json.dumps(cta_badge)};\n'
