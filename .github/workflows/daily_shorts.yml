@@ -52,15 +52,16 @@ jobs:
           fi
           rm -rf "${TMP_RESVG}"
 
-      - name: Reuse cached CPU render venv (Chatterbox-Turbo + Pillow)
+      - name: Reuse cached CPU render venv (Chatterbox-Turbo + Playwright + Pillow)
         uses: actions/cache@v4
         with:
           path: |
             .render_venv
             ~/.cache/huggingface
-          key: ${{ runner.os }}-gha-cpu-render-v1
+            ~/.cache/ms-playwright
+          key: ${{ runner.os }}-gha-cpu-render-pw-v2
 
-      - name: Ensure Python packages
+      - name: Ensure Python packages & Playwright Chromium
         run: |
           if [ ! -x ".render_venv/bin/python" ]; then
             python3 -m venv .render_venv
@@ -69,7 +70,8 @@ jobs:
             .render_venv/bin/python -m pip install -q --no-deps --prefer-binary chatterbox-tts
             .render_venv/bin/python -m pip install -q --prefer-binary conformer s3tokenizer resemble-perth pyloudnorm omegaconf antlr4-python3-runtime==4.9.3 onnx onnxruntime diffusers safetensors einops librosa soundfile transformers
           fi
-          .render_venv/bin/python -m pip install -q --prefer-binary pillow numpy edge-tts google-api-python-client google-auth-oauthlib
+          .render_venv/bin/python -m pip install -q --prefer-binary pillow numpy playwright edge-tts google-api-python-client google-auth-oauthlib
+          .render_venv/bin/playwright install chromium --with-deps
 
       - name: Write YouTube OAuth credentials
         env:
