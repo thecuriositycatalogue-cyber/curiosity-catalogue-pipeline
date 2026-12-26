@@ -1,0 +1,132 @@
+{
+  "channel": "The Curiosity Catalogue",
+  "description": "Standalone original psychology micro-Shorts (35-48s). Completely distinct from long-form topics.json.",
+  "shorts": [
+    {
+      "slug": "short-3-second-eye-contact",
+      "title": "The 3-Second Eye Contact Rule Nobody Explains #Shorts",
+      "hook": "3 SECOND RULE",
+      "concept": "Why holding eye contact for 3.2 seconds feels magnetic while 4+ seconds triggers a primal threat response in the amygdala.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-doorway-effect-memory",
+      "title": "Why You Forget Why You Walked Into a Room #Shorts",
+      "hook": "DOORWAY GLITCH",
+      "concept": "The Doorway Effect (Event Boundary): how walking through a physical threshold makes your hippocampus file away your previous goal.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-hate-your-own-voice",
+      "title": "Why Your Own Voice Sounds So Weird on Recordings #Shorts",
+      "hook": "VOICE ILLUSION",
+      "concept": "Bone conduction adds warm low frequencies inside your skull that microphones never hear, causing instant voice-confrontation dissonance.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-spotlight-effect-truth",
+      "title": "Nobody Is Actually Watching You (The Spotlight Effect) #Shorts",
+      "hook": "SPOTLIGHT LIE",
+      "concept": "Thomas Gilovich's famous Barry Manilow t-shirt study proving people overestimate how much strangers notice them by more than 2x.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-zeigarnik-unfinished-tasks",
+      "title": "Why Unfinished Tasks Haunt Your Brain at Night #Shorts",
+      "hook": "OPEN LOOP",
+      "concept": "The Zeigarnik Effect: waiters remember unpaid orders better than paid ones, and writing a 10-second plan closes the mental loop.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-music-hits-harder-night",
+      "title": "Why Music Literally Hits Harder After Midnight #Shorts",
+      "hook": "MIDNIGHT MUSIC",
+      "concept": "Lower visual distraction, elevated emotional vulnerability, and dopamine prediction loops amplify musical chills late at night.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-why-waiting-feels-longer",
+      "title": "Why 2 Minutes Waiting Feels Longer Than 20 Minutes Moving #Shorts",
+      "hook": "TIME STRETCH",
+      "concept": "Prospective time perception: unoccupied time forces your prefrontal cortex to count seconds instead of absorbing sensory flow.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-cocktail-party-brain-filter",
+      "title": "How Your Brain Hears Your Name Across a Loud Room #Shorts",
+      "hook": "NAME RADAR",
+      "concept": "The Cocktail Party Effect: your auditory cortex monitors background conversations unconsciously and flips the volume switch for your name.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-why-compliments-feel-awkward",
+      "title": "Why Compliments Make Smart People Uncomfortable #Shorts",
+      "hook": "PRAISE TRAP",
+      "concept": "Self-verification theory: when praise clashes with your internal self-image, your brain treats a compliment like a social prediction error.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-chameleon-mirroring-effect",
+      "title": "The Hidden Sign Someone Subconsciously Likes You #Shorts",
+      "hook": "MIRROR SIGNAL",
+      "concept": "The Chameleon Effect: people automatically mimic posture, speech cadence, and gestures of someone they feel safe and aligned with.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-paradox-of-choice-netflix",
+      "title": "Why You Spend 30 Minutes Scrolling and Watch Nothing #Shorts",
+      "hook": "CHOICE FREEZE",
+      "concept": "Decision fatigue and opportunity cost: too many good options make every pick feel like a loss of the ones you rejected.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-pratfall-effect-flaws",
+      "title": "Why One Small Mistake Makes You More Likeable #Shorts",
+      "hook": "FLAW EFFECT",
+      "concept": "Elliot Aronson's Pratfall Effect: competent people become more relatable after a minor blunder, whereas perfection feels intimidating.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-mere-exposure-familiarity",
+      "title": "Why Seeing Someone Often Makes You Trust Them #Shorts",
+      "hook": "FAMILIARITY BIAS",
+      "concept": "The Mere Exposure Effect: your brain equates repeated neutral exposure with safety and fluency, quietly boosting trust.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-ikea-effect-effort",
+      "title": "Why You Value Things More When You Struggle to Build Them #Shorts",
+      "hook": "EFFORT BIAS",
+      "concept": "The IKEA Effect: investing effort into an object or idea makes your brain inflate its perceived value—even when it is flawed.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-ben-franklin-favor-trick",
+      "title": "Why Asking a Small Favor Makes People Like You More #Shorts",
+      "hook": "FAVOR PARADOX",
+      "concept": "The Ben Franklin Effect: cognitive dissonance pushes someone who helps you to justify the favor by deciding they like you.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-phantom-vibration-syndrome",
+      "title": "Why You Feel Your Phone Vibrate When It Didn't #Shorts",
+      "hook": "PHANTOM BUZZ",
+      "concept": "Signal detection theory: an alert brain prefers false alarms over missed social cues, misreading tiny muscle twitches as notifications.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-frequency-illusion-baader",
+      "title": "Why You Suddenly See a New Word Everywhere #Shorts",
+      "hook": "BRAIN FILTER",
+      "concept": "The Baader-Meinhof Phenomenon: selective attention plus confirmation bias makes a freshly noticed pattern jump out everywhere.",
+      "status": "pending"
+    },
+    {
+      "slug": "short-peak-end-memory-rule",
+      "title": "Your Brain Only Remembers Two Moments of Any Day #Shorts",
+      "hook": "PEAK END RULE",
+      "concept": "Daniel Kahneman's Peak-End Rule: memory judges an entire experience by its most intense moment and how it ended—not its average.",
+      "status": "pending"
+    }
+  ]
+}
