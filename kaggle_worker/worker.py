@@ -680,6 +680,24 @@ def _chunk_captions(text: str, start: float, end: float, *, max_words: int = 4) 
     return out
 
 
+def _cast_co_persona(text: str) -> tuple[str, str, str]:
+    """Automatically cast supporting character persona, action & face from beat narration."""
+    low = str(text or "").lower()
+    if any(k in low for k in ("boss", "manager", "interviewer", "supervisor", "ceo", "teacher", "professor")):
+        return ("boss", "explain_gesture", "angry" if any(w in low for w in ("mad", "angry", "strict", "yell", "fired", "deadline")) else "thinking")
+    if any(k in low for k in ("scientist", "researcher", "psychologist", "neuroscientist", "doctor", "study", "experiment", "research", "lab")):
+        return ("scientist", "explain_gesture", "happy")
+    if any(k in low for k in ("friends", "group", "party", "dinner", "everyone", "team")):
+        return ("friend_group", "awkward_wave", "happy")
+    if any(k in low for k in ("partner", "wife", "husband", "girlfriend", "boyfriend", "mom", "dad", "parent", "family", "loved one")):
+        return ("partner", "explain_gesture", "happy")
+    if any(k in low for k in ("friend", "coworker", "colleague", "buddy", "classmate", "crush")):
+        return ("friend", "awkward_wave", "happy")
+    if any(k in low for k in ("stranger", "barista", "waiter", "cashier", "neighbor", "someone", "people", "person", "they")):
+        return ("stranger", "chin_think", "thinking")
+    return ("", "chin_think", "thinking")
+
+
 def build_director_plan(
     scenes: list[dict[str, Any]],
     timings: list[dict[str, Any]],
@@ -736,6 +754,9 @@ def build_director_plan(
                 "clock_text": d["clock_text"],
                 "label": beat_label,
                 "is_flashback": d["is_flashback"],
+                "co_persona": _cast_co_persona(sb["text"])[0],
+                "co_action": _cast_co_persona(sb["text"])[1],
+                "co_face": _cast_co_persona(sb["text"])[2],
                 "captions": _chunk_captions(sb["text"], float(sb["start"]), float(sb["end"]), max_words=caption_max_words),
             })
     return plan
@@ -814,20 +835,116 @@ const DEFS = `<defs>
   </filter>
 </defs>`;
 
-function drawFace(cx, cy, r, t, lt, face, action) {
+const PERSONAS = {
+  hero: {
+    skin: '#fde5c8', skinShadow: '#efc89d',
+    hair: '#7a4c2d', hairHi: '#9b6640', hairStyle: 'messy',
+    outfit: '#2c405e', outfitShadow: '#1e2d45', collar: '#22334c',
+    outfitStyle: 'hoodie', glasses: false
+  },
+  friend: {
+    skin: '#ebc09b', skinShadow: '#d4a37a',
+    hair: '#24232a', hairHi: '#42404d', hairStyle: 'bob',
+    outfit: '#d6504b', outfitShadow: '#b03935', collar: '#f7f3eb',
+    outfitStyle: 'sweater', glasses: 'round'
+  },
+  compare: {
+    skin: '#c98e5e', skinShadow: '#ab7244',
+    hair: '#1f1b18', hairHi: '#3d3630', hairStyle: 'curly',
+    outfit: '#d69e2e', outfitShadow: '#b37f1c', collar: '#fffdf8',
+    outfitStyle: 'sweater', glasses: 'rect'
+  },
+  ancient: {
+    skin: '#f2c9a0', skinShadow: '#d9ab7e',
+    hair: '#5a351d', hairHi: '#7d4d2e', hairStyle: 'shaggy',
+    outfit: '#9c6633', outfitShadow: '#7a4d22', collar: '#6e431c',
+    outfitStyle: 'fur', glasses: false
+  },
+  boss: {
+    skin: '#f5d2b3', skinShadow: '#dfb794',
+    hair: '#6c757d', hairHi: '#adb5bd', hairStyle: 'neat',
+    outfit: '#2b303a', outfitShadow: '#1b1f26', collar: '#ffffff',
+    outfitStyle: 'suit', glasses: 'rect'
+  },
+  scientist: {
+    skin: '#f3cfb3', skinShadow: '#dcaf8e',
+    hair: '#5c3a21', hairHi: '#855736', hairStyle: 'wavy',
+    outfit: '#f4f7fb', outfitShadow: '#d7e0ec', collar: '#2a9d8f',
+    outfitStyle: 'labcoat', glasses: 'round'
+  },
+  stranger: {
+    skin: '#f8dcc4', skinShadow: '#e3bfa0',
+    hair: '#c98a3a', hairHi: '#e3ac5d', hairStyle: 'neat',
+    outfit: '#3d7a5a', outfitShadow: '#2b5941', collar: '#eef5f0',
+    outfitStyle: 'sweater', glasses: false
+  },
+  partner: {
+    skin: '#e8b996', skinShadow: '#cfa07d',
+    hair: '#6e2c1e', hairHi: '#964230', hairStyle: 'wavy',
+    outfit: '#7c4d8a', outfitShadow: '#5d3769', collar: '#f7eef9',
+    outfitStyle: 'sweater', glasses: false
+  }
+};
+
+function drawFace(cx, cy, r, t, lt, face, action, persona) {
+  const P = persona || PERSONAS.hero;
   let o = '';
-  o += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#141414" stroke-width="3.6"/>`;
-  o += `<path d="M${cx + r*0.28} ${cy - r*0.88} A${r*0.95} ${r*0.95} 0 0 1 ${cx + r*0.18} ${cy + r*0.92} A${r*0.72} ${r*0.82} 0 0 0 ${cx + r*0.28} ${cy - r*0.88} Z" fill="#dbe3ee" opacity="0.72"/>`;
+  // Warm cel-shaded cartoon head matching channel profile/banner mascot
+  o += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${P.skin}" stroke="#141414" stroke-width="3.6"/>`;
+  o += `<path d="M${cx + r*0.26} ${cy - r*0.88} A${r*0.95} ${r*0.95} 0 0 1 ${cx + r*0.16} ${cy + r*0.92} A${r*0.72} ${r*0.82} 0 0 0 ${cx + r*0.26} ${cy - r*0.88} Z" fill="${P.skinShadow}" opacity="0.72"/>`;
 
   const blink = (Math.sin(t * 2.1 + 0.7) > 0.965);
-  const dart = Math.sin(t * 3.1) * 2.2;
-  const ex = r * 0.34;
-  const ey = cy - r * 0.08;
+  const dart = Math.sin(t * 3.1) * 2.0;
+  const ex = r * 0.31;
+  const ey = cy + r * 0.02;
+
+  // Helper: distinct persona hairstyle + optional glasses
+  const drawHair = () => {
+    const s = r / 34;
+    let g = `<g transform="translate(${cx},${cy}) scale(${s.toFixed(3)})">`;
+    if (P.glasses === 'round') {
+      g += `<circle cx="-11" cy="1" r="8.5" fill="#ffffff" fill-opacity="0.18" stroke="#141414" stroke-width="2.4"/>`;
+      g += `<circle cx="11" cy="1" r="8.5" fill="#ffffff" fill-opacity="0.18" stroke="#141414" stroke-width="2.4"/>`;
+      g += `<line x1="-2.5" y1="1" x2="2.5" y2="1" stroke="#141414" stroke-width="2.4"/>`;
+    } else if (P.glasses === 'rect') {
+      g += `<rect x="-20" y="-6" width="16" height="12" rx="3" fill="#ffffff" fill-opacity="0.18" stroke="#141414" stroke-width="2.4"/>`;
+      g += `<rect x="4" y="-6" width="16" height="12" rx="3" fill="#ffffff" fill-opacity="0.18" stroke="#141414" stroke-width="2.4"/>`;
+      g += `<line x1="-4" y1="0" x2="4" y2="0" stroke="#141414" stroke-width="2.4"/>`;
+    }
+    if (P.hairStyle === 'bob') {
+      g += `<path d="M-36 14 C-40 -14 -34 -38 0 -41 C34 -38 40 -14 36 14 C33 4 30 -12 24 -18 C12 -22 -12 -22 -24 -18 C-30 -12 -33 4 -36 14 Z"
+        fill="${P.hair}" stroke="#141414" stroke-width="3.2" stroke-linejoin="round"/>`;
+      g += `<path d="M-16 -30 Q0 -36 16 -29" fill="none" stroke="${P.hairHi}" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>`;
+    } else if (P.hairStyle === 'curly') {
+      g += `<path d="M-34 -6 C-42 -16 -38 -32 -26 -35 C-22 -46 -6 -48 2 -41 C12 -48 27 -44 30 -33 C40 -28 40 -13 33 -6 C28 -16 20 -20 12 -18 C6 -23 -6 -23 -12 -18 C-20 -20 -28 -16 -34 -6 Z"
+        fill="${P.hair}" stroke="#141414" stroke-width="3.2" stroke-linejoin="round"/>`;
+      g += `<circle cx="-18" cy="-30" r="4" fill="${P.hairHi}" opacity="0.45"/><circle cx="0" cy="-35" r="4.5" fill="${P.hairHi}" opacity="0.45"/><circle cx="18" cy="-30" r="4" fill="${P.hairHi}" opacity="0.45"/>`;
+    } else if (P.hairStyle === 'shaggy') {
+      g += `<path d="M-38 6 L-34 -10 L-40 -22 L-24 -36 L-12 -46 L2 -38 L16 -46 L28 -34 L40 -22 L34 -10 L38 6 L28 -14 L14 -20 L0 -15 L-14 -20 L-28 -14 Z"
+        fill="${P.hair}" stroke="#141414" stroke-width="3.2" stroke-linejoin="round"/>`;
+    } else if (P.hairStyle === 'neat') {
+      g += `<path d="M-34 -6 C-36 -26 -20 -40 4 -40 C24 -40 36 -26 34 -6 C30 -16 20 -21 6 -21 C-8 -21 -22 -18 -34 -6 Z"
+        fill="${P.hair}" stroke="#141414" stroke-width="3.2" stroke-linejoin="round"/>`;
+      g += `<path d="M-16 -31 Q4 -36 22 -28" fill="none" stroke="${P.hairHi}" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>`;
+    } else if (P.hairStyle === 'wavy') {
+      g += `<path d="M-37 18 C-42 -8 -36 -38 0 -42 C36 -38 42 -8 37 18 C33 6 31 -12 24 -19 C14 -23 2 -18 -8 -22 C-18 -24 -28 -16 -31 -4 C-33 4 -35 12 -37 18 Z"
+        fill="${P.hair}" stroke="#141414" stroke-width="3.2" stroke-linejoin="round"/>`;
+      g += `<path d="M-18 -30 Q0 -36 18 -29" fill="none" stroke="${P.hairHi}" stroke-width="2.3" stroke-linecap="round" opacity="0.7"/>`;
+    } else {
+      g += `<path d="M-34 -4 C-39 -18 -34 -33 -20 -38 C-14 -46 0 -46 8 -40 C16 -47 29 -42 32 -32 C39 -26 38 -12 34 -4 C31 -14 25 -19 18 -18 C14 -24 4 -24 -4 -20 C-12 -24 -22 -22 -28 -15 C-31 -11 -33 -8 -34 -4 Z"
+        fill="${P.hair}" stroke="#141414" stroke-width="3.2" stroke-linejoin="round"/>`;
+      g += `<path d="M-18 -31 Q-5 -37 7 -32" fill="none" stroke="${P.hairHi}" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>`;
+      g += `<path d="M8 -33 Q19 -36 26 -28" fill="none" stroke="${P.hairHi}" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>`;
+    }
+    g += `</g>`;
+    return g;
+  };
 
   if (face === 'sleeping') {
-    o += `<path d="M${cx-ex-7} ${ey} Q${cx-ex} ${ey+6} ${cx-ex+7} ${ey}" fill="none" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
-    o += `<path d="M${cx+ex-7} ${ey} Q${cx+ex} ${ey+6} ${cx+ex+7} ${ey}" fill="none" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
-    o += `<ellipse cx="${cx}" cy="${cy + r*0.34}" rx="${3.5 + Math.sin(t*1.6)*1.2}" ry="${2.4 + Math.sin(t*1.6)*0.9}" fill="#141414" opacity="0.8"/>`;
+    o += `<path d="M${cx-ex-6} ${ey} Q${cx-ex} ${ey+6} ${cx-ex+6} ${ey}" fill="none" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
+    o += `<path d="M${cx+ex-6} ${ey} Q${cx+ex} ${ey+6} ${cx+ex+6} ${ey}" fill="none" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
+    o += `<ellipse cx="${cx}" cy="${cy + r*0.42}" rx="${3.5 + Math.sin(t*1.6)*1.2}" ry="${2.4 + Math.sin(t*1.6)*0.9}" fill="#141414" opacity="0.8"/>`;
+    o += drawHair();
     const z1 = (t * 0.55) % 1;
     const z2 = (t * 0.55 + 0.5) % 1;
     o += `<text x="${cx + r*0.95 + z1*26}" y="${cy - r*0.5 - z1*42}" font-family="DejaVu Sans,sans-serif" font-weight="800" font-size="${14 + z1*8}" fill="#a9c6f0" opacity="${(1-z1)*0.9}">Z</text>`;
@@ -837,93 +954,110 @@ function drawFace(cx, cy, r, t, lt, face, action) {
 
   if (face === 'shock') {
     const pop = back(pr(lt, 0, 0.25));
-    const er = 8.2 * cl(pop, 0.7, 1.15);
-    o += `<path d="M${cx-ex-9} ${ey-15} Q${cx-ex} ${ey-21} ${cx-ex+8} ${ey-14}" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>`;
-    o += `<path d="M${cx+ex-8} ${ey-14} Q${cx+ex} ${ey-21} ${cx+ex+9} ${ey-15}" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>`;
-    o += `<circle cx="${cx-ex}" cy="${ey}" r="${er}" fill="#ffffff" stroke="#141414" stroke-width="2.6"/>`;
-    o += `<circle cx="${cx+ex}" cy="${ey}" r="${er}" fill="#ffffff" stroke="#141414" stroke-width="2.6"/>`;
+    const er = 7.6 * cl(pop, 0.7, 1.15);
+    o += `<path d="M${cx-ex-8} ${ey-13} Q${cx-ex} ${ey-19} ${cx-ex+7} ${ey-12}" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>`;
+    o += `<path d="M${cx+ex-7} ${ey-12} Q${cx+ex} ${ey-19} ${cx+ex+8} ${ey-13}" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>`;
+    o += `<circle cx="${cx-ex}" cy="${ey}" r="${er}" fill="#ffffff" stroke="#141414" stroke-width="2.5"/>`;
+    o += `<circle cx="${cx+ex}" cy="${ey}" r="${er}" fill="#ffffff" stroke="#141414" stroke-width="2.5"/>`;
     o += `<circle cx="${cx-ex+dart*0.5}" cy="${ey}" r="2.6" fill="#141414"/>`;
     o += `<circle cx="${cx+ex+dart*0.5}" cy="${ey}" r="2.6" fill="#141414"/>`;
-    o += `<ellipse cx="${cx}" cy="${cy + r*0.4}" rx="7" ry="${9.5 + Math.sin(t*14)*1.2}" fill="#141414"/>`;
+    o += `<ellipse cx="${cx}" cy="${cy + r*0.44}" rx="7" ry="${9 + Math.sin(t*14)*1.2}" fill="#141414"/>`;
+    o += drawHair();
     const flash = 0.65 + 0.35 * Math.sin(t * 22);
     for (let a = -150; a <= -30; a += 30) {
       const rad = a * Math.PI / 180;
-      const x1 = cx + Math.cos(rad) * (r + 7), y1 = cy + Math.sin(rad) * (r + 7);
-      const x2 = cx + Math.cos(rad) * (r + 20), y2 = cy + Math.sin(rad) * (r + 20);
+      const x1 = cx + Math.cos(rad) * (r + 10), y1 = cy + Math.sin(rad) * (r + 10);
+      const x2 = cx + Math.cos(rad) * (r + 23), y2 = cy + Math.sin(rad) * (r + 23);
       o += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#e63946" stroke-width="3.2" stroke-linecap="round" opacity="${flash.toFixed(2)}"/>`;
     }
     return o;
   }
 
   if (face === 'cringe') {
-    o += `<ellipse cx="${cx-ex-4}" cy="${cy+r*0.18}" rx="8" ry="4.5" fill="#ff7b89" opacity="0.45"/>`;
-    o += `<ellipse cx="${cx+ex+4}" cy="${cy+r*0.18}" rx="8" ry="4.5" fill="#ff7b89" opacity="0.45"/>`;
-    o += `<path d="M${cx-ex-8} ${ey-6} L${cx-ex+4} ${ey} L${cx-ex-8} ${ey+6}" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
-    o += `<path d="M${cx+ex+8} ${ey-6} L${cx+ex-4} ${ey} L${cx+ex+8} ${ey+6}" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
-    o += `<path d="M${cx-14} ${cy+r*0.38} Q${cx-7} ${cy+r*0.26} ${cx} ${cy+r*0.38} Q${cx+7} ${cy+r*0.50} ${cx+14} ${cy+r*0.38}" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/>`;
+    o += `<ellipse cx="${cx-ex-4}" cy="${cy+r*0.24}" rx="7.5" ry="4" fill="#ff7b89" opacity="0.45"/>`;
+    o += `<ellipse cx="${cx+ex+4}" cy="${cy+r*0.24}" rx="7.5" ry="4" fill="#ff7b89" opacity="0.45"/>`;
+    o += `<path d="M${cx-ex-7} ${ey-5} L${cx-ex+4} ${ey} L${cx-ex-7} ${ey+5}" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += `<path d="M${cx+ex+7} ${ey-5} L${cx+ex-4} ${ey} L${cx+ex+7} ${ey+5}" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += `<path d="M${cx-13} ${cy+r*0.44} Q${cx-6} ${cy+r*0.32} ${cx} ${cy+r*0.44} Q${cx+6} ${cy+r*0.56} ${cx+13} ${cy+r*0.44}" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/>`;
+    o += drawHair();
     const sw = (t * 1.4) % 1;
-    o += `<path d="M${cx+r*0.82} ${cy-r*0.35 + sw*20} Q${cx+r*0.82+5} ${cy-r*0.35+sw*20+9} ${cx+r*0.82} ${cy-r*0.35+sw*20+12} Q${cx+r*0.82-5} ${cy-r*0.35+sw*20+9} ${cx+r*0.82} ${cy-r*0.35+sw*20} Z" fill="#5bc0eb" stroke="#141414" stroke-width="1.6" opacity="${(1-sw*0.7).toFixed(2)}"/>`;
+    o += `<path d="M${cx+r*0.86} ${cy-r*0.25 + sw*20} Q${cx+r*0.86+5} ${cy-r*0.25+sw*20+9} ${cx+r*0.86} ${cy-r*0.25+sw*20+12} Q${cx+r*0.86-5} ${cy-r*0.25+sw*20+9} ${cx+r*0.86} ${cy-r*0.25+sw*20} Z" fill="#5bc0eb" stroke="#141414" stroke-width="1.6" opacity="${(1-sw*0.7).toFixed(2)}"/>`;
     return o;
   }
 
   if (face === 'awkward') {
-    o += `<ellipse cx="${cx-ex-3}" cy="${cy+r*0.18}" rx="7.5" ry="4" fill="#ff7b89" opacity="0.5"/>`;
-    o += `<ellipse cx="${cx+ex+3}" cy="${cy+r*0.18}" rx="7.5" ry="4" fill="#ff7b89" opacity="0.5"/>`;
-    o += `<path d="M${cx-ex-8} ${ey-10} L${cx-ex+7} ${ey-15}" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>`;
-    o += `<path d="M${cx+ex-7} ${ey-15} L${cx+ex+8} ${ey-10}" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>`;
+    o += `<ellipse cx="${cx-ex-3}" cy="${cy+r*0.24}" rx="7.5" ry="4" fill="#ff7b89" opacity="0.5"/>`;
+    o += `<ellipse cx="${cx+ex+3}" cy="${cy+r*0.24}" rx="7.5" ry="4" fill="#ff7b89" opacity="0.5"/>`;
+    o += `<path d="M${cx-ex-7} ${ey-9} L${cx-ex+6} ${ey-14}" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>`;
+    o += `<path d="M${cx+ex-6} ${ey-14} L${cx+ex+7} ${ey-9}" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>`;
     if (blink) {
-      o += `<line x1="${cx-ex-6}" y1="${ey}" x2="${cx-ex+6}" y2="${ey}" stroke="#141414" stroke-width="2.8"/>`;
-      o += `<line x1="${cx+ex-6}" y1="${ey}" x2="${cx+ex+6}" y2="${ey}" stroke="#141414" stroke-width="2.8"/>`;
+      o += `<line x1="${cx-ex-5}" y1="${ey}" x2="${cx-ex+5}" y2="${ey}" stroke="#141414" stroke-width="2.8"/>`;
+      o += `<line x1="${cx+ex-5}" y1="${ey}" x2="${cx+ex+5}" y2="${ey}" stroke="#141414" stroke-width="2.8"/>`;
     } else {
-      o += `<circle cx="${cx-ex}" cy="${ey}" r="6" fill="#ffffff" stroke="#141414" stroke-width="2.2"/>`;
-      o += `<circle cx="${cx+ex}" cy="${ey}" r="6" fill="#ffffff" stroke="#141414" stroke-width="2.2"/>`;
-      o += `<circle cx="${cx-ex+2.4}" cy="${ey}" r="2.5" fill="#141414"/>`;
-      o += `<circle cx="${cx+ex+2.4}" cy="${ey}" r="2.5" fill="#141414"/>`;
+      o += `<circle cx="${cx-ex}" cy="${ey}" r="5.6" fill="#ffffff" stroke="#141414" stroke-width="2.2"/>`;
+      o += `<circle cx="${cx+ex}" cy="${ey}" r="5.6" fill="#ffffff" stroke="#141414" stroke-width="2.2"/>`;
+      o += `<circle cx="${cx-ex+2.2}" cy="${ey}" r="2.4" fill="#141414"/>`;
+      o += `<circle cx="${cx+ex+2.2}" cy="${ey}" r="2.4" fill="#141414"/>`;
     }
-    o += `<rect x="${cx-13}" y="${cy+r*0.27}" width="26" height="10" rx="5" fill="#ffffff" stroke="#141414" stroke-width="2.4"/>`;
-    o += `<line x1="${cx-12}" y1="${cy+r*0.27+5}" x2="${cx+12}" y2="${cy+r*0.27+5}" stroke="#141414" stroke-width="1.5"/>`;
-    o += `<line x1="${cx-4}" y1="${cy+r*0.27}" x2="${cx-4}" y2="${cy+r*0.27+10}" stroke="#141414" stroke-width="1.4"/>`;
-    o += `<line x1="${cx+4}" y1="${cy+r*0.27}" x2="${cx+4}" y2="${cy+r*0.27+10}" stroke="#141414" stroke-width="1.4"/>`;
+    o += `<rect x="${cx-12}" y="${cy+r*0.33}" width="24" height="9.5" rx="4.5" fill="#ffffff" stroke="#141414" stroke-width="2.4"/>`;
+    o += `<line x1="${cx-11}" y1="${cy+r*0.33+4.8}" x2="${cx+11}" y2="${cy+r*0.33+4.8}" stroke="#141414" stroke-width="1.4"/>`;
+    o += `<line x1="${cx-4}" y1="${cy+r*0.33}" x2="${cx-4}" y2="${cy+r*0.33+9.5}" stroke="#141414" stroke-width="1.3"/>`;
+    o += `<line x1="${cx+4}" y1="${cy+r*0.33}" x2="${cx+4}" y2="${cy+r*0.33+9.5}" stroke="#141414" stroke-width="1.3"/>`;
+    o += drawHair();
     const sw = (t * 1.1) % 1;
-    o += `<path d="M${cx-r*0.82} ${cy-r*0.42 + sw*22} Q${cx-r*0.82+5} ${cy-r*0.42+sw*22+9} ${cx-r*0.82} ${cy-r*0.42+sw*22+12} Q${cx-r*0.82-5} ${cy-r*0.42+sw*22+9} ${cx-r*0.82} ${cy-r*0.42+sw*22} Z" fill="#5bc0eb" stroke="#141414" stroke-width="1.6" opacity="${(1-sw*0.65).toFixed(2)}"/>`;
+    o += `<path d="M${cx-r*0.86} ${cy-r*0.32 + sw*22} Q${cx-r*0.86+5} ${cy-r*0.32+sw*22+9} ${cx-r*0.86} ${cy-r*0.32+sw*22+12} Q${cx-r*0.86-5} ${cy-r*0.32+sw*22+9} ${cx-r*0.86} ${cy-r*0.32+sw*22} Z" fill="#5bc0eb" stroke="#141414" stroke-width="1.6" opacity="${(1-sw*0.65).toFixed(2)}"/>`;
     return o;
   }
 
+  // Eyebrows (expressive raised-brow mascot style)
   if (face === 'angry') {
-    o += `<line x1="${cx-ex-8}" y1="${ey-15}" x2="${cx-ex+8}" y2="${ey-8}" stroke="#141414" stroke-width="3" stroke-linecap="round"/>`;
-    o += `<line x1="${cx+ex+8}" y1="${ey-15}" x2="${cx+ex-8}" y2="${ey-8}" stroke="#141414" stroke-width="3" stroke-linecap="round"/>`;
+    o += `<line x1="${cx-ex-7}" y1="${ey-13}" x2="${cx-ex+7}" y2="${ey-7}" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
+    o += `<line x1="${cx+ex+7}" y1="${ey-13}" x2="${cx+ex-7}" y2="${ey-7}" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
   } else if (face === 'thinking') {
-    o += `<line x1="${cx-ex-7}" y1="${ey-12}" x2="${cx-ex+7}" y2="${ey-12}" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>`;
-    o += `<path d="M${cx+ex-7} ${ey-14} Q${cx+ex} ${ey-20} ${cx+ex+7} ${ey-14}" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>`;
+    o += `<line x1="${cx-ex-6}" y1="${ey-11}" x2="${cx-ex+6}" y2="${ey-11}" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>`;
+    o += `<path d="M${cx+ex-6} ${ey-13} Q${cx+ex} ${ey-18} ${cx+ex+6} ${ey-13}" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>`;
   } else if (face === 'worried') {
-    o += `<line x1="${cx-ex-7}" y1="${ey-10}" x2="${cx-ex+7}" y2="${ey-15}" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>`;
-    o += `<line x1="${cx+ex-7}" y1="${ey-15}" x2="${cx+ex+7}" y2="${ey-10}" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>`;
+    o += `<line x1="${cx-ex-6}" y1="${ey-9}" x2="${cx-ex+6}" y2="${ey-14}" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>`;
+    o += `<line x1="${cx+ex-6}" y1="${ey-14}" x2="${cx+ex+6}" y2="${ey-9}" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>`;
+  } else {
+    // Signature curious raised-brow mascot look
+    o += `<path d="M${cx-ex-6} ${ey-11} Q${cx-ex} ${ey-14} ${cx-ex+6} ${ey-11}" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="round"/>`;
+    o += `<path d="M${cx+ex-6} ${ey-13} Q${cx+ex} ${ey-18} ${cx+ex+6} ${ey-12}" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="round"/>`;
   }
 
+  // Expressive vertical-oval cartoon eyes
   if (blink) {
-    o += `<line x1="${cx-ex-6}" y1="${ey}" x2="${cx-ex+6}" y2="${ey}" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
-    o += `<line x1="${cx+ex-6}" y1="${ey}" x2="${cx+ex+6}" y2="${ey}" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
+    o += `<line x1="${cx-ex-5}" y1="${ey}" x2="${cx-ex+5}" y2="${ey}" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
+    o += `<line x1="${cx+ex-5}" y1="${ey}" x2="${cx+ex+5}" y2="${ey}" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
   } else {
-    o += `<circle cx="${cx-ex+dart*0.6}" cy="${ey}" r="4.2" fill="#141414"/>`;
-    o += `<circle cx="${cx+ex+dart*0.6}" cy="${ey}" r="4.2" fill="#141414"/>`;
+    o += `<ellipse cx="${cx-ex+dart*0.5}" cy="${ey}" rx="3.4" ry="5.0" fill="#141414"/>`;
+    o += `<ellipse cx="${cx+ex+dart*0.5}" cy="${ey}" rx="3.4" ry="5.0" fill="#141414"/>`;
   }
 
+  // Mouths (warm comic grin on happy, natural talking mouth on default)
   if (face === 'happy') {
-    o += `<path d="M${cx-12} ${cy+r*0.28} Q${cx} ${cy+r*0.56} ${cx+12} ${cy+r*0.28}" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/>`;
+    o += `<path d="M${cx-12} ${cy+r*0.30} Q${cx} ${cy+r*0.64} ${cx+12} ${cy+r*0.30} Z" fill="#141414" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/>`;
+    o += `<path d="M${cx-9.5} ${cy+r*0.32} L${cx+9.5} ${cy+r*0.32} Q${cx} ${cy+r*0.44} ${cx-9.5} ${cy+r*0.32} Z" fill="#ffffff"/>`;
+    o += `<ellipse cx="${cx}" cy="${cy+r*0.50}" rx="5.5" ry="3.0" fill="#e88c7d"/>`;
   } else if (face === 'worried' || face === 'angry') {
-    o += `<path d="M${cx-11} ${cy+r*0.44} Q${cx} ${cy+r*0.28} ${cx+11} ${cy+r*0.44}" fill="none" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
+    o += `<path d="M${cx-10} ${cy+r*0.48} Q${cx} ${cy+r*0.34} ${cx+10} ${cy+r*0.48}" fill="none" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
   } else if (face === 'thinking') {
-    o += `<line x1="${cx-8}" y1="${cy+r*0.36}" x2="${cx+9}" y2="${cy+r*0.33}" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
+    o += `<line x1="${cx-7}" y1="${cy+r*0.42}" x2="${cx+8}" y2="${cy+r*0.38}" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>`;
   } else {
-    const open = 2.5 + Math.abs(Math.sin(t * 11.5)) * 6.5;
-    o += `<ellipse cx="${cx}" cy="${cy+r*0.36}" rx="7.5" ry="${open.toFixed(1)}" fill="#141414"/>`;
+    const open = 2.6 + Math.abs(Math.sin(t * 11.5)) * 6.2;
+    o += `<ellipse cx="${cx}" cy="${cy+r*0.42}" rx="8.0" ry="${open.toFixed(1)}" fill="#141414"/>`;
+    if (open > 4.2) {
+      o += `<ellipse cx="${cx}" cy="${cy+r*0.42 + open*0.38}" rx="4.4" ry="${(open*0.34).toFixed(1)}" fill="#e88c7d"/>`;
+    }
   }
+  o += drawHair();
   return o;
 }
 
 function drawCharacter(x, y, scale, t, lt, action, face, opts) {
   opts = opts || {};
-  const hoodie = !!opts.hoodie;
+  const P = PERSONAS[opts.persona] || PERSONAS.hero;
+  const hoodie = opts.hoodie !== false;
   const inBed = !!opts.inBed;
   const breath = Math.sin(t * 2.6) * 2.5;
   const shiver = (action === 'clutch_head') ? Math.sin(t * 36) * 2.2 : 0;
@@ -939,72 +1073,112 @@ function drawCharacter(x, y, scale, t, lt, action, face, opts) {
   if (!inBed) {
     if (action === 'running') {
       const ph = t * 11, l1 = Math.sin(ph) * 26, l2 = Math.sin(ph + Math.PI) * 26;
-      o += `<path d="M0 ${hipY} L${l1.toFixed(1)} ${hipY+36} L${(l1-14).toFixed(1)} ${hipY+66}" fill="none" stroke="#141414" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>`;
-      o += `<path d="M0 ${hipY} L${l2.toFixed(1)} ${hipY+36} L${(l2-14).toFixed(1)} ${hipY+66}" fill="none" stroke="#141414" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      o += `<path d="M-6 ${hipY} L${l1.toFixed(1)} ${hipY+36} L${(l1-14).toFixed(1)} ${hipY+66}" fill="none" stroke="#141414" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+      o += `<path d="M6 ${hipY} L${l2.toFixed(1)} ${hipY+36} L${(l2-14).toFixed(1)} ${hipY+66}" fill="none" stroke="#141414" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>`;
     } else if (action === 'walking') {
       const l1 = Math.sin(t * 6) * 18, l2 = -l1;
-      o += `<line x1="0" y1="${hipY}" x2="${l1.toFixed(1)}" y2="114" stroke="#141414" stroke-width="5.2" stroke-linecap="round"/>`;
-      o += `<line x1="0" y1="${hipY}" x2="${l2.toFixed(1)}" y2="114" stroke="#141414" stroke-width="5.2" stroke-linecap="round"/>`;
+      o += `<line x1="-6" y1="${hipY}" x2="${l1.toFixed(1)}" y2="114" stroke="#141414" stroke-width="5.4" stroke-linecap="round"/>`;
+      o += `<line x1="6" y1="${hipY}" x2="${l2.toFixed(1)}" y2="114" stroke="#141414" stroke-width="5.4" stroke-linecap="round"/>`;
     } else {
-      o += `<line x1="0" y1="${hipY}" x2="-16" y2="114" stroke="#141414" stroke-width="5.2" stroke-linecap="round"/>`;
-      o += `<line x1="0" y1="${hipY}" x2="16" y2="114" stroke="#141414" stroke-width="5.2" stroke-linecap="round"/>`;
+      o += `<line x1="-8" y1="${hipY}" x2="-16" y2="114" stroke="#141414" stroke-width="5.4" stroke-linecap="round"/>`;
+      o += `<line x1="8" y1="${hipY}" x2="16" y2="114" stroke="#141414" stroke-width="5.4" stroke-linecap="round"/>`;
     }
   }
 
+  // Arms helper: crisp cartoon sleeves matching persona outfit + persona skin hands
+  const drawArm = (pathD, endX, endY) => {
+    let a = '';
+    if (hoodie && P.outfitStyle !== 'fur') {
+      a += `<path d="${pathD}" fill="none" stroke="#141414" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      a += `<path d="${pathD}" fill="none" stroke="${P.outfit}" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    } else {
+      a += `<path d="${pathD}" fill="none" stroke="#141414" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    if (endX !== undefined && endY !== undefined) {
+      a += `<circle cx="${Number(endX).toFixed(1)}" cy="${Number(endY).toFixed(1)}" r="5.6" fill="${P.skin}" stroke="#141414" stroke-width="2.4"/>`;
+    }
+    return a;
+  };
+
   if (hoodie) {
-    o += `<path d="M-24 ${neckY+8} Q0 ${neckY-2} 24 ${neckY+8} L28 ${hipY+4} L-28 ${hipY+4} Z" fill="#4678b8" stroke="#141414" stroke-width="3.6" stroke-linejoin="round"/>`;
-    o += `<line x1="-6" y1="${neckY+8}" x2="-6" y2="${neckY+28}" stroke="#eef3fa" stroke-width="2" stroke-linecap="round"/>`;
-    o += `<line x1="6" y1="${neckY+8}" x2="6" y2="${neckY+28}" stroke="#eef3fa" stroke-width="2" stroke-linecap="round"/>`;
+    if (P.outfitStyle === 'fur') {
+      // Caveman fur tunic (Ink Explainer ancient human style)
+      o += `<path d="M-24 ${neckY+8} L22 ${neckY+16} L28 ${hipY+8} L16 ${hipY+2} L4 ${hipY+10} L-8 ${hipY+2} L-20 ${hipY+10} L-28 ${hipY+4} Z" fill="${P.outfit}" stroke="#141414" stroke-width="3.6" stroke-linejoin="round"/>`;
+      o += `<circle cx="-10" cy="${neckY+28}" r="4.5" fill="${P.outfitShadow}"/><circle cx="10" cy="${neckY+42}" r="5.5" fill="${P.outfitShadow}"/><circle cx="-4" cy="${neckY+52}" r="4" fill="${P.outfitShadow}"/>`;
+      o += `<rect x="-6" y="${neckY-4}" width="12" height="10" rx="3" fill="${P.skin}" stroke="#141414" stroke-width="2.4"/>`;
+    } else {
+      // Hoodie or sweater torso with cel-shading & collar
+      o += `<path d="M-26 ${neckY+10} Q0 ${neckY-3} 26 ${neckY+10} L30 ${hipY+6} Q0 ${hipY+11} -30 ${hipY+6} Z" fill="${P.outfit}" stroke="#141414" stroke-width="3.6" stroke-linejoin="round"/>`;
+      o += `<path d="M12 ${neckY+6} L26 ${neckY+10} L30 ${hipY+6} L16 ${hipY+8} Z" fill="${P.outfitShadow}" opacity="0.72"/>`;
+      o += `<rect x="-6" y="${neckY-4}" width="12" height="10" rx="3" fill="${P.skin}" stroke="#141414" stroke-width="2.4"/>`;
+      if (P.outfitStyle === 'hoodie') {
+        o += `<path d="M-19 ${neckY+8} Q0 ${neckY+19} 19 ${neckY+8} Q12 ${neckY-1} 0 ${neckY+2} Q-12 ${neckY-1} -19 ${neckY+8} Z" fill="${P.collar}" stroke="#141414" stroke-width="2.8" stroke-linejoin="round"/>`;
+        o += `<line x1="-6" y1="${neckY+14}" x2="-7" y2="${neckY+34}" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>`;
+        o += `<line x1="6" y1="${neckY+14}" x2="7" y2="${neckY+34}" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>`;
+      } else if (P.outfitStyle === 'suit') {
+        o += `<polygon points="-10,${neckY+6} 10,${neckY+6} 0,${neckY+34}" fill="#ffffff" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/>`;
+        o += `<polygon points="-3,${neckY+8} 3,${neckY+8} 5,${neckY+36} 0,${neckY+43} -5,${neckY+36}" fill="#d62828" stroke="#141414" stroke-width="1.8" stroke-linejoin="round"/>`;
+      } else if (P.outfitStyle === 'labcoat') {
+        o += `<polygon points="-11,${neckY+6} 11,${neckY+6} 0,${neckY+38}" fill="${P.collar}" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/>`;
+        o += `<line x1="0" y1="${neckY+38}" x2="0" y2="${hipY+8}" stroke="#141414" stroke-width="2.4"/>`;
+        o += `<rect x="8" y="${neckY+32}" width="12" height="14" rx="2" fill="#e9eff7" stroke="#141414" stroke-width="1.8"/>`;
+      } else {
+        o += `<path d="M-13 ${neckY+6} Q0 ${neckY+16} 13 ${neckY+6}" fill="none" stroke="${P.collar}" stroke-width="4" stroke-linecap="round"/>`;
+        o += `<path d="M-13 ${neckY+6} Q0 ${neckY+16} 13 ${neckY+6}" fill="none" stroke="#141414" stroke-width="1.8" stroke-linecap="round"/>`;
+      }
+    }
   } else {
     o += `<line x1="0" y1="${neckY}" x2="0" y2="${hipY}" stroke="#141414" stroke-width="5.4" stroke-linecap="round"/>`;
   }
 
-  const shY = neckY + 12;
+  const shY = neckY + 14;
+  const sL = hoodie ? -22 : 0;
+  const sR = hoodie ? 22 : 0;
+
   if (action === 'awkward_wave') {
-    o += `<path d="M0 ${shY} L-24 ${shY+28} L-18 ${shY+52}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += drawArm(`M${sL} ${shY} L-30 ${shY+26} L-22 ${shY+50}`, -22, shY+50);
     const wave = Math.sin(t * 10.5) * 18;
     const hx = 56 + wave * 0.85, hy = shY - 44 + Math.abs(wave) * 0.22;
-    o += `<path d="M0 ${shY} L36 ${shY-12} L${hx.toFixed(1)} ${hy.toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
-    o += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="6" fill="#ffffff" stroke="#141414" stroke-width="2.4"/>`;
+    o += drawArm(`M${sR} ${shY} L40 ${shY-12} L${hx.toFixed(1)} ${hy.toFixed(1)}`, hx, hy);
     o += `<path d="M${(hx+11).toFixed(1)} ${(hy-10).toFixed(1)} Q${(hx+18).toFixed(1)} ${hy.toFixed(1)} ${(hx+11).toFixed(1)} ${(hy+10).toFixed(1)}" fill="none" stroke="#141414" stroke-width="2.2" opacity="0.6"/>`;
     o += `<path d="M${(hx-11).toFixed(1)} ${(hy-10).toFixed(1)} Q${(hx-18).toFixed(1)} ${hy.toFixed(1)} ${(hx-11).toFixed(1)} ${(hy+10).toFixed(1)}" fill="none" stroke="#141414" stroke-width="2.2" opacity="0.6"/>`;
   } else if (action === 'clutch_head') {
-    o += `<path d="M0 ${shY} L-42 ${shY-12} L-34 ${neckY-34}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
-    o += `<path d="M0 ${shY} L42 ${shY-12} L34 ${neckY-34}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += drawArm(`M${sL} ${shY} L-44 ${shY-12} L-34 ${neckY-34}`, -34, neckY-34);
+    o += drawArm(`M${sR} ${shY} L44 ${shY-12} L34 ${neckY-34}`, 34, neckY-34);
   } else if (action === 'chin_think') {
-    o += `<path d="M0 ${shY} L-26 ${shY+30} L-14 ${shY+50}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
-    o += `<path d="M0 ${shY} L28 ${shY+16} L12 ${neckY-4}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += drawArm(`M${sL} ${shY} L-30 ${shY+28} L-18 ${shY+48}`, -18, shY+48);
+    o += drawArm(`M${sR} ${shY} L34 ${shY+16} L12 ${neckY-2}`, 12, neckY-2);
   } else if (action === 'phone_scroll') {
     const thumb = Math.sin(t * 8) * 3;
-    o += `<path d="M0 ${shY} L-16 ${shY+24} L12 ${shY+18}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
-    o += `<path d="M0 ${shY} L24 ${shY+22} L18 ${(shY+16+thumb).toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += drawArm(`M${sL} ${shY} L-22 ${shY+24} L12 ${shY+18}`, 12, shY+18);
+    o += drawArm(`M${sR} ${shY} L28 ${shY+22} L18 ${(shY+16+thumb).toFixed(1)}`, 18, shY+16+thumb);
     o += `<rect x="12" y="${shY-4}" width="16" height="28" rx="3" fill="#74c0fc" stroke="#141414" stroke-width="2.6"/>`;
   } else if (action === 'typing') {
     const ty1 = Math.sin(t * 22) * 4, ty2 = Math.cos(t * 22) * 4;
-    o += `<path d="M0 ${shY} L-22 ${shY+22} L-12 ${(shY+32+ty1).toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
-    o += `<path d="M0 ${shY} L22 ${shY+22} L14 ${(shY+32+ty2).toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
+    o += drawArm(`M${sL} ${shY} L-26 ${shY+22} L-12 ${(shY+32+ty1).toFixed(1)}`, -12, shY+32+ty1);
+    o += drawArm(`M${sR} ${shY} L26 ${shY+22} L14 ${(shY+32+ty2).toFixed(1)}`, 14, shY+32+ty2);
   } else if (action === 'running') {
-    const ph = t * 11, a1 = Math.sin(ph + Math.PI) * 28, a2 = Math.sin(ph) * 28;
-    o += `<path d="M0 ${shY} L${a1.toFixed(1)} ${shY+20} L${(a1+16).toFixed(1)} ${shY+6}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
-    o += `<path d="M0 ${shY} L${a2.toFixed(1)} ${shY+20} L${(a2+16).toFixed(1)} ${shY+6}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
+    const ph = t * 11, a1 = Math.sin(ph + Math.PI) * 26, a2 = Math.sin(ph) * 26;
+    o += drawArm(`M${sL} ${shY} L${(sL+a1*0.8).toFixed(1)} ${shY+20} L${(sL+a1+14).toFixed(1)} ${shY+6}`, sL+a1+14, shY+6);
+    o += drawArm(`M${sR} ${shY} L${(sR+a2*0.8).toFixed(1)} ${shY+20} L${(sR+a2+14).toFixed(1)} ${shY+6}`, sR+a2+14, shY+6);
   } else if (action === 'money_toss') {
     const toss = Math.sin(t * 5) * 10;
-    o += `<path d="M0 ${shY} L-28 ${shY+16} L-36 ${shY-6}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
-    o += `<path d="M0 ${shY} L30 ${shY+12} L42 ${(shY-14+toss).toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
+    o += drawArm(`M${sL} ${shY} L-32 ${shY+16} L-38 ${shY-6}`, -38, shY-6);
+    o += drawArm(`M${sR} ${shY} L34 ${shY+12} L44 ${(shY-14+toss).toFixed(1)}`, 44, shY-14+toss);
     o += `<rect x="34" y="${(shY-34+toss).toFixed(1)}" width="26" height="14" rx="2" fill="#51cf66" stroke="#141414" stroke-width="2.2"/>`;
   } else if (action === 'bolt_awake') {
-    o += `<path d="M0 ${shY} L-32 ${shY+18}" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
-    o += `<path d="M0 ${shY} L32 ${shY+18}" stroke="#141414" stroke-width="4.8" stroke-linecap="round"/>`;
+    o += drawArm(`M${sL} ${shY} L-36 ${shY+18}`, -36, shY+18);
+    o += drawArm(`M${sR} ${shY} L36 ${shY+18}`, 36, shY+18);
   } else if (action === 'sleeping') {
-    o += `<path d="M0 ${shY} L-20 ${shY+20}" stroke="#141414" stroke-width="4.6" stroke-linecap="round"/>`;
-    o += `<path d="M0 ${shY} L20 ${shY+20}" stroke="#141414" stroke-width="4.6" stroke-linecap="round"/>`;
+    o += drawArm(`M${sL} ${shY} L-24 ${shY+20}`);
+    o += drawArm(`M${sR} ${shY} L24 ${shY+20}`);
   } else {
     const g1 = Math.sin(t * 4.2) * 12, g2 = Math.cos(t * 3.6) * 14;
-    o += `<path d="M0 ${shY} L-28 ${shY+18} L-38 ${(shY+4+g1).toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
-    o += `<path d="M0 ${shY} L30 ${shY+10} L46 ${(shY-10+g2).toFixed(1)}" fill="none" stroke="#141414" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    o += drawArm(`M${sL} ${shY} L-32 ${shY+18} L-40 ${(shY+4+g1).toFixed(1)}`, -40, shY+4+g1);
+    o += drawArm(`M${sR} ${shY} L34 ${shY+10} L48 ${(shY-10+g2).toFixed(1)}`, 48, shY-10+g2);
   }
 
-  o += drawFace(0, neckY - 34, 34, t, lt, face, action);
+  o += drawFace(0, neckY - 34, 34, t, lt, face, action, P);
   o += `</g>`;
   return o;
 }
@@ -1132,7 +1306,9 @@ function drawFlashbackHallway(sc, t, lt) {
   o += drawCharacter(340, 304, 1.38, t, lt, sc.action, sc.face, { hoodie: true });
 
   const walkX = 595 + cl(lt / Math.max(0.5, (sc.end || 3) - (sc.start || 0)), 0, 1) * 145;
-  o += drawCharacter(walkX, 308, 1.28, t + 1.2, lt, 'walking', 'thinking', { hoodie: false });
+  const hallCo = (sc.co_persona && sc.co_persona !== 'friend_group') ? sc.co_persona : 'friend';
+  o += drawCharacter(walkX, 308, 1.28, t + 1.2, lt, 'walking', 'thinking', { persona: hallCo, hoodie: true });
+  if (sc.co_persona === 'friend_group') o += drawCharacter(walkX + 96, 314, 1.22, t + 0.6, lt, 'walking', 'happy', { persona: 'partner', hoodie: true });
   const qBob = Math.sin(t * 4.5) * 4;
   o += `<g transform="translate(${(walkX - 42).toFixed(1)},${(198 + qBob).toFixed(1)})">
     <circle cx="0" cy="0" r="18" fill="#fffdf8" stroke="#141414" stroke-width="2.6"/>
@@ -1163,6 +1339,7 @@ function drawBrainLab(sc, t, lt) {
     <circle cx="-38" cy="-12" r="7" fill="#ffd166"/><circle cx="34" cy="-16" r="7" fill="#74c0fc"/><circle cx="0" cy="18" r="8" fill="#ff5964"/>
   </g>`;
   o += drawCharacter(255, 312, 1.34, t, lt, sc.action, sc.face, { hoodie: true });
+  if (sc.co_persona === 'scientist') o += drawCharacter(825, 316, 1.24, t + 0.9, lt, 'explain_gesture', 'happy', { persona: 'scientist', hoodie: true });
   if (sc.label) o += drawPaperLabel(sc.label, 640, 84, lt, 2);
   return o;
 }
@@ -1172,6 +1349,7 @@ function drawDeskWork(sc, t, lt) {
   for (let by = 72; by < 240; by += 18) o += `<line x1="640" y1="${by}" x2="880" y2="${by}" stroke="#b8c4d4" stroke-width="3"/>`;
   o += `<polygon points="640,244 880,244 720,540 420,540" fill="#ffffff" opacity="0.22"/>`;
   o += drawCharacter(390, 286, 1.30, t, lt, sc.action, sc.face, { hoodie: true, inBed: true });
+  if (sc.co_persona && ['boss','friend','stranger','partner'].includes(sc.co_persona)) o += drawCharacter(715, 294, 1.26, t + 0.8, lt, sc.co_action || 'explain_gesture', sc.co_face || 'thinking', { persona: sc.co_persona, hoodie: true });
   o += `<g filter="url(#softShadow)">
     <rect x="130" y="346" width="700" height="24" rx="4" fill="url(#woodDark)" stroke="#141414" stroke-width="3.5"/>
     <rect x="166" y="370" width="24" height="150" fill="#4a3325" stroke="#141414" stroke-width="3"/>
@@ -1191,7 +1369,7 @@ function drawAncientWorld(sc, t, lt) {
   let o = `<rect width="960" height="540" fill="url(#skyWarm)"/><circle cx="720" cy="180" r="56" fill="#fff3bf" opacity="0.88"/>`;
   o += `<path d="M0 360 L190 230 L380 340 L590 210 L820 330 L960 270 L960 540 L0 540 Z" fill="#8c4a3e" opacity="0.65"/>`;
   o += `<path d="M0 400 Q260 365 540 398 T960 385 L960 540 L0 540 Z" fill="#5c3d2e" stroke="#141414" stroke-width="3.5"/>`;
-  o += drawCharacter(360, 310, 1.34, t, lt, sc.action, sc.face, { hoodie: false });
+  o += drawCharacter(360, 310, 1.34, t, lt, sc.action, sc.face, { persona: 'ancient', hoodie: true });
   if (sc.label) o += drawPaperLabel(sc.label, 210, 84, lt, -2);
   return o;
 }
@@ -1217,7 +1395,8 @@ function drawCrowdStat(sc, t, lt) {
 function drawSplitCompare(sc, t, lt) {
   let o = `<rect width="480" height="540" fill="#eef4fc"/><rect x="480" width="480" height="540" fill="#fdf2e9"/><line x1="480" y1="0" x2="480" y2="540" stroke="#141414" stroke-width="5"/>`;
   o += drawCharacter(235, 312, 1.30, t, lt, sc.action, sc.face, { hoodie: true });
-  o += drawCharacter(725, 312, 1.30, t + 1.1, lt, 'chin_think', 'thinking', { hoodie: false });
+  const cmpCo = (sc.co_persona && sc.co_persona !== 'friend_group') ? sc.co_persona : 'compare';
+  o += drawCharacter(725, 312, 1.30, t + 1.1, lt, sc.co_action || 'chin_think', sc.co_face || 'thinking', { persona: cmpCo, hoodie: true });
   o += drawPaperLabel(sc.label || 'VS', 480, 76, lt, 0);
   return o;
 }
@@ -1253,6 +1432,12 @@ function drawStudioExplainer(sc, t, lt) {
     <path d="M-110 60 Q-20 -10 95 45" fill="none" stroke="#e63946" stroke-width="4.5" stroke-linecap="round"/>
   </g>`;
   o += drawCharacter(255, 310, 1.36, t, lt, sc.action, sc.face, { hoodie: true });
+  if (sc.co_persona === 'friend_group') {
+    o += drawCharacter(710, 316, 1.22, t + 0.7, lt, 'awkward_wave', 'happy', { persona: 'friend', hoodie: true });
+    o += drawCharacter(825, 318, 1.20, t + 1.4, lt, 'explain_gesture', 'happy', { persona: 'partner', hoodie: true });
+  } else if (sc.co_persona) {
+    o += drawCharacter(785, 314, 1.26, t + 0.9, lt, sc.co_action || 'chin_think', sc.co_face || 'thinking', { persona: sc.co_persona, hoodie: true });
+  }
   if (sc.label) o += drawPaperLabel(sc.label, 650, 84, lt, -1.5);
   return o;
 }
