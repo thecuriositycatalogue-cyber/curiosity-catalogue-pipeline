@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ElevenLabs-style Expressive Prosody & Warm Commercial Mastering for 100% CPU Chatterbox-Turbo."""
+"""ElevenLabs-style Expressive Prosody, Float32 Safety, & Warm Mastering for 100% CPU Chatterbox-Turbo."""
 
 from __future__ import annotations
 
@@ -20,6 +20,77 @@ WARM_COMMERCIAL_AF_CHAIN = (
     "acompressor=threshold=-20dB:ratio=2.8:attack=6:release=95:makeup=2.5,"
     "loudnorm=I=-14:TP=-1.0:LRA=7"
 )
+
+
+def _cast_wav_item_float32(item: Any) -> Any:
+    """Force numpy arrays or torch tensors to float32 to prevent Double vs Float crashes."""
+    try:
+        import numpy as np  # type: ignore
+
+        if isinstance(item, np.ndarray):
+            return item.astype(np.float32, copy=False)
+    except Exception:
+        pass
+    try:
+        import torch  # type: ignore
+
+        if isinstance(item, torch.Tensor):
+            return item.to(dtype=torch.float32)
+    except Exception:
+        pass
+    return item
+
+
+def patch_chatterbox_float32(model: Any) -> None:
+    """Guard Chatterbox's s3tokenizer & voice encoder against float64 arrays from pyloudnorm/librosa."""
+    s3gen = getattr(model, "s3gen", None)
+    tok = getattr(s3gen, "tokenizer", None) if s3gen is not None else None
+    if tok is not None and hasattr(tok, "forward") and not getattr(tok, "_f32_patched", False):
+        orig_forward = tok.forward
+
+        def _safe_forward(wavs: Any, *args: Any, **kwargs: Any) -> Any:
+            if isinstance(wavs, (list, tuple)):
+                wavs = [_cast_wav_item_float32(w) for w in wavs]
+            else:
+                wavs = _cast_wav_item_float32(wavs)
+            return orig_forward(wavs, *args, **kwargs)
+
+        tok.forward = _safe_forward  # type: ignore[method-assign]
+        tok._f32_patched = True
+
+    ve = getattr(model, "ve", None)
+    if ve is not None and hasattr(ve, "embeds_from_wavs") and not getattr(ve, "_f32_patched", False):
+        orig_embeds = ve.embeds_from_wavs
+
+        def _safe_embeds(wavs: Any, *args: Any, **kwargs: Any) -> Any:
+            if isinstance(wavs, (list, tuple)):
+                wavs = [_cast_wav_item_float32(w) for w in wavs]
+            else:
+                wavs = _cast_wav_item_float32(wavs)
+            return orig_embeds(wavs, *args, **kwargs)
+
+        ve.embeds_from_wavs = _safe_embeds  # type: ignore[method-assign]
+        ve._f32_patched = True
+
+
+def prepare_chatterbox_voice_ref_float32(model: Any, voice_ref: str | None) -> bool:
+    """Patch float32 safety and pre-compute voice conditionals once before the scene loop.
+
+    Returns True if conditionals were pre-computed (caller should NOT pass audio_prompt_path
+    again on each model.generate call, which avoids redundant conditioning and speeds up CPU TTS).
+    """
+    patch_chatterbox_float32(model)
+    if not voice_ref or not hasattr(model, "prepare_conditionals"):
+        return False
+    prep_params = set(inspect.signature(model.prepare_conditionals).parameters.keys())
+    prep_kwargs: dict[str, Any] = {}
+    if "norm_loudness" in prep_params:
+        # assets/voice_ref.wav is already loudnorm-normalized to -18 LUFS; skipping pyloudnorm avoids float64 promotion
+        prep_kwargs["norm_loudness"] = False
+    if "exaggeration" in prep_params:
+        prep_kwargs["exaggeration"] = 0.62
+    model.prepare_conditionals(voice_ref, **prep_kwargs)
+    return True
 
 
 def infer_beat_prosody(text: str, line_index: int, total_lines: int) -> tuple[dict[str, Any], float]:

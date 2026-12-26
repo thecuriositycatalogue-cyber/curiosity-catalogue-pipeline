@@ -304,6 +304,15 @@ def synthesize_audio_chatterbox_cpu(
             voice_ref = str(cand)
             break
 
+    import sys as _sys
+    _kw_dir = str(Path(__file__).resolve().parent)
+    if _kw_dir not in _sys.path:
+        _sys.path.append(_kw_dir)
+    import voice_prosody as vp  # type: ignore
+
+    # Fix Double vs Float crash in ChatterboxTurboTTS s3tokenizer and pre-compute voice conditionals once
+    prepared_conds = vp.prepare_chatterbox_voice_ref_float32(model, voice_ref)
+
     seg_dir = out_wav.parent / "tts_segments"
     seg_dir.mkdir(parents=True, exist_ok=True)
     timings: list[dict[str, Any]] = []
@@ -314,22 +323,25 @@ def synthesize_audio_chatterbox_cpu(
     for idx, sc in enumerate(scenes, start=1):
         sid = int(sc.get("scene_id") or sc.get("beat_id") or idx)
         raw_text = str(sc.get("narration_text") or sc.get("text") or "").strip()
-        tts_text = normalize_chatterbox_text(raw_text)
+        tts_text = vp.shape_conversational_text(normalize_chatterbox_text(raw_text))
         clean_text = strip_emotion_tags_for_captions(raw_text)
         seg_wav = seg_dir / f"line_{sid:03d}.wav"
 
         if not tts_text:
             _write_silence_wav(seg_wav, 2.2, sample_rate=sr)
         else:
-            kwargs: dict[str, Any] = {}
-            if voice_ref:
-                kwargs["audio_prompt_path"] = voice_ref
+            prosody_cfg, pause_sec = vp.infer_beat_prosody(clean_text, idx, len(scenes))
+            kwargs = vp.filter_supported_kwargs(
+                model,
+                prosody_cfg,
+                voice_ref=None if prepared_conds else voice_ref,
+            )
             with torch.inference_mode():
                 wav_tensor = model.generate(tts_text, **kwargs)
             if wav_tensor.dim() == 1:
                 wav_tensor = wav_tensor.unsqueeze(0)
             wav_cpu = wav_tensor.detach().cpu().float()
-            pad_samples = int(sr * 0.20)
+            pad_samples = int(sr * pause_sec)
             padded = torch.cat([wav_cpu, torch.zeros((wav_cpu.shape[0], pad_samples))], dim=1)
             import soundfile as _sf; _sf.write(str(seg_wav), padded.detach().cpu().numpy().T, sr)
 
@@ -362,21 +374,7 @@ def synthesize_audio_chatterbox_cpu(
         ],
         check=True,
     )
-    af_chain = (
-        "highpass=f=85,"
-        "acompressor=threshold=-18dB:ratio=3:attack=8:release=120:makeup=2,"
-        "equalizer=f=3200:t=q:w=1.2:g=2.5,"
-        "loudnorm=I=-16:TP=-1.5:LRA=9"
-    )
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-i", str(raw_master),
-            "-af", af_chain,
-            "-c:a", "pcm_s16le", "-ar", str(SAMPLE_RATE), "-ac", "1",
-            str(out_wav),
-        ],
-        check=True,
-    )
+    vp.apply_warm_commercial_master(raw_master, out_wav, sample_rate=SAMPLE_RATE)
     timings_out.write_text(json.dumps(timings, indent=2), encoding="utf-8")
     return out_wav
 
@@ -1377,6 +1375,264 @@ def render_playwright_video(
             pool.map(_render_chunk_worker, tasks)
 
     concat_txt = work_dir / "chunks_concat.txt"
+    concat_txt.write_text(
+        "\n".join(f"file '{p.resolve().as_posix()}'" for p in chunk_paths) + "\n",
+        encoding="utf-8",
+    )
+    subprocess.run(
+        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_txt), "-c", "copy", str(out_video_only)],
+        check=True,
+    )
+    return out_video_only
+
+
+SHORT_VIEW_W = 540
+SHORT_VIEW_H = 960
+
+SHORT_WRAPPER_JS = r"""
+function drawShortCaption(sc, t) {
+  const caps = sc.captions || [];
+  let active = null;
+  for (let i = 0; i < caps.length; i++) {
+    if (t >= caps[i].start - 0.02 && t <= caps[i].end + 0.05) { active = caps[i]; break; }
+  }
+  if (!active || !active.text) return '';
+  const words = active.text.split(/\s+/).filter(Boolean);
+  if (!words.length) return '';
+  const cp = pr(t, active.start, active.end);
+  const activeIdx = Math.min(words.length - 1, Math.floor(cp * words.length));
+  const popSc = 0.94 + 0.06 * back(pr(t, active.start, active.start + 0.14));
+
+  // Split cleanly into 1 or 2 balanced lines so text stays well inside the 540px Shorts safe zone
+  const lines = [];
+  let cur = [];
+  let curLen = 0;
+  for (let i = 0; i < words.length; i++) {
+    const wlen = words[i].length + (cur.length ? 1 : 0);
+    if (cur.length && (curLen + wlen > 22) && lines.length === 0) {
+      lines.push(cur);
+      cur = [{ text: words[i], idx: i }];
+      curLen = words[i].length;
+    } else {
+      cur.push({ text: words[i], idx: i });
+      curLen += wlen;
+    }
+  }
+  if (cur.length) lines.push(cur);
+
+  const maxChars = Math.max(...lines.map(ln => ln.map(x => x.text).join(' ').length));
+  const pillW = Math.min(476, Math.max(200, maxChars * 14.5 + 48));
+  const pillH = lines.length === 1 ? 54 : 88;
+  const baseY = lines.length === 1 ? 8 : -8;
+
+  const textEls = lines.map((ln, li) => {
+    const spans = ln.map((item, wi) =>
+      `<tspan fill="${item.idx === activeIdx ? '#ffd43b' : '#ffffff'}" font-weight="${item.idx === activeIdx ? '900' : '700'}">${esc(item.text)}${wi < ln.length - 1 ? ' ' : ''}</tspan>`
+    ).join('');
+    return `<text x="0" y="${baseY + li * 31}" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="24">${spans}</text>`;
+  }).join('');
+
+  return `<g transform="translate(270,742) scale(${popSc.toFixed(3)})">
+    <rect x="${(-pillW/2).toFixed(1)}" y="${(-pillH/2).toFixed(1)}" width="${pillW.toFixed(1)}" height="${pillH}" rx="18" fill="#0b0f19" fill-opacity="0.93" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.8"/>
+    ${textEls}
+  </g>`;
+}
+
+function renderShort(t) {
+  let sc = PLAN[PLAN.length - 1] || {};
+  for (let i = 0; i < PLAN.length; i++) {
+    if (t >= PLAN[i].start && t < PLAN[i].end) { sc = PLAN[i]; break; }
+  }
+  const dur = Math.max(0.2, (sc.end || 3) - (sc.start || 0));
+  const lt = Math.max(0, t - (sc.start || 0));
+  const p = cl(lt / dur, 0, 1);
+
+  let zoom = 1.0, tx = 0, ty = 0;
+  if (sc.camera === 'punch_closeup') {
+    zoom = 1.04 + 0.12 * easeOut(pr(lt, 0, 0.45));
+    tx = (sc.env === 'bedroom_night') ? 54 * easeOut(pr(lt, 0, 0.45)) : 0;
+    ty = 12 * easeOut(pr(lt, 0, 0.45));
+  } else if (sc.camera === 'flashback_zoom') {
+    zoom = 1.0 + 0.07 * easeInOut(p);
+    tx = -14 * easeInOut(p);
+  } else if (sc.camera === 'shake_cringe') {
+    zoom = 1.10;
+    tx = Math.sin(t * 42) * 3.0;
+    ty = Math.cos(t * 38) * 2.2;
+  } else if (sc.camera === 'pan_right') {
+    zoom = 1.05;
+    tx = 18 - 36 * easeInOut(p);
+  } else if (sc.camera === 'pan_left') {
+    zoom = 1.05;
+    tx = -18 + 36 * easeInOut(p);
+  } else {
+    zoom = 1.0 + 0.05 * easeInOut(p);
+  }
+
+  let body = '';
+  if (sc.env === 'bedroom_night') body = drawBedroom(sc, t, lt);
+  else if (sc.env === 'flashback_hallway') body = drawFlashbackHallway(sc, t, lt);
+  else if (sc.env === 'brain_lab') body = drawBrainLab(sc, t, lt);
+  else if (sc.env === 'desk_work') body = drawDeskWork(sc, t, lt);
+  else if (sc.env === 'ancient_world') body = drawAncientWorld(sc, t, lt);
+  else if (sc.env === 'crowd_stat') body = drawCrowdStat(sc, t, lt);
+  else if (sc.env === 'split_compare') body = drawSplitCompare(sc, t, lt);
+  else if (sc.env === 'social_spotlight') body = drawSocialSpotlight(sc, t, lt);
+  else if (sc.env === 'money_economy') body = drawMoneyEconomy(sc, t, lt);
+  else body = drawStudioExplainer(sc, t, lt);
+
+  const isDarkEnv = (sc.env === 'bedroom_night' || sc.env === 'brain_lab' || sc.env === 'social_spotlight');
+  const bgFill = isDarkEnv ? '#0c1324' : '#f4efe4';
+  const gridCol = isDarkEnv ? '#ffffff' : '#141414';
+  const gridOp = isDarkEnv ? '0.045' : '0.045';
+  const borderCol = isDarkEnv ? '#38bdf8' : '#141414';
+  const borderOp = isDarkEnv ? '0.35' : '0.85';
+  const titleFill = isDarkEnv ? '#ffffff' : '#111827';
+  const badgeBg = isDarkEnv ? '#ffd43b' : '#111827';
+  const badgeFg = isDarkEnv ? '#111827' : '#ffd43b';
+
+  const totalDur = Math.max(1.0, window.__TOTAL_DUR__ || 30.0);
+  const progW = (cl(t / totalDur, 0, 1) * 540).toFixed(1);
+  const hookTitle = String(window.__HOOK_TITLE__ || '').toUpperCase().trim();
+  const ctaBadge = String(window.__CTA_BADGE__ || '').toUpperCase().trim();
+
+  // Ambient subtle dot pattern + soft radial glow
+  let bg = `<rect width="540" height="960" fill="${bgFill}"/>`;
+  bg += `<defs>
+    <pattern id="vdots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.2" fill="${gridCol}" fill-opacity="${gridOp}"/>
+    </pattern>
+    <clipPath id="vstage"><rect x="16" y="200" width="508" height="464" rx="26"/></clipPath>
+  </defs>
+  <rect width="540" height="960" fill="url(#vdots)"/>
+  <rect x="0" y="0" width="540" height="5" fill="${gridCol}" fill-opacity="0.12"/>
+  <rect x="0" y="0" width="${progW}" height="5" fill="#ffd43b"/>`;
+
+  // Top Hook Header (safely inside YouTube Shorts top safe zone)
+  let header = '';
+  if (hookTitle) {
+    const hWords = hookTitle.split(/\s+/).filter(Boolean);
+    const l1 = hWords.slice(0, 3).join(' ');
+    const l2 = hWords.slice(3, 6).join(' ');
+    header += `<g transform="translate(270, 92)">
+      <rect x="-118" y="-14" width="236" height="26" rx="13" fill="${badgeBg}"/>
+      <text x="0" y="4" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="12" letter-spacing="1.4" fill="${badgeFg}">THE CURIOSITY CATALOGUE</text>
+    </g>`;
+    if (l2) {
+      header += `<text x="270" y="144" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="30" fill="${titleFill}">${esc(l1)}</text>
+                 <text x="270" y="178" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="30" fill="#e63946">${esc(l2)}</text>`;
+    } else {
+      header += `<text x="270" y="158" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="34" fill="${titleFill}">${esc(l1)}</text>`;
+    }
+  }
+
+  // Center-Stage Animated Scene Window (exact same 10 Playwright environments from long-form)
+  const cutAlpha = cl(lt / 0.16, 0, 1);
+  const stageScale = (0.86 * zoom).toFixed(4);
+  const stageTf = `translate(${(270 + tx * 0.72).toFixed(1)},${(432 + ty * 0.72).toFixed(1)}) scale(${stageScale}) translate(-480,-270)`;
+  const stage = `<g clip-path="url(#vstage)">
+      <rect x="16" y="200" width="508" height="464" fill="${isDarkEnv ? '#0b1220' : '#fbf8f1'}"/>
+      <g transform="${stageTf}" opacity="${cutAlpha.toFixed(3)}">${body}</g>
+    </g>
+    <rect x="16" y="200" width="508" height="464" rx="26" fill="none" stroke="${borderCol}" stroke-opacity="${borderOp}" stroke-width="3"/>`;
+
+  // Subtle CTA badge only in final 3.5s, positioned below captions with zero collision
+  let cta = '';
+  if (ctaBadge && t >= Math.max(0, totalDur - 3.6)) {
+    const cAlpha = cl((t - (totalDur - 3.6)) / 0.28, 0, 1);
+    const cw = Math.min(390, Math.max(210, ctaBadge.length * 10.5 + 40));
+    cta = `<g transform="translate(270, 826)" opacity="${cAlpha.toFixed(3)}">
+      <rect x="${(-cw/2).toFixed(1)}" y="-18" width="${cw.toFixed(1)}" height="36" rx="18" fill="#ffd43b" stroke="#111827" stroke-width="2.2"/>
+      <text x="0" y="6" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" font-size="14" letter-spacing="0.8" fill="#111827">${esc(ctaBadge)}</text>
+    </g>`;
+  }
+
+  S.innerHTML = DEFS + bg + header + stage + drawShortCaption(sc, t) + cta;
+}
+window.renderShort = renderShort;
+"""
+
+
+def _render_short_chunk_worker(args_tuple: tuple[str, int, int, str, float, str, str]) -> str:
+    plan_json, start_f, end_f, out_mp4, total_dur, hook_title, cta_badge = args_tuple
+    from playwright.sync_api import sync_playwright  # type: ignore
+
+    html_doc = (
+        '<!doctype html><html><body style="margin:0;overflow:hidden;background:#0c1324">'
+        f'<svg id="s" width="{SHORT_VIEW_W}" height="{SHORT_VIEW_H}" viewBox="0 0 {SHORT_VIEW_W} {SHORT_VIEW_H}"></svg>'
+        f'<script>window.__PLAN__={plan_json};'
+        f'window.__TOTAL_DUR__={float(total_dur):.3f};'
+        f'window.__HOOK_TITLE__={json.dumps(hook_title)};'
+        f'window.__CTA_BADGE__={json.dumps(cta_badge)};\n'
+        f'{INK_ENGINE_JS}\n{SHORT_WRAPPER_JS}</script></body></html>'
+    )
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
+        page = browser.new_page(viewport={"width": SHORT_VIEW_W, "height": SHORT_VIEW_H}, device_scale_factor=2)
+        page.set_content(html_doc)
+        ff = subprocess.Popen(
+            [
+                "ffmpeg", "-v", "error", "-y",
+                "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", str(FPS), "-i", "-",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "19",
+                "-pix_fmt", "yuv420p", "-an",
+                out_mp4,
+            ],
+            stdin=subprocess.PIPE,
+        )
+        assert ff.stdin is not None
+        for f_idx in range(start_f, end_f):
+            page.evaluate(f"renderShort({f_idx / FPS:.4f})")
+            ff.stdin.write(page.screenshot(type="jpeg", quality=92))
+        ff.stdin.close()
+        ret = ff.wait()
+        browser.close()
+        if ret != 0:
+            raise RuntimeError(f"FFmpeg vertical Short chunk encoder failed (exit {ret}) for {out_mp4}")
+    return out_mp4
+
+
+def render_playwright_short_video(
+    plan: list[dict[str, Any]],
+    total_dur: float,
+    work_dir: Path,
+    out_video_only: Path,
+    *,
+    hook_title: str = "",
+    cta_badge: str = "",
+    dry_run: bool = False,
+) -> Path:
+    if dry_run:
+        return out_video_only
+
+    work_dir.mkdir(parents=True, exist_ok=True)
+    total_frames = max(1, int(math.ceil(total_dur * FPS)))
+    n_workers = min(4, max(1, os.cpu_count() or 2))
+    if total_frames < 120:
+        n_workers = 1
+
+    plan_json = json.dumps(plan)
+    chunk_size = math.ceil(total_frames / n_workers)
+    tasks = []
+    chunk_paths: list[Path] = []
+    for w_i in range(n_workers):
+        sf = w_i * chunk_size
+        ef = min(total_frames, (w_i + 1) * chunk_size)
+        if sf >= ef:
+            continue
+        cp = work_dir / f"short_chunk_{w_i:02d}.mp4"
+        chunk_paths.append(cp)
+        tasks.append((plan_json, sf, ef, str(cp), float(total_dur), hook_title, cta_badge))
+
+    report_progress(f"Rendering {total_frames} animated 1080x1920 Short frames across {len(tasks)} CPU worker(s)")
+    if len(tasks) == 1:
+        _render_short_chunk_worker(tasks[0])
+    else:
+        ctx = multiprocessing.get_context("spawn")
+        with ctx.Pool(processes=len(tasks)) as pool:
+            pool.map(_render_short_chunk_worker, tasks)
+
+    concat_txt = work_dir / "short_chunks_concat.txt"
     concat_txt.write_text(
         "\n".join(f"file '{p.resolve().as_posix()}'" for p in chunk_paths) + "\n",
         encoding="utf-8",
