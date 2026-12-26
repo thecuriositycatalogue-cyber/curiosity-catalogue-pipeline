@@ -495,7 +495,56 @@ def _detect_subbeat_direction(
     label = ""
     matched_specific = True
 
-    if any(k in low for k in ("brush your teeth", "brushing your teeth", "brushing teeth", "toothbrush", "bathroom sink")) or (
+    def _has_word(hay: str, words: tuple[str, ...]) -> bool:
+        return any(re.search(r"\b" + re.escape(w) + r"\b", hay) for w in words)
+
+    if any(k in low for k in ("voice note", "voicemail", "voice message", "audio note", "play a voice", "playing a voice", "listen back", "recorded voice", "hearing yourself", "hear yourself", "sound on recordings")) or (
+        idx_in_scene == 0 and any(k in prompt_low for k in ("voice note", "voicemail", "playing audio", "smartphone audio"))
+    ):
+        action = "voice_note_play"
+        face = "cringe" if any(k in low for k in ("hate", "cringe", "weird", "awful")) else "shock"
+        env = "phone_voice_note"
+        camera = "punch_closeup"
+        label = "VOICE NOTE" if "voice note" in low else ""
+    elif any(k in low for k in ("bone conduction", "skull", "bones", "cochlea", "eardrum", "ear canal", "inside your head", "through air and")) or (
+        idx_in_scene == 0 and any(k in prompt_low for k in ("skull", "bone conduction", "cochlea", "ear canal"))
+    ):
+        action = "chin_think"
+        face = "thinking"
+        env = "skull_sound_waves"
+        camera = "wide_zoom_in"
+        label = "BONE CONDUCTION" if "bone" in low or "skull" in low else ""
+    elif any(k in low for k in ("microphone", "podcast", "recording studio", "record your voice", "catches outer air")) or _has_word(low, ("mic", "mics")) or (
+        idx_in_scene == 0 and any(k in prompt_low for k in ("microphone", "podcast mic", "recording booth"))
+    ):
+        action = "explain_gesture"
+        face = "talking"
+        env = "mic_studio"
+        camera = "punch_closeup"
+        label = "MICROPHONE" if "microphone" in low else ""
+    elif any(k in low for k in ("bass amp", "bass", "frequenc", "high-pitched", "low-pitched", "acoustic", "sound wave", "equalizer", "decibel", "resonance", "vibrat")) or (
+        idx_in_scene == 0 and any(k in prompt_low for k in ("bass amp", "equalizer", "sound waves", "frequency"))
+    ):
+        action = "explain_gesture"
+        face = "happy" if any(k in low for k in ("warm", "cozy", "rich", "boost")) else "thinking"
+        env = "audio_equalizer"
+        camera = "wide_zoom_in"
+        label = "BASS AMP" if "bass" in low else ("FREQUENCIES" if "frequenc" in low else "")
+    elif any(k in low for k in ("headphones", "earbuds", "music", "melody", "playlist", "chills", "goosebumps", "one chord", "favorite song", "listening to a song")) or (
+        idx_in_scene == 0 and any(k in prompt_low for k in ("headphones", "music notes", "earbuds"))
+    ):
+        action = "explain_gesture"
+        face = "happy"
+        env = "headphones_music"
+        camera = "wide_zoom_in"
+    elif any(k in low for k in ("waiting", "hourglass", "time speeds up", "feels longer", "count seconds", "countdown", "years feel shorter", "clock")) or (
+        idx_in_scene == 0 and any(k in prompt_low for k in ("hourglass", "giant clock", "waiting room"))
+    ):
+        action = "chin_think"
+        face = "worried" if any(k in low for k in ("hurt", "worse", "longer", "anxiet")) else "thinking"
+        env = "time_clock"
+        camera = "wide_zoom_in"
+    elif any(k in low for k in ("brush your teeth", "brushing your teeth", "brushing teeth", "toothbrush", "bathroom sink")) or (
         idx_in_scene == 0 and any(k in prompt_low for k in ("toothbrush", "bathroom sink", "brushing"))
     ):
         action = "brush_teeth"
@@ -590,7 +639,7 @@ def _detect_subbeat_direction(
         camera = "punch_closeup"
         prop = "brain_ping"
         label = "MEMORY REPLAY" if "replay" in low or "brain" in low else ""
-    elif any(k in low for k in ("phone", "scroll", "texting", "screen", "notification", "social media", "mobile app", "doomscroll")):
+    elif _has_word(low, ("phone", "smartphone", "iphone", "scroll", "scrolling", "texting", "screen", "notification", "doomscroll")) or "social media" in low or "mobile app" in low:
         action = "phone_scroll"
         face = "worried" if any(k in low for k in ("anxiet", "bad", "doom", "late", "stress")) else "neutral"
         env = "bedroom_night" if is_bedroom_ctx else "desk_work"
@@ -605,7 +654,7 @@ def _detect_subbeat_direction(
         face = "thinking"
         env = "desk_work"
         camera = "wide_zoom_in"
-    elif any(k in low for k in ("money", "dollar", "cost", "price", "rich", "poor", "economy", "pay", "salary", "bank", "invest")):
+    elif _has_word(low, ("money", "dollar", "dollars", "cost", "price", "economy", "salary", "paycheck", "bank", "invest", "wealth", "debt", "billionaire")) or (_has_word(low, ("rich", "poor")) and not any(k in full_low for k in ("frequenc", "bass", "sound", "voice", "flavor", "taste", "memory", "sleep"))):
         action = "money_toss"
         face = "worried" if any(k in low for k in ("cost", "poor", "debt", "lose", "broke")) else "happy"
         env = "money_economy"
@@ -843,8 +892,20 @@ def build_director_plan(
                 "co_persona": _cast_co_persona(sb["text"])[0],
                 "co_action": _cast_co_persona(sb["text"])[1],
                 "co_face": _cast_co_persona(sb["text"])[2],
+                "prompt": str(sc.get("prompt") or "").strip(),
+                "custom_scene": sc.get("custom_scene") if isinstance(sc.get("custom_scene"), dict) else None,
                 "captions": _chunk_captions(sb["text"], float(sb["start"]), float(sb["end"]), max_words=caption_max_words),
             })
+    # Automatically compose unique AI SVG environments + character interactions for every beat when GEMINI_API_KEY is set
+    if os.environ.get("SKIP_AI_SCENE_COMPOSER", "").strip() != "1":
+        try:
+            _kw_dir = str(Path(__file__).resolve().parent)
+            if _kw_dir not in sys.path:
+                sys.path.append(_kw_dir)
+            import ai_scene_composer as _asc  # type: ignore
+            _asc.compose_custom_scenes(plan)
+        except Exception as _exc:
+            print(f"[AI Scene Composer] Fallback to built-in sets ({_exc})", flush=True)
     return plan
 
 
@@ -1255,6 +1316,47 @@ function drawCharacter(x, y, scale, t, lt, action, face, opts) {
   } else if (action === 'bolt_awake') {
     o += drawArm(`M${sL} ${shY} L-36 ${shY+18}`, -36, shY+18);
     o += drawArm(`M${sR} ${shY} L36 ${shY+18}`, 36, shY+18);
+  } else if (action === 'interact' && opts.interact) {
+    const it = opts.interact;
+    const motion = it.motion || 'reach';
+    const prop = it.prop || 'none';
+    const reachP = easeInOut(pr(lt, 0.04, 0.42));
+    // Convert scene target (it.x, it.y) into character-local coordinates
+    const relX = cl((Number(it.x || (x + 120)) - x) / Math.max(0.5, scale), -78, 92);
+    const relY = cl((Number(it.y || (y - 30)) - y) / Math.max(0.5, scale), -72, 48);
+    let animDx = 0, animDy = 0;
+    if (motion === 'tap') animDy = Math.sin(t * 14) * 6;
+    else if (motion === 'scrub') animDx = Math.sin(t * 16) * 8;
+    else if (motion === 'wave') { animDx = Math.sin(t * 10) * 14; animDy = -Math.abs(Math.sin(t * 10)) * 5; }
+    else if (motion === 'point' || motion === 'hold') animDy = Math.sin(t * 5) * 4;
+    const hx = sR + (relX - sR) * reachP + animDx;
+    const hy = shY + 12 + (relY - (shY + 12)) * reachP + animDy;
+    const elbX = (sR + hx) * 0.5 + (relX >= 0 ? 10 : -10);
+    const elbY = (shY + hy) * 0.5 + 10;
+    o += drawArm(`M${sL} ${shY} L-28 ${shY+24} L-18 ${shY+46}`, -18, shY+46);
+    o += drawArm(`M${sR} ${shY} L${elbX.toFixed(1)} ${elbY.toFixed(1)} L${hx.toFixed(1)} ${hy.toFixed(1)}`, hx, hy);
+    // Render handheld interactive prop right in the character's hand
+    if (prop === 'phone') {
+      o += `<rect x="${(hx-8).toFixed(1)}" y="${(hy-26).toFixed(1)}" width="22" height="36" rx="4" fill="#1e293b" stroke="#141414" stroke-width="2.4"/>`;
+      o += `<rect x="${(hx-5).toFixed(1)}" y="${(hy-22).toFixed(1)}" width="16" height="25" rx="2" fill="#38bdf8"/>`;
+    } else if (prop === 'remote') {
+      o += `<rect x="${(hx-6).toFixed(1)}" y="${(hy-20).toFixed(1)}" width="14" height="30" rx="4" fill="#334155" stroke="#141414" stroke-width="2.2"/><circle cx="${(hx+1).toFixed(1)}" cy="${(hy-12).toFixed(1)}" r="2.6" fill="#ff6b6b"/>`;
+    } else if (prop === 'cup') {
+      o += `<rect x="${(hx-9).toFixed(1)}" y="${(hy-14).toFixed(1)}" width="20" height="22" rx="4" fill="#fffdf8" stroke="#141414" stroke-width="2.4"/>`;
+    } else if (prop === 'mic') {
+      o += `<line x1="${hx.toFixed(1)}" y1="${(hy+10).toFixed(1)}" x2="${hx.toFixed(1)}" y2="${(hy-14).toFixed(1)}" stroke="#495057" stroke-width="5" stroke-linecap="round"/><circle cx="${hx.toFixed(1)}" cy="${(hy-18).toFixed(1)}" r="9" fill="#adb5bd" stroke="#141414" stroke-width="2.2"/>`;
+    } else if (prop === 'toothbrush') {
+      o += `<line x1="${(hx-20).toFixed(1)}" y1="${(hy-2).toFixed(1)}" x2="${(hx+10).toFixed(1)}" y2="${(hy+2).toFixed(1)}" stroke="#20c997" stroke-width="4" stroke-linecap="round"/>`;
+    } else if (prop === 'book' || prop === 'paper') {
+      o += `<rect x="${(hx-12).toFixed(1)}" y="${(hy-16).toFixed(1)}" width="24" height="28" rx="3" fill="#fffdf8" stroke="#141414" stroke-width="2.4"/>`;
+    } else if (prop === 'trophy') {
+      o += `<path d="M${(hx-10).toFixed(1)} ${(hy-22).toFixed(1)} L${(hx+10).toFixed(1)} ${(hy-22).toFixed(1)} L${(hx+6).toFixed(1)} ${(hy-4).toFixed(1)} L${(hx-6).toFixed(1)} ${(hy-4).toFixed(1)} Z" fill="#ffd43b" stroke="#141414" stroke-width="2.2"/>`;
+    }
+  } else if (action === 'voice_note_play') {
+    const bob = Math.sin(t * 7) * 2.5;
+    o += drawArm(`M${sL} ${shY} L-24 ${shY+24} L-14 ${shY+44}`, -14, shY+44);
+    o += drawArm(`M${sR} ${shY} L36 ${shY+12} L46 ${(shY-12+bob).toFixed(1)}`, 46, shY-12+bob);
+    o += `<rect x="38" y="${(shY-38+bob).toFixed(1)}" width="24" height="40" rx="4" fill="#1e293b" stroke="#141414" stroke-width="2.6"/><rect x="41" y="${(shY-33+bob).toFixed(1)}" width="18" height="28" rx="2" fill="#38bdf8"/>`;
   } else if (action === 'brush_teeth') {
     const scrub = Math.sin(t * 17) * 7.5;
     o += drawArm(`M${sL} ${shY} L-28 ${shY+26} L-18 ${shY+48}`, -18, shY+48);
@@ -1540,11 +1642,36 @@ function drawMoneyEconomy(sc, t, lt) {
 function drawStudioExplainer(sc, t, lt) {
   let o = `<rect width="960" height="540" fill="url(#paperBg)"/><line x1="0" y1="444" x2="960" y2="444" stroke="#d8d0c0" stroke-width="3"/>`;
   const wp = back(pr(lt, 0.08, 0.45));
+  const txtL = String(sc.text || '').toLowerCase();
+  const sid = Number(sc.scene_id || 1) + Number(sc.sub_id || 0);
+  let boardInner = '';
+  if (txtL.includes('?') || txtL.includes('why') || txtL.includes('wonder')) {
+    const qPulse = (1 + Math.sin(t * 5) * 0.06).toFixed(3);
+    boardInner = `<g transform="scale(${qPulse})"><circle cx="0" cy="-6" r="58" fill="#fff3bf" stroke="#141414" stroke-width="3.5"/><text x="0" y="18" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="900" font-size="76" fill="#e63946">?</text></g>`;
+  } else if (txtL.includes('sound') || txtL.includes('voice') || txtL.includes('hear') || txtL.includes('speak')) {
+    for (let i = 0; i < 9; i++) {
+      const bh = 22 + Math.abs(Math.sin(t * 7 + i * 0.75)) * 74;
+      boardInner += `<rect x="${-124 + i * 30}" y="${(-bh/2).toFixed(1)}" width="16" height="${bh.toFixed(1)}" rx="6" fill="${i % 2 === 0 ? '#339af0' : '#ffd43b'}" stroke="#141414" stroke-width="2.4"/>`;
+    }
+  } else if (sid % 3 === 0) {
+    const glowOp = (0.35 + 0.35 * Math.sin(t * 4.5)).toFixed(2);
+    boardInner = `<circle cx="0" cy="-16" r="56" fill="#ffe066" opacity="${glowOp}"/><circle cx="0" cy="-18" r="38" fill="#ffd43b" stroke="#141414" stroke-width="3.5"/><rect x="-16" y="20" width="32" height="22" rx="4" fill="#adb5bd" stroke="#141414" stroke-width="3"/>`;
+  } else if (sid % 3 === 1) {
+    for (let i = 0; i < 3; i++) {
+      const cy = -58 + i * 54, done = pr(lt, 0.15 + i * 0.35, 0.45 + i * 0.35);
+      boardInner += `<rect x="-126" y="${cy - 14}" width="28" height="28" rx="6" fill="${done > 0.5 ? '#51cf66' : '#f1f3f5'}" stroke="#141414" stroke-width="2.8"/><line x1="-82" y1="${cy}" x2="${(-82 + 190 * Math.max(0.25, done)).toFixed(1)}" y2="${cy}" stroke="#141414" stroke-width="6" stroke-linecap="round" opacity="0.72"/>`;
+    }
+  } else {
+    const heights = [54, 118, 86, 138], cols = ['#74c0fc', '#ff6b6b', '#ffd43b', '#51cf66'];
+    for (let i = 0; i < 4; i++) {
+      const h = heights[i] * easeOut(pr(lt, 0.08 * i, 0.55 + 0.08 * i));
+      boardInner += `<rect x="${-118 + i * 64}" y="${(72 - h).toFixed(1)}" width="40" height="${h.toFixed(1)}" rx="5" fill="${cols[i]}" stroke="#141414" stroke-width="2.8"/>`;
+    }
+    boardInner += `<line x1="-140" y1="74" x2="140" y2="74" stroke="#141414" stroke-width="3"/>`;
+  }
   o += `<g transform="translate(650,240) scale(${wp.toFixed(3)})" filter="url(#paperShadow)">
     <rect x="-180" y="-115" width="360" height="230" rx="10" fill="#ffffff" stroke="#141414" stroke-width="3.5"/>
-    <line x1="-140" y1="-60" x2="120" y2="-60" stroke="#141414" stroke-width="4" stroke-linecap="round" opacity="0.2"/>
-    <line x1="-140" y1="-20" x2="80" y2="-20" stroke="#141414" stroke-width="4" stroke-linecap="round" opacity="0.18"/>
-    <path d="M-110 60 Q-20 -10 95 45" fill="none" stroke="#e63946" stroke-width="4.5" stroke-linecap="round"/>
+    ${boardInner}
   </g>`;
   o += drawCharacter(255, 310, 1.36, t, lt, sc.action, sc.face, { hoodie: true });
   if (sc.co_persona === 'friend_group') {
@@ -1557,6 +1684,107 @@ function drawStudioExplainer(sc, t, lt) {
   return o;
 }
 
+
+
+function _animateCustomSvg(svgStr, t) {
+  if (!svgStr) return '';
+  const bobY = (Math.sin(t * 4.2) * 5).toFixed(1);
+  const pulseOp = (0.58 + 0.42 * Math.sin(t * 5.5)).toFixed(2);
+  const blinkOp = Math.sin(t * 7) > 0 ? '1' : '0.25';
+  return svgStr
+    .replace(/class="anim-bob"/g, `transform="translate(0,${bobY})"`)
+    .replace(/class="anim-pulse"/g, `opacity="${pulseOp}"`)
+    .replace(/class="anim-blink"/g, `opacity="${blinkOp}"`);
+}
+
+function drawCustomScene(sc, t, lt) {
+  const cs = sc.custom_scene || {};
+  let o = _animateCustomSvg(cs.bg_svg || '<rect width="960" height="540" fill="url(#paperBg)"/>', t);
+  if (cs.co_char && cs.co_char.persona) {
+    o += drawCharacter(cs.co_char.x || 690, cs.co_char.y || 312, 1.26, t + 0.8, lt, cs.co_char.action || 'explain_gesture', cs.co_char.face || 'neutral', { persona: cs.co_char.persona, hoodie: true });
+  }
+  const hasInteract = cs.interact && cs.interact.motion && cs.interact.motion !== 'none';
+  o += drawCharacter(
+    cs.char_x || 300,
+    cs.char_y || 310,
+    cs.char_scale || 1.32,
+    t,
+    lt,
+    hasInteract ? 'interact' : (sc.action || 'explain_gesture'),
+    cs.face || sc.face || 'talking',
+    { hoodie: true, inBed: !!cs.in_bed, interact: hasInteract ? cs.interact : null }
+  );
+  if (cs.fg_svg) o += _animateCustomSvg(cs.fg_svg, t);
+  if (sc.label) o += drawPaperLabel(sc.label, 210, 82, lt, -2);
+  return o;
+}
+
+function drawPhoneVoiceNote(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="#eef4fb"/><rect x="0" y="428" width="960" height="112" fill="#d5e2f0" stroke="#141414" stroke-width="3"/>`;
+  const pop = back(pr(lt, 0.06, 0.42)), dur = Math.max(0.8, (sc.end || 3) - (sc.start || 0)), prog = cl(lt / dur, 0, 1);
+  o += `<g transform="translate(610,210) scale(${pop.toFixed(3)})" filter="url(#paperShadow)"><rect x="-195" y="-62" width="390" height="124" rx="28" fill="#1e293b" stroke="#141414" stroke-width="4"/><circle cx="-142" cy="0" r="28" fill="#38bdf8" stroke="#141414" stroke-width="3"/><polygon points="-149,-12 -149,12 -128,0" fill="#ffffff"/>`;
+  for (let i = 0; i < 14; i++) {
+    const bh = 14 + Math.abs(Math.sin(t * 9 + i * 0.85)) * 42;
+    o += `<rect x="${-94 + i * 16}" y="${(-bh/2).toFixed(1)}" width="9" height="${bh.toFixed(1)}" rx="4" fill="${(i / 14) <= prog ? '#ffd43b' : '#64748b'}"/>`;
+  }
+  o += `<text x="150" y="6" text-anchor="middle" font-family="DejaVu Sans Mono,monospace" font-weight="800" font-size="16" fill="#cbd5e1">0:${String(Math.floor(1 + prog * 14)).padStart(2, '0')}</text></g>`;
+  o += drawCharacter(255, 312, 1.36, t, lt, sc.action || 'voice_note_play', sc.face || 'cringe', { hoodie: true });
+  if (sc.label) o += drawPaperLabel(sc.label, 610, 82, lt, 1.5);
+  return o;
+}
+
+function drawSkullSoundWaves(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="url(#brainBg)"/>`;
+  o += `<g transform="translate(620,255)"><circle cx="0" cy="0" r="108" fill="#fde5c8" fill-opacity="0.16" stroke="#fde5c8" stroke-width="4"/><circle cx="0" cy="-8" r="82" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="3.5" stroke-dasharray="10 6"/><circle cx="88" cy="10" r="24" fill="#ff8fab" fill-opacity="0.35" stroke="#ff8fab" stroke-width="3.5"/><text x="0" y="-122" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="900" font-size="16" fill="#ffd43b">SKULL BONE WAVES</text><text x="0" y="140" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="900" font-size="16" fill="#74c0fc">OUTER AIR WAVES</text>`;
+  for (let i = 0; i < 3; i++) {
+    const r1 = 22 + ((t * 48 + i * 26) % 76), r2 = 30 + ((t * 62 + i * 32) % 92);
+    o += `<circle cx="-18" cy="18" r="${r1.toFixed(1)}" fill="none" stroke="#ffd43b" stroke-width="3.2" opacity="${(1 - r1 / 98).toFixed(2)}"/>`;
+    o += `<path d="M${(95 + r2 * 0.45).toFixed(1)} -34 Q${(120 + r2 * 0.65).toFixed(1)} 10 ${(95 + r2 * 0.45).toFixed(1)} 54" fill="none" stroke="#74c0fc" stroke-width="3.2" opacity="${(1 - r2 / 125).toFixed(2)}"/>`;
+  }
+  o += `</g>` + drawCharacter(255, 312, 1.34, t, lt, sc.action || 'chin_think', sc.face || 'thinking', { hoodie: true });
+  if (sc.label) o += drawPaperLabel(sc.label, 255, 82, lt, -2);
+  return o;
+}
+
+function drawAudioEqualizer(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="#0f172a"/><g transform="translate(615,265)" filter="url(#softShadow)"><rect x="-195" y="-125" width="390" height="250" rx="18" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="3.5"/>`;
+  for (let i = 0; i < 10; i++) {
+    const isBass = i < 4, bh = (isBass ? 75 : 38) + Math.abs(Math.sin(t * (isBass ? 6.5 : 10) + i * 0.7)) * (isBass ? 88 : 65);
+    o += `<rect x="${-164 + i * 34}" y="${(82 - bh).toFixed(1)}" width="22" height="${bh.toFixed(1)}" rx="5" fill="${isBass ? '#ffd43b' : '#38bdf8'}" stroke="#0f172a" stroke-width="2"/>`;
+  }
+  o += `<text x="-95" y="108" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="900" font-size="14" fill="#ffd43b">DEEP BASS</text><text x="95" y="108" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="900" font-size="14" fill="#38bdf8">HIGH PITCH</text></g>`;
+  o += drawCharacter(245, 312, 1.34, t, lt, sc.action || 'explain_gesture', sc.face || 'happy', { hoodie: true });
+  if (sc.label) o += drawPaperLabel(sc.label, 615, 76, lt, 1.5);
+  return o;
+}
+
+function drawMicStudio(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="#131b2e"/>`;
+  const airOp = (0.55 + 0.45 * Math.sin(t * 4.5)).toFixed(2);
+  o += `<g transform="translate(760,86)"><rect x="-64" y="-20" width="128" height="40" rx="8" fill="#e63946" opacity="${airOp}"/><text x="0" y="6" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="900" font-size="17" fill="#ffffff">REC ●</text></g>`;
+  o += drawCharacter(330, 294, 1.32, t, lt, sc.action || 'explain_gesture', sc.face || 'talking', { hoodie: true, inBed: true });
+  o += `<g filter="url(#softShadow)"><rect x="120" y="352" width="720" height="24" rx="5" fill="#475569" stroke="#141414" stroke-width="3.5"/><path d="M680 352 L640 218 L535 232" fill="none" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/><rect x="506" y="216" width="34" height="58" rx="16" fill="#cbd5e1" stroke="#141414" stroke-width="3.2"/></g>`;
+  if (sc.label) o += drawPaperLabel(sc.label, 220, 82, lt, -2);
+  return o;
+}
+
+function drawHeadphonesMusic(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="#12182b"/>`;
+  o += drawCharacter(480, 310, 1.38, t, lt, sc.action || 'explain_gesture', sc.face || 'happy', { hoodie: true });
+  const breath = Math.sin(t * 2.6) * 2.5;
+  o += `<g transform="translate(480,${(224 + breath).toFixed(1)})"><path d="M-54 8 A54 54 0 0 1 54 8" fill="none" stroke="#ffd43b" stroke-width="8" stroke-linecap="round"/><rect x="-66" y="-8" width="20" height="38" rx="9" fill="#e63946" stroke="#141414" stroke-width="3"/><rect x="46" y="-8" width="20" height="38" rx="9" fill="#e63946" stroke="#141414" stroke-width="3"/></g>`;
+  if (sc.label) o += drawPaperLabel(sc.label, 480, 76, lt, -1.5);
+  return o;
+}
+
+function drawTimeClock(sc, t, lt) {
+  let o = `<rect width="960" height="540" fill="url(#paperBg)"/><line x1="0" y1="432" x2="960" y2="432" stroke="#d8d0c0" stroke-width="3"/>`;
+  const minAng = (t * 65) % 360, hrAng = (t * 14) % 360;
+  o += `<g transform="translate(645,235)" filter="url(#paperShadow)"><circle cx="0" cy="0" r="112" fill="#ffffff" stroke="#141414" stroke-width="5"/><line x1="0" y1="0" x2="${(Math.sin(hrAng * Math.PI / 180) * 52).toFixed(1)}" y2="${(-Math.cos(hrAng * Math.PI / 180) * 52).toFixed(1)}" stroke="#141414" stroke-width="7" stroke-linecap="round"/><line x1="0" y1="0" x2="${(Math.sin(minAng * Math.PI / 180) * 78).toFixed(1)}" y2="${(-Math.cos(minAng * Math.PI / 180) * 78).toFixed(1)}" stroke="#e63946" stroke-width="4.5" stroke-linecap="round"/></g>`;
+  o += drawCharacter(255, 312, 1.36, t, lt, sc.action || 'chin_think', sc.face || 'worried', { hoodie: true });
+  if (sc.label) o += drawPaperLabel(sc.label, 255, 82, lt, -2);
+  return o;
+}
 
 function drawBathroomSink(sc, t, lt) {
   let o = `<rect width="960" height="540" fill="#e6f4f1"/>`;
@@ -1699,7 +1927,14 @@ function render(t) {
   }
 
   let body = '';
-  if (sc.env === 'bedroom_night') body = drawBedroom(sc, t, lt);
+  if (sc.custom_scene && sc.custom_scene.bg_svg) body = drawCustomScene(sc, t, lt);
+  else if (sc.env === 'bedroom_night') body = drawBedroom(sc, t, lt);
+  else if (sc.env === 'phone_voice_note') body = drawPhoneVoiceNote(sc, t, lt);
+  else if (sc.env === 'skull_sound_waves') body = drawSkullSoundWaves(sc, t, lt);
+  else if (sc.env === 'audio_equalizer') body = drawAudioEqualizer(sc, t, lt);
+  else if (sc.env === 'mic_studio') body = drawMicStudio(sc, t, lt);
+  else if (sc.env === 'headphones_music') body = drawHeadphonesMusic(sc, t, lt);
+  else if (sc.env === 'time_clock') body = drawTimeClock(sc, t, lt);
   else if (sc.env === 'bathroom_sink') body = drawBathroomSink(sc, t, lt);
   else if (sc.env === 'shower_room') body = drawShowerRoom(sc, t, lt);
   else if (sc.env === 'cafe_table') body = drawCafeTable(sc, t, lt);
@@ -1949,7 +2184,14 @@ function renderShort(t) {
   }
 
   let body = '';
-  if (sc.env === 'bedroom_night') body = drawBedroom(sc, t, lt);
+  if (sc.custom_scene && sc.custom_scene.bg_svg) body = drawCustomScene(sc, t, lt);
+  else if (sc.env === 'bedroom_night') body = drawBedroom(sc, t, lt);
+  else if (sc.env === 'phone_voice_note') body = drawPhoneVoiceNote(sc, t, lt);
+  else if (sc.env === 'skull_sound_waves') body = drawSkullSoundWaves(sc, t, lt);
+  else if (sc.env === 'audio_equalizer') body = drawAudioEqualizer(sc, t, lt);
+  else if (sc.env === 'mic_studio') body = drawMicStudio(sc, t, lt);
+  else if (sc.env === 'headphones_music') body = drawHeadphonesMusic(sc, t, lt);
+  else if (sc.env === 'time_clock') body = drawTimeClock(sc, t, lt);
   else if (sc.env === 'bathroom_sink') body = drawBathroomSink(sc, t, lt);
   else if (sc.env === 'shower_room') body = drawShowerRoom(sc, t, lt);
   else if (sc.env === 'cafe_table') body = drawCafeTable(sc, t, lt);
@@ -1966,7 +2208,7 @@ function renderShort(t) {
   else if (sc.env === 'money_economy') body = drawMoneyEconomy(sc, t, lt);
   else body = drawStudioExplainer(sc, t, lt);
 
-  const isDarkEnv = (sc.env === 'bedroom_night' || sc.env === 'brain_lab' || sc.env === 'social_spotlight');
+  const isDarkEnv = (sc.custom_scene ? !!sc.custom_scene.is_dark : (sc.env === 'bedroom_night' || sc.env === 'brain_lab' || sc.env === 'social_spotlight' || sc.env === 'skull_sound_waves' || sc.env === 'audio_equalizer' || sc.env === 'mic_studio' || sc.env === 'headphones_music'));
   const bgFill = isDarkEnv ? '#0c1324' : '#f4efe4';
   const gridCol = isDarkEnv ? '#ffffff' : '#141414';
   const gridOp = isDarkEnv ? '0.045' : '0.045';
@@ -2026,6 +2268,12 @@ function renderShort(t) {
   // Smart per-environment camera focus: zooms in ~1.7x bigger on the character + active prop with ZERO edge clipping!
   const ENV_CAM = {
     bedroom_night:     { fx: 435, fy: 278, sc: 1.04 },
+    phone_voice_note:  { fx: 455, fy: 272, sc: 0.90 },
+    skull_sound_waves: { fx: 455, fy: 272, sc: 0.90 },
+    audio_equalizer:   { fx: 450, fy: 272, sc: 0.90 },
+    mic_studio:        { fx: 450, fy: 274, sc: 0.96 },
+    headphones_music:  { fx: 480, fy: 270, sc: 1.04 },
+    time_clock:        { fx: 455, fy: 274, sc: 0.92 },
     bathroom_sink:     { fx: 445, fy: 276, sc: 1.00 },
     shower_room:       { fx: 455, fy: 276, sc: 1.00 },
     cafe_table:        { fx: 465, fy: 280, sc: 0.96 },
@@ -2042,7 +2290,7 @@ function renderShort(t) {
     money_economy:     { fx: 425, fy: 280, sc: 0.90 },
     studio_explainer:  { fx: 435, fy: 280, sc: 0.92 },
   };
-  const ec = ENV_CAM[sc.env] || { fx: 450, fy: 280, sc: 0.94 };
+  const ec = (sc.custom_scene ? { fx: cl(((sc.custom_scene.char_x || 320) + ((sc.custom_scene.interact && sc.custom_scene.interact.x) || 540)) * 0.5, 360, 560), fy: 274, sc: 0.92 } : (ENV_CAM[sc.env] || { fx: 450, fy: 280, sc: 0.94 }));
   const cutAlpha = cl(lt / 0.16, 0, 1);
   const stageScale = (ec.sc * Math.min(zoom, 1.06)).toFixed(4);
   const stageTf = `translate(${(270 + tx * 0.55).toFixed(1)},${(456 + ty * 0.55).toFixed(1)}) scale(${stageScale}) translate(${(-ec.fx).toFixed(1)},${(-ec.fy).toFixed(1)})`;
