@@ -220,12 +220,12 @@ class RefillQueueTests(unittest.TestCase):
                 url = getattr(req, "full_url", "")
                 seen_urls.append(url)
                 self.assertEqual(req.get_header("X-goog-api-key"), "test_gemini_key")  # type: ignore[attr-defined]
-                # First call (gemini-3.8-flash on ideas) hits 429 -> must fall back to gemini-3.5-flash-lite
+                # First call (gemini-3.8-flash on ideas) hits 429 -> must fall back to gemini-3.5-flash
                 if len(seen_urls) == 1:
                     self.assertIn("gemini-3.8-flash", url)
                     raise urllib_error.HTTPError(url, 429, "Too Many Requests", {}, None)
                 if len(seen_urls) == 2:
-                    self.assertIn("gemini-3.5-flash-lite", url)
+                    self.assertIn("gemini-3.5-flash", url)
                     return _FakeHTTPResponse(_wrap_gemini_response(ideas_payload), status=200)
                 return _FakeHTTPResponse(_wrap_gemini_response(ep_payload), status=200)
 
