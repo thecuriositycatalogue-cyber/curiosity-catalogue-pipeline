@@ -70,7 +70,7 @@ jobs:
             .render_venv/bin/python -m pip install -q --no-deps --prefer-binary chatterbox-tts
             .render_venv/bin/python -m pip install -q --prefer-binary conformer s3tokenizer resemble-perth pyloudnorm omegaconf antlr4-python3-runtime==4.9.3 onnx onnxruntime diffusers safetensors einops librosa soundfile transformers
           fi
-          .render_venv/bin/python -m pip install -q --prefer-binary pillow numpy playwright edge-tts google-api-python-client google-auth-oauthlib
+          .render_venv/bin/python -m pip install -q --prefer-binary pillow numpy playwright edge-tts google-api-python-client google-auth-oauthlib faster-whisper
           .render_venv/bin/playwright install chromium --with-deps
 
       - name: Write YouTube OAuth credentials
@@ -106,6 +106,9 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
           NTFY_TOPIC: ${{ secrets.PROGRESS_TOPIC }}
           CRON_EXPR: ${{ github.event.schedule }}
           INPUT_SLOT: ${{ inputs.slot }}
@@ -124,7 +127,9 @@ jobs:
           .render_venv/bin/python scripts/shorts_factory.py --slot "${SLOT}" ${UPLOAD_FLAG}
 
       - name: Sync updated shorts_queue.json to main
-        if: success()
+        # always(): also persists attempt counters recorded on render/QA failure
+        # so the retry cap/quarantine in shorts_factory survives the runner.
+        if: always()
         run: |
           git add shorts_queue.json
           if ! git diff --cached --quiet; then

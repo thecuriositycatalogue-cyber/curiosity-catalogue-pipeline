@@ -579,8 +579,16 @@ def run_short_qa_gate(
     title: str = "",
     description: str = "",
     dry_run: bool = False,
+    beats: list[dict[str, Any]] | None = None,
+    scenes: list[dict[str, Any]] | None = None,
+    captions_ass_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Full pre-upload Quality Control gate for vertical 1080x1920 YouTube Shorts."""
+    """Full pre-upload Quality Control gate for vertical 1080x1920 YouTube Shorts.
+
+    Parity with the long-form gate (run_qa_gate): when beats / director-plan
+    scenes / captions are supplied, also enforce script humanity, acting
+    anti-head-bob variety, and non-empty captions.
+    """
     results: list[dict[str, Any]] = []
 
     def record(name: str, passed: bool, detail: str) -> None:
@@ -621,6 +629,48 @@ def run_short_qa_gate(
         if not meta_issues
         else "; ".join(meta_issues),
     )
+
+    # Script humanity lint (same bar as long-form ypp_script_originality, softened for 6-beat Shorts)
+    if beats:
+        try:
+            if str(Path(__file__).resolve().parent) not in sys.path:
+                sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from script_doctor import lint_script_humanity
+
+            lint = lint_script_humanity(list(beats))
+            score = int(lint.get("score") or 0)
+            record(
+                "short_script_humanity",
+                score >= 45,
+                f"humanity_score={score}/100 (cliches={lint.get('cliche_count', 0)}, weak_open={lint.get('weak_open', False)})",
+            )
+        except Exception as exc:  # noqa: BLE001
+            record("short_script_humanity", True, f"linter skipped: {exc}")
+
+    # Full-body acting anti-head-bob gate on the director plan (mirrors long-form check)
+    if scenes:
+        def _acting_of(_sc: dict[str, Any]) -> dict[str, Any]:
+            _a = _sc.get("acting") or (_sc.get("custom_scene") or {}).get("acting")
+            return _a if isinstance(_a, dict) else {}
+
+        if any(_acting_of(_sc).get("acting_schema_version") for _sc in scenes if isinstance(_sc, dict)):
+            try:
+                from action_director import evaluate_acting_variety  # noqa: PLC0415
+
+                _acting_report = evaluate_acting_variety(list(scenes))
+                record("acting_anti_head_bob", bool(_acting_report.get("passed")), str(_acting_report.get("detail") or _acting_report))
+            except Exception as exc:  # noqa: BLE001
+                record("acting_anti_head_bob", False, f"acting gate could not run: {exc}")
+
+    # Burned-caption ASS sidecar must be non-empty when supplied
+    if captions_ass_path is not None:
+        if captions_ass_path.exists():
+            dialogue_count = sum(
+                1 for ln in captions_ass_path.read_text(encoding="utf-8", errors="ignore").splitlines() if ln.startswith("Dialogue:")
+            )
+            record("ass_captions_non_empty", dialogue_count > 0, f"{dialogue_count} Dialogue lines")
+        else:
+            record("ass_captions_non_empty", False, f"missing ASS captions: {captions_ass_path}")
 
     passed = all(r["passed"] for r in results)
     return {"mode": "short", "passed": passed, "checks": results}

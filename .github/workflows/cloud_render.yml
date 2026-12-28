@@ -567,6 +567,31 @@ jobs:
                   fh.write("\n".join(summary_lines) + "\n")
           PY
 
+      - name: Record failed attempt & quarantine at cap
+        if: ${{ failure() && inputs.max_scenes == '' }}
+        continue-on-error: true
+        env:
+          SLUG: ${{ steps.target.outputs.slug }}
+        run: |
+          if [ -z "${SLUG}" ]; then
+            echo "No slug resolved; recording no attempt."
+            exit 0
+          fi
+          python scripts/pick_next_topic.py record-attempt \
+            --slug "${SLUG}" \
+            --error "cloud_render failed run ${{ github.run_id }}" \
+            --topics-file topics.json
+          git add topics.json
+          if git diff --cached --quiet; then
+            echo "No topics.json changes; skipping commit/push."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(queue): record failed attempt for ${SLUG} [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
       - name: Mark topic done and push updated topics.json and new episodes to main
         if: ${{ success() && (steps.target.outputs.backend == 'github_actions' || steps.target.outputs.backend == 'modal') && inputs.max_scenes == '' }}
         env:
@@ -601,6 +626,7 @@ jobs:
             output/${{ steps.target.outputs.slug }}_captions.srt
             output/${{ steps.target.outputs.slug }}_captions.ass
             output/${{ steps.target.outputs.slug }}_thumb_*.png
+            output/${{ steps.target.outputs.slug }}/short_1080x1920.mp4
             output/${{ steps.target.outputs.slug }}_upload_result.json
 
       - name: Remove temporary credential files

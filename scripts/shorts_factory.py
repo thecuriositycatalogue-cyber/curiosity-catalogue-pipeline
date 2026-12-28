@@ -96,6 +96,191 @@ def _call_gemini_json(prompt: str, api_key: str) -> dict[str, Any] | None:
     return None
 
 
+SHORT_MAX_ATTEMPTS = 3  # quarantine a Shorts queue item after this many failed renders/QA gates
+_EXPRESSION_TAGS = {"shocked": "<gasp>", "stressed": "<sigh>", "curious": "<chuckle>"}
+
+
+def _titles_from_payload(payload: Any, cap: int = 10) -> list[str]:
+    """Collect title-ish strings from weekly analytics/outlier JSON of any schema
+    (mirrors refill_queue._titles_from_payload without importing its heavy chain)."""
+    found: list[str] = []
+
+    def _walk(node: Any) -> None:
+        if len(found) >= cap:
+            return
+        if isinstance(node, dict):
+            for key in ("title", "video_title", "name"):
+                val = node.get(key)
+                if isinstance(val, str) and val.strip():
+                    found.append(val.strip())
+                    break
+            for val in node.values():
+                _walk(val)
+        elif isinstance(node, list):
+            for item in node:
+                _walk(item)
+
+    _walk(payload)
+    seen: set[str] = set()
+    unique: list[str] = []
+    for t in found:
+        low = t.lower()
+        if low not in seen:
+            seen.add(low)
+            unique.append(t)
+    return unique
+
+
+def load_short_growth_signals_text(*, ideas_dir: Path | None = None) -> str:
+    """Closed-loop growth signals for Shorts refill/teaser picks.
+
+    Mirrors refill_queue.load_growth_signals_text (weekly_growth_loop artifacts)
+    so proven outlier angles and our own winners steer Shorts topics too.
+    """
+    ideas = ideas_dir or (BASE_DIR / "ideas")
+    sections: list[str] = []
+    for label, rel in (
+        ("Top outlier angles (weekly scout)", ideas / "latest_outliers.json"),
+        ("Our recent videos (weekly analytics)", ideas / "latest_analytics.json"),
+        ("Performance memory", BASE_DIR / "data" / "performance_memory.json"),
+    ):
+        titles: list[str] = []
+        try:
+            if rel.exists():
+                titles = _titles_from_payload(json.loads(rel.read_text(encoding="utf-8")))
+        except Exception:
+            titles = []
+        if titles:
+            sections.append(f"{label}:\n" + "\n".join(f"- {t}" for t in titles))
+    return "\n\n".join(sections)
+
+
+def _analytics_views_index(*, ideas_dir: Path | None = None) -> dict[str, int]:
+    """Map lower-cased title and video_id -> views from ideas/latest_analytics.json."""
+    ideas = ideas_dir or (BASE_DIR / "ideas")
+    index: dict[str, int] = {}
+    try:
+        payload = json.loads((ideas / "latest_analytics.json").read_text(encoding="utf-8"))
+    except Exception:
+        return index
+    rows: list[Any] = []
+    if isinstance(payload, dict):
+        rows = list(payload.get("videos") or []) + list(payload.get("top_videos") or [])
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        try:
+            views = int(row.get("views") or row.get("view_count") or 0)
+        except (TypeError, ValueError):
+            views = 0
+        for key in ("title", "video_title", "name", "video_id"):
+            val = str(row.get(key) or "").strip()
+            if val:
+                index[val.lower()] = max(views, index.get(val.lower(), 0))
+    return index
+
+
+def _estimate_beats_duration(beats: list[dict[str, Any]]) -> float:
+    """Rough spoken-duration estimate (matches the dry-run TTS timing model)."""
+    total = 0.0
+    for b in beats or []:
+        words = len(str(b.get("text") or "").strip().split())
+        total += max(1.2, words * 0.36)
+    return round(total, 2)
+
+
+def _trim_beats_to_duration(beats: list[dict[str, Any]], *, max_sec: float = 55.0) -> list[dict[str, Any]]:
+    """Drop trailing sentences from later beats until the estimated read fits max_sec."""
+    trimmed = [dict(b) for b in beats]
+    while trimmed and _estimate_beats_duration(trimmed) > max_sec:
+        # Trim the longest non-final beat first; never drop below 4 beats.
+        if len(trimmed) <= 4:
+            break
+        idx = max(range(len(trimmed) - 1), key=lambda i: len(str(trimmed[i].get("text") or "").split()))
+        text = str(trimmed[idx].get("text") or "").strip()
+        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+        if len(sentences) > 1:
+            trimmed[idx]["text"] = " ".join(sentences[:-1])
+        else:
+            del trimmed[idx]
+    return trimmed
+
+
+def _normalize_short_beats(beats: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Guarantee every beat carries overlay/expression/prompt/action/prop for the
+    director plan + scene composer (long-form beats carry scene_prompt/action/prop)."""
+    normalized: list[dict[str, Any]] = []
+    for b in beats or []:
+        if not isinstance(b, dict) or not str(b.get("text") or "").strip():
+            continue
+        nb = dict(b)
+        text = str(nb["text"]).strip()
+        nb.setdefault("overlay", ct.derive_hook_words(text, max_words=3))
+        expr = str(nb.get("expression") or "").strip().lower()
+        nb["expression"] = expr if expr in _EXPRESSION_TAGS else "curious"
+        if not str(nb.get("prompt") or "").strip():
+            _act = str(nb.get("action") or "").strip()
+            _prop = str(nb.get("prop") or "").strip()
+            nb["prompt"] = f"{nb['overlay']} moment: {text[:90]}" + (f" Character action: {_act}." if _act else "") + (f" Key prop: {_prop}." if _prop and _prop != "none" else "")
+        if not str(nb.get("action") or "").strip():
+            nb["action"] = "explain_gesture"
+        if not str(nb.get("prop") or "").strip():
+            nb["prop"] = "none"
+        normalized.append(nb)
+    return normalized
+
+
+def _lint_short_beats(beats: list[dict[str, Any]]) -> dict[str, Any]:
+    try:
+        from script_doctor import lint_script_humanity
+
+        return lint_script_humanity(list(beats))
+    except Exception as exc:  # noqa: BLE001
+        return {"score": 100, "skipped": True, "error": str(exc)}
+
+
+def _polish_short_beats(
+    beats: list[dict[str, Any]],
+    *,
+    title: str,
+    concept: str,
+) -> list[dict[str, Any]]:
+    """One Gemini rewrite pass when the humanity lint flags clichés / a weak open
+    (long-form script_doctor parity, sized for 6-beat Shorts). Never fatal."""
+    lint = _lint_short_beats(beats)
+    if lint.get("skipped") or int(lint.get("score") or 100) >= 60 and not lint.get("cliche_hits") and not lint.get("weak_open"):
+        return beats
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return beats
+    flags: list[str] = []
+    if lint.get("weak_open"):
+        flags.append("Beat 1 uses a weak AI opening; replace with a visceral cold-open moment from real life.")
+    for hit in lint.get("cliche_hits") or []:
+        flags.append(f"Beat {int(hit.get('scene_index', 0)) + 1}: remove AI cliche '{hit.get('phrase')}'.")
+    if float(lint.get("sentence_burstiness_std") or 9) < 3.5:
+        flags.append("Vary sentence lengths: mix 3-5 word punches with one longer setup line.")
+    prompt = (
+        f"Rewrite this 40-second YouTube Short script for '{title}' ({concept}) keeping the same facts and beat count.\n"
+        f"Issues to fix:\n" + "\n".join(f"- {f}" for f in flags) + "\n"
+        "Beat 1 must be a concrete moment or startling claim (never 'have you ever', 'ever wondered', 'picture this', 'did you know'). "
+        "The final beat must echo the opening hook phrase so the Short loops. Keep 85-115 words total, warm conversational voice.\n"
+        'Return strict JSON: {"beats": [{"text": "...", "overlay": "2-4 WORDS", "expression": "shocked|stressed|curious", '
+        '"prompt": "concrete visual scene prompt", "action": "full-body action", "prop": "key prop or none"}]}'
+    )
+    parsed = _call_gemini_json(prompt, api_key)
+    if not parsed or not isinstance(parsed.get("beats"), list) or len(parsed["beats"]) < 4:
+        return beats
+    new_beats = _normalize_short_beats([dict(b) for b in parsed["beats"] if isinstance(b, dict)])
+    if len(new_beats) < 4:
+        return beats
+    new_lint = _lint_short_beats(new_beats)
+    if int(new_lint.get("score") or 0) >= int(lint.get("score") or 0):
+        print(f"[shorts_factory] Script polish: humanity {lint.get('score')} -> {new_lint.get('score')}", flush=True)
+        return new_beats
+    return beats
+
+
 def auto_refill_shorts_queue(queue_path: Path, min_pending: int = 5) -> None:
     data = json.loads(queue_path.read_text(encoding="utf-8"))
     shorts = list(data.get("shorts") or [])
@@ -108,11 +293,21 @@ def auto_refill_shorts_queue(queue_path: Path, min_pending: int = 5) -> None:
         return
 
     existing_slugs = {str(s.get("slug") or "") for s in shorts}
+    existing_titles = sorted({str(s.get("title") or "").strip() for s in shorts if str(s.get("title") or "").strip()})
+    growth_signals = load_short_growth_signals_text()
+    growth_section = (
+        f"CLOSED-LOOP GROWTH SIGNALS (weekly YouTube analytics + outlier scout; favour adjacent proven angles):\n{growth_signals}\n\n"
+        if growth_signals
+        else ""
+    )
     prompt = (
         "Generate 8 completely original 40-second YouTube Shorts psychology concepts for "
         "'The Curiosity Catalogue'. Avoid repeating these slugs: "
-        f"{sorted(existing_slugs)[:30]}. "
-        "Return strict JSON: {\"shorts\": [{\"slug\": \"short-...\", \"title\": \"... #Shorts\", "
+        f"{sorted(existing_slugs)[:30]}. Avoid repeating or rewording these existing titles:\n"
+        + "\n".join(f"- {t}" for t in existing_titles[:60])
+        + "\n"
+        + growth_section
+        + "Return strict JSON: {\"shorts\": [{\"slug\": \"short-...\", \"title\": \"... #Shorts\", "
         "\"hook\": \"2-3 UPPERCASE WORDS\", \"concept\": \"1 sentence citing a real psychology phenomenon\"}]}"
     )
     res = _call_gemini_json(prompt, api_key)
@@ -124,6 +319,8 @@ def auto_refill_shorts_queue(queue_path: Path, min_pending: int = 5) -> None:
             continue
         slug = re.sub(r"[^a-z0-9-]+", "-", str(item.get("slug") or "").lower()).strip("-")
         if not slug or slug in existing_slugs:
+            continue
+        if str(item.get("title") or "").strip().lower() in {t.lower() for t in existing_titles}:
             continue
         if not slug.startswith("short-"):
             slug = f"short-{slug}"
@@ -166,6 +363,10 @@ def generate_short_script(
         "Voice style: warm, intimate, conversational human storyteller (like a smart friend at a coffee shop). "
         "Use natural rhythm, short punchy sentences, and 1 rhetorical question ('But why?'). "
         "Never claim to be a therapist or doctor. "
+        "Retention structure: beat 1 (<=12 words) is a visceral cold-open moment or startling claim — NEVER 'have you ever', "
+        "'ever wondered', 'picture this' or 'did you know'; beats 2-4 open a curiosity loop and pay it off by beat 5; "
+        "the final beat echoes the exact opening hook phrase so the Short loops seamlessly on rewatch. "
+        "Vary sentence lengths (burstiness): mix 3-5 word punches with one 15-20 word setup line. "
         f"{cta_rule}\n"
         "Also optimize YouTube Shorts SEO & discovery metadata:\n"
         "- seo_title: <=60 chars punchy curiosity-gap title front-loading the searchable hook, ending with #Shorts\n"
@@ -174,11 +375,13 @@ def generate_short_script(
         "- pinned_comment: specific debate/relatability question tied to this exact topic to spark replies\n"
         "Return strict JSON:\n"
         "{\"seo_title\": \"... #Shorts\", \"hook_overlay\": \"2-3 UPPERCASE WORDS\", "
-        "\"beats\": [{\"text\": \"spoken line\", \"overlay\": \"2-4 WORDS\", \"expression\": \"shocked|stressed|curious\"}], "
+        "\"beats\": [{\"text\": \"spoken line\", \"overlay\": \"2-4 WORDS\", \"expression\": \"shocked|stressed|curious\", "
+        "\"prompt\": \"concrete visual scene: place, character action, key prop\", \"action\": \"full-body action e.g. clutching head, stepping back\", \"prop\": \"key prop or none\"}], "
         "\"description\": \"...\", \"tags\": [\"Shorts\", \"...\"], \"pinned_comment\": \"...\"}"
     )
     parsed = _call_gemini_json(prompt, api_key)
     if parsed and isinstance(parsed.get("beats"), list) and len(parsed["beats"]) >= 4:
+        parsed["beats"] = _normalize_short_beats(parsed["beats"])
         return parsed
 
     hook = ct.derive_hook_words(title, max_words=3)
@@ -217,7 +420,7 @@ def generate_short_script(
 
     return {
         "hook_overlay": hook,
-        "beats": beats,
+        "beats": _normalize_short_beats(beats),
         "description": desc,
         "pinned_comment": pinned,
     }
@@ -339,6 +542,31 @@ def _synthesize_short_audio_cpu(
     worker_dir = BASE_DIR / "kaggle_worker"
     if str(worker_dir) not in sys.path:
         sys.path.append(str(worker_dir))
+
+    # Primary: delegate to the long-form worker TTS so Shorts inherit its
+    # Qwen3-TTS opt-in path (TTS_ENGINE=qwen3_tts), Chatterbox-Turbo guards,
+    # duration-drift retries, and warm commercial master in one place.
+    # The beat `expression` becomes a supported emotion tag (worker converts
+    # tags to prosody marks for Chatterbox and strips them for captions).
+    try:
+        import worker as kw  # type: ignore
+
+        scenes: list[dict[str, Any]] = []
+        for idx, b in enumerate(beats, start=1):
+            txt = str(b.get("text") or "").strip()
+            tag = _EXPRESSION_TAGS.get(str(b.get("expression") or "").strip().lower(), "")
+            scenes.append({
+                "scene_id": idx,
+                "narration_text": f"{tag} {txt}".strip() if tag else txt,
+                "visual_label": str(b.get("overlay") or "").strip(),
+                "prompt": str(b.get("prompt") or "").strip(),
+                "expression": str(b.get("expression") or "").strip(),
+            })
+        timings_out = out_wav.parent / f"{out_wav.stem}_line_timings.json"
+        kw.synthesize_audio_chatterbox_cpu(scenes, out_wav, input_dir=BASE_DIR, timings_out=timings_out)
+        return json.loads(timings_out.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"[shorts_factory] Worker TTS path failed ({exc}); trying local Chatterbox path", file=sys.stderr, flush=True)
 
     try:
         import soundfile as sf  # type: ignore
@@ -507,6 +735,76 @@ def _write_shorts_captions_ass(timings: list[dict[str, Any]], ass_path: Path) ->
     return ass_path
 
 
+def _fmt_srt_ts(sec: float) -> str:
+    ms_total = max(0, int(round(float(sec) * 1000)))
+    h, rem = divmod(ms_total, 3_600_000)
+    m, rem = divmod(rem, 60_000)
+    s, ms = divmod(rem, 1000)
+    return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+
+def _write_plan_srt(plan: list[dict[str, Any]], srt_path: Path) -> Path:
+    """Write an SRT caption track from director-plan caption chunks (for upload_youtube --captions)."""
+    cues: list[tuple[float, float, str]] = []
+    for item in plan or []:
+        for cap in item.get("captions") or []:
+            text = str(cap.get("text") or "").strip()
+            if text:
+                cues.append((float(cap.get("start") or 0.0), float(cap.get("end") or 0.0), text))
+    cues.sort()
+    blocks = [
+        f"{i}\n{_fmt_srt_ts(start)} --> {_fmt_srt_ts(end)}\n{text}"
+        for i, (start, end, text) in enumerate(cues, start=1)
+    ]
+    srt_path.write_text("\n\n".join(blocks) + "\n", encoding="utf-8")
+    return srt_path
+
+
+def _word_align_plan_captions(plan: list[dict[str, Any]], audio_wav: Path) -> int:
+    """Replace evenly-split plan captions with faster-whisper word-timestamp chunks.
+
+    Returns number of chunks applied; 0 (and plan unchanged) on any failure so
+    the even-split captions remain the safe fallback (long-form parity).
+    """
+    try:
+        import generate_captions as gc  # noqa: PLC0415
+
+        words = gc.transcribe_word_timestamps(audio_wav)
+        if not words:
+            return 0
+        chunks = gc.group_words_into_chunks(words, max_words=3)
+        if not chunks:
+            return 0
+    except Exception as exc:  # noqa: BLE001
+        print(f"[shorts_factory] Word-aligned captions skipped ({exc}); keeping plan captions", flush=True)
+        return 0
+
+    applied = 0
+    timed: list[list[dict[str, Any]]] = [[] for _ in plan]
+    starts = [float(p.get("start") or 0.0) for p in plan]
+    for chunk in chunks:
+        if not chunk:
+            continue
+        mid = (float(chunk[0].start) + float(chunk[-1].end)) / 2.0
+        best_idx = 0
+        for idx, item in enumerate(plan):
+            if float(item.get("start") or 0.0) <= mid < float(item.get("end") or 0.0):
+                best_idx = idx
+                break
+            if starts[idx] <= mid:
+                best_idx = idx
+        timed[best_idx].append({
+            "text": " ".join(w.word for w in chunk),
+            "start": round(float(chunk[0].start), 3),
+            "end": round(float(chunk[-1].end), 3),
+        })
+        applied += 1
+    for idx, caps in enumerate(timed):
+        if caps:
+            plan[idx]["captions"] = caps
+    return applied
+
+
 def _render_vertical_short_mp4(
     *,
     slug: str,
@@ -548,10 +846,25 @@ def _render_vertical_short_mp4(
                 "narration_text": str(b.get("text") or tinfo.get("text") or "").strip(),
                 "visual_label": str(b.get("overlay") or "").strip(),
                 "prompt": str(b.get("prompt") or b.get("visual") or "").strip(),
+                "action": str(b.get("action") or "").strip(),
+                "prop": str(b.get("prop") or "").strip(),
+                "expression": str(b.get("expression") or "").strip(),
                 "duration_sec": float(tinfo.get("duration_sec") or 3.0),
             })
         total_dur = max(2.0, sum(float(t.get("duration_sec") or 3.0) for t in timings))
         plan = kw.build_director_plan(scenes, timings, caption_max_words=3)
+        # Word-aligned captions (faster-whisper) replace the even-split chunks when available.
+        if _word_align_plan_captions(plan, audio_wav):
+            print("[shorts_factory] Applied word-aligned captions to director plan", flush=True)
+        # Persist plan + SRT beside the MP4 for QA (acting gate) and the upload caption track.
+        try:
+            (out_mp4.parent / f"{slug}_director_plan.json").write_text(
+                json.dumps(plan, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8"
+            )
+            _write_plan_srt(plan, out_mp4.parent / f"{slug}_captions.srt")
+            kw.write_captions_ass(plan, out_mp4.parent / f"{slug}_captions.ass")
+        except Exception as exc:  # noqa: BLE001
+            print(f"[shorts_factory] Warning: could not persist director plan/SRT ({exc})", flush=True)
         video_only = work_dir / f"{slug}_video_only.mp4"
         kw.render_playwright_short_video(
             plan,
@@ -637,15 +950,129 @@ def _render_vertical_short_mp4(
     return out_mp4
 
 
+def _maybe_flux_cover_bg(
+    *,
+    slug: str,
+    hook: str,
+    concept: str,
+    expression: str,
+    metaphor: str,
+    out_dir: Path,
+) -> Path | None:
+    """Optional FLUX/Pollinations vertical-cover background (long-form thumbnail parity).
+
+    Only attempted when the same AI-image secrets the long-form workflow uses
+    are present; any failure silently falls back to the CPU cover art.
+    """
+    has_keys = bool(
+        (os.environ.get("CLOUDFLARE_ACCOUNT_ID") and os.environ.get("CLOUDFLARE_API_TOKEN"))
+        or os.environ.get("POLLINATIONS_API_KEY")
+    )
+    if not has_keys:
+        return None
+    try:
+        import thumbnail_builder as tb  # noqa: PLC0415
+
+        spec = tb.ThumbnailSpec(
+            label="SHORT",
+            headline=hook,
+            scene_prompt=f"{concept} — centered subject, vertical composition with safe center crop",
+            expression=expression or "shocked",
+            metaphor=metaphor or "brain",
+        )
+        bg_path = out_dir / f"{slug}_cover_bg.png"
+        tb.generate_thumbnail_background(
+            spec,
+            bg_path,
+            provider_name="auto",
+            seed=ct._stable_index(slug, "cover_bg", 100000),
+            force=False,
+        )
+        return bg_path if bg_path.exists() and bg_path.stat().st_size > 1024 else None
+    except Exception as exc:  # noqa: BLE001
+        print(f"[shorts_factory] FLUX cover background skipped ({exc}); using CPU cover", flush=True)
+        return None
+
+
+def _record_short_attempt(
+    queue_path: Path,
+    qdata: dict[str, Any],
+    all_shorts: list[dict[str, Any]],
+    item: dict[str, Any],
+    error: str,
+) -> None:
+    """Persist a failed attempt on a Shorts queue item; quarantine at the cap."""
+    if not item:
+        return
+    try:
+        attempts = int(item.get("attempts") or 0) + 1
+    except (TypeError, ValueError):
+        attempts = 1
+    item["attempts"] = attempts
+    item["last_error"] = str(error)[:300]
+    item["last_attempt_at"] = datetime.now(timezone.utc).isoformat()
+    if attempts >= SHORT_MAX_ATTEMPTS and item.get("status", "pending") == "pending":
+        item["status"] = "failed"
+        item["failed_at"] = item["last_attempt_at"]
+    qdata["shorts"] = all_shorts
+    try:
+        queue_path.write_text(json.dumps(qdata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"[shorts_factory] Recorded failed attempt {attempts}/{SHORT_MAX_ATTEMPTS} for '{item.get('slug')}' (status={item.get('status')})", flush=True)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[shorts_factory] Warning: could not persist attempt for '{item.get('slug')}' ({exc})", flush=True)
+
+
 def _pick_next_standalone(queue_path: Path) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
     data = json.loads(queue_path.read_text(encoding="utf-8"))
     shorts = list(data.get("shorts") or [])
     for item in shorts:
-        if item.get("status", "pending") == "pending":
-            return item, shorts, data
+        if item.get("status", "pending") != "pending":
+            continue
+        try:
+            attempts = int(item.get("attempts") or 0)
+        except (TypeError, ValueError):
+            attempts = 0
+        if attempts >= SHORT_MAX_ATTEMPTS:
+            item["status"] = "failed"
+            item["failed_at"] = datetime.now(timezone.utc).isoformat()
+            item["failure_reason"] = f"{attempts} failed attempts (cap {SHORT_MAX_ATTEMPTS})"
+            print(f"[shorts_factory] QUARANTINED: '{item.get('slug')}' exceeded {SHORT_MAX_ATTEMPTS} attempts; marked failed.", flush=True)
+            continue
+        return item, shorts, data
     if not shorts:
         raise RuntimeError(f"No Shorts found in {queue_path}")
-    return shorts[0], shorts, data
+    raise RuntimeError(f"No pending Shorts remain in {queue_path} (all done/failed); refill required")
+
+
+def _load_episode_teaser_context(slug: str) -> str:
+    """Real episode material for teaser scripts: hook lines from script.json beats
+    (falling back to metadata) so the teaser matches the actual long-form video
+    instead of inventing a generic mechanism from the title alone."""
+    proj = BASE_DIR / "projects" / slug
+    lines: list[str] = []
+    try:
+        script = json.loads((proj / "script.json").read_text(encoding="utf-8"))
+        for beat in (script.get("beats") or [])[:14]:
+            text = str(beat.get("text") or "").strip()
+            if text:
+                lines.append(text)
+        if not lines:
+            for sent in (script.get("sentences") or [])[:10]:
+                text = str(sent.get("text") or "").strip()
+                if text:
+                    lines.append(text)
+    except Exception:
+        lines = []
+    if not lines:
+        try:
+            meta = json.loads((proj / "metadata.json").read_text(encoding="utf-8"))
+            for key in ("hook", "thumbnail_hook", "description"):
+                val = str(meta.get(key) or "").strip()
+                if val:
+                    lines.append(val)
+        except Exception:
+            lines = []
+    return " ".join(lines)[:900]
 
 
 def _pick_long_video_for_teaser(topics_path: Path) -> dict[str, str]:
@@ -667,6 +1094,20 @@ def _pick_long_video_for_teaser(topics_path: Path) -> dict[str, str]:
     if not candidates:
         candidates = list(LIVE_LONG_FALLBACK)
     day_idx = datetime.now(timezone.utc).timetuple().tm_yday
+    # Rank by measured views (weekly analytics) when available and rotate only
+    # among the proven top performers instead of blind day-of-year rotation.
+    views_index = _analytics_views_index()
+    if views_index:
+        def _views_of(c: dict[str, str]) -> int:
+            return max(
+                views_index.get(str(c.get("video_id") or "").lower(), 0),
+                views_index.get(str(c.get("title") or "").lower(), 0),
+            )
+
+        ranked = sorted(candidates, key=_views_of, reverse=True)
+        if _views_of(ranked[0]) > 0:
+            top = ranked[: min(3, len(ranked))]
+            return top[day_idx % len(top)]
     return candidates[day_idx % len(candidates)]
 
 
@@ -698,14 +1139,21 @@ def run_slot(
         long_ep = _pick_long_video_for_teaser(topics_path)
         slug = f"teaser-{long_ep['slug']}"
         title = f"{long_ep['title'][:75]} (60-Sec Breakdown) #Shorts"
-        concept = f"Teaser breakdown of {long_ep['title']}"
+        episode_context = _load_episode_teaser_context(str(long_ep.get("slug") or ""))
+        concept = (
+            f"Teaser breakdown of {long_ep['title']}. Faithful to these real episode beats: {episode_context}"
+            if episode_context
+            else f"Teaser breakdown of {long_ep['title']}"
+        )
         full_url = f"https://www.youtube.com/watch?v={long_ep['video_id']}"
         explicit_hook = str(long_ep.get("hook") or "")
         cta_badge = "FULL VIDEO IN DESCRIPTION"
         item, all_shorts, qdata = {}, [], {}
 
     script = generate_short_script(title=title, concept=concept, mode=mode, full_video_url=full_url)
-    beats = list(script["beats"])
+    # Long-form script_doctor parity (lint + one rewrite pass) and a pre-TTS
+    # duration guard so an over-long read fails cheap here, not at QA after render.
+    beats = _trim_beats_to_duration(_polish_short_beats(list(script["beats"]), title=title, concept=concept))
     hook_overlay = ct.derive_hook_words(title, explicit_hook or str(script.get("hook_overlay") or ""), max_words=3)
 
     metaphor, expr = ct.infer_metaphor_and_expression(f"{slug} {title} {concept}")
@@ -716,23 +1164,28 @@ def run_slot(
         expression=expr,
         metaphor=metaphor,
         cta_badge=cta_badge,
+        bg_path=_maybe_flux_cover_bg(slug=slug, hook=hook_overlay, concept=concept, expression=expr, metaphor=metaphor, out_dir=out_dir),
     )
     cover_png = ct.render_short_cover(cover_cfg, out_dir / f"{slug}_cover.png")
 
     audio_wav = out_dir / f"{slug}_audio.wav"
-    timings = _synthesize_short_audio_cpu(beats, audio_wav, dry_run=dry_run)
-
     short_mp4 = out_dir / f"{slug}.mp4"
-    _render_vertical_short_mp4(
-        slug=slug,
-        beats=beats,
-        timings=timings,
-        audio_wav=audio_wav,
-        out_mp4=short_mp4,
-        cta_badge=cta_badge,
-        hook_title=hook_overlay,
-        dry_run=dry_run,
-    )
+    try:
+        timings = _synthesize_short_audio_cpu(beats, audio_wav, dry_run=dry_run)
+        _render_vertical_short_mp4(
+            slug=slug,
+            beats=beats,
+            timings=timings,
+            audio_wav=audio_wav,
+            out_mp4=short_mp4,
+            cta_badge=cta_badge,
+            hook_title=hook_overlay,
+            dry_run=dry_run,
+        )
+    except Exception as exc:  # noqa: BLE001
+        if upload and not dry_run and mode == "standalone" and item:
+            _record_short_attempt(queue_path, qdata, all_shorts, item, f"{type(exc).__name__}: {exc}")
+        raise
 
     seo_title, seo_desc, seo_tags, seo_pinned = _build_short_seo_metadata(
         raw_title=title,
@@ -760,12 +1213,25 @@ def run_slot(
 
     # Automated Pre-Upload Quality Control Gate (scans final MP4 audio + video + cover)
     import qa_gate as qg
+
+    def _load_plan() -> list[dict[str, Any]]:
+        plan_path = out_dir / f"{slug}_director_plan.json"
+        try:
+            loaded = json.loads(plan_path.read_text(encoding="utf-8"))
+            return loaded if isinstance(loaded, list) else []
+        except Exception:
+            return []
+
+    _captions_ass = out_dir / f"{slug}_captions.ass"
     qc_report = qg.run_short_qa_gate(
         video_path=short_mp4,
         cover_path=cover_png,
         title=meta_out["title"],
         description=meta_out["description"],
         dry_run=dry_run,
+        beats=beats,
+        scenes=_load_plan(),
+        captions_ass_path=_captions_ass if _captions_ass.exists() else None,
     )
     qc_path = out_dir / f"{slug}_qc_report.json"
     qc_path.write_text(json.dumps(qc_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -777,6 +1243,8 @@ def run_slot(
         failed = [c["check"] for c in qc_report["checks"] if not c["passed"]]
         print(f"SHORTS QA GATE FAILED ({', '.join(failed)}) — upload cancelled.", file=sys.stderr, flush=True)
         if upload and not dry_run:
+            if mode == "standalone" and item:
+                _record_short_attempt(queue_path, qdata, all_shorts, item, f"Shorts QC failed: {', '.join(failed)}")
             raise RuntimeError(f"Shorts QC failed ({', '.join(failed)}); YouTube upload cancelled.")
 
     upload_result: dict[str, Any] | None = None
@@ -795,6 +1263,9 @@ def run_slot(
             "--client-secrets", str(client_secrets),
             "--token", str(token_path),
         ]
+        _captions_srt = out_dir / f"{slug}_captions.srt"
+        if _captions_srt.exists():
+            cmd.extend(["--captions", str(_captions_srt)])
         proc = subprocess.run(cmd, capture_output=True, text=True, check=True)
         print(proc.stdout, flush=True)
         marker = proc.stdout.rfind("\n{")

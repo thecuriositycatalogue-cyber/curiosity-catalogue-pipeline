@@ -39,6 +39,7 @@ PENDING_STATUSES = {"pending", "queued", "todo", ""}
 DEFAULT_SIMILARITY_THRESHOLD = 0.70
 DEFAULT_KEYWORD_OVERLAP_THRESHOLD = 0.75
 DEFAULT_JACCARD_THRESHOLD = 0.60
+MAX_TOPIC_ATTEMPTS = 3  # quarantine (status="failed") after this many failed cloud renders
 
 # Common filler/framing words stripped during semantic-ish duplicate comparison so
 # generic phrasing like "Why You..." doesn't create false positives between unrelated
@@ -311,6 +312,25 @@ def select_next_unique_topic(
         if status not in PENDING_STATUSES:
             continue
 
+        # Retry cap: quarantine topics that already burned MAX_TOPIC_ATTEMPTS renders
+        # (e.g. the 2026-12-26/27 thumbnail-gate loop) so the queue keeps moving.
+        try:
+            attempts = int(entry.get("attempts") or 0)
+        except (TypeError, ValueError):
+            attempts = 0
+        if attempts >= MAX_TOPIC_ATTEMPTS:
+            entry["status"] = "failed"
+            entry.setdefault("failed_at", timestamp)
+            entry["failure_reason"] = f"{attempts} failed render attempts (cap {MAX_TOPIC_ATTEMPTS})"
+            modified = True
+            skipped.append({"slug": entry.get("slug"), "title": entry.get("title"), "source": "retry_cap", "matched_title": "", "matched_video_id": None, "similarity": 0.0, "reason": "retry_cap"})
+            print(
+                f"QUARANTINED: '{entry.get('slug')}' exceeded {MAX_TOPIC_ATTEMPTS} attempts; marked failed.",
+                file=sys.stderr,
+                flush=True,
+            )
+            continue
+
         match = check_candidate_against_existing(
             entry,
             reference_items,
@@ -362,6 +382,41 @@ def mark_topic_done(
             print(f"Marked topic '{slug}' as done (date={date_str}, video_id={video_id or 'N/A'}) in {topics_path}.", flush=True)
             return entry
 
+    print(f"Note: slug '{slug}' not found in {topics_path}; queue unchanged.", flush=True)
+    return None
+
+
+def record_topic_attempt(
+    topics_path: Path,
+    slug: str,
+    *,
+    error: str | None = None,
+    max_attempts: int = MAX_TOPIC_ATTEMPTS,
+) -> dict[str, Any] | None:
+    """Increment a topic's failed-render attempt counter; quarantine at the cap."""
+    data, topics = load_topics_queue(topics_path)
+    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for entry in topics:
+        if str(entry.get("slug") or "").strip() == slug.strip():
+            try:
+                attempts = int(entry.get("attempts") or 0) + 1
+            except (TypeError, ValueError):
+                attempts = 1
+            entry["attempts"] = attempts
+            entry["last_attempt_at"] = timestamp
+            if error:
+                entry["last_error"] = str(error)[:300]
+            if attempts >= max_attempts and str(entry.get("status") or "").strip().lower() in PENDING_STATUSES:
+                entry["status"] = "failed"
+                entry["failed_at"] = timestamp
+                entry["failure_reason"] = f"{attempts} failed render attempts (cap {max_attempts})"
+            save_topics_queue(topics_path, data)
+            print(
+                f"Recorded failed attempt {attempts}/{max_attempts} for '{slug}' "
+                f"(status={entry.get('status')}) in {topics_path}.",
+                flush=True,
+            )
+            return entry
     print(f"Note: slug '{slug}' not found in {topics_path}; queue unchanged.", flush=True)
     return None
 
@@ -453,6 +508,11 @@ def cmd_mark_done(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_record_attempt(args: argparse.Namespace) -> int:
+    record_topic_attempt(args.topics_file, args.slug, error=args.error)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Select next unique YouTube topic from topics.json or mark a topic completed."
@@ -472,6 +532,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_done.add_argument("--date", default=None, help="YYYY-MM-DD (default: today UTC)")
     p_done.add_argument("--topics-file", type=Path, default=DEFAULT_TOPICS_FILE)
 
+    p_attempt = sub.add_parser("record-attempt", help="Record a failed render attempt for a topic slug (quarantines at cap)")
+    p_attempt.add_argument("--slug", required=True)
+    p_attempt.add_argument("--error", default=None, help="Short failure description stored as last_error")
+    p_attempt.add_argument("--topics-file", type=Path, default=DEFAULT_TOPICS_FILE)
+
     return parser
 
 
@@ -484,6 +549,8 @@ def main() -> int:
     args = parser.parse_args(raw_argv)
     if args.command == "mark-done":
         return cmd_mark_done(args)
+    if args.command == "record-attempt":
+        return cmd_record_attempt(args)
     return cmd_pick(args)
 
 

@@ -137,6 +137,7 @@ class CpuThumbConfig:
     metaphor: str = "brain"
     persona: str = "narrator"
     cta_badge: str = ""  # e.g. "FULL VIDEO" for teaser Shorts
+    bg_path: Path | None = None  # optional AI (FLUX) background, center-cropped to 1080x1920
 
 
 def _hex_rgb(code: str) -> tuple[int, int, int]:
@@ -741,9 +742,28 @@ def render_long_thumbnail(cfg: CpuThumbConfig, out_path: Path) -> Path:
 def render_short_cover(cfg: CpuThumbConfig, out_path: Path) -> Path:
     """Render a high-CTR 1080x1920 vertical YouTube Shorts cover respecting Shorts UI safe zones."""
     pal = PALETTES[cfg.palette_idx % len(PALETTES)]
-    canvas = _draw_gradient_bg(SHORT_W, SHORT_H, pal["bg1"], pal["bg2"], diagonal=True)
+    canvas = None
+    if cfg.bg_path is not None and Path(cfg.bg_path).exists():
+        try:
+            from PIL import Image as _PILImage
+
+            with _PILImage.open(cfg.bg_path) as _bg:
+                _bg = _bg.convert("RGB")
+                _scale = max(SHORT_W / _bg.width, SHORT_H / _bg.height)
+                _bg = _bg.resize((int(_bg.width * _scale + 0.5), int(_bg.height * _scale + 0.5)), _PILImage.Resampling.LANCZOS)
+                _x0 = (_bg.width - SHORT_W) // 2
+                _y0 = (_bg.height - SHORT_H) // 2
+                canvas = _bg.crop((_x0, _y0, _x0 + SHORT_W, _y0 + SHORT_H))
+            # Slight darkening so the hook headline stays legible over AI art.
+            canvas = canvas.convert("RGBA")
+            _shade = _PILImage.new("RGBA", canvas.size, (8, 10, 18, 255))
+            canvas = _PILImage.blend(canvas, _shade, 0.18)
+        except Exception:
+            canvas = None
+    if canvas is None:
+        canvas = _draw_gradient_bg(SHORT_W, SHORT_H, pal["bg1"], pal["bg2"], diagonal=True)
+        _draw_radial_glow(canvas, SHORT_W // 2, 420, 340, pal["accent2"], max_alpha=75)
     _draw_radial_glow(canvas, SHORT_W // 2, 1020, 460, pal["accent"], max_alpha=130)
-    _draw_radial_glow(canvas, SHORT_W // 2, 420, 340, pal["accent2"], max_alpha=75)
     _draw_halftone_pattern(canvas, (255, 255, 255, 16), step=36, dot_r=3)
 
     lines = _wrap_hook_lines(cfg.hook, max_lines=2)
