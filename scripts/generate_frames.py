@@ -547,6 +547,30 @@ def _normalize_scene_entries(raw: Any) -> tuple[list[dict[str, Any]], int | None
     return entries, file_seed
 
 
+def _enrich_acting_inplace(scenes: list[dict[str, Any]]) -> bool:
+    """Attach full-body acting metadata (v2 anti-head-bob) in-place; never fatal.
+
+    Returns True when any scene's acting block changed (caller persists it so
+    scripts/qa_gate.py can enforce the anti-head-bob check on the GH Actions
+    path, matching the Kaggle ai_scene_composer path).
+    """
+
+    def _snapshot() -> list[str]:
+        return [json.dumps(sc.get("acting") or {}, sort_keys=True, default=str) for sc in scenes if isinstance(sc, dict)]
+
+    before = _snapshot()
+    try:
+        if str(SCRIPT_DIR) not in sys.path:
+            sys.path.insert(0, str(SCRIPT_DIR))
+        from action_director import enrich_scenes_with_acting  # noqa: PLC0415
+
+        enrich_scenes_with_acting(scenes)
+    except Exception as exc:  # noqa: BLE001
+        print(f"Warning: acting enrichment skipped ({exc})", flush=True)
+        return False
+    return _snapshot() != before
+
+
 def load_or_create_scene_prompts(
     project_dir: Path,
     *,
@@ -558,6 +582,15 @@ def load_or_create_scene_prompts(
     if prompts_path.exists():
         raw = json.loads(prompts_path.read_text(encoding="utf-8"))
         entries, file_seed = _normalize_scene_entries(raw)
+        if _enrich_acting_inplace(entries):
+            try:
+                if isinstance(raw, dict):
+                    raw["scenes"] = entries
+                    prompts_path.write_text(json.dumps(raw, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                elif isinstance(raw, list):
+                    prompts_path.write_text(json.dumps(entries, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            except Exception as exc:  # noqa: BLE001
+                print(f"Warning: could not persist acting enrichment to {prompts_path.name} ({exc})", flush=True)
         return entries, (file_seed if file_seed is not None else seed), prompts_path
 
     beats_path = project_dir / "beats.json"
@@ -574,6 +607,7 @@ def load_or_create_scene_prompts(
         raise ValueError(f"No beats found in {source_path}")
 
     payload = generate_prompts_from_beats(beats, seed=seed)
+    _enrich_acting_inplace(payload["scenes"])
     if write_missing:
         prompts_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         print(f"Generated {len(payload['scenes'])} scene prompts from {source_path.name} -> {prompts_path}", flush=True)

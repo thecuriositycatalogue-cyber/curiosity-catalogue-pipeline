@@ -254,6 +254,102 @@ def _get_wav_duration(path: Path) -> float:
         return wf.getnframes() / float(wf.getframerate() or SAMPLE_RATE)
 
 
+def _synthesize_audio_qwen3_cpu(
+    scenes: list[dict[str, Any]],
+    out_wav: Path,
+    *,
+    input_dir: Path,
+    timings_out: Path,
+) -> Path:
+    """Pure-C Qwen3-TTS production TTS (integrated from curiosity-catalogue-v2).
+
+    Used only when TTS_ENGINE=qwen3_tts (see voice_prosody.get_tts_engine).
+    Any failure -- missing binary, CLI error, short output -- falls back
+    cleanly to the hardened Chatterbox-Turbo path for the whole file, so
+    enabling the new engine can never make a render worse than today.
+    """
+    import shutil as _shutil
+    import sys as _sys
+
+    _kw_dir = str(Path(__file__).resolve().parent)
+    if _kw_dir not in _sys.path:
+        _sys.path.append(_kw_dir)
+    import voice_prosody as vp  # type: ignore
+
+    if not (os.environ.get("QWEN3_TTS_BIN", "").strip() or _shutil.which("qwen3-tts")):
+        print("[TTS] TTS_ENGINE=qwen3_tts but no qwen3-tts binary found; falling back to Chatterbox", flush=True)
+        return synthesize_audio_chatterbox_cpu(
+            scenes, out_wav, input_dir=input_dir, timings_out=timings_out, _force_chatterbox=True
+        )
+
+    report_progress("TTS: Qwen3-TTS (pure-C CPU) selected; Chatterbox remains fallback")
+    seg_dir = out_wav.parent / "tts_segments_qwen3"
+    seg_dir.mkdir(parents=True, exist_ok=True)
+    timings: list[dict[str, Any]] = []
+    concat_files: list[Path] = []
+    cursor = 0.0
+    sr = SAMPLE_RATE
+
+    for idx, sc in enumerate(scenes, start=1):
+        sid = int(sc.get("scene_id") or sc.get("beat_id") or idx)
+        raw_text = str(sc.get("narration_text") or sc.get("text") or "").strip()
+        clean_text = strip_emotion_tags_for_captions(raw_text)
+        tts_text = vp.shape_conversational_text(clean_text)
+        seg_wav = seg_dir / f"line_{sid:03d}.wav"
+
+        if not tts_text:
+            _write_silence_wav(seg_wav, 2.2, sample_rate=sr)
+        else:
+            _prosody_cfg, pause_sec = vp.infer_beat_prosody(clean_text, idx, len(scenes))
+            emotion = ""
+            _low = raw_text.lower()
+            for _tag in ("joy", "sad", "sigh"):
+                if f"[{_tag}]" in _low or f"<{_tag}>" in _low:
+                    emotion = _tag
+                    break
+            result = vp.synthesize_qwen3_tts(tts_text, seg_wav, emotion=emotion)
+            if result is None:
+                print(f"[TTS] Qwen3-TTS failed on line {sid}; falling back whole file to Chatterbox", flush=True)
+                return synthesize_audio_chatterbox_cpu(
+                    scenes, out_wav, input_dir=input_dir, timings_out=timings_out, _force_chatterbox=True
+                )
+            if pause_sec > 0:
+                try:
+                    with wave.open(str(seg_wav), "rb") as _wf:
+                        _params = _wf.getparams()
+                        _frames = _wf.readframes(_wf.getnframes())
+                    with wave.open(str(seg_wav), "wb") as _wf:
+                        _wf.setparams(_params)
+                        _wf.writeframes(_frames + b"\x00" * (_params.sampwidth * _params.nchannels * int(sr * pause_sec)))
+                except Exception:
+                    pass
+
+        dur = max(1.4, _get_wav_duration(seg_wav))
+        sc["duration_sec"] = round(dur, 3)
+        timings.append({
+            "scene_id": sid,
+            "text": clean_text,
+            "start_sec": round(cursor, 3),
+            "end_sec": round(cursor + dur, 3),
+            "duration_sec": round(dur, 3),
+        })
+        cursor += dur
+        concat_files.append(seg_wav)
+        if idx == 1 or idx % 5 == 0 or idx == len(scenes):
+            report_progress(f"TTS: Qwen3-TTS synthesized {idx}/{len(scenes)} lines ({cursor:.1f}s total)")
+
+    concat_list = seg_dir / "concat.txt"
+    concat_list.write_text("\n".join(f"file '{p.resolve().as_posix()}'" for p in concat_files) + "\n", encoding="utf-8")
+    raw_master = out_wav.parent / "raw_narration.wav"
+    subprocess.run(
+        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list), "-c:a", "pcm_s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", str(raw_master)],
+        check=True,
+    )
+    vp.apply_warm_commercial_master(raw_master, out_wav, sample_rate=SAMPLE_RATE)
+    timings_out.write_text(json.dumps(timings, indent=2), encoding="utf-8")
+    return out_wav
+
+
 def synthesize_audio_chatterbox_cpu(
     scenes: list[dict[str, Any]],
     out_wav: Path,
@@ -261,6 +357,7 @@ def synthesize_audio_chatterbox_cpu(
     input_dir: Path,
     timings_out: Path,
     dry_run: bool = False,
+    _force_chatterbox: bool = False,
 ) -> Path:
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     if dry_run:
@@ -281,6 +378,22 @@ def synthesize_audio_chatterbox_cpu(
             cursor += dur
         timings_out.write_text(json.dumps(timings, indent=2), encoding="utf-8")
         return out_wav
+
+    if not _force_chatterbox:
+        import sys as _sys_engine
+
+        _kw_dir_engine = str(Path(__file__).resolve().parent)
+        if _kw_dir_engine not in _sys_engine.path:
+            _sys_engine.path.append(_kw_dir_engine)
+        try:
+            import voice_prosody as _vp_engine  # type: ignore
+
+            _use_qwen = _vp_engine.get_tts_engine() == "qwen3_tts"
+        except Exception:
+            _use_qwen = False
+        if _use_qwen:
+            report_progress("TTS: TTS_ENGINE=qwen3_tts - attempting pure-C Qwen3-TTS with Chatterbox fallback")
+            return _synthesize_audio_qwen3_cpu(scenes, out_wav, input_dir=input_dir, timings_out=timings_out)
 
     import torch
     import torchaudio

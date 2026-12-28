@@ -209,7 +209,58 @@ def call_gemini_json(
     raise RuntimeError(f"All Gemini API models failed ({models_to_try}): {last_err}")
 
 
-def build_ideas_prompt(existing_titles: list[str], request_count: int) -> str:
+def _titles_from_payload(payload: Any, cap: int = 10) -> list[str]:
+    """Collect title-ish strings from weekly analytics/outlier JSON of any schema."""
+    found: list[str] = []
+
+    def _walk(node: Any) -> None:
+        if len(found) >= cap:
+            return
+        if isinstance(node, dict):
+            for key in ("title", "video_title", "name"):
+                val = node.get(key)
+                if isinstance(val, str) and val.strip():
+                    found.append(val.strip())
+                    break
+            for val in node.values():
+                _walk(val)
+        elif isinstance(node, list):
+            for item in node:
+                _walk(item)
+
+    _walk(payload)
+    seen: set[str] = set()
+    unique: list[str] = []
+    for t in found:
+        low = t.lower()
+        if low not in seen:
+            seen.add(low)
+            unique.append(t)
+    return unique
+
+
+def load_growth_signals_text(*, ideas_dir: Path = Path("ideas")) -> str:
+    """Closed-loop growth signals (v2 integration): feed weekly analytics/outlier
+    artifacts (ideas/latest_*.json, data/performance_memory.json) into topic refill
+    so proven outlier angles get favoured instead of being collected and ignored."""
+    sections: list[str] = []
+    for label, rel in (
+        ("Top outlier angles (weekly scout)", ideas_dir / "latest_outliers.json"),
+        ("Our recent videos (weekly analytics)", ideas_dir / "latest_analytics.json"),
+        ("Performance memory", Path("data/performance_memory.json")),
+    ):
+        titles: list[str] = []
+        try:
+            if rel.exists():
+                titles = _titles_from_payload(json.loads(rel.read_text(encoding="utf-8")))
+        except Exception:
+            titles = []
+        if titles:
+            sections.append(f"{label}:\n" + "\n".join(f"- {t}" for t in titles))
+    return "\n\n".join(sections)
+
+
+def build_ideas_prompt(existing_titles: list[str], request_count: int, growth_signals: str = "") -> str:
     avoid_list = "\n".join(f"- {t}" for t in existing_titles[:150])
     return (
         "You are the head producer for 'The Curiosity Catalogue', a faceless 2D stickman explainer "
@@ -224,6 +275,7 @@ def build_ideas_prompt(existing_titles: list[str], request_count: int) -> str:
         "- hook: 1-2 visceral second-person sentences dropping the viewer straight into the moment (no 'welcome back').\n"
         "- thumbnail_hook: 2-3 chunky uppercase words that COMPLEMENT the title without repeating it (Ink Explainer style: 'NO JOBS', 'COZY INSIDE?', 'BRAIN LIED?', '3 AM BUG').\n"
         "- playlist: one of 'Brain & Focus', 'Evolutionary Psychology', 'Human Behavior'.\n\n"
+        (f"CLOSED-LOOP GROWTH SIGNALS (weekly YouTube analytics + outlier scout; favour adjacent proven angles, avoid repeating underperformers):\n{growth_signals}\n\n" if growth_signals else "")
         "EXISTING TITLES TO AVOID:\n"
         f"{avoid_list or '- (none)'}\n\n"
         'Return ONLY a JSON object with this exact shape:\n'
@@ -659,7 +711,10 @@ def refill_queue(
         reference_items.extend(yt_videos)
 
     existing_titles = sorted({str(it.get("title") or "").strip() for it in reference_items if it.get("title")})
-    ideas_prompt = build_ideas_prompt(existing_titles, request_count=count + 4)
+    growth_signals = load_growth_signals_text()
+    if growth_signals:
+        print(f"Closed-loop growth signals loaded ({len(growth_signals.splitlines())} lines) for topic refill.", flush=True)
+    ideas_prompt = build_ideas_prompt(existing_titles, request_count=count + 4, growth_signals=growth_signals)
     raw_ideas_resp = call_gemini_json(
         ideas_prompt,
         api_key=key,
