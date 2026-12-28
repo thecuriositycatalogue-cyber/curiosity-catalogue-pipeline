@@ -1,0 +1,68 @@
+name: Pilot - Full-Body Acting & Qwen3-TTS Smoke Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Optional project slug to enrich & audit with full-body acting"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: curiosity-ab-pilot
+  cancel-in-progress: true
+
+jobs:
+  acting-and-tts-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verify full-body acting choreographer & Anti-Head-Bob gate
+        env:
+          INPUT_SLUG: ${{ inputs.slug }}
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          sys.path.insert(0, "scripts")
+          from action_director import enrich_scenes_with_acting, evaluate_acting_variety
+
+          slug = os.environ.get("INPUT_SLUG", "").strip()
+          target = Path("projects") / slug / "scenes_prompts.json" if slug else None
+          if target and target.exists():
+              raw = json.loads(target.read_text(encoding="utf-8"))
+              scenes = raw.get("scenes", raw) if isinstance(raw, dict) else raw
+          else:
+              scenes = [
+                  {"beat_id": 1, "text": "Ever noticed why you cringe when you hear your own voice note?"},
+                  {"beat_id": 2, "text": "When you step into a quiet room and press play, your skull bones stop acting like a bass amp."},
+                  {"beat_id": 3, "text": "Turns out your brain expects a warmer tone, so you recoil instantly!"},
+                  {"beat_id": 4, "text": "Wait — here is the weird trick scientists found to fix it."},
+              ]
+          enrich_scenes_with_acting(scenes)
+          rep = evaluate_acting_variety(scenes)
+          print(json.dumps(rep, indent=2))
+          assert rep["passed"], f"Anti-Head-Bob gate failed: {rep}"
+          PY
+
+      - name: Verify voice_prosody dual-engine bridge syntax
+        run: |
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, "kaggle_worker")
+          import voice_prosody as vp
+          cmd = vp.build_qwen3_tts_command("Hello curious minds [joy]", Path("/tmp/test.wav"), emotion="joy")
+          print("TTS default engine:", vp.get_tts_engine())
+          print("Sample Qwen3-TTS command:", cmd)
+          PY
