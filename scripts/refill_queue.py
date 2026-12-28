@@ -262,6 +262,11 @@ def load_growth_signals_text(*, ideas_dir: Path = Path("ideas")) -> str:
 
 def build_ideas_prompt(existing_titles: list[str], request_count: int, growth_signals: str = "") -> str:
     avoid_list = "\n".join(f"- {t}" for t in existing_titles[:150])
+    growth_section = (
+        f"CLOSED-LOOP GROWTH SIGNALS (weekly YouTube analytics + outlier scout; favour adjacent proven angles, avoid repeating underperformers):\n{growth_signals}\n\n"
+        if growth_signals
+        else ""
+    )
     return (
         "You are the head producer for 'The Curiosity Catalogue', a faceless 2D stickman explainer "
         "YouTube channel covering human psychology, everyday brain glitches, and evolutionary behavior.\n\n"
@@ -275,7 +280,7 @@ def build_ideas_prompt(existing_titles: list[str], request_count: int, growth_si
         "- hook: 1-2 visceral second-person sentences dropping the viewer straight into the moment (no 'welcome back').\n"
         "- thumbnail_hook: 2-3 chunky uppercase words that COMPLEMENT the title without repeating it (Ink Explainer style: 'NO JOBS', 'COZY INSIDE?', 'BRAIN LIED?', '3 AM BUG').\n"
         "- playlist: one of 'Brain & Focus', 'Evolutionary Psychology', 'Human Behavior'.\n\n"
-        (f"CLOSED-LOOP GROWTH SIGNALS (weekly YouTube analytics + outlier scout; favour adjacent proven angles, avoid repeating underperformers):\n{growth_signals}\n\n" if growth_signals else "")
+        f"{growth_section}"
         "EXISTING TITLES TO AVOID:\n"
         f"{avoid_list or '- (none)'}\n\n"
         'Return ONLY a JSON object with this exact shape:\n'

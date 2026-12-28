@@ -122,7 +122,7 @@ class WorkerQwenWiringTests(unittest.TestCase):
     def test_default_tts_engine_stays_chatterbox(self) -> None:
         import voice_prosody
 
-        self.assertEqual(voice_prosopy_engine := voice_prosody.get_tts_engine(), "chatterbox")
+        self.assertEqual(voice_prosody.get_tts_engine(), "chatterbox")
 
 
 if __name__ == "__main__":
