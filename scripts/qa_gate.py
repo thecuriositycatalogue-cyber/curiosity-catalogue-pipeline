@@ -554,8 +554,11 @@ def _check_thumbnail_quality(
         issues: list[str] = []
         if size != expected_size:
             issues.append(f"size={size[0]}x{size[1]} != {expected_size[0]}x{expected_size[1]}")
-        if fsize < 15_000:
-            issues.append(f"file too small ({fsize}B < 15KB)")
+        # No 15KB floor: flat Ink-style PNGs legitimately compress to ~13.8KB and
+        # YouTube only imposes a 2MB cap; the rgb_std check below is the real
+        # non-blank guard. (The old floor blocked uploads on 2026-12-26/27.)
+        if fsize < 2_000:
+            issues.append(f"file suspiciously small ({fsize}B < 2KB)")
         if fsize > 2_000_000:
             issues.append(f"file exceeds YouTube 2MB cap ({fsize / 1_000_000:.2f}MB)")
         if std < 10.0:
@@ -704,7 +707,22 @@ def run_qa_gate(
     else:
         record("max_scene_duration", False, "no scenes loaded")
 
-    # 5. Thumbnail exact dimensions, <=2MB cap & visual non-blank check
+    # 5. Full-body acting anti-head-bob gate (v2 integration; only when scenes carry acting blocks)
+    if scenes_list:
+        def _acting_of(_sc: dict[str, Any]) -> dict[str, Any]:
+            _a = _sc.get("acting") or (_sc.get("custom_scene") or {}).get("acting")
+            return _a if isinstance(_a, dict) else {}
+
+        if any(_acting_of(_sc).get("acting_schema_version") for _sc in scenes_list if isinstance(_sc, dict)):
+            try:
+                from action_director import evaluate_acting_variety  # noqa: PLC0415
+
+                _acting_report = evaluate_acting_variety(scenes_list)
+                record("acting_anti_head_bob", bool(_acting_report.get("passed")), str(_acting_report.get("detail") or _acting_report))
+            except Exception as exc:  # noqa: BLE001
+                record("acting_anti_head_bob", False, f"acting gate could not run: {exc}")
+
+    # 6. Thumbnail exact dimensions, <=2MB cap & visual non-blank check
     _check_thumbnail_quality(
         thumbnail_path,
         expected_size=(int(expected_thumb_size[0]), int(expected_thumb_size[1])),
@@ -712,7 +730,7 @@ def run_qa_gate(
         record=record,
     )
 
-    # 6. YPP Monetization Gate: reject boilerplate metadata/chapters
+    # 7. YPP Monetization Gate: reject boilerplate metadata/chapters
     meta_issues: list[str] = []
     if packaging_path and packaging_path.exists():
         pkg_dir = packaging_path.parent

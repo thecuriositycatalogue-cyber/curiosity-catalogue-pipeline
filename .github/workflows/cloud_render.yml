@@ -450,10 +450,15 @@ jobs:
           elif [ -f "kaggle_out/${SLUG}/orpheus_line_timings.json" ]; then
             TIMINGS_ARG="--timings kaggle_out/${SLUG}/orpheus_line_timings.json"
           fi
+          THUMB_BG_ARG=""
+          for cand in "output/${SLUG}_thumb_A.png" "output/${SLUG}_thumb_B.png" "output/${SLUG}_thumb_C.png"; do
+            if [ -f "${cand}" ]; then THUMB_BG_ARG="--thumb-bg ${cand}"; break; fi
+          done
           python scripts/packaging.py \
             --slug "${SLUG}" \
             --out-dir "output/${SLUG}" \
-            ${TIMINGS_ARG}
+            ${TIMINGS_ARG} \
+            ${THUMB_BG_ARG}
 
       - name: Run pre-flight QA gate before YouTube upload
         if: ${{ steps.target.outputs.backend == 'github_actions' || steps.target.outputs.backend == 'modal' }}
