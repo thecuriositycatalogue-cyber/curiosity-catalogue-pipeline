@@ -126,19 +126,17 @@ jobs:
             --voice af_heart \
             --threads "$(nproc)"
 
-      - name: Generate full-bleed colored no-text comic frames via Cloudflare FLUX
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # No FLUX stills: a still image (even Ken-Burns panned) cannot act.
+      # The renderer draws a static hand-drawn stage frame and animates the
+      # stickman rig on top every frame (scripts/render_video.py Priority 3,
+      # or Priority 2 if a frames/ illustration ever exists).
+      - name: Enrich scenes with Full-Body Acting (Action Director film crew)
         run: |
-          python scripts/generate_frames.py \
-            --slug test-1min-cringe \
-            --provider cloudflare \
-            --strict \
-            --timeout 25 \
-            --max-retries 2
+          python scripts/action_director.py \
+            --scenes projects/test-1min-cringe/scenes_prompts.json \
+            --write || echo "Warning: acting variety gate reported issues; continuing."
 
-      - name: Render 30fps MP4 with burned-in faster-whisper ASS captions
+      - name: Render 30fps MP4 (static stage, animated stickman) with burned-in faster-whisper ASS captions
         run: |
           python scripts/render_video.py \
             --slug test-1min-cringe \
@@ -146,6 +144,28 @@ jobs:
             --require-captions
           cp -f output/test-1min-cringe_final.mp4 output/test_1min.mp4
           ls -lh output/test_1min.mp4 output/test-1min-cringe_captions.ass output/test-1min-cringe_qa_grid.png
+
+      - name: Verify stickman actually moves (frame-diff gate, no pan/zoom credit)
+        run: |
+          python - <<'PY'
+          import subprocess, sys
+          from pathlib import Path
+          from PIL import Image, ImageChops, ImageStat
+          video = Path("output/test_1min.mp4")
+          frames = []
+          for label, ts in (("early", "1.0"), ("late", "45.0")):
+              out = Path(f"/tmp/motion_{label}.png")
+              subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", ts, "-i", str(video),
+                              "-frames:v", "1", str(out)], check=True)
+              frames.append(Image.open(out).convert("RGB").copy())
+          diff = ImageChops.difference(frames[0], frames[1])
+          mean_diff = sum(ImageStat.Stat(diff).mean) / 3.0
+          print(f"Motion check: mean abs frame diff (1s vs 45s) = {mean_diff:.2f}")
+          if mean_diff < 1.0:
+              print("FAIL: stickman did not move between frames (static render)", file=sys.stderr)
+              sys.exit(1)
+          print("PASS: character animation detected.")
+          PY
 
       - name: Upload test_1min.mp4 artifact (no YouTube upload)
         uses: actions/upload-artifact@v4

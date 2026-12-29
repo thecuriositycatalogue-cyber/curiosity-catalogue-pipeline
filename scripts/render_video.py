@@ -120,6 +120,27 @@ def normalize_action_tag(beat: dict[str, Any]) -> str:
     if explicit in CANONICAL_ACTIONS:
         return explicit
 
+    # Full-body acting (scripts/action_director.py "film crew") wins over the
+    # legacy pose field: a recoiling/facepalm beat must act, not talk.
+    acting = beat.get("acting") if isinstance(beat.get("acting"), dict) else {}
+    if acting:
+        stance = str(acting.get("stance") or "").lower()
+        loco = str(acting.get("locomotion") or "").lower()
+        arm_r = str(acting.get("arm_right") or "").lower()
+        arm_l = str(acting.get("arm_left") or "").lower()
+        if stance == "slumped":
+            return "slumped_exhausted"
+        if stance == "recoiling" or "facepalm" in (arm_l, arm_r):
+            return "shocked_recoil"
+        if stance == "walking" or loco.startswith("walk") or loco == "pace":
+            return "walking_in"
+        if "head_scratch" in (arm_l, arm_r):
+            return "thinking_scratch"
+        if "point_prop" in (arm_l, arm_r):
+            return "pointing_chart"
+        if loco == "step_back":
+            return "shocked_recoil"
+
     pose = str(beat.get("pose") or "neutral").lower()
     prop = str(beat.get("prop_type") or "").lower()
     text = str(beat.get("text") or "").lower()
@@ -1175,6 +1196,28 @@ def _render_ken_burns_frame(
     _ = (label_text, dark_bg)
 
 
+def _paint_static_cover(ctx: cairo.Context, img_surf: cairo.ImageSurface, dark_bg: bool) -> None:
+    """Paint an illustrated PNG as a *static* cover frame: no pan, no zoom.
+
+    The camera stays still; all motion comes from the animated stickman rig
+    drawn on top (see _render_segment_worker Priority 2).
+    """
+    img_w = float(max(1, img_surf.get_width()))
+    img_h = float(max(1, img_surf.get_height()))
+    cover_scale = max(1920.0 / img_w, 1080.0 / img_h)
+    ctx.save()
+    ctx.set_operator(cairo.OPERATOR_SOURCE)
+    ctx.set_source_rgb(0.082, 0.133, 0.220) if dark_bg else ctx.set_source_rgb(0.980, 0.965, 0.933)
+    ctx.paint()
+    ctx.set_operator(cairo.OPERATOR_OVER)
+    ctx.translate(960.0, 540.0)
+    ctx.scale(cover_scale, cover_scale)
+    ctx.translate(-img_w * 0.5, -img_h * 0.5)
+    ctx.set_source_surface(img_surf, 0.0, 0.0)
+    ctx.paint()
+    ctx.restore()
+
+
 def prepare_assets_and_envelopes(project_dir: Path, beats: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Resolve hybrid beat assets (hooks > frames > SVG fallback) and compute 30 Hz RMS audio sync."""
     t0 = time.time()
@@ -1185,6 +1228,32 @@ def prepare_assets_and_envelopes(project_dir: Path, beats: list[dict[str, Any]])
 
     envelopes = compute_beat_envelopes(project_dir, beats)
     frame_map = _load_frame_map(project_dir)
+
+    # Film crew: carry full-body acting from scenes_prompts.json onto beats
+    # (render_video consumes beats.json, action_director enriches scenes), and
+    # choreograph any beat still missing acting so no beat renders static.
+    acting_by_beat: dict[int, dict[str, Any]] = {}
+    prompts_path = project_dir / "scenes_prompts.json"
+    if prompts_path.exists():
+        try:
+            raw_prompts = json.loads(prompts_path.read_text(encoding="utf-8"))
+            for sc in raw_prompts.get("scenes", []) if isinstance(raw_prompts, dict) else []:
+                if isinstance(sc, dict) and isinstance(sc.get("acting"), dict):
+                    bid = sc.get("beat_id") or sc.get("scene_id")
+                    if bid is not None:
+                        acting_by_beat[int(bid)] = sc["acting"]
+        except Exception:
+            pass
+    for b in beats:
+        if not isinstance(b.get("acting"), dict) and int(b.get("beat_id") or 0) in acting_by_beat:
+            b["acting"] = acting_by_beat[int(b["beat_id"])]
+    if any(not isinstance(b.get("acting"), dict) for b in beats):
+        try:
+            import action_director as _ad
+
+            _ad.enrich_scenes_with_acting(beats)
+        except Exception as exc:  # never fatal: legacy pose inference still applies
+            print(f"Warning: acting enrichment skipped ({exc})", flush=True)
 
     enriched: list[dict[str, Any]] = []
     prev_beat: dict[str, Any] | None = None
@@ -1228,7 +1297,7 @@ def prepare_assets_and_envelopes(project_dir: Path, beats: list[dict[str, Any]])
             if not beat_bg_png.exists():
                 try:
                     os.link(stage_png, beat_bg_png)
-                except OSError:
+                except (OSError, AttributeError, NotImplementedError):
                     shutil.copyfile(stage_png, beat_bg_png)
 
             overlay_svg_txt = build_layout_overlay_svg(b, layout, stage)
