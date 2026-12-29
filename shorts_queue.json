@@ -70,7 +70,10 @@
       "title": "How Your Brain Hears Your Name Across a Loud Room #Shorts",
       "hook": "NAME RADAR",
       "concept": "The Cocktail Party Effect: your auditory cortex monitors background conversations unconsciously and flips the volume switch for your name.",
-      "status": "pending"
+      "status": "pending",
+      "attempts": 1,
+      "last_error": "RuntimeError: Playwright is required to render animated Shorts matching long-form quality (unterminated triple-quoted string literal (detected at line 1092) (worker.py, line 1025)). Install playwright + chromium in .render_venv.",
+      "last_attempt_at": "2026-12-29T14:21:28.212364+00:00"
     },
     {
       "slug": "short-why-compliments-feel-awkward",
