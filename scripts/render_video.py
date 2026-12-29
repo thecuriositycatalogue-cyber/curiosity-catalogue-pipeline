@@ -1385,25 +1385,43 @@ def _render_segment_worker(args: tuple[int, list[dict[str, Any]], str, int]) -> 
                 total_frames += _stream_hook_video_frames(str(media_path), n_frames, proc.stdin)
                 continue
 
-            # Priority 2: Illustrated PNG frame with subtle Ken Burns drift + bold outlined callout.
+            # Priority 2: Illustrated PNG as a STATIC frame, stickman rig animated on top.
+            # (Was Ken-Burns pan/zoom over a frozen image: the character never acted.)
             if media_mode == "frame_image" and media_path and Path(media_path).exists():
                 img_surf = surf_cache.get(str(media_path))
                 if img_surf is None:
                     img_surf = _load_image_surface(str(media_path))
                     surf_cache[str(media_path)] = img_surf
-                callout_label = str(b.get("label") or "")
-                bid = int(b.get("beat_id") or 1)
-                kb_idx = b.get("kb_motion_index")
+                f_layout = str(b.get("layout") or "full_scene_action")
+                f_framing = str(b.get("framing") or "left")
+                f_ink = (0.957, 0.965, 0.980) if dark_bg else (0.086, 0.094, 0.114)
+                f_persona = str(b.get("speaker") or "narrator")
+                f_action = b["action"]
+                f_prev = b["prev_action"]
+                f_entrance = b["entrance"]
+                f_start = float(b["start_sec"])
+                f_cx, f_ground, f_scale, f_left = _layout_character_placement(f_layout, f_framing)
+                f_sweat = f_action in {"frantic_typing", "shocked_recoil", "slumped_exhausted"}
                 for f_i in range(n_frames):
-                    _render_ken_burns_frame(
-                        ctx=ctx,
-                        img_surf=img_surf,
-                        beat_id=bid,
-                        f_i=f_i,
-                        n_frames=n_frames,
-                        label_text=callout_label,
-                        dark_bg=dark_bg,
-                        motion_index=int(kb_idx) if kb_idx is not None else None,
+                    t = f_i / float(FPS)
+                    amp = env[f_i]
+                    _paint_static_cover(ctx, img_surf, dark_bg)
+                    cur_p = _action_pose_params(f_action, t, amp)
+                    if f_entrance == "none" and f_prev != f_action and t < 0.25:
+                        prev_p = _action_pose_params(f_prev, t, 0.0)
+                        blend = cosine_ease(t / 0.25)
+                        params = {k: lerp(prev_p[k], cur_p[k], blend) for k in cur_p}
+                    else:
+                        params = cur_p
+                    ent_dx = 0.0
+                    if f_entrance == "slide_left" and t < 0.36:
+                        ent_dx = -300.0 * (1.0 - cosine_ease(t / 0.36))
+                    elif f_entrance == "slide_right" and t < 0.36:
+                        ent_dx = 300.0 * (1.0 - cosine_ease(t / 0.36))
+                    draw_stickman_rig(
+                        ctx=ctx, cx=f_cx + ent_dx, ground_y=f_ground, scale=f_scale,
+                        facing_left=f_left, params=params, global_t=f_start + t,
+                        persona=f_persona, ink_rgb=f_ink, show_sweat=f_sweat,
                     )
                     frame_surf.flush()
                     proc.stdin.write(frame_surf.get_data())
