@@ -84,21 +84,11 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           if [ -f /etc/apt/sources.list ]; then
-            sudo sed -i 's|azure\.archive\.ubuntu\.com|archive.ubuntu.com|g' /etc/apt/sources.list || true
+            sudo sed -i 's|azure.archive.ubuntu.com|archive.ubuntu.com|g' /etc/apt/sources.list || true
           fi
-          sudo find /etc/apt/sources.list.d -type f \( -name '*.list' -o -name '*.sources' \) \
-            -exec sed -i 's|azure\.archive\.ubuntu\.com|archive.ubuntu.com|g' {} + 2>/dev/null || true
+          sudo find /etc/apt/sources.list.d -type f ( -name '*.list' -o -name '*.sources' )             -exec sed -i 's|azure.archive.ubuntu.com|archive.ubuntu.com|g' {} + 2>/dev/null || true
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends \
-            ffmpeg \
-            libcairo2 \
-            libpango-1.0-0 \
-            libpangocairo-1.0-0 \
-            libgdk-pixbuf-2.0-0 \
-            fonts-dejavu-core \
-            fonts-liberation \
-            curl \
-            ca-certificates
+          sudo apt-get install -y -qq --no-install-recommends             ffmpeg             libcairo2             libpango-1.0-0             libpangocairo-1.0-0             libgdk-pixbuf-2.0-0             fonts-dejavu-core             fonts-liberation             curl             ca-certificates
           mkdir -p /tmp/resvg_cache
           if [ -f /tmp/resvg_cache/resvg ]; then
             sudo install -m 0755 /tmp/resvg_cache/resvg /usr/local/bin/resvg
@@ -162,24 +152,14 @@ jobs:
       - name: Post deferred first comments on newly public videos
         continue-on-error: true
         run: |
-          python scripts/post_pending_comments.py \
-            --client-secrets client_secrets.json \
-            --token token.json \
-            --projects-dir projects \
-            --topics-file topics.json
+          python scripts/post_pending_comments.py             --client-secrets client_secrets.json             --token token.json             --projects-dir projects             --topics-file topics.json
 
       - name: Auto-refill topics queue & episode scripts via Gemini API
         if: ${{ github.event_name == 'schedule' || inputs.slug == '' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          python scripts/refill_queue.py \
-            --topics-file topics.json \
-            --projects-dir projects \
-            --client-secrets client_secrets.json \
-            --token token.json \
-            --min-pending 4 \
-            --count 6
+          python scripts/refill_queue.py             --topics-file topics.json             --projects-dir projects             --client-secrets client_secrets.json             --token token.json             --min-pending 4             --count 6
 
       - name: Resolve target topic & cross-check YouTube channel for duplicates
         id: target
@@ -193,11 +173,7 @@ jobs:
         run: |
           if [ "${EVENT_NAME}" = "schedule" ] || [ -z "${INPUT_SLUG}" ]; then
             echo "Auto-picking next unique topic from topics.json (cross-checking live YouTube channel)..."
-            python scripts/pick_next_topic.py pick \
-              --topics-file topics.json \
-              --client-secrets client_secrets.json \
-              --token token.json \
-              --github-output "${GITHUB_OUTPUT}"
+            python scripts/pick_next_topic.py pick               --topics-file topics.json               --client-secrets client_secrets.json               --token token.json               --github-output "${GITHUB_OUTPUT}"
             echo "schedule=true" >> "${GITHUB_OUTPUT}"
             if [ "${INPUT_USE_POLLINATIONS}" = "false" ]; then
               echo "use_pollinations=false" >> "${GITHUB_OUTPUT}"
@@ -389,10 +365,7 @@ jobs:
             .render_venv/bin/python -m pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchaudio
             .render_venv/bin/python -m pip install -q --prefer-binary playwright numpy
             .render_venv/bin/python -m pip install -q --no-deps --prefer-binary chatterbox-tts
-            .render_venv/bin/python -m pip install -q --prefer-binary \
-              conformer s3tokenizer resemble-perth pyloudnorm omegaconf \
-              antlr4-python3-runtime==4.9.3 onnx onnxruntime diffusers \
-              safetensors einops librosa soundfile transformers
+            .render_venv/bin/python -m pip install -q --prefer-binary               conformer s3tokenizer resemble-perth pyloudnorm omegaconf               antlr4-python3-runtime==4.9.3 onnx onnxruntime diffusers               safetensors einops librosa soundfile transformers
           fi
           if [ ! -d "${HOME}/.cache/ms-playwright" ] || [ -z "$(ls -A "${HOME}/.cache/ms-playwright" 2>/dev/null)" ]; then
             .render_venv/bin/python -m playwright install --with-deps chromium
@@ -408,11 +381,10 @@ jobs:
           SLUG: ${{ steps.target.outputs.slug }}
           SKIP_GH_CALLBACK: "1"
           SKIP_ENSURE_DEPS: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           mkdir -p "kaggle_out/${SLUG}/output" output
-          .render_venv/bin/python kaggle_worker/worker.py \
-            --input-dir .kaggle_job \
-            --output-dir "kaggle_out/${SLUG}/output"
+          .render_venv/bin/python kaggle_worker/worker.py             --input-dir .kaggle_job             --output-dir "kaggle_out/${SLUG}/output"             --validate-frames
           cp -f "kaggle_out/${SLUG}/output/final_1080p.mp4" "output/${SLUG}_final.mp4"
           if [ -f "kaggle_out/${SLUG}/output/captions.ass" ]; then
             cp -f "kaggle_out/${SLUG}/output/captions.ass" "output/${SLUG}_captions.ass"
@@ -430,9 +402,7 @@ jobs:
         run: |
           python -m pip install -q modal
           mkdir -p "kaggle_out/${SLUG}/output" output
-          modal run modal_worker/render_modal.py \
-            --input-dir .kaggle_job \
-            --output-dir "kaggle_out/${SLUG}/output"
+          modal run modal_worker/render_modal.py             --input-dir .kaggle_job             --output-dir "kaggle_out/${SLUG}/output"
           cp -f "kaggle_out/${SLUG}/output/final_1080p.mp4" "output/${SLUG}_final.mp4"
           if [ -f "kaggle_out/${SLUG}/output/captions.ass" ]; then
             cp -f "kaggle_out/${SLUG}/output/captions.ass" "output/${SLUG}_captions.ass"
@@ -454,11 +424,7 @@ jobs:
           for cand in "output/${SLUG}_thumb_A.png" "output/${SLUG}_thumb_B.png" "output/${SLUG}_thumb_C.png"; do
             if [ -f "${cand}" ]; then THUMB_BG_ARG="--thumb-bg ${cand}"; break; fi
           done
-          python scripts/packaging.py \
-            --slug "${SLUG}" \
-            --out-dir "output/${SLUG}" \
-            ${TIMINGS_ARG} \
-            ${THUMB_BG_ARG}
+          python scripts/packaging.py             --slug "${SLUG}"             --out-dir "output/${SLUG}"             ${TIMINGS_ARG}             ${THUMB_BG_ARG}
 
       - name: Run pre-flight QA gate before YouTube upload
         if: ${{ steps.target.outputs.backend == 'github_actions' || steps.target.outputs.backend == 'modal' }}
@@ -484,12 +450,7 @@ jobs:
           print(f"QA gate scoped to staged smoke-test slice: {len(src['scenes'])} scene(s).")
           PY
           fi
-          python scripts/qa_gate.py \
-            --scenes "${QA_SCENES_PATH}" \
-            --packaging "output/${SLUG}/packaging.json" \
-            --video "output/${SLUG}_final.mp4" \
-            --captions-ass "${ASS_PATH}" \
-            --thumbnail "output/${SLUG}/thumbnail_1280x720.png"
+          python scripts/qa_gate.py             --scenes "${QA_SCENES_PATH}"             --packaging "output/${SLUG}/packaging.json"             --video "output/${SLUG}_final.mp4"             --captions-ass "${ASS_PATH}"             --thumbnail "output/${SLUG}/thumbnail_1280x720.png"
 
       - name: Upload, schedule, link playlist, comment hook & verify
         id: upload
@@ -577,10 +538,7 @@ jobs:
             echo "No slug resolved; recording no attempt."
             exit 0
           fi
-          python scripts/pick_next_topic.py record-attempt \
-            --slug "${SLUG}" \
-            --error "cloud_render failed run ${{ github.run_id }}" \
-            --topics-file topics.json
+          python scripts/pick_next_topic.py record-attempt             --slug "${SLUG}"             --error "cloud_render failed run ${{ github.run_id }}"             --topics-file topics.json
           git add topics.json
           if git diff --cached --quiet; then
             echo "No topics.json changes; skipping commit/push."
@@ -598,10 +556,7 @@ jobs:
           SLUG: ${{ steps.target.outputs.slug }}
           VIDEO_ID: ${{ steps.upload.outputs.video_id }}
         run: |
-          python scripts/pick_next_topic.py mark-done \
-            --slug "${SLUG}" \
-            --video-id "${VIDEO_ID}" \
-            --topics-file topics.json
+          python scripts/pick_next_topic.py mark-done             --slug "${SLUG}"             --video-id "${VIDEO_ID}"             --topics-file topics.json
           git add topics.json projects/
           if git diff --cached --quiet; then
             echo "No changes to topics.json or projects/; skipping commit/push."
