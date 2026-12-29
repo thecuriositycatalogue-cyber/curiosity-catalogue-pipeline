@@ -26,7 +26,10 @@
       "thumbnail_hook": "WAIT = PAIN?",
       "status": "pending",
       "completed_at": null,
-      "video_id": null
+      "video_id": null,
+      "attempts": 1,
+      "last_attempt_at": "2026-12-29T22:03:13Z",
+      "last_error": "cloud_render failed run 52622785220"
     },
     {
       "slug": "why-time-speeds-up-as-you-age",
