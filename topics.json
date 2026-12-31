@@ -24,12 +24,14 @@
       "title": "Waiting for Bad News Hurts More Than Getting It (Here's Proof)",
       "hook": "Studies show people actually prefer getting shocked now over waiting 60 seconds—here is the evolutionary reason uncertainty breaks your nervous system.",
       "thumbnail_hook": "WAIT = PAIN?",
-      "status": "pending",
+      "status": "failed",
       "completed_at": null,
       "video_id": null,
-      "attempts": 2,
-      "last_attempt_at": "2026-12-30T23:51:03Z",
-      "last_error": "cloud_render failed run 52848911279"
+      "attempts": 3,
+      "last_attempt_at": "2026-12-31T22:02:45Z",
+      "last_error": "cloud_render failed run 53044751078",
+      "failed_at": "2026-12-31T22:02:45Z",
+      "failure_reason": "3 failed render attempts (cap 3)"
     },
     {
       "slug": "why-time-speeds-up-as-you-age",
