@@ -40,7 +40,10 @@
       "thumbnail_hook": "TIME GLITCH?",
       "status": "pending",
       "completed_at": null,
-      "video_id": null
+      "video_id": null,
+      "attempts": 1,
+      "last_attempt_at": "2027-01-01T22:01:05Z",
+      "last_error": "cloud_render failed run 53205498847"
     },
     {
       "slug": "why-you-hate-the-sound-of-your-voice",
