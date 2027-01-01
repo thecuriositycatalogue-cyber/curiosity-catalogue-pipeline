@@ -81,10 +81,11 @@
       "title": "Why Compliments Make Smart People Uncomfortable #Shorts",
       "hook": "PRAISE TRAP",
       "concept": "Self-verification theory: when praise clashes with your internal self-image, your brain treats a compliment like a social prediction error.",
-      "status": "pending",
-      "attempts": 2,
+      "status": "failed",
+      "attempts": 3,
       "last_error": "RuntimeError: Playwright is required to render animated Shorts matching long-form quality (unterminated triple-quoted string literal (detected at line 1092) (worker.py, line 1025)). Install playwright + chromium in .render_venv.",
-      "last_attempt_at": "2026-12-31T14:25:11.244112+00:00"
+      "last_attempt_at": "2027-01-01T00:03:58.661264+00:00",
+      "failed_at": "2027-01-01T00:03:58.661264+00:00"
     },
     {
       "slug": "short-chameleon-mirroring-effect",
