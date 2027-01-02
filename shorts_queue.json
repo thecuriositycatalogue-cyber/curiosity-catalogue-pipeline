@@ -93,9 +93,9 @@
       "hook": "MIRROR SIGNAL",
       "concept": "The Chameleon Effect: people automatically mimic posture, speech cadence, and gestures of someone they feel safe and aligned with.",
       "status": "pending",
-      "attempts": 1,
+      "attempts": 2,
       "last_error": "RuntimeError: Playwright is required to render animated Shorts matching long-form quality (unterminated triple-quoted string literal (detected at line 1092) (worker.py, line 1025)). Install playwright + chromium in .render_venv.",
-      "last_attempt_at": "2027-01-01T14:20:52.672915+00:00"
+      "last_attempt_at": "2027-01-02T00:03:18.350638+00:00"
     },
     {
       "slug": "short-paradox-of-choice-netflix",
